@@ -16,8 +16,11 @@ Phyrexia, Atarka in a deck about rebelling against her).
 Also: pool depth per job before a direction is chosen (grade_direction), the chance the deck's key cards show up
 (consistency), and a deck-level audit (audit_deck). Pure code: no Claude calls; network only for art tags.
 
-Weights are the initial proposals in docs/research/FLAVOR_DESIGN_METHODOLOGY.md §4; calibrate them with
-scripts/calibrate_flavor.py.
+Weights: PROPOSED_WEIGHTS are the methodology's proposals (FLAVOR_DESIGN_METHODOLOGY.md §4). WEIGHTS are those
+refit by scripts/calibrate_flavor.py --fit against 833 hand-audited cards from 11 official precons (held-out rank
+correlation 0.62 -> 0.69; see docs/research/CALIBRATION.md). The fit says: a first printing in the home setting is the
+strongest signal, a shared creature type alone is weak, and a keyword in rules text is only a proxy for a real
+mechanical metaphor (which needs judgment). art_tag had no data in the fit and keeps its proposed weight.
 """
 import functools
 import math
@@ -29,9 +32,13 @@ from . import builder, net, roles
 
 ARTS_DB = os.path.join(net.DATA, "arts.db")
 
-WEIGHTS = {
+PROPOSED_WEIGHTS = {
     "rules": 3.0, "direct": 3.0, "speaker": 2.0, "name": 1.0, "flavor_text": 1.0, "type": 2.0,
     "home_setting": 2.0, "art_tag": 1.5, "baggage": -2.0,
+}
+WEIGHTS = {  # calibrated 2026-10-13, scripts/calibrate_flavor.py --fit
+    "rules": 1.0, "direct": 1.5, "speaker": 1.0, "name": 2.0, "flavor_text": 1.5, "type": 0.5,
+    "home_setting": 4.0, "art_tag": 1.5, "baggage": -2.0,
 }
 CHANNELS = list(WEIGHTS)[:-1]
 MAX_REGEX = 200

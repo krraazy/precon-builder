@@ -177,6 +177,18 @@ guard against jumping from a theme straight to cards.
 per-card scores rank like the researchers' strong / moderate / weak labels (Spearman's rank correlation, held-out
 decks). Recalibrate with the player's swap and vote log (`taste.jsonl`).
 
+**Calibration result (2026-10-13, `CALIBRATION.md`).** Over 833 hand-audited cards, the proposed weights give a
+rank correlation of 0.61. Refitting on 8 decks raises the 3 held-out decks from 0.62 to 0.69. The fit moved three
+weights:
+- **Home setting 2 → 4.** It's the strongest code-checkable signal.
+- **Type line 2 → 0.5.** A shared creature type alone is weak evidence, which matches the Temur Roar finding.
+- **Rules-keyword 3 → 1.** A keyword in the rules text is only a stand-in for a real mechanical metaphor, so
+  metaphors still need the scorer's judgment (Design mode's T score).
+
+At deck level, the **share** of on-concept cards does not track the research ratings (correlation 0.10), which
+confirms §1 principle 8: coverage is reported, never the score. `pcb/flavor_eval.py` uses the fitted weights and
+keeps the proposals as `PROPOSED_WEIGHTS`.
+
 ---
 
 ## 5. Evaluation rubric (deck level, 1-5 each)
