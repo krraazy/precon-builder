@@ -1,0 +1,83 @@
+"""Identity stage: prompt, schema answer and normalization. Fake client: no network, no key, no cost."""
+import copy
+import json
+import tempfile
+import unittest
+
+from pcb import builder, identity
+from tests import helpers
+from tests.helpers import FakeClient, block
+
+
+class Prompt(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.info = builder.analyze_commander(helpers.cdb(), "Anowon, the Ruin Thief")
+
+    def test_content_has_art_rules_text_flavor_and_signal(self):
+        content = identity.build_content(self.info, 2, 25.0, signal="art", art=b"\xff\xd8jpeg",
+                                         flavor_text="Ruins whisper.")
+        self.assertEqual([b["type"] for b in content], ["image", "text"])
+        self.assertEqual(content[0]["source"]["media_type"], "image/jpeg")
+        text = content[1]["text"]
+        self.assertIn("Rogues you control deal combat damage", text)
+        self.assertIn("Ruins whisper.", text)
+        self.assertIn(identity.SIGNAL_TEXT["art"], text)
+        self.assertIn("Bracket 2", text)
+
+    def test_no_art_means_text_only(self):
+        content = identity.build_content(self.info)
+        self.assertEqual([b["type"] for b in content], ["text"])
+        self.assertIn("art isn't available", content[0]["text"])
+
+    def test_parse_signal(self):
+        cases = {"art": ("art", ""), "theme:Dragons": ("theme", "Dragons"), "theme:": ("none", ""),
+                 "bogus": ("none", ""), None: ("none", "")}
+        for raw, want in cases.items():
+            with self.subTest(raw=raw):
+                self.assertEqual(identity.parse_signal(raw), want)
+
+
+class Normalize(unittest.TestCase):
+    def test_jobs_and_queries_are_cleaned(self):
+        raw = copy.deepcopy(helpers.FAKE_IDENTITY)
+        raw["jobs"] = ([{"id": "Food Makers!", "name": "Food makers", "description": "d", "min": 12, "max": 8},
+                        {"id": "food_makers", "name": "dupe", "description": "d", "min": 1, "max": 2}]
+                       + [{"id": "j%d" % i, "name": "J", "description": "d", "min": 1, "max": 99} for i in range(10)])
+        raw["queries"] = [{"job": "Food Makers!", "pipeline": "flavor", "why": "w", "filter": {"name": "x"}}] * 14
+        out = identity.normalize(raw)
+        self.assertEqual(out["jobs"][0], {"id": "food_makers", "name": "Food makers", "description": "d",
+                                          "min": 12, "max": 12})
+        self.assertEqual(len(out["jobs"]), identity.MAX_JOBS)
+        self.assertEqual(out["jobs"][1]["max"], 30)
+        self.assertEqual(len(out["queries"]), identity.MAX_QUERIES)
+        self.assertEqual(out["queries"][0]["job"], "food_makers")
+
+    def test_query_with_unknown_job_keeps_running(self):
+        out = identity.normalize(helpers.FAKE_IDENTITY)
+        self.assertEqual(out["queries"][2]["job"], "")
+        self.assertEqual(len(out["queries"]), 3)
+
+
+class Interpret(unittest.TestCase):
+    def test_call_shape_and_missing_art_limitation(self):
+        info = builder.analyze_commander(helpers.cdb(), "Anowon, the Ruin Thief")
+        client = FakeClient([block("text", json.dumps(helpers.FAKE_IDENTITY))])
+        with tempfile.TemporaryDirectory() as d:
+            out = identity.interpret(info, 2, 25.0, client=client, cache_dir=d)
+        self.assertEqual(out["identity"]["directions"]["chosen"], "C")
+        self.assertEqual(client.calls[0]["output_config"]["format"]["schema"], identity.SCHEMA)
+        self.assertEqual(client.calls[0]["system"], identity.SYSTEM)
+        self.assertTrue(any("art" in x for x in out["limitations"]))
+        self.assertFalse(out["call"]["cached"])
+
+    def test_with_art_no_limitation(self):
+        info = builder.analyze_commander(helpers.cdb(), "Anowon, the Ruin Thief")
+        client = FakeClient([block("text", json.dumps(helpers.FAKE_IDENTITY))])
+        with tempfile.TemporaryDirectory() as d:
+            out = identity.interpret(info, art=b"jpeg", client=client, cache_dir=d)
+        self.assertEqual(out["limitations"], [])
+
+
+if __name__ == "__main__":
+    unittest.main()

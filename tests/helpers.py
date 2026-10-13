@@ -80,3 +80,37 @@ class SequenceClient:
             return _Stream(_message([block("text", json.dumps(data))]))
 
         self.beta = types.SimpleNamespace(messages=types.SimpleNamespace(stream=stream))
+
+
+def _direction(summary, packages):
+    checks = {k: {"ok": True, "note": "fine"} for k in ("uses_abilities", "pool_support", "distinctive",
+                                                        "gameplay_expression", "restrictions", "consistency")}
+    return {"summary": summary, "packages": packages, "checks": checks}
+
+
+FAKE_IDENTITY = {
+    "brief": {
+        "mechanical_thesis": "Rogues that connect mill a card per damage and draw when a creature is milled.",
+        "verbs": ["attack", "connect", "mill"], "enablers": ["evasive Rogues"], "payoffs": ["mill per damage"],
+        "resource_loop": "Damage becomes mill, milled creatures become cards.",
+        "secondary_themes": ["ninjutsu", "equipment"],
+        "tone": [{"claim": "A vampire thief looting ruins.", "label": "interpretation"}],
+        "lore": [{"claim": "Anowon is a Zendikari vampire scholar.", "label": "model-recall"}],
+        "interpretation": {"claim": "A heist crew that robs the opponent's library.", "label": "interpretation"},
+        "risks": ["Ground blockers stop unevasive Rogues."],
+    },
+    "directions": {"A": _direction("Evasive Rogues and mill payoffs.", ["evasion", "mill"]),
+                   "B": _direction("A thieves' guild stealing from libraries.", ["Rogues", "theft"]),
+                   "C": _direction("Evasive Rogues that steal while they mill.", ["Rogues", "evasion", "theft"]),
+                   "chosen": "C", "why": "Keeps the engine, adds theft."},
+    "jobs": [{"id": "rogue_bodies", "name": "Rogue bodies", "description": "Rogues to carry the trigger",
+              "min": 10, "max": 16},
+             {"id": "evasion", "name": "Evasion", "description": "ways to connect", "min": 4, "max": 8},
+             {"id": "mill_payoffs", "name": "Mill payoffs", "description": "cards that use milling", "min": 3,
+              "max": 6}],
+    "queries": [{"job": "evasion", "pipeline": "interaction", "why": "unblockable Rogues",
+                 "filter": {"oracle": "can't be blocked", "type": "Rogue"}},
+                {"job": "rogue_bodies", "pipeline": "alternative", "why": "Rogues that draw",
+                 "filter": {"oracle": "draw a card", "type": "Rogue"}},
+                {"job": "", "pipeline": "flavor", "why": "thieves", "filter": {"name": "thief|burglar|ruin"}}],
+}
