@@ -1,0 +1,84 @@
+"""Design mode: build a deck from the commander outward (docs/superpowers/specs/2026-10-13-design-mode-design.md).
+
+  1 identity.interpret      Claude reads the commander: brief, directions, theme jobs, card-pool queries
+  2 discover.discover       six candidate pipelines; EDHREC is evidence, never a score
+  3 curate.score_candidates Claude scores M/T/R/D; code computes the total
+  4 curate.assemble         the precon skeleton filled by design score, then job balancing
+  5 curate.curate           Claude compares and swaps; code validates and writes the confidence report
+
+If step 5 fails the code-built draft is returned with a limitation; if step 1 or 3 fails there is no deck to show,
+so the ClaudeError propagates.
+"""
+import os
+
+from . import builder, claude, curate, discover, engine, identity, net
+
+CACHE_DIR = os.path.join(net.CACHE, "design")
+STAGES = ("identity", "discovery", "scoring", "assembly", "curation")
+
+
+def _art(info, loader):
+    url = (info["card"].get("image") or "").replace("/normal/", "/art_crop/")
+    if not url:
+        return None
+    try:
+        return loader(url)
+    except Exception:
+        return None
+
+
+def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=None, taste_summary="", client=None,
+        flavor=None, art_loader=net.cached_image, progress=None, check_combos=True, cache_dir=None, fetch_theme=None):
+    say = progress or (lambda stage, message: None)
+    cache_dir = cache_dir or CACHE_DIR
+    flavor = flavor if flavor is not None else discover.FlavorIndex()
+    info = builder.analyze_commander(cdb, commander, partner)
+    builder.resolve_theme(cdb, info, None)
+    skel = builder.make_skeleton(model, info, None)
+    calls = {}
+
+    say("identity", "Reading the commander: rules text, art and story")
+    ident = identity.interpret(info, bracket, max_price, signal, _art(info, art_loader),
+                               flavor.flavor_text(info["card"]["oracle_id"]), client, cache_dir)
+    calls["identity"] = ident["call"]
+    brief, limitations = ident["identity"], list(ident["limitations"])
+
+    say("discovery", "Finding candidates through six pipelines")
+    found = discover.discover(cdb, model, info, brief, bracket, max_price, flavor, fetch_theme=fetch_theme)
+    limitations += found["limitations"]
+
+    say("scoring", "Scoring %d candidates on mechanics, theme, role and distinctiveness" % len(found["candidates"]))
+    scored = curate.score_candidates(brief, found["candidates"], taste_summary, client, cache_dir)
+    calls["scoring"] = scored["call"]
+    limitations += scored["limitations"]
+
+    say("assembly", "Assembling the draft on the precon skeleton")
+    deck, pool, combos, moves = curate.assemble(cdb, model, info, skel, scored["scored"], found["base_pool"],
+                                                brief["jobs"], bracket, max_price, check_combos)
+
+    say("curation", "Comparing cards for each job and writing the reasons")
+    applied, rejected, result, curated = [], [], {}, True
+    try:
+        cur = curate.curate(cdb, info, brief, skel, deck, pool, bracket, max_price, taste_summary, client, cache_dir)
+        calls["curation"], result = cur["call"], cur["result"]
+        deck, applied, rejected = curate.apply_changes(cdb, info, deck, pool, result, brief["jobs"], bracket,
+                                                       max_price)
+        deck = curate.apply_notes(cdb, deck, result)
+        if check_combos:
+            deck, combos, reverted = curate.revert_combos(info, deck, bracket, combos)
+            rejected += reverted
+            applied = [a for a in applied if a["add"] not in {r["add"] for r in reverted}]
+    except claude.ClaudeError as e:
+        curated = False
+        limitations.append("Curation didn't run (%s), so this is the code-built draft." % e)
+
+    rep = curate.report(cdb, model, info, skel, deck, bracket, brief, combos, rejected, limitations, calls)
+    return {"info": info, "skel": skel, "pool": pool, "deck": deck, "bracket": bracket, "theme": None,
+            "combos": combos or [], "engine": engine.read_engine(info), "creativity": 0, "max_price": max_price,
+            "mode": "design",
+            "design_mode": {"identity": brief, "discovery": found["counts"], "moves": moves, "curated": curated,
+                            "applied": applied, "rejected": rejected, "concept": result.get("identity"),
+                            "selections": result.get("selections") or [], "signature": result.get("signature") or [],
+                            "alternatives": result.get("alternatives") or [],
+                            "creative_check": result.get("creative_check") or [], "report": rep,
+                            "signal": signal or "none"}}

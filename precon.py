@@ -166,6 +166,41 @@ def review_loop(cdb, model, info, skel, deck, pool, bracket):
             print("  ✓ %s → %s" % (old["name"], new["name"]))
 
 
+def design_cli(cdb, model, a):
+    from pcb import designer, designmode, taste
+    designer.load_env(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
+    ok, why = designer.available()
+    if not ok:
+        sys.exit(why + " (run with .venv/bin/python)")
+    name = a.commander or ask("Commander name", None, False)
+    if not name:
+        sys.exit("No commander given.")
+    st = designmode.run(cdb, model, name, a.partner, a.bracket or 2, a.max_price or None, signal=a.signal,
+                        taste_summary=taste.Taste().summary(), progress=lambda s, m: print("  [%s] %s" % (s, m)))
+    dm, br = st["design_mode"], st["design_mode"]["identity"]["brief"]
+    c = dm["concept"] or {}
+    print("\n" + BAR + "\n" + (c.get("name") or st["info"]["names"][0]) + "\n" + BAR)
+    print("  " + (c.get("design_identity") or br["interpretation"]["claim"]))
+    print("  Core loop: " + (c.get("core_loop") or br["resource_loop"]))
+    print("  Direction %s: %s" % (dm["identity"]["directions"]["chosen"], dm["identity"]["directions"]["why"]))
+    result = {"info": st["info"], "skeleton": st["skel"], "deck": st["deck"], "theme": None, "bracket": st["bracket"],
+              "engine": st["engine"], "creativity": 0}
+    show_deck(result)
+    if dm["signature"]:
+        print("\n  Signature choices:")
+        for s in dm["signature"]:
+            print("    * %s (%s): %s" % (s["name"], s["role"], s["concept_link"]))
+    rep = dm["report"]
+    print("\n  %d cards. Roles: %s. Jobs: %s." % (
+        rep["total"], ", ".join("%s %d/%d" % (r["role"], r["have"], r["target"]) for r in rep["roles"]),
+        ", ".join("%s %d (%d-%d)" % (j["id"], j["have"], j["min"], j["max"]) for j in rep["jobs"])))
+    for line in rep["issues"] + rep["limitations"] + ["rejected %s: %s" % (r.get("add"), r["reason"])
+                                                      for r in rep["rejected"]]:
+        print("  ! " + line)
+    print("  Cost: $%.2f. %s" % (rep["cost_usd"], rep["note"]))
+    print("\n" + builder.to_text(result))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("commander", nargs="?")
@@ -177,11 +212,17 @@ def main():
                     help="0 safe precon (default), 1 tuned, 2 creative, 3 wild brew: engine/spice picks")
     ap.add_argument("--yes", action="store_true", help="accept defaults, no prompts")
     ap.add_argument("--out", help="write decklist .txt (and .json alongside)")
+    ap.add_argument("--design", action="store_true",
+                    help="Design mode: Claude designs the deck from the commander outward (~$1, 3-4 min, cached)")
+    ap.add_argument("--signal", default="none",
+                    help="Design mode: what draws you to the commander: ability, art, lore or theme:<text>")
     a = ap.parse_args()
     auto = a.yes
 
     model = builder.load_model()
     cdb = builder.CardDB()
+    if a.design:
+        return design_cli(cdb, model, a)
 
     header(1)
     name = a.commander or ask("Commander name", None, False)

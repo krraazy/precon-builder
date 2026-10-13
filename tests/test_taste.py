@@ -34,6 +34,13 @@ class TasteLog(unittest.TestCase):
         self.assertIn("Murder", s)
         self.assertIn("spice picks +2", s)
 
+    def test_mode_is_recorded_when_given(self):
+        t = taste.Taste(self.path)
+        t.record_swap("Ygra", "A", "proven", "B", "design", mode="design")
+        t.record_vote("Ygra", "B", 1, "design", mode="design")
+        t.record_swap("Ygra", "C", "proven", "D", "proven")
+        self.assertEqual([e.get("mode") for e in t.events], ["design", "design", None])
+
     def test_torn_line_is_skipped(self):
         t = taste.Taste(self.path)
         t.record_vote("A", "Sol Ring", 1)

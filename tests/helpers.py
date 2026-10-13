@@ -3,7 +3,9 @@ import functools
 import json
 import os
 import re
+import tempfile
 import types
+from unittest import mock
 
 from pcb import builder
 
@@ -131,3 +133,38 @@ def fake_scores(candidates):
                     "R": 3 if e["primary"] != "synergy" else 2, "D": i % 3, "jobs": jobs, "evidence": ["rules"],
                     "reason": "fake reason for %s" % e["name"]})
     return {"scores": out}
+
+
+FAKE_CURATION = {
+    "identity": {"name": "Library Heist", "design_identity": "A heist crew.", "core_loop": "Connect, mill, draw.",
+                 "win_plan": "Mill out or beat down."},
+    "changes": [], "selections": [], "signature": [], "alternatives": [],
+    "creative_check": [{"question": "Recognizable?", "answer": "Yes", "ok": True}], "notes": [],
+}
+
+
+def run_fake_design(name="Anowon, the Ruin Thief", identity_reply=None, curation_reply=None, art=b"jpeg",
+                    progress=None):
+    """designmode.run end to end with fake Claude replies, no combo lookups, no theme pages, no arts.db.
+    The scoring reply is fake_scores over the real candidates (captured from discovery). Pass "refusal" as a reply
+    to make that call fail."""
+    from pcb import designmode, discover
+    captured = {}
+    real = discover.discover
+
+    def spy(*a, **k):
+        captured.update(real(*a, **k))
+        return captured
+
+    replies = [identity_reply or FAKE_IDENTITY, lambda kw: fake_scores(captured["candidates"]),
+               curation_reply or FAKE_CURATION]
+    with tempfile.TemporaryDirectory() as d, mock.patch.object(builder, "find_combos", return_value=[]), \
+            mock.patch.object(discover, "discover", spy):
+        return designmode.run(cdb(), model(), name, client=SequenceClient(replies),
+                              flavor=discover.FlavorIndex("/nonexistent"), art_loader=lambda url: art,
+                              progress=progress, cache_dir=d, fetch_theme=lambda s, t: None)
+
+
+@functools.lru_cache(maxsize=None)
+def design_state():
+    return run_fake_design()

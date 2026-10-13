@@ -40,13 +40,18 @@ class Taste:
             self.events.append(event)
             self._scores = None
 
-    def record_swap(self, commander, cut, cut_tag, add, add_tag):
-        self._append({"type": "swap", "commander": commander, "cut": cut, "cut_tag": cut_tag or "proven",
-                      "add": add, "add_tag": add_tag or "proven"})
+    def record_swap(self, commander, cut, cut_tag, add, add_tag, mode=None):
+        event = {"type": "swap", "commander": commander, "cut": cut, "cut_tag": cut_tag or "proven",
+                 "add": add, "add_tag": add_tag or "proven"}
+        if mode:
+            event["mode"] = mode
+        self._append(event)
 
-    def record_vote(self, commander, card, vote, tag=None):
-        self._append({"type": "vote", "commander": commander, "card": card, "vote": 1 if vote > 0 else -1,
-                      "tag": tag})
+    def record_vote(self, commander, card, vote, tag=None, mode=None):
+        event = {"type": "vote", "commander": commander, "card": card, "vote": 1 if vote > 0 else -1, "tag": tag}
+        if mode:
+            event["mode"] = mode
+        self._append(event)
 
     def record_art(self, commander, card, printing):
         self._append({"type": "art", "commander": commander, "card": card,
