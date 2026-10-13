@@ -44,6 +44,7 @@ commander ─► 1 Identity    Claude: brief, 3 directions (chooses C), theme jo
 | `pcb/identity.py` (new) | Step 1 (Identity Interpreter). |
 | `pcb/discover.py` (new) | Step 2 (Candidate Researcher). Pure code. |
 | `pcb/curate.py` (new) | Steps 3–5 (Mechanics/Flavor Evaluator, Card Curator, Explanation Generator) and the Design-mode validator. |
+| `pcb/designmode.py` (new) | Runs steps 1–5 in order, reports progress, keeps the draft when curation fails. |
 | `pcb/builder.py` | Reused: `analyze_commander` (Resolver), `card_allowed`, `make_skeleton`, `candidate_pool`, `fill_deck`, `find_combos`, `validate`. No changes. |
 | `pcb/designer.py` | Reused: `why_not` per-card checks. Imports the shared call code from `pcb/claude.py`. |
 | `pcb/taste.py` | Reused (Feedback Evaluator): swaps/votes in Design builds are logged with `mode: "design"`; `summary()` goes into calls 2 and 3. |
@@ -90,8 +91,8 @@ Extra cards found by queries get the same entry shape with zeroed EDHREC fields.
 | F Flavor | `flavor` queries over name, type line and flavor text (`arts.db` when present); cards from the commander's set family | 30 |
 
 - Every card passes `card_allowed` (color identity, bracket, price, Reserved List) and is not a land.
-- Records merge by card and keep `pipelines[]` (each with the matching query). Cap 220: fill each pipeline's quota in
-  order D, F, C, B, E, A, then drop the lowest-ranked overflow so no pipeline can take the whole pool.
+- Records merge by card and keep `pipelines[]` (each with the matching query). Cap 220, filled round-robin by rank
+  across pipelines (A1, B1, C1, D1, E1, F1, A2, …) so every pipeline gets a fair share and none can take the pool.
 - Within a query's matches, `edhrec_rank` only decides which make the quota; it is not passed on as a score.
 - **Failures** are skipped and logged to `limitations[]`: regex that fails to compile or is over 200 chars, missing
   `arts.db` (F drops flavor text), an EDHREC page that fails to load.
