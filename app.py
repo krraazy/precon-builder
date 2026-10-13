@@ -14,7 +14,8 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 _VENV = os.path.join(ROOT, ".venv")
 if (os.path.exists(os.path.join(_VENV, "bin", "python")) and os.path.realpath(sys.prefix) != os.path.realpath(_VENV)
         and not os.environ.get("PCB_NO_VENV")):
-    os.execv(os.path.join(_VENV, "bin", "python"), [os.path.join(_VENV, "bin", "python")] + sys.argv)
+    os.environ["PCB_NO_VENV"] = "1"  # re-exec once: a broken .venv must not loop
+    os.execv(os.path.join(_VENV, "bin", "python"), [os.path.join(_VENV, "bin", "python")] + sys.orig_argv[1:])
 
 import argparse  # noqa: E402
 import collections  # noqa: E402
@@ -234,10 +235,13 @@ def api_design(body):
     with state["lock"]:
         if state.get("design"):
             return build_payload(body["build_id"], state)
+        state["designing"] = True
         try:
             out = designer.design(CDB, state, TASTE.summary())
         except designer.DesignerError as e:
             raise ValueError(str(e))
+        finally:
+            state["designing"] = False
         deck = out["deck"]
         combos = builder.find_combos(state["info"], deck)
         if combos is not None and not builder.BRACKET_RULES[state["bracket"]]["two_card_combos"]:
@@ -248,8 +252,14 @@ def api_design(body):
                 out["rejected"] += [{"add": n, "cut": "", "reason": "completes a 2-card infinite combo"} for n in bad]
                 out["applied"] = [a for a in out["applied"] if a["add"] not in bad]
                 combos = builder.find_combos(state["info"], deck) or combos
+        votes = {e["name"]: e["vote"] for e in state["deck"] if e.get("vote")}  # cast while Claude was working
+        for e in deck:
+            if e["name"] in votes:
+                e["vote"] = votes[e["name"]]
         state["deck"] = deck
-        if combos is not None:
+        if combos is None:
+            state["combos"] = [c for c in state.get("combos") or [] if c["cards"]] + [builder.COMBO_CHECK_SKIPPED]
+        else:
             state["combos"] = combos
         state["design"] = {k: out[k] for k in ("concept", "engine", "applied", "rejected", "usage", "cost_usd",
                                                 "seconds", "cached", "model")}
@@ -293,12 +303,10 @@ def _alt_reason(e, tag, info):
 
 def api_swap(body):
     state = _state(body["build_id"])
-    if not state["lock"].acquire(blocking=False):
+    if state.get("designing"):
         raise ValueError("Claude is still designing this deck; swap once it's done.")
-    try:
+    with state["lock"]:
         return _swap(body, state)
-    finally:
-        state["lock"].release()
 
 
 def _swap(body, state):

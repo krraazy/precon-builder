@@ -234,10 +234,13 @@ def call_claude(prompt, client=None):
     """One structured-output call. Returns {"result", "usage", "cost_usd", "seconds", "cached", "model"}."""
     path = _cache_path(prompt)
     if os.path.exists(path):
-        with open(path) as f:
-            out = json.load(f)
-        out["cached"] = True
-        return out
+        try:
+            with open(path) as f:
+                out = json.load(f)
+            out["cached"] = True
+            return out
+        except (OSError, ValueError):
+            pass  # unreadable cache entry: treat as a miss and overwrite it
     import anthropic
     client = client or anthropic.Anthropic(max_retries=2)
     t0 = time.time()
@@ -267,10 +270,8 @@ def call_claude(prompt, client=None):
         raise DesignerError("Claude declined this request, so the deck stays as the builder made it.")
     if msg.stop_reason == "max_tokens":
         raise DesignerError("Claude's answer was cut off (too long). Try again with a lower creativity level.")
-    text = next((b.text for b in msg.content if b.type == "text"), "")
-    try:
-        result = json.loads(text)
-    except json.JSONDecodeError:
+    result = parse_result(msg.content)
+    if result is None:
         raise DesignerError("Claude's answer wasn't valid JSON; try again.")
     u = msg.usage
     usage = {k: getattr(u, k, 0) or 0 for k in ("input_tokens", "output_tokens", "cache_read_input_tokens",
@@ -278,10 +279,30 @@ def call_claude(prompt, client=None):
     out = {"result": result, "usage": usage, "cost_usd": cost_usd(usage), "seconds": round(time.time() - t0, 1),
            "model": msg.model}
     os.makedirs(CACHE_DIR, exist_ok=True)
-    with open(path, "w") as f:
+    tmp = "%s.%d.tmp" % (path, os.getpid())
+    with open(tmp, "w") as f:
         json.dump(out, f)
+    os.replace(tmp, path)  # atomic: a crash never leaves a half-written cache entry
     out["cached"] = False
     return out
+
+
+def parse_result(content):
+    """The JSON answer from a response's content blocks.
+
+    After a server-side fallback the content holds the first model's partial text, a `fallback` block, then the
+    fallback model's text: either a fresh answer or a continuation of the partial one. Try the text after the last
+    fallback first, then everything joined."""
+    blocks = list(content)
+    last_fb = max((i for i, b in enumerate(blocks) if b.type == "fallback"), default=-1)
+    after = "".join(b.text for b in blocks[last_fb + 1:] if b.type == "text")
+    joined = "".join(b.text for b in blocks if b.type == "text")
+    for text in (after, joined):
+        try:
+            return json.loads(text)
+        except ValueError:
+            continue
+    return None
 
 
 # ------------------------------------------------------------------------------------------ applying

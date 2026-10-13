@@ -21,6 +21,7 @@ class Taste:
         self.path = path
         self.lock = threading.Lock()
         self.events = []
+        self._scores = None  # card_scores() cache, dropped on every new event
         if os.path.exists(path):
             with open(path) as f:
                 for line in f:
@@ -36,6 +37,7 @@ class Taste:
             with open(self.path, "a") as f:
                 f.write(json.dumps(event) + "\n")
             self.events.append(event)
+            self._scores = None
 
     def record_swap(self, commander, cut, cut_tag, add, add_tag):
         self._append({"type": "swap", "commander": commander, "cut": cut, "cut_tag": cut_tag or "proven",
@@ -46,6 +48,8 @@ class Taste:
                       "tag": tag})
 
     def card_scores(self):
+        if self._scores is not None:
+            return self._scores
         s = collections.Counter()
         for e in self.events:
             if e["type"] == "swap":
@@ -53,6 +57,7 @@ class Taste:
                 s[e["cut"]] -= 1
             elif e["type"] == "vote":
                 s[e["card"]] += VOTE_WEIGHT * e["vote"]
+        self._scores = s
         return s
 
     def affinity(self, name):

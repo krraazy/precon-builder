@@ -125,14 +125,16 @@ def _pick_victim(deck, newcomer, primary):
     return min(cands[:8], key=fit)
 
 
-def apply_creativity(info, deck, pool, engine, level, taste=None):
-    """Tag every card and swap weak synergy slots for engine and spice picks. Returns a new deck list."""
+def apply_creativity(info, deck, pool, engine, level, taste=None, max_gc=0):
+    """Tag every card and swap weak synergy slots for engine and spice picks. Returns a new deck list.
+
+    max_gc is the bracket's Game Changer limit; picks never push the deck past it. Level 0 changes nothing but tags."""
     deck = [dict(d, tag=d.get("tag", "proven")) for d in deck]
     annotate_pool(pool, engine)
     by_name = {e["name"]: e for e in pool}
     for d in deck:  # proven cards that also push the engine get the designer reason up front
         e = by_name.get(d["name"])
-        if e and e["levers"] and d["slot"] != "land":
+        if level and e and e["levers"] and d["slot"] != "land":
             d["lever"] = e["levers"][0]["lever"]
             d["why"] = "%s. %s" % (e["levers"][0]["reason"], d["why"][0].upper() + d["why"][1:])
         d["label"] = label_for(d)
@@ -146,6 +148,9 @@ def apply_creativity(info, deck, pool, engine, level, taste=None):
     primary = {e["name"]: e["primary"] for e in pool}
 
     def place(e, tag, lever, why):
+        gcs = sum(1 for d in deck if d["card"].get("game_changer"))
+        if e["card"].get("game_changer") and gcs >= max_gc:
+            return False
         i = _pick_victim(deck, e, primary)
         if i is None:
             return False

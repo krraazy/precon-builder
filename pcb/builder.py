@@ -615,6 +615,8 @@ def validate(cdb, model, info, skel, deck, bracket=2):
 
 
 SPELLBOOK = "https://backend.commanderspellbook.com/find-my-combos"
+COMBO_CHECK_SKIPPED = {"cards": [], "produces": ["(Commander Spellbook unreachable — combo check skipped)"], "size": 0,
+                       "infinite": False}
 
 
 def find_combos(info, deck):
@@ -643,8 +645,7 @@ def enforce_combos(cdb, model, info, skel, deck, pool, bracket, max_rounds=4):
     for _ in range(max_rounds):
         combos = find_combos(info, deck)
         if combos is None:
-            return deck, [{"cards": [], "produces": ["(Commander Spellbook unreachable — combo check skipped)"],
-                           "size": 0, "infinite": False}]
+            return deck, [COMBO_CHECK_SKIPPED]
         bad = [c for c in combos if c["size"] <= 2 and c["infinite"]]
         if not bad:
             return deck, combos
@@ -671,10 +672,12 @@ def add_creativity(cdb, info, deck, pool, bracket, level, combos, taste=None):
     the bracket forbids, restoring the card it replaced. Returns (deck, engine read, combos)."""
     from . import creative, engine
     eng = engine.read_engine(info)
-    deck = creative.apply_creativity(info, deck, pool, eng, level, taste)
+    deck = creative.apply_creativity(info, deck, pool, eng, level, taste, BRACKET_RULES[bracket]["max_gc"])
     if level and combos is not None and not BRACKET_RULES[bracket]["two_card_combos"]:
         found = find_combos(info, deck)
-        if found is not None:
+        if found is None:
+            combos = [c for c in combos if c["cards"]] + [COMBO_CHECK_SKIPPED]
+        else:
             picks = {d["name"] for d in deck if d["tag"] != "proven"}
             bad = {n for c in found if c["size"] <= 2 and c["infinite"] for n in c["cards"] if n in picks}
             if bad:

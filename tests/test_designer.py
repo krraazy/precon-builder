@@ -1,6 +1,8 @@
 """Designer tests use a fake Claude result: no network, no API key, no cost."""
+import json
 import os
 import tempfile
+import types
 import unittest
 from unittest import mock
 
@@ -120,6 +122,82 @@ class PromptAndCall(unittest.TestCase):
 
     def test_cost(self):
         self.assertEqual(designer.cost_usd({"input_tokens": 1_000_000, "output_tokens": 100_000}), 6.0)
+
+
+def block(type_, text=""):
+    return types.SimpleNamespace(type=type_, text=text)
+
+
+class FakeClient:
+    """Stands in for anthropic.Anthropic(): records the request, returns a canned message."""
+
+    def __init__(self, content, stop_reason="end_turn"):
+        self.calls = []
+        msg = types.SimpleNamespace(content=content, stop_reason=stop_reason, model="claude-opus-5-5",
+                                    usage=types.SimpleNamespace(input_tokens=8000, output_tokens=6000,
+                                                                cache_read_input_tokens=0,
+                                                                cache_creation_input_tokens=0))
+        outer = self
+
+        class Stream:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def get_final_message(self):
+                return msg
+
+        def stream(**kw):
+            outer.calls.append(kw)
+            return Stream()
+
+        self.beta = types.SimpleNamespace(messages=types.SimpleNamespace(stream=stream))
+
+
+class CallClaude(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        patcher = mock.patch.object(designer, "CACHE_DIR", self.dir.name)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.addCleanup(self.dir.cleanup)
+
+    def test_request_shape_usage_and_cache(self):
+        client = FakeClient([block("thinking"), block("text", '{"changes": []}')])
+        out = designer.call_claude("prompt A", client)
+        kw = client.calls[0]
+        self.assertEqual((kw["model"], kw["thinking"], kw["fallbacks"]), ("claude-opus-5-5", {"type": "adaptive"},
+                                                                          "default"))
+        self.assertEqual(kw["output_config"]["format"]["type"], "json_schema")
+        self.assertIn("server-side-fallback-2026-07-01", kw["betas"])
+        self.assertEqual((out["result"], out["cached"], out["cost_usd"]), ({"changes": []}, False, 0.152))
+        again = designer.call_claude("prompt A", FakeClient([]))  # served from disk, client unused
+        self.assertTrue(again["cached"])
+        self.assertEqual(again["result"], {"changes": []})
+
+    def test_corrupt_cache_is_a_miss(self):
+        with open(designer._cache_path("prompt B"), "w") as f:
+            f.write('{"result": ')
+        out = designer.call_claude("prompt B", FakeClient([block("text", '{"ok": 1}')]))
+        self.assertEqual(out["result"], {"ok": 1})
+        with open(designer._cache_path("prompt B")) as f:
+            self.assertEqual(json.load(f)["result"], {"ok": 1})
+
+    def test_refusal_and_cutoff_raise_clear_errors(self):
+        for stop, words in (("refusal", "declined"), ("max_tokens", "cut off")):
+            with self.subTest(stop=stop):
+                with self.assertRaises(designer.DesignerError) as cm:
+                    designer.call_claude("prompt " + stop, FakeClient([block("text", "{")], stop))
+                self.assertIn(words, str(cm.exception))
+
+    def test_text_after_a_fallback(self):
+        fresh = [block("text", '{"partial'), block("fallback"), block("text", '{"answer": 2}')]
+        self.assertEqual(designer.parse_result(fresh), {"answer": 2})
+        continued = [block("text", '{"answ'), block("fallback"), block("text", 'er": 3}')]
+        self.assertEqual(designer.parse_result(continued), {"answer": 3})
+        self.assertIsNone(designer.parse_result([block("text", "not json")]))
 
 
 if __name__ == "__main__":
