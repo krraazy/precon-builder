@@ -443,7 +443,7 @@ ROUTES_POST = {"/api/analyze": api_analyze, "/api/build": api_build, "/api/desig
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
-        if "/api/" in (args[0] if args else ""):
+        if "/api/" in str(args[0] if args else ""):  # error logs pass an HTTPStatus here, not the request line
             print("  " + fmt % args)
 
     def _send(self, code, payload, ctype="application/json", cache="no-store"):
