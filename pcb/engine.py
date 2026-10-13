@@ -312,7 +312,7 @@ def card_levers(card, eng):
         lm = re.search(r"equip legendary creature \{(\d+)\}", low)
         if lm:
             hit("legendary", "Equips to %s (legendary) for just %s" % (me, lm.group(1)))
-        elif re.search(r"legendary creature|if you control a legendary|historic", low):
+        elif re.search(r"(?<!non)legendary creature|if you control a legendary|historic", low):
             hit("legendary", "Better with a legendary creature, and %s is one" % me)
 
     order = ["enable", "grow", "cash_in", "second_axis", "legendary"]
