@@ -6,9 +6,10 @@
   curate            Claude compares cards per job, proposes swaps and writes the reasons; code validates every
                     swap (legality, bracket, role floor) and writes the confidence report
 """
+import collections
 import os
 
-from . import builder, claude, designer, net
+from . import builder, claude, designer, edhrec, net
 
 CACHE_DIR = os.path.join(net.CACHE, "design")
 WEIGHTS = {"M": 0.40, "T": 0.35, "R": 0.15, "D": 0.10}
@@ -198,3 +199,249 @@ def assemble(cdb, model, info, skel, scored, base_pool, jobs, bracket=2, max_pri
     deck = [_carry(d, by_name) for d in deck]
     deck, moves = balance_jobs(cdb, info, deck, pool, jobs, bracket, max_price)
     return deck, pool, combos, moves
+
+
+# ------------------------------------------------------------------------------------------ curation
+MAX_CHANGES = 15
+PER_JOB = 6
+NOTE = "Theorycrafted; not playtested or simulated."
+
+CURATE_SYSTEM = """You are the lead designer finishing a Commander deck. Earlier steps read the commander, chose a \
+direction, found and scored candidates, and assembled a draft on a proven skeleton (lands, ramp, card draw, removal, \
+wipes, protection). Your job: make the card choices thoughtful and the deck recognizably itself, without weakening it.
+
+How to choose. For each theme job and each contested role, compare the mechanically strongest candidate, the most \
+thematically resonant one and the best balanced one. Prefer the more resonant card when its functional cost is \
+acceptable. Keep the strongest when the thematic card would compromise a critical function or the deck already has \
+enough thematic expression. Pick an unusual card only when its distinctive contribution is worth its real cost, never \
+just because it is unusual. EDHREC popularity is not a reason by itself.
+
+Rules for changes (each one is checked by code; illegal ones are rejected):
+- Cut any nonland card except those marked [staple]. If the cut card fills a skeleton role (its slot is ramp, draw, \
+removal, protection, tutor or wipe), the added card must perform that same role: a theme card that also ramps may \
+replace a ramp card; a card that doesn't ramp may not.
+- Every added card must be a real Magic card spelled exactly as its English Oracle name, legal in Commander, inside \
+the color identity, within the bracket rules and price cap, and not already in the deck. No lands and no board wipes \
+as adds. No 2-card infinite combos at brackets 1-3. At most 15 changes; fewer is fine.
+
+Writing (plain, specific, no hype; don't quote EDHREC percentages):
+- identity: a deck name like a real precon, the design identity (how the interpretation connects to the commander), \
+the core gameplay loop, and how the plan wins.
+- selections: one per theme job and per contested role: the function to preserve, strongest, most_thematic, \
+balanced, chosen, why, and the tradeoff in cost, reliability, interaction or power.
+- signature: 8-12 of the most important inclusions in the FINAL deck: role, concept_link, and over (the plausible \
+alternative it beat, or ""). For ordinary staples write concept_link "mechanical only" and explain the mechanical \
+purpose honestly; never invent flavor for a staple.
+- alternatives: 3-6 meaningful substitutions, each marked stronger, more_flavorful or balanced, with instead_of and \
+an honest tradeoff.
+- creative_check: answer these about the final deck: Does it express the chosen interpretation? Do the signature \
+choices support the intended play experience? Did popularity displace better-fitting cards? Are there enough \
+distinctive choices? Is any weak flavor pick unjustified? Is the identity recognizable across games, even without the \
+marquee card?
+- notes: one for every nonland card in the final deck: a one-or-two-word label (enabler, payoff, ramp, interaction, \
+protection, finisher, value engine, flavor...) and one or two sentences on what it does for THIS deck."""
+
+_STR = {"type": "string"}
+CURATE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "identity": {"type": "object", "properties": {"name": _STR, "design_identity": _STR, "core_loop": _STR,
+                                                      "win_plan": _STR},
+                     "required": ["name", "design_identity", "core_loop", "win_plan"], "additionalProperties": False},
+        "changes": {"type": "array", "items": {"type": "object", "properties": {
+            "cut": _STR, "add": _STR, "job": _STR, "why": _STR},
+            "required": ["cut", "add", "job", "why"], "additionalProperties": False}},
+        "selections": {"type": "array", "items": {"type": "object", "properties": {
+            k: _STR for k in ("job", "function", "strongest", "most_thematic", "balanced", "chosen", "why", "tradeoff")},
+            "required": ["job", "function", "strongest", "most_thematic", "balanced", "chosen", "why", "tradeoff"],
+            "additionalProperties": False}},
+        "signature": {"type": "array", "items": {"type": "object", "properties": {
+            "name": _STR, "role": _STR, "concept_link": _STR, "over": _STR},
+            "required": ["name", "role", "concept_link", "over"], "additionalProperties": False}},
+        "alternatives": {"type": "array", "items": {"type": "object", "properties": {
+            "name": _STR, "kind": {"type": "string", "enum": ["stronger", "more_flavorful", "balanced"]},
+            "instead_of": _STR, "tradeoff": _STR},
+            "required": ["name", "kind", "instead_of", "tradeoff"], "additionalProperties": False}},
+        "creative_check": {"type": "array", "items": {"type": "object", "properties": {
+            "question": _STR, "answer": _STR, "ok": {"type": "boolean"}},
+            "required": ["question", "answer", "ok"], "additionalProperties": False}},
+        "notes": {"type": "array", "items": {"type": "object", "properties": {"name": _STR, "label": _STR, "why": _STR},
+                                             "required": ["name", "label", "why"], "additionalProperties": False}},
+    },
+    "required": ["identity", "changes", "selections", "signature", "alternatives", "creative_check", "notes"],
+    "additionalProperties": False,
+}
+
+
+def _scores(e):
+    return "%d/%d/%d/%d %.0f" % (e["M"], e["T"], e["R"], e["D"], e["total"]) if "total" in e else "unscored"
+
+
+def curate_prompt(cdb, info, brief, skel, deck, pool, bracket, max_price, taste_summary=""):
+    rules = builder.BRACKET_RULES[bracket]
+    by_name = {e["name"]: e for e in pool}
+    counts = job_counts(deck, brief["jobs"])
+    slots = collections.Counter(d["slot"] for d in deck)
+    lines = ["# Commander"]
+    for c in (info["card"], info.get("partner")):
+        if c:
+            lines.append(_card_line(c))
+    lines.append("Color identity: %s. Bracket %d (%s): Game Changers %s, tutors up to %s, 2-card infinite combos %s. "
+                 "Price cap: %s per card." % (
+                     info["color_identity"] or "colorless", bracket, builder.BRACKET_NAMES[bracket],
+                     rules["max_gc"] if rules["max_gc"] < 99 else "any",
+                     rules["max_tutors"] if rules["max_tutors"] < 99 else "any",
+                     "allowed" if rules["two_card_combos"] else "banned",
+                     "$%.0f" % max_price if max_price else "none"))
+    lines.append("\n# Identity (from step 1)")
+    lines += _identity_lines(brief)
+    if brief["brief"].get("risks"):
+        lines.append("Risks: " + "; ".join(brief["brief"]["risks"]))
+    lines.append("\n# Theme jobs (id | name | have | target | what it means)")
+    lines += ["%s | %s | %d | %d-%d | %s" % (j["id"], j["name"], counts[j["id"]], j["min"], j["max"], j["description"])
+              for j in brief["jobs"]]
+    lines.append("\n# Skeleton roles (have/target): " + ", ".join("%s %d/%d" % (r, slots[r], skel[r])
+                                                                  for r in builder.ROLE_SLOTS))
+    lines.append("\n# Draft deck (slot | jobs | M/T/R/D total | card). [staple] = WotC auto-include: keep it")
+    for d in sorted(deck, key=lambda d: (d["slot"] == "land", d["slot"], d["card"].get("cmc") or 0, d["name"])):
+        if "Basic" in (d["card"].get("type_line") or ""):
+            lines.append("land | %dx %s" % (d["qty"], d["name"]))
+            continue
+        staple = " [staple]" if by_name.get(d["name"], {}).get("staple_rate", 0) >= STAPLE else ""
+        lines.append("%s | %s | %s | %s%s" % (d["slot"], ",".join(d.get("jobs") or []) or "-", _scores(d),
+                                              _card_line(d["card"]), staple))
+    used = {d["name"] for d in deck}
+    unplayed = sorted((e for e in pool if e["name"] not in used and "total" in e), key=lambda e: -e["total"])
+    lines.append("\n# Best unplayed candidates by job (card | M/T/R/D total | scorer's reason)")
+    for j in brief["jobs"]:
+        cands = [e for e in unplayed if j["id"] in e["jobs"]][:PER_JOB]
+        if cands:
+            lines.append("## " + j["id"])
+            lines += ["%s | %s | %s" % (_card_line(e["card"]), _scores(e), e["reason"]) for e in cands]
+    comp = [e for e in unplayed if e["jobs"] and set(e["roles"]) & set(builder.ROLE_SLOTS)][:8]
+    if comp:
+        lines.append("\n# Role compressors: unplayed cards that do a theme job AND a skeleton role")
+        lines += ["%s | roles %s | jobs %s | total %.0f" % (
+            _card_line(e["card"]), ",".join(sorted(set(e["roles"]) & set(builder.ROLE_SLOTS))), ",".join(e["jobs"]),
+            e["total"]) for e in comp]
+    if taste_summary:
+        lines.append("\n# This player's taste (from their past swaps and votes)\n" + taste_summary)
+    lines.append("\nCurate the deck. Return identity, changes, selections, signature, alternatives, creative_check "
+                 "and a note for every nonland card in the final deck.")
+    return "\n".join(lines)
+
+
+def curate(cdb, info, brief, skel, deck, pool, bracket, max_price, taste_summary="", client=None, cache_dir=None):
+    prompt = curate_prompt(cdb, info, brief, skel, deck, pool, bracket, max_price, taste_summary)
+    call = claude.call(CURATE_SYSTEM, CURATE_SCHEMA, prompt, cache_dir or CACHE_DIR, client,
+                       refusal_hint="The draft stays as code built it.", cutoff_hint="Try again.")
+    return {"result": call["result"], "call": claude.call_meta(call)}
+
+
+def role_floor(cdb, old, card):
+    """A skeleton role slot keeps its role: the add must perform it."""
+    if old["slot"] in builder.ROLE_SLOTS and old["slot"] not in cdb.roles(card):
+        return "the deck needs this %s slot, and %s doesn't fill that role" % (old["slot"], card["name"])
+    return None
+
+
+def apply_changes(cdb, info, deck, pool, result, jobs, bracket, max_price):
+    deck = [dict(d) for d in deck]
+    by_pool = {e["name"]: e for e in pool}
+    job_ids = {j["id"] for j in jobs}
+    applied, rejected = [], []
+    for ch in result.get("changes") or []:
+        if len(applied) >= MAX_CHANGES:
+            rejected.append(dict(ch, reason="over the %d-change limit" % MAX_CHANGES))
+            continue
+        cut = designer._lookup(cdb, ch.get("cut"))
+        cut_name = cut["name"] if cut else ch.get("cut")
+        i = next((k for k, d in enumerate(deck) if d["name"] == cut_name), None)
+        if i is None:
+            rejected.append(dict(ch, reason="%s isn't in the deck" % cut_name))
+            continue
+        old = deck[i]
+        if old["slot"] == "land":
+            rejected.append(dict(ch, reason="lands stay with the mana base"))
+            continue
+        if by_pool.get(old["name"], {}).get("staple_rate", 0) >= STAPLE:
+            rejected.append(dict(ch, reason="%s is a WotC auto-include and stays" % old["name"]))
+            continue
+        card = designer._lookup(cdb, ch.get("add"))
+        reason = designer.why_not(cdb, card, info, bracket, max_price, deck[:i] + deck[i + 1:])
+        reason = reason or role_floor(cdb, old, card)
+        if reason:
+            rejected.append(dict(ch, reason=reason))
+            continue
+        e = by_pool.get(card["name"]) or {}
+        new = {"name": card["name"], "qty": 1, "slot": old["slot"], "card": card,
+               "score": round(e.get("score", 0.0), 2), "why": ch.get("why") or "designer pick", "tag": "design",
+               "replaced": old["name"], "designer": True, "_was": old}
+        new.update({k: e[k] for k in DESIGN_KEYS if k in e})
+        if ch.get("job") in job_ids:
+            new["jobs"] = sorted(set(new.get("jobs") or []) | {ch["job"]})
+        deck[i] = new
+        applied.append({"cut": old["name"], "add": card["name"], "job": ch.get("job") or "", "why": new["why"]})
+    return deck, applied, rejected
+
+
+def apply_notes(cdb, deck, result):
+    notes = {}
+    for n in result.get("notes") or []:
+        c = designer._lookup(cdb, n.get("name"))
+        notes[c["name"] if c else n.get("name")] = n
+    out = []
+    for d in deck:
+        n = notes.get(d["name"])
+        if n and "Basic" not in (d["card"].get("type_line") or ""):
+            d = dict(d, why=n.get("why") or d["why"], label=(n.get("label") or d.get("label") or "").lower()[:24],
+                     designer=True)
+        out.append(d)
+    return out
+
+
+def revert_combos(info, deck, bracket, combos):
+    """Undo curation adds that complete a 2-card infinite the bracket bans. Returns (deck, combos, rejected)."""
+    if builder.BRACKET_RULES[bracket]["two_card_combos"]:
+        return deck, combos, []
+    found = builder.find_combos(info, deck)
+    if found is None:
+        return deck, [c for c in combos or [] if c["cards"]] + [builder.COMBO_CHECK_SKIPPED], []
+    added = {d["name"]: d for d in deck if d.get("_was")}
+    bad = {n for c in found if c["size"] <= 2 and c["infinite"] for n in c["cards"] if n in added}
+    if not bad:
+        return deck, found, []
+    rejected = [{"add": n, "cut": added[n]["_was"]["name"], "reason": "completes a 2-card infinite combo"}
+                for n in sorted(bad)]
+    deck = [d["_was"] if d["name"] in bad else d for d in deck]
+    return deck, builder.find_combos(info, deck) or found, rejected
+
+
+def report(cdb, model, info, skel, deck, bracket, brief, combos, rejected, limitations, calls):
+    rep = builder.validate(cdb, model, info, skel, deck, bracket)
+    issues = list(rep["issues"])
+    if combos and not builder.BRACKET_RULES[bracket]["two_card_combos"]:
+        issues += ["2-card combo in deck: " + " + ".join(c["cards"])
+                   for c in combos if c["cards"] and c["size"] <= 2 and c["infinite"]]
+    slots = collections.Counter(d["slot"] for d in deck)
+    counts = job_counts(deck, brief["jobs"])
+    b = brief["brief"]
+    claims = [c for c in (b.get("tone") or []) + (b.get("lore") or []) + [b.get("interpretation") or {}]
+              if c.get("claim")]
+    if combos is None:
+        combo_check = "not run"
+    elif any(not c["cards"] for c in combos):
+        combo_check = "skipped (Commander Spellbook unreachable)"
+    else:
+        combo_check = "checked with Commander Spellbook"
+    return {"total": rep["total"], "issues": issues, "legal": not issues,
+            "roles": [{"role": r, "have": slots[r], "target": skel[r]} for r in builder.ROLE_SLOTS],
+            "jobs": [{"id": j["id"], "name": j["name"], "have": counts[j["id"]], "min": j["min"], "max": j["max"]}
+                     for j in brief["jobs"]],
+            "combo_check": combo_check, "rejected": rejected, "limitations": limitations,
+            "claims": len(claims), "recall_claims": sum(1 for c in claims if c.get("label") == "model-recall"),
+            "edhrec_date": net.cached_at(edhrec.BASE + "commanders/%s.json" % info["slug"]),
+            "calls": {k: {"cost_usd": v["cost_usd"], "seconds": v.get("seconds"), "cached": v["cached"]}
+                      for k, v in calls.items()},
+            "cost_usd": round(sum(v["cost_usd"] for v in calls.values() if not v["cached"]), 4),
+            "note": NOTE}

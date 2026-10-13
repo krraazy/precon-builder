@@ -160,5 +160,120 @@ class Assembly(unittest.TestCase):
         self.assertEqual(rep["issues"], [])
 
 
+def change(cut, add, job="evasion"):
+    return {"cut": cut, "add": add, "job": job, "why": "because"}
+
+
+def first_not_in(deck, names):
+    used = {d["name"] for d in deck}
+    return next(n for n in names if n not in used and helpers.cdb().by_name.get(n.lower()))
+
+
+@mock.patch.object(builder, "find_combos", return_value=[])
+class Curation(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.info, cls.found = anowon_discovery()
+        cls.skel = builder.make_skeleton(helpers.model(), cls.info, None)
+        with mock.patch.object(builder, "find_combos", return_value=[]):
+            cls.deck, cls.pool, _, _ = curate.assemble(helpers.cdb(), helpers.model(), cls.info, cls.skel,
+                                                       scored_for(cls.found, cls.info), cls.found["base_pool"],
+                                                       helpers.FAKE_IDENTITY["jobs"])
+        staples = {e["name"] for e in cls.pool if e.get("staple_rate", 0) >= curate.STAPLE}
+        cls.theme = next(d["name"] for d in cls.deck if d["slot"] == "synergy" and d["name"] not in staples)
+        cls.ramp = next(d["name"] for d in cls.deck if d["slot"] == "ramp" and d["name"] not in staples)
+        cls.staple = next((d["name"] for d in cls.deck if d["name"] in staples and d["slot"] != "land"), None)
+
+    def apply(self, changes):
+        return curate.apply_changes(helpers.cdb(), self.info, self.deck, self.pool, {"changes": changes},
+                                    helpers.FAKE_IDENTITY["jobs"], 2, 25.0)
+
+    def test_valid_theme_swap_applies(self, _):
+        add = first_not_in(self.deck, ["Thieves' Guild Enforcer", "Fallen Shinobi", "Ninja of the Deep Hours",
+                                       "Dimir Infiltrator"])
+        deck, applied, rejected = self.apply([change(self.theme, add)])
+        self.assertEqual(rejected, [])
+        new = next(d for d in deck if d["name"] == add)
+        self.assertEqual((new["replaced"], new["_was"]["name"]), (self.theme, self.theme))
+        self.assertIn("evasion", new["jobs"])
+        self.assertEqual(sum(d["qty"] for d in deck), sum(d["qty"] for d in self.deck))
+
+    def test_role_floor_allows_a_role_card_and_blocks_a_vanilla_one(self, _):
+        ramp_add = first_not_in(self.deck, ["Dimir Signet", "Talisman of Dominance", "Mind Stone", "Fellwar Stone",
+                                            "Thought Vessel"])
+        _, applied, rejected = self.apply([change(self.ramp, ramp_add)])
+        self.assertEqual((len(applied), rejected), (1, []))
+        vanilla = first_not_in(self.deck, ["Thieves' Guild Enforcer", "Dimir Infiltrator", "Fallen Shinobi"])
+        _, applied, rejected = self.apply([change(self.ramp, vanilla)])
+        self.assertEqual(applied, [])
+        self.assertIn("ramp slot", rejected[0]["reason"])
+
+    def test_bad_changes_are_rejected_with_reasons(self, _):
+        land = next(d["name"] for d in self.deck if d["slot"] == "land" and "Basic" not in d["card"]["type_line"])
+        cases = [(change(self.theme, "Lightning Bolt"), "outside the color identity"),
+                 (change(self.theme, "Not A Real Card Name"), "not a real card name"),
+                 (change(self.theme, "Watery Grave"), "lands stay"),
+                 (change(self.theme, first_not_in(self.deck, ["Damnation", "Crux of Fate", "Languish",
+                                                              "Extinction Event", "Decree of Pain"])), "board wipe"),
+                 (change(land, "Fallen Shinobi"), "lands stay"),
+                 (change("Not In Deck", "Fallen Shinobi"), "isn't in the deck")]
+        if self.staple:
+            cases.append((change(self.staple, "Fallen Shinobi"), "auto-include"))
+        for ch, why in cases:
+            with self.subTest(add=ch["add"], cut=ch["cut"]):
+                deck, applied, rejected = self.apply([ch])
+                self.assertEqual(applied, [])
+                self.assertIn(why, rejected[0]["reason"])
+                self.assertEqual([d["name"] for d in deck], [d["name"] for d in self.deck])
+
+    def test_change_limit(self, _):
+        theme = [d["name"] for d in self.deck if d["slot"] == "synergy" and "total" in d]
+        adds = [e["name"] for e in self.pool if "total" in e and e["primary"] == "synergy"
+                and e["name"] not in {d["name"] for d in self.deck}]
+        changes = [change(c, a) for c, a in zip(theme, adds)][:curate.MAX_CHANGES + 3]
+        _, applied, rejected = self.apply(changes)
+        self.assertLessEqual(len(applied), curate.MAX_CHANGES)
+        if len(applied) == curate.MAX_CHANGES and len(changes) > curate.MAX_CHANGES:
+            self.assertTrue(any("limit" in r["reason"] for r in rejected))
+
+    def test_combo_add_is_reverted(self, combo_mock):
+        add = first_not_in(self.deck, ["Fallen Shinobi", "Thieves' Guild Enforcer", "Dimir Infiltrator"])
+        deck, applied, _ = self.apply([change(self.theme, add)])
+        combo_mock.return_value = [{"cards": [add, "Sol Ring"], "size": 2, "infinite": True, "produces": ["x"]}]
+        deck, combos, rejected = curate.revert_combos(self.info, deck, 2, [])
+        self.assertIn(self.theme, {d["name"] for d in deck})
+        self.assertNotIn(add, {d["name"] for d in deck})
+        self.assertIn("2-card infinite", rejected[0]["reason"])
+
+    def test_notes_apply_but_not_to_basics(self, _):
+        basic = next(d["name"] for d in self.deck if "Basic" in (d["card"].get("type_line") or ""))
+        notes = [{"name": self.theme, "label": "Enabler", "why": "new reason"}, {"name": basic, "label": "x", "why": "no"}]
+        deck = curate.apply_notes(helpers.cdb(), self.deck, {"notes": notes})
+        d = next(d for d in deck if d["name"] == self.theme)
+        self.assertEqual((d["why"], d["label"]), ("new reason", "enabler"))
+        self.assertNotEqual(next(d for d in deck if d["name"] == basic)["why"], "no")
+
+    def test_report(self, _):
+        call = {"usage": {}, "cost_usd": 0.4, "seconds": 3.0, "cached": False, "model": "m"}
+        rep = curate.report(helpers.cdb(), helpers.model(), self.info, self.skel, self.deck, 2,
+                            helpers.FAKE_IDENTITY, [], [], ["a limitation"], {"identity": call, "scoring": call})
+        self.assertEqual((rep["total"], rep["legal"]), (100, True))
+        self.assertEqual(rep["note"], "Theorycrafted; not playtested or simulated.")
+        self.assertEqual((rep["claims"], rep["recall_claims"]), (3, 1))
+        self.assertEqual(rep["limitations"], ["a limitation"])
+        self.assertEqual(rep["cost_usd"], 0.8)
+        self.assertEqual({j["id"] for j in rep["jobs"]}, {"rogue_bodies", "evasion", "mill_payoffs"})
+        self.assertEqual(curate.report(helpers.cdb(), helpers.model(), self.info, self.skel, self.deck, 2,
+                                       helpers.FAKE_IDENTITY, None, [], [], {})["combo_check"], "not run")
+
+    def test_prompt_marks_staples_and_lists_runners_up(self, _):
+        p = curate.curate_prompt(helpers.cdb(), self.info, helpers.FAKE_IDENTITY, self.skel, self.deck, self.pool,
+                                 2, 25.0)
+        if self.staple:
+            self.assertIn("[staple]", p)
+        self.assertIn("## rogue_bodies", p)
+        self.assertIn("Skeleton roles", p)
+
+
 if __name__ == "__main__":
     unittest.main()
