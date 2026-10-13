@@ -5,3 +5,4 @@ data/cache/
 data/raw/
 *.log
 .DS_Store
+data/user/
