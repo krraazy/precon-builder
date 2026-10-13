@@ -29,7 +29,7 @@ import uuid  # noqa: E402
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer  # noqa: E402
 from urllib.parse import parse_qs, urlparse  # noqa: E402
 
-from pcb import builder, creative, designer, net, roles  # noqa: E402
+from pcb import builder, creative, designer, net, roles, taste  # noqa: E402
 
 designer.load_env(os.path.join(ROOT, ".env"))  # ANTHROPIC_API_KEY for the Claude designer; never logged
 
@@ -42,6 +42,7 @@ MODEL = builder.load_model()
 CDB = builder.CardDB()
 COMMANDERS = sorted((c for c in CDB.by_id.values() if c["can_be_commander"] and c["legal_commander"]),
                     key=lambda c: c["edhrec_rank"] or 999999)
+TASTE = taste.Taste()  # data/user/taste.jsonl: swaps and votes, learned into future picks
 BUILDS = collections.OrderedDict()  # build_id -> state needed for swaps (pool, skeleton, ...)
 BUILDS_LOCK = threading.Lock()
 MAX_BUILDS = 30
@@ -107,7 +108,8 @@ def deck_entry(e):
             "type": roles.primary_type(c) if c.get("type_line") else "Land", "mana_cost": c.get("mana_cost") or "",
             "image": image_for(e), "why": e["why"], "score": e["score"],
             "game_changer": bool(c.get("game_changer")), "tag": e.get("tag", "proven"),
-            "label": e.get("label") or creative.label_for(e), "lever": e.get("lever"), "replaced": e.get("replaced")}
+            "label": e.get("label") or creative.label_for(e), "lever": e.get("lever"), "replaced": e.get("replaced"),
+            "vote": e.get("vote", 0)}
 
 
 def theme_options(info):
@@ -198,7 +200,7 @@ def api_build(body):
     level = creative.parse_level(body.get("creativity"))
     deck = builder.fill_deck(CDB, MODEL, info, skel, pool, bracket)
     deck, combos = builder.enforce_combos(CDB, MODEL, info, skel, deck, pool, bracket)
-    deck, eng, combos = builder.add_creativity(CDB, info, deck, pool, bracket, level, combos)
+    deck, eng, combos = builder.add_creativity(CDB, info, deck, pool, bracket, level, combos, TASTE)
     state = {"info": info, "skel": skel, "pool": pool, "deck": deck, "bracket": bracket, "theme": theme,
              "combos": combos, "engine": eng, "creativity": level, "max_price": max_price, "lock": threading.Lock()}
     build_id = uuid.uuid4().hex[:12]
@@ -233,7 +235,7 @@ def api_design(body):
         if state.get("design"):
             return build_payload(body["build_id"], state)
         try:
-            out = designer.design(CDB, state)
+            out = designer.design(CDB, state, TASTE.summary())
         except designer.DesignerError as e:
             raise ValueError(str(e))
         deck = out["deck"]
@@ -311,12 +313,26 @@ def _swap(body, state):
              "lever": lever.get("lever"), "replaced": old["name"]}
     entry["label"] = creative.label_for(dict(entry, tag="engine") if entry["lever"] else entry)
     state["deck"][idx] = entry
+    TASTE.record_swap(" + ".join(state["info"]["names"]), old["name"], old.get("tag"), new["name"], body.get("tag"))
     state["combos"] = builder.find_combos(state["info"], state["deck"]) or []
     return build_payload(body["build_id"], state)
 
 
+def api_vote(body):
+    state = _state(body["build_id"])
+    entry = next((e for e in state["deck"] if e["name"] == body["name"]), None)
+    if not entry:
+        raise ValueError("Card not in deck.")
+    vote = 1 if int(body.get("vote") or 0) > 0 else -1
+    if entry.get("vote") == vote:
+        return {"name": entry["name"], "vote": vote}  # repeat click: already counted
+    entry["vote"] = vote
+    TASTE.record_vote(" + ".join(state["info"]["names"]), entry["name"], vote, entry.get("tag"))
+    return {"name": entry["name"], "vote": vote}
+
+
 ROUTES_POST = {"/api/analyze": api_analyze, "/api/build": api_build, "/api/design": api_design,
-               "/api/alternatives": api_alternatives, "/api/swap": api_swap}
+               "/api/alternatives": api_alternatives, "/api/swap": api_swap, "/api/vote": api_vote}
 
 
 class Handler(BaseHTTPRequestHandler):

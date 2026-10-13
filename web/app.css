@@ -156,6 +156,11 @@ main { max-width: 1280px; margin: 0 auto; padding: 32px; }
 .chip-tag.spice { color: var(--spice); }
 .chip-tag.pick { color: var(--gold2); }
 .row .why .lbl { color: var(--gold); text-transform: uppercase; font-size: 10px; letter-spacing: .06em; margin-right: 6px; }
+.votes { margin-left: 8px; display: inline-flex; gap: 2px; opacity: .35; transition: opacity .15s; }
+.row:hover .votes, .votes:has(.on) { opacity: 1; }
+.vote { background: none; border: 1px solid transparent; border-radius: 6px; padding: 0 3px; font-size: 12px; cursor: pointer; filter: grayscale(1); }
+.vote:hover { border-color: var(--line); filter: none; }
+.vote.on { filter: none; border-color: var(--gold); }
 .row.engine { box-shadow: inset 2px 0 0 var(--engine); }
 .row.spice { box-shadow: inset 2px 0 0 var(--spice); }
 .engine-flow { display: grid; gap: 6px; margin: 10px 0; font-size: 13px; }

@@ -1,0 +1,90 @@
+"""The player's taste, learned from what they do: every swap (cut X, chose Y) and every 👍/👎 on a pick.
+
+Stored append-only at data/user/taste.jsonl (gitignored, stays on this machine). Used two ways:
+  affinity(name)  nudges engine/spice ranking toward cards the player keeps choosing and away from ones they cut
+  summary()       a few plain lines for the Claude designer's prompt
+"""
+import collections
+import json
+import os
+import threading
+import time
+
+from . import net
+
+PATH = os.path.join(net.DATA, "user", "taste.jsonl")
+VOTE_WEIGHT = 1.5  # a deliberate vote says more than a swap
+
+
+class Taste:
+    def __init__(self, path=PATH):
+        self.path = path
+        self.lock = threading.Lock()
+        self.events = []
+        if os.path.exists(path):
+            with open(path) as f:
+                for line in f:
+                    try:
+                        self.events.append(json.loads(line))
+                    except json.JSONDecodeError:
+                        continue  # a torn last line from a crash shouldn't lose the rest
+
+    def _append(self, event):
+        event["ts"] = round(time.time())
+        with self.lock:
+            os.makedirs(os.path.dirname(self.path), exist_ok=True)
+            with open(self.path, "a") as f:
+                f.write(json.dumps(event) + "\n")
+            self.events.append(event)
+
+    def record_swap(self, commander, cut, cut_tag, add, add_tag):
+        self._append({"type": "swap", "commander": commander, "cut": cut, "cut_tag": cut_tag or "proven",
+                      "add": add, "add_tag": add_tag or "proven"})
+
+    def record_vote(self, commander, card, vote, tag=None):
+        self._append({"type": "vote", "commander": commander, "card": card, "vote": 1 if vote > 0 else -1,
+                      "tag": tag})
+
+    def card_scores(self):
+        s = collections.Counter()
+        for e in self.events:
+            if e["type"] == "swap":
+                s[e["add"]] += 1
+                s[e["cut"]] -= 1
+            elif e["type"] == "vote":
+                s[e["card"]] += VOTE_WEIGHT * e["vote"]
+        return s
+
+    def affinity(self, name):
+        """In (-1, 1): saturates, so one swap is a nudge and a pattern is a push."""
+        s = self.card_scores().get(name, 0)
+        return s / (abs(s) + 2)
+
+    def tag_tally(self):
+        """How the player treats each kind of pick: kept/chosen (+) vs cut/voted down (-)."""
+        t = collections.Counter()
+        for e in self.events:
+            if e["type"] == "swap":
+                t[e["add_tag"]] += 1
+                t[e["cut_tag"]] -= 1
+            elif e["type"] == "vote" and e.get("tag"):
+                t[e["tag"]] += e["vote"]
+        return t
+
+    def summary(self, limit=10):
+        if not self.events:
+            return ""
+        s = self.card_scores()
+        liked = [n for n, v in s.most_common() if v > 0][:limit]
+        disliked = [n for n, v in sorted(s.items(), key=lambda kv: kv[1]) if v < 0][:limit]
+        lines = []
+        if liked:
+            lines.append("Cards they chose or upvoted: " + ", ".join(liked) + ".")
+        if disliked:
+            lines.append("Cards they cut or downvoted: " + ", ".join(disliked) + ".")
+        t = self.tag_tally()
+        lean = [("%s picks" % k, v) for k, v in t.items() if k in ("proven", "engine", "spice") and v]
+        if lean:
+            lines.append("Net preference by kind (chosen minus cut): "
+                         + ", ".join("%s %+d" % kv for kv in sorted(lean, key=lambda kv: -kv[1])) + ".")
+        return "\n".join(lines)

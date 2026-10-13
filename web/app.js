@@ -329,12 +329,13 @@ function renderStep3() {
     return `<div class="section"><h4>${title}<span>${n}</span></h4>${rows.map((e) => `
       <div class="row ${e.tag} ${state.swapped.has(e.name) ? "swapped" : ""}" data-name="${esc(e.name)}" data-img="${esc(img(e.image))}" title="Click to swap">
         <span class="qty">${e.qty}</span>
-        <span class="name">${esc(e.name)}${tagChip(e.tag)}${e.game_changer ? '<span class="gc">GC</span>' : ""}</span>
+        <span class="name">${esc(e.name)}${tagChip(e.tag)}${e.game_changer ? '<span class="gc">GC</span>' : ""}${["engine", "spice"].includes(e.tag) ? voteButtons(e) : ""}</span>
         ${mana(e.mana_cost)}
         ${e.qty === 1 ? `<span class="why">${e.label && e.slot === "synergy" ? `<span class="lbl">${esc(e.label)}</span>` : ""}${esc(e.why)}${e.replaced && e.tag !== "proven" ? ` <i>(instead of ${esc(e.replaced)})</i>` : ""}</span>` : ""}
       </div>`).join("")}</div>`;
   }).join("");
   $("#decklist").querySelectorAll(".row[data-name]").forEach((r) => (r.onclick = () => openSwap(r.dataset.name)));
+  $("#decklist").querySelectorAll(".vote").forEach((v) => (v.onclick = (ev) => { ev.stopPropagation(); vote(v.dataset.name, +v.dataset.v); }));
   bindPreview($("#decklist"));
   preload(b.deck.map((e) => img(e.image)));
 
@@ -368,6 +369,21 @@ function renderStep3() {
   $("#briefs").innerHTML = rep.new_card_slots.map((s) => `<li><b>${esc(s.name)}</b><span>${esc(s.brief)}</span></li>`).join("");
   $("#notes").innerHTML = b.skeleton.notes.map((n) => `<li>${esc(n)}</li>`).join("") +
     `<li>Targets: ${b.skeleton.lands} lands (${b.skeleton.basics} basic) · ${b.skeleton.ramp} ramp · ${b.skeleton.draw} draw · ${b.skeleton.removal} removal · ${b.skeleton.wipe} wipes · ${b.skeleton.creatures} creatures</li>`;
+}
+
+function voteButtons(e) {
+  return `<span class="votes" title="Teach the builder your taste">
+    <button type="button" class="vote ${e.vote > 0 ? "on" : ""}" data-name="${esc(e.name)}" data-v="1" aria-label="Good pick">👍</button>
+    <button type="button" class="vote ${e.vote < 0 ? "on" : ""}" data-name="${esc(e.name)}" data-v="-1" aria-label="Bad pick">👎</button></span>`;
+}
+
+async function vote(name, v) {
+  try {
+    await api("/api/vote", { build_id: state.build.build_id, name, vote: v });
+    state.build.deck.find((e) => e.name === name).vote = v;
+    renderStep3();
+    toast(v > 0 ? `Noted: more like ${name}` : `Noted: less like ${name}`);
+  } catch (e) { toast(e.message, true); }
 }
 
 function tagChip(tag) {
@@ -414,7 +430,7 @@ async function openSwap(name) {
       $("#modalBody").querySelectorAll(".alt").forEach((x) => (x.disabled = true));
       toast(`Swapping in ${alt.name}… re-checking combos`);
       try {
-        state.build = await api("/api/swap", { build_id: state.build.build_id, old: name, new: alt.name });
+        state.build = await api("/api/swap", { build_id: state.build.build_id, old: name, new: alt.name, tag: alt.tag });
         state.swapped.add(alt.name);
         $("#modal").hidden = true;
         renderStep3();

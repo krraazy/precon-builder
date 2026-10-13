@@ -19,6 +19,7 @@ LEVELS = {
 }
 DEFAULT_LEVEL = 2
 MIN_PROVEN_SYNERGY = 4  # always keep a few of the best proven theme cards
+TASTE_WEIGHT = 2.5  # taste.affinity is in (-1, 1): one swap nudges (+0.8), a clear pattern can pull a card in
 
 LABELS = {"ramp": "ramp", "draw": "card draw", "removal": "interaction", "wipe": "board wipe",
           "protection": "protection", "tutor": "tutor", "land": "land"}
@@ -56,7 +57,7 @@ def engine_score(e, taste=None):
         return None
     s = sum(LEVER_WEIGHT[k] for k in kinds) + min(e["lift"], 20) / 10
     if taste:
-        s += taste.affinity(e["name"])
+        s += TASTE_WEIGHT * taste.affinity(e["name"])
     return s
 
 
@@ -69,7 +70,7 @@ def spice_score(e, info, taste=None):
         return None
     s = min(e["lift"], 20) / 5 * (1 - e["incl_best"]) + 1.0 * bool(flavor) + 0.6 * len(e["levers"])
     if taste:
-        s += taste.affinity(e["name"])
+        s += TASTE_WEIGHT * taste.affinity(e["name"])
     return s
 
 

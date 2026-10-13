@@ -5,14 +5,14 @@ from pcb import builder, creative, engine
 from tests import helpers
 
 
-def build(name, theme=None, level=2):
+def build(name, theme=None, level=2, taste=None):
     cdb, model = helpers.cdb(), helpers.model()
     info = builder.analyze_commander(cdb, name)
     builder.resolve_theme(cdb, info, theme)
     skel = builder.make_skeleton(model, info, theme)
     pool = builder.candidate_pool(cdb, model, info, theme)
     proven = builder.fill_deck(cdb, model, info, skel, pool)
-    deck = creative.apply_creativity(info, proven, pool, engine.read_engine(info), level)
+    deck = creative.apply_creativity(info, proven, pool, engine.read_engine(info), level, taste)
     return info, proven, deck
 
 
@@ -60,6 +60,15 @@ class Creativity(unittest.TestCase):
         self.assertNotIn(pick["name"], names)
         self.assertIn(pick["replaced"], names)
         self.assertEqual(sum(d["qty"] for d in back), 99)
+
+    def test_taste_pulls_a_liked_card_in(self):
+        class Likes:
+            def affinity(self, name):
+                return 0.9 if name == "Quietus Spike" else 0
+
+        self.assertNotIn("Quietus Spike", {d["name"] for d in self.deck})
+        _, _, deck = build("Anowon, the Ruin Thief", taste=Likes())
+        self.assertIn("Quietus Spike", {d["name"] for d in deck})
 
     def test_parse_level(self):
         self.assertEqual(creative.parse_level("3"), 3)
