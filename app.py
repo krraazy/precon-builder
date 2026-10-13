@@ -20,12 +20,10 @@ if (os.path.exists(os.path.join(_VENV, "bin", "python")) and os.path.realpath(sy
 import argparse  # noqa: E402
 import collections  # noqa: E402
 import concurrent.futures  # noqa: E402
-import hashlib  # noqa: E402
 import json  # noqa: E402
 import re  # noqa: E402
 import threading  # noqa: E402
 import traceback  # noqa: E402
-import urllib.request  # noqa: E402
 import uuid  # noqa: E402
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer  # noqa: E402
 from urllib.parse import parse_qs, urlparse  # noqa: E402
@@ -54,27 +52,8 @@ print("Ready: %d cards, %d possible commanders." % (len(CDB.by_id), len(COMMANDE
 # ------------------------------------------------------------------------------------------ image cache
 # Scryfall's image CDN can take seconds per card on a cold fetch; cache every image on disk and warm the
 # cache in the background as soon as a deck is built, so hover previews and swap dialogs are instant.
-IMG_CACHE = os.path.join(net.CACHE, "img")
-IMG_HOST = "cards.scryfall.io"
 PREFETCH = concurrent.futures.ThreadPoolExecutor(max_workers=8)
-
-
-def cached_image(url):
-    if urlparse(url).netloc != IMG_HOST:
-        raise ValueError("images are only proxied from " + IMG_HOST)
-    path = os.path.join(IMG_CACHE, hashlib.sha1(url.encode()).hexdigest() + ".jpg")
-    if os.path.exists(path):
-        with open(path, "rb") as f:
-            return f.read()
-    req = urllib.request.Request(url, headers={"User-Agent": net.HEADERS["User-Agent"]})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        data = r.read()
-    os.makedirs(IMG_CACHE, exist_ok=True)
-    tmp = path + ".%d.tmp" % threading.get_ident()
-    with open(tmp, "wb") as f:
-        f.write(data)
-    os.replace(tmp, path)
-    return data
+cached_image = net.cached_image
 
 
 def prefetch_images(urls):

@@ -6,6 +6,7 @@ EDHREC's JSON is unofficial, so we cache aggressively and go slow.
 import hashlib
 import json
 import os
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -15,6 +16,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
 CACHE = os.path.join(DATA, "cache")
 DB_PATH = os.path.join(DATA, "precon.db")
+IMG_CACHE = os.path.join(CACHE, "img")
+IMG_HOST = "cards.scryfall.io"
 
 HEADERS = {"User-Agent": "PreconBuilder/0.1 (personal project)", "Accept": "application/json"}
 
@@ -30,12 +33,25 @@ def _throttle(host):
     _last_hit[host] = time.time()
 
 
+def cache_file(url):
+    """Where get_json caches a URL (query string included)."""
+    key = hashlib.sha1(url.encode()).hexdigest()
+    return os.path.join(CACHE, key[:2], key + ".json")
+
+
+def cached_at(url):
+    """Date (YYYY-MM-DD) the cached copy of a get_json URL was fetched, or None if it isn't cached."""
+    path = cache_file(url)
+    if not os.path.exists(path):
+        return None
+    return time.strftime("%Y-%m-%d", time.localtime(os.path.getmtime(path)))
+
+
 def get_json(url, params=None, cache_days=7, retries=3):
     """GET a JSON URL. Returns None on 404/403. Cached under data/cache."""
     if params:
         url = url + "?" + urllib.parse.urlencode(params)
-    key = hashlib.sha1(url.encode()).hexdigest()
-    path = os.path.join(CACHE, key[:2], key + ".json")
+    path = cache_file(url)
     if cache_days and os.path.exists(path) and time.time() - os.path.getmtime(path) < cache_days * 86400:
         with open(path) as f:
             return json.load(f)
@@ -88,3 +104,22 @@ def post_json(url, payload, retries=3):
         except (urllib.error.URLError, TimeoutError):
             time.sleep(2 ** attempt)
     return None
+
+
+def cached_image(url):
+    """Bytes of a Scryfall card image, cached on disk (the CDN can take seconds per card when cold)."""
+    if urllib.parse.urlparse(url).netloc != IMG_HOST:
+        raise ValueError("images are only proxied from " + IMG_HOST)
+    path = os.path.join(IMG_CACHE, hashlib.sha1(url.encode()).hexdigest() + ".jpg")
+    if os.path.exists(path):
+        with open(path, "rb") as f:
+            return f.read()
+    req = urllib.request.Request(url, headers={"User-Agent": HEADERS["User-Agent"]})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        data = r.read()
+    os.makedirs(IMG_CACHE, exist_ok=True)
+    tmp = path + ".%d.tmp" % threading.get_ident()
+    with open(tmp, "wb") as f:
+        f.write(data)
+    os.replace(tmp, path)
+    return data

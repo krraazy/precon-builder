@@ -10,22 +10,16 @@ Nothing Claude says touches the deck unchecked: apply_design() validates every s
 color identity, bracket rules, price cap, singleton, theme slots only) and reports what it rejected and why.
 Optional: without the anthropic SDK or an API key the app works as before and hides the designer.
 """
-import hashlib
-import json
 import os
-import time
 
-from . import builder, creative, net, roles
+from . import builder, claude, creative, net, roles
 
-MODEL = "claude-opus-5-5"
-EFFORT = "high"
-PRICE_PER_MTOK = {"input": 4.00, "output": 20.00, "cache_read": 0.20, "cache_write": 5.00}
+MODEL, EFFORT, PRICE_PER_MTOK = claude.MODEL, claude.EFFORT, claude.PRICE_PER_MTOK
 CACHE_DIR = os.path.join(net.CACHE, "designer")
 LEVERS = ["enable", "grow", "cash_in", "second_axis", "legendary", "flavor"]
-
-
-class DesignerError(Exception):
-    """A designer failure with a message that is safe and useful to show in the UI."""
+DesignerError = claude.ClaudeError  # kept: app.py and tests catch designer.DesignerError
+cost_usd = claude.cost_usd
+parse_result = claude.parse_result
 
 
 # ------------------------------------------------------------------------------------------ setup
@@ -222,90 +216,14 @@ def build_prompt(cdb, state, taste_summary=""):
 
 # ------------------------------------------------------------------------------------------ calling Claude
 def _cache_path(prompt):
-    key = hashlib.sha256((MODEL + EFFORT + SYSTEM + json.dumps(SCHEMA, sort_keys=True) + prompt).encode()).hexdigest()
-    return os.path.join(CACHE_DIR, key[:32] + ".json")
-
-
-def cost_usd(usage):
-    return round((usage.get("input_tokens", 0) * PRICE_PER_MTOK["input"]
-                  + usage.get("output_tokens", 0) * PRICE_PER_MTOK["output"]
-                  + usage.get("cache_read_input_tokens", 0) * PRICE_PER_MTOK["cache_read"]
-                  + usage.get("cache_creation_input_tokens", 0) * PRICE_PER_MTOK["cache_write"]) / 1e6, 4)
+    return claude.cache_path(CACHE_DIR, SYSTEM, SCHEMA, prompt)
 
 
 def call_claude(prompt, client=None):
     """One structured-output call. Returns {"result", "usage", "cost_usd", "seconds", "cached", "model"}."""
-    path = _cache_path(prompt)
-    if os.path.exists(path):
-        try:
-            with open(path) as f:
-                out = json.load(f)
-            out["cached"] = True
-            return out
-        except (OSError, ValueError):
-            pass  # unreadable cache entry: treat as a miss and overwrite it
-    import anthropic
-    client = client or anthropic.Anthropic(max_retries=2)
-    t0 = time.time()
-    try:
-        with client.beta.messages.stream(
-                model=MODEL,
-                max_tokens=64000,
-                system=SYSTEM,
-                messages=[{"role": "user", "content": prompt}],
-                thinking={"type": "adaptive"},
-                output_config={"effort": EFFORT, "format": {"type": "json_schema", "schema": SCHEMA}},
-                betas=["server-side-fallback-2026-07-01"],
-                fallbacks="default",
-        ) as stream:
-            msg = stream.get_final_message()
-    except anthropic.AuthenticationError:
-        raise DesignerError("Anthropic rejected the API key. Check ANTHROPIC_API_KEY in .env and restart the app.")
-    except anthropic.PermissionDeniedError as e:
-        raise DesignerError("This API key can't use %s: %s" % (MODEL, e.message))
-    except anthropic.RateLimitError:
-        raise DesignerError("Rate limited by the Anthropic API. Try the designer again in a minute.")
-    except anthropic.APIStatusError as e:
-        raise DesignerError("Anthropic API error %s: %s" % (e.status_code, e.message))
-    except anthropic.APIConnectionError:
-        raise DesignerError("Couldn't reach the Anthropic API. Check the internet connection.")
-    if msg.stop_reason == "refusal":
-        raise DesignerError("Claude declined this request, so the deck stays as the builder made it.")
-    if msg.stop_reason == "max_tokens":
-        raise DesignerError("Claude's answer was cut off (too long). Try again with a lower creativity level.")
-    result = parse_result(msg.content)
-    if result is None:
-        raise DesignerError("Claude's answer wasn't valid JSON; try again.")
-    u = msg.usage
-    usage = {k: getattr(u, k, 0) or 0 for k in ("input_tokens", "output_tokens", "cache_read_input_tokens",
-                                                 "cache_creation_input_tokens")}
-    out = {"result": result, "usage": usage, "cost_usd": cost_usd(usage), "seconds": round(time.time() - t0, 1),
-           "model": msg.model}
-    os.makedirs(CACHE_DIR, exist_ok=True)
-    tmp = "%s.%d.tmp" % (path, os.getpid())
-    with open(tmp, "w") as f:
-        json.dump(out, f)
-    os.replace(tmp, path)  # atomic: a crash never leaves a half-written cache entry
-    out["cached"] = False
-    return out
-
-
-def parse_result(content):
-    """The JSON answer from a response's content blocks.
-
-    After a server-side fallback the content holds the first model's partial text, a `fallback` block, then the
-    fallback model's text: either a fresh answer or a continuation of the partial one. Try the text after the last
-    fallback first, then everything joined."""
-    blocks = list(content)
-    last_fb = max((i for i, b in enumerate(blocks) if b.type == "fallback"), default=-1)
-    after = "".join(b.text for b in blocks[last_fb + 1:] if b.type == "text")
-    joined = "".join(b.text for b in blocks if b.type == "text")
-    for text in (after, joined):
-        try:
-            return json.loads(text)
-        except ValueError:
-            continue
-    return None
+    return claude.call(SYSTEM, SCHEMA, prompt, CACHE_DIR, client,
+                       refusal_hint="The deck stays as the builder made it.",
+                       cutoff_hint="Try again with a lower creativity level.")
 
 
 # ------------------------------------------------------------------------------------------ applying
