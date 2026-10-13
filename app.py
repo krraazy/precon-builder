@@ -28,7 +28,7 @@ import uuid  # noqa: E402
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer  # noqa: E402
 from urllib.parse import parse_qs, urlparse  # noqa: E402
 
-from pcb import art, builder, creative, designer, net, roles, taste  # noqa: E402
+from pcb import art, builder, claude, creative, designer, designmode, discover, net, roles, taste  # noqa: E402
 
 designer.load_env(os.path.join(ROOT, ".env"))  # ANTHROPIC_API_KEY for the Claude designer; never logged
 
@@ -46,6 +46,8 @@ ARTS = art.ArtIndex()  # data/arts.db from scripts/fetch_arts.py; without it the
 BUILDS = collections.OrderedDict()  # build_id -> state needed for swaps (pool, skeleton, ...)
 BUILDS_LOCK = threading.Lock()
 MAX_BUILDS = 30
+PROGRESS = collections.OrderedDict()  # build_id -> {"stage", "message", "error"} for Design-mode jobs
+FLAVOR = discover.FlavorIndex()  # flavor text + set families from data/arts.db, for Design mode's flavor pipeline
 print("Ready: %d cards, %d possible commanders." % (len(CDB.by_id), len(COMMANDERS)))
 
 
@@ -96,7 +98,9 @@ def deck_entry(e, arts=None, mine=()):
             "why": e["why"], "score": e["score"],
             "game_changer": bool(c.get("game_changer")), "tag": e.get("tag", "proven"),
             "label": e.get("label") or creative.label_for(e), "lever": e.get("lever"), "replaced": e.get("replaced"),
-            "vote": e.get("vote", 0)}
+            "vote": e.get("vote", 0),
+            "jobs": e.get("jobs") or [], "mtrd": [e[k] for k in ("M", "T", "R", "D")] if "M" in e else None,
+            "total": e.get("total"), "found_by": list(dict.fromkeys(p["name"] for p in e.get("pipelines") or []))}
 
 
 def theme_options(info):
@@ -159,7 +163,9 @@ def build_payload(build_id, state):
             "skeleton": skel, "deck": [deck_entry(e, arts, mine) for e in state["deck"]],
             "report": report_payload(state), "pool_size": len(state["pool"]),
             "engine": state["engine"], "creativity": state["creativity"], "design": state.get("design"),
-            "creativity_name": creative.LEVELS[state["creativity"]][0],
+            "creativity_name": "Design mode" if state.get("mode") == "design"
+            else creative.LEVELS[state["creativity"]][0],
+            "mode": state.get("mode", "precon"), "design_mode": state.get("design_mode"),
             "decklist": builder.to_text({"info": state["info"], "deck": state["deck"]}, arts)}
 
 
@@ -186,6 +192,8 @@ def api_analyze(body):
 
 
 def api_build(body):
+    if body.get("mode") == "design":
+        return start_design(body)
     bracket = int(body.get("bracket") or 2)
     theme = body.get("theme") or None
     max_price = float(body.get("max_price") or 0) or None
@@ -203,11 +211,60 @@ def api_build(body):
     refresh_arts(state)
     build_id = uuid.uuid4().hex[:12]
     prefetch_images(shown_images(state))
+    _store(build_id, state)
+    return build_payload(build_id, state)
+
+
+def _store(build_id, state):
     with BUILDS_LOCK:
         BUILDS[build_id] = state
         while len(BUILDS) > MAX_BUILDS:
             BUILDS.popitem(last=False)
-    return build_payload(build_id, state)
+
+
+def start_design(body):
+    """Design mode takes minutes, so it runs in a thread; the UI polls /api/progress."""
+    ok, why = designer.available()
+    if not ok:
+        raise ValueError("Design mode needs Claude. " + why)
+    bracket = int(body.get("bracket") or 2)
+    max_price = float(body.get("max_price") or 0) or None
+    build_id = uuid.uuid4().hex[:12]
+    prog = {"stage": "identity", "message": "Reading the commander", "error": None}
+    with BUILDS_LOCK:
+        PROGRESS[build_id] = prog
+        while len(PROGRESS) > MAX_BUILDS:
+            PROGRESS.popitem(last=False)
+
+    def work():
+        try:
+            st = designmode.run(CDB, MODEL, body["commander"], body.get("partner") or None, bracket, max_price,
+                                signal=body.get("signal"), taste_summary=TASTE.summary(), flavor=FLAVOR,
+                                progress=lambda stage, message: prog.update(stage=stage, message=message))
+            st.update(lock=threading.Lock(), arts={}, art_mine=set())
+            refresh_arts(st)
+            prefetch_images(shown_images(st))
+            _store(build_id, st)
+            prog.update(stage="done", message="Done")
+        except (claude.ClaudeError, ValueError) as e:
+            prog.update(stage="error", error=str(e))
+        except Exception as e:  # keep the server alive; show the error in the UI
+            traceback.print_exc()
+            prog.update(stage="error", error="%s: %s" % (type(e).__name__, re.sub(r"\s+", " ", str(e))[:300]))
+
+    threading.Thread(target=work, daemon=True).start()
+    return {"build_id": build_id, "pending": True}
+
+
+def api_progress(build_id):
+    with BUILDS_LOCK:
+        prog = PROGRESS.get(build_id)
+        state = BUILDS.get(build_id)
+    if prog is None:
+        raise ValueError("That build is unknown or expired. Please build again.")
+    if prog["stage"] == "done" and state:
+        return {"stage": "done", "message": prog["message"], "build": build_payload(build_id, state)}
+    return dict(prog)
 
 
 def _state(build_id):
@@ -227,6 +284,8 @@ def api_status():
 def api_design(body):
     """Second pass: Claude designs the built deck. Every change is validated; a banned combo reverts its pick."""
     state = _state(body["build_id"])
+    if state.get("mode") == "design":
+        raise ValueError("Design-mode decks are already designed by Claude.")
     ok, why = designer.available()
     if not ok:
         raise ValueError(why)
@@ -266,6 +325,19 @@ def api_design(body):
     return build_payload(body["build_id"], state)
 
 
+def _design_alternatives(state, old, used):
+    """Unplayed scored candidates that share the card's theme job (a role slot must keep its role), best first."""
+    jobs = set(old.get("jobs") or [])
+
+    def fits(e):
+        if e["name"] in used or "total" not in e:
+            return False
+        if old["slot"] != "synergy" and old["slot"] not in e["roles"]:
+            return False
+        return bool(jobs & set(e["jobs"])) if jobs else True
+    return sorted(filter(fits, state["pool"]), key=lambda e: -e["total"])[:10]
+
+
 def api_alternatives(body):
     state = _state(body["build_id"])
     old = next((e for e in state["deck"] if e["name"] == body["name"]), None)
@@ -273,6 +345,12 @@ def api_alternatives(body):
         raise ValueError("Card not in deck.")
     used = {e["name"] for e in state["deck"]}
     want_land = old["slot"] == "land"
+    if state.get("mode") == "design" and not want_land:
+        alts = _design_alternatives(state, old, used)
+        prefetch_images([e["card"].get("image") for e in alts])
+        return {"for": old["name"], "slot": old["slot"],
+                "alternatives": [dict(card_summary(e["card"]), why=e["reason"], tag="design", score=e["total"])
+                                 for e in alts]}
     fits = [e for e in state["pool"] if e["name"] not in used and (e["primary"] == "land") == want_land
             and (old["slot"] in ("synergy", "land") or e["primary"] == old["slot"])]
     alts = [(e, "proven") for e in fits[:8]]
@@ -316,11 +394,14 @@ def _swap(body, state):
     old = state["deck"][idx]
     lever = (new.get("levers") or [{}])[0]
     entry = {"name": new["name"], "qty": 1, "slot": old["slot"], "card": new["card"], "score": round(new["score"], 2),
-             "why": _alt_reason(new, "proven", state["info"]) or "your pick", "tag": "pick",
+             "why": (new.get("reason") if state.get("mode") == "design"
+                     else _alt_reason(new, "proven", state["info"])) or "your pick", "tag": "pick",
              "lever": lever.get("lever"), "replaced": old["name"]}
     entry["label"] = creative.label_for(dict(entry, tag="engine") if entry["lever"] else entry)
+    entry.update({k: new[k] for k in ("jobs", "M", "T", "R", "D", "total", "pipelines", "reason") if k in new})
     state["deck"][idx] = entry
-    TASTE.record_swap(" + ".join(state["info"]["names"]), old["name"], old.get("tag"), new["name"], body.get("tag"))
+    TASTE.record_swap(" + ".join(state["info"]["names"]), old["name"], old.get("tag"), new["name"], body.get("tag"),
+                      mode=state.get("mode"))
     state["combos"] = builder.find_combos(state["info"], state["deck"]) or []
     refresh_arts(state)
     return build_payload(body["build_id"], state)
@@ -335,7 +416,7 @@ def api_vote(body):
     if entry.get("vote") == vote:
         return {"name": entry["name"], "vote": vote}  # repeat click: already counted
     entry["vote"] = vote
-    TASTE.record_vote(" + ".join(state["info"]["names"]), entry["name"], vote, entry.get("tag"))
+    TASTE.record_vote(" + ".join(state["info"]["names"]), entry["name"], vote, entry.get("tag"), mode=state.get("mode"))
     return {"name": entry["name"], "vote": vote}
 
 
@@ -440,6 +521,11 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, api_status())
         if url.path == "/api/search":
             return self._send(200, api_search(parse_qs(url.query).get("q", [""])[0]))
+        if url.path == "/api/progress":
+            try:
+                return self._send(200, api_progress(parse_qs(url.query).get("build_id", [""])[0]))
+            except ValueError as e:
+                return self._send(400, {"error": str(e)})
         if url.path == "/img":
             try:
                 data = cached_image(parse_qs(url.query).get("u", [""])[0])

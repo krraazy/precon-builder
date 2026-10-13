@@ -1,0 +1,104 @@
+"""Design mode through the web API: background job, progress, payload, alternatives, swaps. Offline."""
+import copy
+import os
+import tempfile
+import time
+import unittest
+from unittest import mock
+
+os.environ.setdefault("PCB_NO_VENV", "1")
+import app  # noqa: E402  (loads the card DB once, ~1s)
+from pcb import claude, taste  # noqa: E402
+from tests import helpers  # noqa: E402
+
+
+def wait(build_id):
+    for _ in range(200):
+        p = app.api_progress(build_id)
+        if p["stage"] in ("done", "error"):
+            return p
+        time.sleep(0.05)
+    raise AssertionError("design job never finished")
+
+
+class DesignApi(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        for p in (mock.patch.object(app, "prefetch_images", lambda urls: None),
+                  mock.patch.object(app, "TASTE", taste.Taste(os.path.join(self.tmp.name, "t.jsonl"))),
+                  mock.patch.object(app.designer, "available", lambda: (True, None)),
+                  mock.patch.object(app.builder, "find_combos", return_value=[])):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def start(self, run=None):
+        state = helpers.design_state()  # built before designmode.run is patched (it calls the real run)
+        run = run or (lambda *a, **k: copy.deepcopy(state))
+        with mock.patch.object(app.designmode, "run", run):
+            out = app.api_build({"mode": "design", "commander": "Anowon, the Ruin Thief", "bracket": 2,
+                                 "max_price": 25, "signal": "art"})
+            self.assertTrue(out["pending"])
+            return out["build_id"], wait(out["build_id"])
+
+    def test_design_build_finishes_with_design_payload(self):
+        build_id, p = self.start()
+        self.assertEqual(p["stage"], "done")
+        b = p["build"]
+        self.assertEqual((b["mode"], b["creativity_name"]), ("design", "Design mode"))
+        self.assertEqual(b["design_mode"]["concept"]["name"], "Library Heist")
+        scored = [e for e in b["deck"] if e["total"] is not None]
+        self.assertTrue(scored)
+        self.assertEqual(len(scored[0]["mtrd"]), 4)
+        self.assertTrue(scored[0]["found_by"])
+
+    def test_signal_and_options_reach_the_run(self):
+        seen, state = {}, helpers.design_state()
+
+        def run(*a, **k):
+            seen.update(k, args=a)
+            return copy.deepcopy(state)
+        self.start(run)
+        self.assertEqual(seen["signal"], "art")
+        self.assertEqual(seen["args"][2:5], ("Anowon, the Ruin Thief", None, 2))
+
+    def test_run_failure_becomes_an_error_stage(self):
+        def boom(*a, **k):
+            raise claude.ClaudeError("Rate limited by the Anthropic API.")
+        _, p = self.start(boom)
+        self.assertEqual(p["stage"], "error")
+        self.assertIn("Rate limited", p["error"])
+
+    def test_unknown_build_progress_is_a_clear_error(self):
+        with self.assertRaises(ValueError) as cm:
+            app.api_progress("nope")
+        self.assertIn("build again", str(cm.exception))
+
+    def test_unavailable_designer_refuses_design_mode(self):
+        with mock.patch.object(app.designer, "available", lambda: (False, "No API key")):
+            with self.assertRaises(ValueError):
+                app.api_build({"mode": "design", "commander": "Anowon, the Ruin Thief"})
+
+    def test_alternatives_share_the_job_and_swap_logs_design_mode(self):
+        build_id, p = self.start()
+        card = next(e for e in p["build"]["deck"] if e["slot"] == "synergy" and e["jobs"])
+        alts = app.api_alternatives({"build_id": build_id, "name": card["name"]})["alternatives"]
+        self.assertTrue(alts)
+        state = app._state(build_id)
+        pool = {e["name"]: e for e in state["pool"]}
+        for a in alts:
+            self.assertTrue(set(pool[a["name"]]["jobs"]) & set(card["jobs"]), a["name"])
+        self.assertEqual(alts, sorted(alts, key=lambda a: -a["score"]))
+        app.api_swap({"build_id": build_id, "old": card["name"], "new": alts[0]["name"], "tag": "design"})
+        self.assertEqual(app.TASTE.events[-1]["mode"], "design")
+        new = next(e for e in state["deck"] if e["name"] == alts[0]["name"])
+        self.assertEqual(new["jobs"], pool[alts[0]["name"]]["jobs"])
+
+    def test_claude_designer_pass_is_refused_on_design_builds(self):
+        build_id, _ = self.start()
+        with self.assertRaises(ValueError):
+            app.api_design({"build_id": build_id})
+
+
+if __name__ == "__main__":
+    unittest.main()
