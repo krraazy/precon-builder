@@ -1,0 +1,187 @@
+
+────────────────────────────────────────────────────────────────────────
+STEP 1 · Pick the face commander
+────────────────────────────────────────────────────────────────────────
+WotC starts every precon from a theme and a face commander. The commander's text tells us what the deck rewards; EDHREC tells us what thousands of players actually build around it.
+
+  Hapatra, the Desert Fang  {2}{B}{B}{G}  (BG)
+  Legendary Creature — Human Cleric
+    When Hapatra enters, for each opponent, put X -1/-1 counters on up to one target creature that player controls, where X is the greatest mana value among cards in your graveyard.
+
+  EDHREC: 21 decks. Bracket mix: B2 33%, B3 66%
+  Mechanics detected in the commander's text: graveyard
+
+────────────────────────────────────────────────────────────────────────
+STEP 2 · Choose ONE clear theme
+────────────────────────────────────────────────────────────────────────
+Precons commit to a single, easy-to-grasp archetype that the commander pays off. Pick from what EDHREC players build most, or what the commander's text points at.
+
+  1) graveyard — from the commander's rules text
+  0) no specific theme (generic 'goodstuff' around the commander)
+  → Theme: graveyard
+
+────────────────────────────────────────────────────────────────────────
+STEP 3 · Set the power target (Commander Bracket)
+────────────────────────────────────────────────────────────────────────
+Modern precons land in Bracket 2 'Core': zero Game Changers, no mass land denial, no extra turns, no 2-card infinite combos. Since April 2025, no precon has shipped a Game Changer.
+
+  → Bracket 2 (Core)
+
+────────────────────────────────────────────────────────────────────────
+STEP 4 · Lay out the skeleton
+────────────────────────────────────────────────────────────────────────
+The slot counts come from the medians of every modern WotC precon. Designers build the functional core first (lands, ramp, draw, interaction) and spend the rest on the theme.
+
+  Lands                         38
+    of which basics             18
+  Ramp                          13
+  Card draw                     12
+  Removal/interaction            9
+  Board wipes                    3
+  Protection                     1
+  Tutors                         0
+  Theme & synergy               23
+  Creature target (overlaps)    29
+  Target curve (nonland): 0:0  1:4  2:15  3:15  4:11  5:7  6:4  7+:3
+  · Base: medians of 75 modern (2023+) WotC precons; lands/basics/ramp from 2-color decks.
+
+────────────────────────────────────────────────────────────────────────
+STEP 5 · Fill the slots
+────────────────────────────────────────────────────────────────────────
+Auto-includes go in first (Sol Ring, Arcane Signet, Command Tower…), then each role slot gets the best on-theme option, then theme payoffs, keeping the curve and creature count on target.
+
+  Scored 954 candidate cards.
+
+  Checking Commander Spellbook for 2-card infinite combos...
+  COMMANDER: Hapatra, the Desert Fang
+
+  RAMP (13)
+    Sol Ring                            WotC auto-include: in 100% of modern precons in these colors
+    Arcane Signet                       WotC auto-include: in 98% of modern precons in these colors
+    Farseek                             in 12% of Bracket-2 decks; EDHREC synergy +0.11; WotC staple: in 32% o
+    Fellwar Stone                       in 3% of Bracket-2 decks; WotC staple: in 28% of modern precons
+    Golgari Signet                      in 25% of Bracket-2 decks
+    Mind Stone                          in 6% of Bracket-2 decks; WotC staple: in 28% of modern precons
+    Rampant Growth                      in 27% of Bracket-2 decks; WotC staple: in 27% of modern precons
+    Sakura-Tribe Elder                  in 34% of Bracket-2 decks; EDHREC synergy +0.14
+    Talisman of Resilience              in 18% of Bracket-2 decks; WotC staple: in 29% of modern precons
+    Commander's Sphere                  in 5% of Bracket-2 decks; WotC staple: in 26% of modern precons
+    Cultivate                           in 29% of Bracket-2 decks; WotC staple: in 45% of modern precons
+    Binding the Old Gods                in 2% of Bracket-2 decks; WotC staple: in 29% of modern precons
+    Solemn Simulacrum                   in 14% of Bracket-2 decks
+
+  CARD DRAW (12)
+    Skullclamp                          in 51% of Bracket-2 decks; EDHREC synergy +0.24
+    Village Rites                       in 31% of Bracket-2 decks; EDHREC synergy +0.15
+    Grisly Salvage                      in 7% of Bracket-2 decks; text matches commander's mechanics
+    Night's Whisper                     in 7% of Bracket-2 decks; WotC staple: in 25% of modern precons
+    Eternal Witness                     in 22% of Bracket-2 decks; EDHREC synergy +0.11; text matches commande
+    Generous Patron                     in 15% of Bracket-2 decks; EDHREC synergy +0.15
+    Grim Haruspex                       in 16% of Bracket-2 decks; EDHREC synergy +0.14
+    Morbid Opportunist                  in 26% of Bracket-2 decks; EDHREC synergy +0.15
+    Nyx Weaver                          in 3% of Bracket-2 decks; text matches commander's mechanics
+    Deathreap Ritual                    in 26% of Bracket-2 decks; EDHREC synergy +0.19
+    Massacre Girl, Known Killer         in 20% of Bracket-2 decks; EDHREC synergy +0.20
+    Moldervine Reclamation              in 32% of Bracket-2 decks; EDHREC synergy +0.15
+
+  REMOVAL & INTERACTION (9)
+    Assassin's Trophy                   in 28% of Bracket-2 decks
+    Cankerbloom                         in 21% of Bracket-2 decks; EDHREC synergy +0.16
+    Contagion Clasp                     in 21% of Bracket-2 decks; EDHREC synergy +0.20
+    Feed the Swarm                      in 15% of Bracket-2 decks
+    Beast Within                        in 28% of Bracket-2 decks; WotC staple: in 27% of modern precons
+    Braids, Arisen Nightmare            in 17% of Bracket-2 decks
+    Putrefy                             in 26% of Bracket-2 decks; WotC staple: in 47% of modern precons
+    Wickerbough Elder                   in 18% of Bracket-2 decks; EDHREC synergy +0.18
+    Casualties of War                   in 6% of Bracket-2 decks
+
+  BOARD WIPES (3)
+    Golgari Charm                       in 32% of Bracket-2 decks; EDHREC synergy +0.21
+    Culling Ritual                      in 22% of Bracket-2 decks; WotC staple: in 29% of modern precons
+    Massacre Wurm                       in 30% of Bracket-2 decks; EDHREC synergy +0.23
+
+  PROTECTION (1)
+    Swiftfoot Boots                     in 30% of Bracket-2 decks
+
+  THEME & SYNERGY (23)
+    Spore Frog                          in 16% of Bracket-2 decks; EDHREC synergy +0.15
+    Viscera Seer                        in 25% of Bracket-2 decks; EDHREC synergy +0.14
+    Blood Artist                        in 46% of Bracket-2 decks; EDHREC synergy +0.24
+    Zulaport Cutthroat                  in 48% of Bracket-2 decks; EDHREC synergy +0.27
+    Bastion of Remembrance              in 30% of Bracket-2 decks; EDHREC synergy +0.17
+    Buried Alive                        in 11% of Bracket-2 decks; EDHREC synergy +0.18; text matches commande
+    Necroskitter                        in 24% of Bracket-2 decks; EDHREC synergy +0.29
+    Nest of Scarabs                     in 36% of Bracket-2 decks; EDHREC synergy +0.35
+    Ophiomancer                         in 20% of Bracket-2 decks; EDHREC synergy +0.15
+    Victimize                           in 31% of Bracket-2 decks; EDHREC synergy +0.14; text matches commande
+    Woe Strider                         in 8% of Bracket-2 decks; text matches commander's mechanics
+    Dread Return                        in 8% of Bracket-2 decks; EDHREC synergy +0.13; text matches commander
+    Harmonize                           in 1% of Bracket-2 decks
+    Jarad, Golgari Lich Lord            in 7% of Bracket-2 decks; text matches commander's mechanics
+    Mirkwood Bats                       in 18% of Bracket-2 decks
+    Pitiless Plunderer                  in 25% of Bracket-2 decks; EDHREC synergy +0.11
+    Poison-Tip Archer                   in 33% of Bracket-2 decks; EDHREC synergy +0.21
+    Endrek Sahr, Master Breeder         in 12% of Bracket-2 decks; EDHREC synergy +0.10
+    Gray Merchant of Asphodel           in 27% of Bracket-2 decks; EDHREC synergy +0.14
+    Perennial Behemoth                  text matches commander's mechanics
+    Syr Konrad, the Grim                in 27% of Bracket-2 decks; EDHREC synergy +0.17; text matches commande
+    Carnifex Demon                      in 17% of Bracket-2 decks; EDHREC synergy +0.17
+    Butcher of Malakir                  in 11% of Bracket-2 decks; EDHREC synergy +0.10
+
+  LANDS (38)
+    Bojuka Bog                          in 39% of Bracket-2 decks; WotC staple: in 41% of modern precons
+    Command Tower                       WotC auto-include: in 98% of modern precons in these colors
+    Evolving Wilds                      WotC auto-include: in 53% of modern precons in these colors
+    Exotic Orchard                      WotC auto-include: in 81% of modern precons in these colors
+    6 Forest                            
+    Golgari Rot Farm                    in 34% of Bracket-2 decks; WotC staple: in 29% of modern precons
+    Jungle Hollow                       in 19% of Bracket-2 decks
+    Llanowar Wastes                     in 38% of Bracket-2 decks; WotC staple: in 41% of modern precons
+    Necroblossom Snarl                  in 25% of Bracket-2 decks; WotC staple: in 35% of modern precons
+    Overgrown Tomb                      in 29% of Bracket-2 decks
+    Path of Ancestry                    WotC auto-include: in 69% of modern precons in these colors
+    Reliquary Tower                     in 20% of Bracket-2 decks
+    Rogue's Passage                     in 27% of Bracket-2 decks; EDHREC synergy +0.13
+    12 Swamp                             
+    Tainted Wood                        in 40% of Bracket-2 decks; WotC staple: in 35% of modern precons
+    Temple of Malady                    WotC auto-include: in 64% of modern precons in these colors
+    Terramorphic Expanse                in 15% of Bracket-2 decks; WotC staple: in 49% of modern precons
+    Twilight Mire                       in 25% of Bracket-2 decks; WotC staple: in 35% of modern precons
+    Undergrowth Stadium                 in 24% of Bracket-2 decks
+    Vernal Fen                          in 12% of Bracket-2 decks; EDHREC synergy +0.10
+    Viridescent Bog                     in 15% of Bracket-2 decks; WotC staple: in 41% of modern precons
+    Woodland Cemetery                   WotC auto-include: in 52% of modern precons in these colors
+
+────────────────────────────────────────────────────────────────────────
+STEP 6 · Check it like a WotC lead would
+────────────────────────────────────────────────────────────────────────
+Is it 100 cards, legal, inside the bracket, and does it look like a real precon on paper?
+
+                     this deck  precon median precon IQR
+  Lands                    38             38  37.0–38.0  ✓
+  Creatures                29             29  25.0–33.0  ✓
+  Ramp                     14             14  11.0–17.0  ✓
+  Card draw                13             12  10.0–14.0  ✓
+  Removal                  10              9   7.0–11.0  ✓
+  Board wipes               4              3    3.0–4.0  ✓
+  Avg mana value         3.11            3.5  3.28–3.73  ↓ low
+
+  Total cards: 100   Game Changers: 0   Tutors: 1   Target bracket: 2
+  No legality or bracket issues found.
+
+────────────────────────────────────────────────────────────────────────
+WHERE WotC WOULD PRINT NEW CARDS
+────────────────────────────────────────────────────────────────────────
+  A real precon replaces ~10 of these slots with brand-new cards. The weakest-scoring theme slots
+  below are where a designer would put them:
+    - Perennial Behemoth (MV 5) — new 5-mana creature: an on-theme body that rewards graveyard
+    - Endrek Sahr, Master Breeder (MV 5) — new 5-mana creature: an on-theme body that rewards graveyard
+    - Butcher of Malakir (MV 7) — new 7-mana creature: an on-theme body that rewards graveyard
+    - Jarad, Golgari Lich Lord (MV 4) — new 4-mana creature: an on-theme body that rewards graveyard
+    - Spore Frog (MV 1) — new 1-mana creature: an on-theme body that rewards graveyard
+    - Mirkwood Bats (MV 4) — new 4-mana creature: an on-theme body that rewards graveyard
+    - Carnifex Demon (MV 6) — new 6-mana creature: an on-theme body that rewards graveyard
+    - Ophiomancer (MV 3) — new 3-mana creature: an on-theme body that rewards graveyard
+    - Buried Alive (MV 3) — new 3-mana sorcery: a payoff or enabler for graveyard
+    - Woe Strider (MV 3) — new 3-mana creature: an on-theme body that rewards graveyard
+  Saved decks/hapatra_the_desert_fang.txt (Moxfield/Archidekt import format) + .json

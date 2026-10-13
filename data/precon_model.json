@@ -1,0 +1,3752 @@
+{
+ "generated_from": 155,
+ "by_era": {
+  "classic_2011_2019": {
+   "lands": {
+    "median": 39,
+    "mean": 38.97,
+    "p25": 38.0,
+    "p75": 40.0,
+    "min": 34,
+    "max": 43,
+    "n": 37
+   },
+   "land_basic": {
+    "median": 22,
+    "mean": 22.46,
+    "p25": 18.5,
+    "p75": 26.5,
+    "min": 13,
+    "max": 32,
+    "n": 37
+   },
+   "land_tapped": {
+    "median": 10,
+    "mean": 10.03,
+    "p25": 7.0,
+    "p75": 12.0,
+    "min": 3,
+    "max": 21,
+    "n": 37
+   },
+   "land_conditional": {
+    "median": 0,
+    "mean": 0.16,
+    "p25": 0.0,
+    "p75": 0.0,
+    "min": 0,
+    "max": 3,
+    "n": 37
+   },
+   "land_untapped": {
+    "median": 2,
+    "mean": 2.11,
+    "p25": 1.0,
+    "p75": 3.0,
+    "min": 0,
+    "max": 7,
+    "n": 37
+   },
+   "land_utility": {
+    "median": 4,
+    "mean": 4.22,
+    "p25": 3.0,
+    "p75": 6.0,
+    "min": 0,
+    "max": 9,
+    "n": 37
+   },
+   "primary_ramp": {
+    "median": 9,
+    "mean": 9,
+    "p25": 6.5,
+    "p75": 11.0,
+    "min": 4,
+    "max": 14,
+    "n": 37
+   },
+   "primary_draw": {
+    "median": 11,
+    "mean": 10.62,
+    "p25": 7.5,
+    "p75": 13.0,
+    "min": 1,
+    "max": 22,
+    "n": 37
+   },
+   "primary_removal": {
+    "median": 11,
+    "mean": 11.89,
+    "p25": 8.0,
+    "p75": 15.5,
+    "min": 4,
+    "max": 23,
+    "n": 37
+   },
+   "primary_wipe": {
+    "median": 4,
+    "mean": 4,
+    "p25": 2.0,
+    "p75": 5.0,
+    "min": 1,
+    "max": 9,
+    "n": 37
+   },
+   "primary_protection": {
+    "median": 1,
+    "mean": 0.97,
+    "p25": 0.0,
+    "p75": 2.0,
+    "min": 0,
+    "max": 3,
+    "n": 37
+   },
+   "primary_tutor": {
+    "median": 1,
+    "mean": 1.35,
+    "p25": 0.5,
+    "p75": 2.0,
+    "min": 0,
+    "max": 6,
+    "n": 37
+   },
+   "primary_synergy": {
+    "median": 22,
+    "mean": 22.19,
+    "p25": 19.0,
+    "p75": 26.0,
+    "min": 11,
+    "max": 32,
+    "n": 37
+   },
+   "role_ramp": {
+    "median": 9,
+    "mean": 9.3,
+    "p25": 7.0,
+    "p75": 11.0,
+    "min": 4,
+    "max": 15,
+    "n": 37
+   },
+   "role_draw": {
+    "median": 13,
+    "mean": 14.19,
+    "p25": 11.5,
+    "p75": 19.0,
+    "min": 2,
+    "max": 25,
+    "n": 37
+   },
+   "role_removal": {
+    "median": 11,
+    "mean": 11.89,
+    "p25": 8.0,
+    "p75": 15.5,
+    "min": 4,
+    "max": 23,
+    "n": 37
+   },
+   "role_wipe": {
+    "median": 4,
+    "mean": 4,
+    "p25": 2.0,
+    "p75": 5.0,
+    "min": 1,
+    "max": 9,
+    "n": 37
+   },
+   "role_protection": {
+    "median": 1,
+    "mean": 1.16,
+    "p25": 0.0,
+    "p75": 2.0,
+    "min": 0,
+    "max": 3,
+    "n": 37
+   },
+   "role_tutor": {
+    "median": 3,
+    "mean": 3.65,
+    "p25": 1.0,
+    "p75": 5.0,
+    "min": 0,
+    "max": 12,
+    "n": 37
+   },
+   "type_Creature": {
+    "median": 27,
+    "mean": 26.89,
+    "p25": 24.0,
+    "p75": 30.0,
+    "min": 14,
+    "max": 37,
+    "n": 37
+   },
+   "type_Instant": {
+    "median": 7,
+    "mean": 7.54,
+    "p25": 4.0,
+    "p75": 10.0,
+    "min": 0,
+    "max": 23,
+    "n": 37
+   },
+   "type_Sorcery": {
+    "median": 9,
+    "mean": 9.54,
+    "p25": 7.0,
+    "p75": 12.0,
+    "min": 5,
+    "max": 20,
+    "n": 37
+   },
+   "type_Artifact": {
+    "median": 8,
+    "mean": 9.57,
+    "p25": 7.0,
+    "p75": 10.5,
+    "min": 1,
+    "max": 21,
+    "n": 37
+   },
+   "type_Enchantment": {
+    "median": 5,
+    "mean": 6.32,
+    "p25": 3.0,
+    "p75": 8.0,
+    "min": 1,
+    "max": 25,
+    "n": 37
+   },
+   "type_Planeswalker": {
+    "median": 0,
+    "mean": 0.16,
+    "p25": 0.0,
+    "p75": 0.0,
+    "min": 0,
+    "max": 1,
+    "n": 37
+   },
+   "avg_mv": {
+    "median": 3.83,
+    "mean": 3.85,
+    "p25": 3.68,
+    "p75": 4.06,
+    "min": 3.169,
+    "max": 4.29,
+    "n": 37
+   },
+   "new_cards": {
+    "median": 15,
+    "mean": 15.65,
+    "p25": 15.0,
+    "p75": 17.0,
+    "min": 15,
+    "max": 17,
+    "n": 37
+   },
+   "game_changers": {
+    "median": 0,
+    "mean": 0.11,
+    "p25": 0.0,
+    "p75": 0.0,
+    "min": 0,
+    "max": 1,
+    "n": 37
+   },
+   "top_tribe_count": {
+    "median": 6,
+    "mean": 9,
+    "p25": 5.0,
+    "p75": 9.5,
+    "min": 2,
+    "max": 30,
+    "n": 37
+   },
+   "commander_cmc": {
+    "median": 4.0,
+    "mean": 4.51,
+    "p25": 4.0,
+    "p75": 5.0,
+    "min": 3.0,
+    "max": 9.0,
+    "n": 37
+   },
+   "curve_0": {
+    "median": 0,
+    "mean": 0.19,
+    "p25": 0.0,
+    "p75": 0.0,
+    "min": 0,
+    "max": 2,
+    "n": 37
+   },
+   "curve_1": {
+    "median": 3,
+    "mean": 3.73,
+    "p25": 2.5,
+    "p75": 5.0,
+    "min": 1,
+    "max": 9,
+    "n": 37
+   },
+   "curve_2": {
+    "median": 10,
+    "mean": 11.16,
+    "p25": 9.0,
+    "p75": 13.0,
+    "min": 5,
+    "max": 22,
+    "n": 37
+   },
+   "curve_3": {
+    "median": 15,
+    "mean": 14.92,
+    "p25": 12.0,
+    "p75": 17.5,
+    "min": 8,
+    "max": 23,
+    "n": 37
+   },
+   "curve_4": {
+    "median": 9,
+    "mean": 10,
+    "p25": 8.0,
+    "p75": 13.0,
+    "min": 4,
+    "max": 16,
+    "n": 37
+   },
+   "curve_5": {
+    "median": 8,
+    "mean": 7.97,
+    "p25": 6.0,
+    "p75": 10.0,
+    "min": 1,
+    "max": 14,
+    "n": 37
+   },
+   "curve_6": {
+    "median": 6,
+    "mean": 6.73,
+    "p25": 5.0,
+    "p75": 8.0,
+    "min": 2,
+    "max": 14,
+    "n": 37
+   },
+   "curve_7": {
+    "median": 5,
+    "mean": 5.32,
+    "p25": 3.5,
+    "p75": 7.0,
+    "min": 0,
+    "max": 10,
+    "n": 37
+   }
+  },
+  "expansion_2020_2022": {
+   "lands": {
+    "median": 38,
+    "mean": 38.07,
+    "p25": 37.0,
+    "p75": 39.0,
+    "min": 35,
+    "max": 44,
+    "n": 43
+   },
+   "land_basic": {
+    "median": 21,
+    "mean": 21.05,
+    "p25": 17.0,
+    "p75": 25.0,
+    "min": 11,
+    "max": 30,
+    "n": 43
+   },
+   "land_tapped": {
+    "median": 9,
+    "mean": 8.53,
+    "p25": 6.0,
+    "p75": 10.0,
+    "min": 2,
+    "max": 17,
+    "n": 43
+   },
+   "land_conditional": {
+    "median": 1,
+    "mean": 1.14,
+    "p25": 0.0,
+    "p75": 2.0,
+    "min": 0,
+    "max": 5,
+    "n": 43
+   },
+   "land_untapped": {
+    "median": 4,
+    "mean": 3.91,
+    "p25": 3.0,
+    "p75": 5.0,
+    "min": 1,
+    "max": 8,
+    "n": 43
+   },
+   "land_utility": {
+    "median": 3,
+    "mean": 3.44,
+    "p25": 2.0,
+    "p75": 5.0,
+    "min": 0,
+    "max": 8,
+    "n": 43
+   },
+   "primary_ramp": {
+    "median": 12,
+    "mean": 12.65,
+    "p25": 11.0,
+    "p75": 14.0,
+    "min": 5,
+    "max": 21,
+    "n": 43
+   },
+   "primary_draw": {
+    "median": 11,
+    "mean": 11.79,
+    "p25": 10.0,
+    "p75": 14.0,
+    "min": 3,
+    "max": 19,
+    "n": 43
+   },
+   "primary_removal": {
+    "median": 10,
+    "mean": 9.86,
+    "p25": 7.0,
+    "p75": 12.0,
+    "min": 5,
+    "max": 17,
+    "n": 43
+   },
+   "primary_wipe": {
+    "median": 3,
+    "mean": 3.44,
+    "p25": 3.0,
+    "p75": 4.0,
+    "min": 1,
+    "max": 7,
+    "n": 43
+   },
+   "primary_protection": {
+    "median": 1,
+    "mean": 1.28,
+    "p25": 0.0,
+    "p75": 2.0,
+    "min": 0,
+    "max": 6,
+    "n": 43
+   },
+   "primary_tutor": {
+    "median": 0,
+    "mean": 0.7,
+    "p25": 0.0,
+    "p75": 1.0,
+    "min": 0,
+    "max": 4,
+    "n": 43
+   },
+   "primary_synergy": {
+    "median": 22,
+    "mean": 21.21,
+    "p25": 17.0,
+    "p75": 25.0,
+    "min": 9,
+    "max": 32,
+    "n": 43
+   },
+   "role_ramp": {
+    "median": 13,
+    "mean": 13.12,
+    "p25": 11.0,
+    "p75": 15.0,
+    "min": 5,
+    "max": 21,
+    "n": 43
+   },
+   "role_draw": {
+    "median": 16,
+    "mean": 16.6,
+    "p25": 13.0,
+    "p75": 20.0,
+    "min": 6,
+    "max": 30,
+    "n": 43
+   },
+   "role_removal": {
+    "median": 10,
+    "mean": 9.86,
+    "p25": 7.0,
+    "p75": 12.0,
+    "min": 5,
+    "max": 17,
+    "n": 43
+   },
+   "role_wipe": {
+    "median": 3,
+    "mean": 3.44,
+    "p25": 3.0,
+    "p75": 4.0,
+    "min": 1,
+    "max": 7,
+    "n": 43
+   },
+   "role_protection": {
+    "median": 1,
+    "mean": 1.67,
+    "p25": 0.0,
+    "p75": 2.0,
+    "min": 0,
+    "max": 9,
+    "n": 43
+   },
+   "role_tutor": {
+    "median": 4,
+    "mean": 3.93,
+    "p25": 2.0,
+    "p75": 6.0,
+    "min": 0,
+    "max": 14,
+    "n": 43
+   },
+   "type_Creature": {
+    "median": 29,
+    "mean": 28.47,
+    "p25": 26.0,
+    "p75": 32.0,
+    "min": 11,
+    "max": 44,
+    "n": 43
+   },
+   "type_Instant": {
+    "median": 6,
+    "mean": 7.02,
+    "p25": 4.0,
+    "p75": 9.0,
+    "min": 2,
+    "max": 25,
+    "n": 43
+   },
+   "type_Sorcery": {
+    "median": 8,
+    "mean": 8.7,
+    "p25": 6.0,
+    "p75": 10.0,
+    "min": 1,
+    "max": 21,
+    "n": 43
+   },
+   "type_Artifact": {
+    "median": 10,
+    "mean": 10.6,
+    "p25": 7.0,
+    "p75": 14.0,
+    "min": 3,
+    "max": 30,
+    "n": 43
+   },
+   "type_Enchantment": {
+    "median": 5,
+    "mean": 5.72,
+    "p25": 3.0,
+    "p75": 8.0,
+    "min": 0,
+    "max": 17,
+    "n": 43
+   },
+   "type_Planeswalker": {
+    "median": 0,
+    "mean": 0.42,
+    "p25": 0.0,
+    "p75": 1.0,
+    "min": 0,
+    "max": 2,
+    "n": 43
+   },
+   "avg_mv": {
+    "median": 3.71,
+    "mean": 3.72,
+    "p25": 3.52,
+    "p75": 3.97,
+    "min": 2.678,
+    "max": 4.548,
+    "n": 43
+   },
+   "new_cards": {
+    "median": 20,
+    "mean": 18.81,
+    "p25": 10.0,
+    "p75": 21.0,
+    "min": 3,
+    "max": 42,
+    "n": 43
+   },
+   "game_changers": {
+    "median": 0,
+    "mean": 0.09,
+    "p25": 0.0,
+    "p75": 0.0,
+    "min": 0,
+    "max": 1,
+    "n": 43
+   },
+   "top_tribe_count": {
+    "median": 8,
+    "mean": 12.4,
+    "p25": 6.0,
+    "p75": 17.0,
+    "min": 2,
+    "max": 39,
+    "n": 43
+   },
+   "commander_cmc": {
+    "median": 4.0,
+    "mean": 4.23,
+    "p25": 4.0,
+    "p75": 5.0,
+    "min": 3.0,
+    "max": 7.0,
+    "n": 43
+   },
+   "curve_0": {
+    "median": 0,
+    "mean": 0.09,
+    "p25": 0.0,
+    "p75": 0.0,
+    "min": 0,
+    "max": 1,
+    "n": 43
+   },
+   "curve_1": {
+    "median": 4,
+    "mean": 3.56,
+    "p25": 2.0,
+    "p75": 5.0,
+    "min": 1,
+    "max": 13,
+    "n": 43
+   },
+   "curve_2": {
+    "median": 11,
+    "mean": 12.09,
+    "p25": 9.0,
+    "p75": 15.0,
+    "min": 4,
+    "max": 23,
+    "n": 43
+   },
+   "curve_3": {
+    "median": 16,
+    "mean": 15.95,
+    "p25": 13.0,
+    "p75": 19.0,
+    "min": 6,
+    "max": 24,
+    "n": 43
+   },
+   "curve_4": {
+    "median": 12,
+    "mean": 11.86,
+    "p25": 9.0,
+    "p75": 14.0,
+    "min": 7,
+    "max": 20,
+    "n": 43
+   },
+   "curve_5": {
+    "median": 7,
+    "mean": 8,
+    "p25": 6.0,
+    "p75": 11.0,
+    "min": 3,
+    "max": 15,
+    "n": 43
+   },
+   "curve_6": {
+    "median": 5,
+    "mean": 4.93,
+    "p25": 3.0,
+    "p75": 6.0,
+    "min": 0,
+    "max": 11,
+    "n": 43
+   },
+   "curve_7": {
+    "median": 4,
+    "mean": 4.44,
+    "p25": 2.0,
+    "p75": 6.0,
+    "min": 0,
+    "max": 14,
+    "n": 43
+   }
+  },
+  "modern_2023_plus": {
+   "lands": {
+    "median": 38,
+    "mean": 37.89,
+    "p25": 37.0,
+    "p75": 38.0,
+    "min": 36,
+    "max": 44,
+    "n": 75
+   },
+   "land_basic": {
+    "median": 15,
+    "mean": 15.6,
+    "p25": 12.0,
+    "p75": 18.0,
+    "min": 6,
+    "max": 29,
+    "n": 75
+   },
+   "land_tapped": {
+    "median": 8,
+    "mean": 8.49,
+    "p25": 7.0,
+    "p75": 10.0,
+    "min": 1,
+    "max": 16,
+    "n": 75
+   },
+   "land_conditional": {
+    "median": 3,
+    "mean": 3.49,
+    "p25": 2.0,
+    "p75": 5.0,
+    "min": 0,
+    "max": 13,
+    "n": 75
+   },
+   "land_untapped": {
+    "median": 5,
+    "mean": 5.83,
+    "p25": 4.0,
+    "p75": 7.0,
+    "min": 0,
+    "max": 18,
+    "n": 75
+   },
+   "land_utility": {
+    "median": 4,
+    "mean": 4.48,
+    "p25": 3.0,
+    "p75": 6.0,
+    "min": 0,
+    "max": 20,
+    "n": 75
+   },
+   "primary_ramp": {
+    "median": 13,
+    "mean": 13.75,
+    "p25": 11.0,
+    "p75": 16.0,
+    "min": 7,
+    "max": 28,
+    "n": 75
+   },
+   "primary_draw": {
+    "median": 12,
+    "mean": 12.37,
+    "p25": 10.0,
+    "p75": 14.0,
+    "min": 4,
+    "max": 25,
+    "n": 75
+   },
+   "primary_removal": {
+    "median": 9,
+    "mean": 9.72,
+    "p25": 7.0,
+    "p75": 12.0,
+    "min": 3,
+    "max": 19,
+    "n": 75
+   },
+   "primary_wipe": {
+    "median": 3,
+    "mean": 3.36,
+    "p25": 3.0,
+    "p75": 4.0,
+    "min": 1,
+    "max": 7,
+    "n": 75
+   },
+   "primary_protection": {
+    "median": 1,
+    "mean": 1.03,
+    "p25": 0.0,
+    "p75": 2.0,
+    "min": 0,
+    "max": 5,
+    "n": 75
+   },
+   "primary_tutor": {
+    "median": 0,
+    "mean": 0.51,
+    "p25": 0.0,
+    "p75": 1.0,
+    "min": 0,
+    "max": 6,
+    "n": 75
+   },
+   "primary_synergy": {
+    "median": 20,
+    "mean": 20.32,
+    "p25": 17.0,
+    "p75": 24.0,
+    "min": 8,
+    "max": 32,
+    "n": 75
+   },
+   "role_ramp": {
+    "median": 14,
+    "mean": 14.63,
+    "p25": 11.0,
+    "p75": 17.0,
+    "min": 7,
+    "max": 29,
+    "n": 75
+   },
+   "role_draw": {
+    "median": 17,
+    "mean": 17,
+    "p25": 14.0,
+    "p75": 20.0,
+    "min": 6,
+    "max": 31,
+    "n": 75
+   },
+   "role_removal": {
+    "median": 9,
+    "mean": 9.72,
+    "p25": 7.0,
+    "p75": 12.0,
+    "min": 3,
+    "max": 19,
+    "n": 75
+   },
+   "role_wipe": {
+    "median": 3,
+    "mean": 3.36,
+    "p25": 3.0,
+    "p75": 4.0,
+    "min": 1,
+    "max": 7,
+    "n": 75
+   },
+   "role_protection": {
+    "median": 1,
+    "mean": 1.32,
+    "p25": 0.0,
+    "p75": 2.0,
+    "min": 0,
+    "max": 5,
+    "n": 75
+   },
+   "role_tutor": {
+    "median": 3,
+    "mean": 3.24,
+    "p25": 1.0,
+    "p75": 4.0,
+    "min": 0,
+    "max": 10,
+    "n": 75
+   },
+   "type_Creature": {
+    "median": 29,
+    "mean": 28.73,
+    "p25": 25.0,
+    "p75": 33.0,
+    "min": 16,
+    "max": 43,
+    "n": 75
+   },
+   "type_Instant": {
+    "median": 6,
+    "mean": 6.69,
+    "p25": 5.0,
+    "p75": 8.0,
+    "min": 1,
+    "max": 17,
+    "n": 75
+   },
+   "type_Sorcery": {
+    "median": 7,
+    "mean": 8.57,
+    "p25": 6.0,
+    "p75": 10.0,
+    "min": 3,
+    "max": 23,
+    "n": 75
+   },
+   "type_Artifact": {
+    "median": 9,
+    "mean": 10.36,
+    "p25": 7.0,
+    "p75": 13.0,
+    "min": 2,
+    "max": 24,
+    "n": 75
+   },
+   "type_Enchantment": {
+    "median": 5,
+    "mean": 6.09,
+    "p25": 3.0,
+    "p75": 7.0,
+    "min": 0,
+    "max": 26,
+    "n": 75
+   },
+   "type_Planeswalker": {
+    "median": 0,
+    "mean": 0.6,
+    "p25": 0.0,
+    "p75": 1.0,
+    "min": 0,
+    "max": 17,
+    "n": 75
+   },
+   "avg_mv": {
+    "median": 3.5,
+    "mean": 3.53,
+    "p25": 3.28,
+    "p75": 3.73,
+    "min": 2.387,
+    "max": 4.59,
+    "n": 75
+   },
+   "new_cards": {
+    "median": 14,
+    "mean": 19.35,
+    "p25": 11.0,
+    "p75": 25.0,
+    "min": 10,
+    "max": 50,
+    "n": 75
+   },
+   "game_changers": {
+    "median": 0,
+    "mean": 0.12,
+    "p25": 0.0,
+    "p75": 0.0,
+    "min": 0,
+    "max": 2,
+    "n": 75
+   },
+   "top_tribe_count": {
+    "median": 9,
+    "mean": 13.64,
+    "p25": 7.0,
+    "p75": 19.0,
+    "min": 3,
+    "max": 40,
+    "n": 75
+   },
+   "commander_cmc": {
+    "median": 4.0,
+    "mean": 4.01,
+    "p25": 3.0,
+    "p75": 4.0,
+    "min": 2.0,
+    "max": 8.0,
+    "n": 75
+   },
+   "curve_0": {
+    "median": 0,
+    "mean": 0.24,
+    "p25": 0.0,
+    "p75": 0.0,
+    "min": 0,
+    "max": 5,
+    "n": 75
+   },
+   "curve_1": {
+    "median": 4,
+    "mean": 4.49,
+    "p25": 3.0,
+    "p75": 5.0,
+    "min": 1,
+    "max": 12,
+    "n": 75
+   },
+   "curve_2": {
+    "median": 15,
+    "mean": 14.87,
+    "p25": 13.0,
+    "p75": 17.0,
+    "min": 7,
+    "max": 21,
+    "n": 75
+   },
+   "curve_3": {
+    "median": 15,
+    "mean": 15.04,
+    "p25": 13.0,
+    "p75": 17.0,
+    "min": 7,
+    "max": 23,
+    "n": 75
+   },
+   "curve_4": {
+    "median": 11,
+    "mean": 10.89,
+    "p25": 9.0,
+    "p75": 13.0,
+    "min": 3,
+    "max": 19,
+    "n": 75
+   },
+   "curve_5": {
+    "median": 7,
+    "mean": 7.33,
+    "p25": 6.0,
+    "p75": 9.0,
+    "min": 1,
+    "max": 13,
+    "n": 75
+   },
+   "curve_6": {
+    "median": 4,
+    "mean": 4.37,
+    "p25": 2.0,
+    "p75": 6.0,
+    "min": 0,
+    "max": 10,
+    "n": 75
+   },
+   "curve_7": {
+    "median": 3,
+    "mean": 3.81,
+    "p25": 1.0,
+    "p75": 5.0,
+    "min": 0,
+    "max": 15,
+    "n": 75
+   }
+  }
+ },
+ "by_colors_modern": {
+  "2": {
+   "lands": {
+    "median": 38.0,
+    "mean": 37.95,
+    "p25": 37.0,
+    "p75": 38.0,
+    "min": 36,
+    "max": 44,
+    "n": 22
+   },
+   "land_basic": {
+    "median": 18.0,
+    "mean": 19,
+    "p25": 16.0,
+    "p75": 23.25,
+    "min": 7,
+    "max": 29,
+    "n": 22
+   },
+   "primary_ramp": {
+    "median": 13.0,
+    "mean": 13.59,
+    "p25": 10.0,
+    "p75": 16.5,
+    "min": 7,
+    "max": 28,
+    "n": 22
+   },
+   "role_ramp": {
+    "median": 13.0,
+    "mean": 14.09,
+    "p25": 10.0,
+    "p75": 18.0,
+    "min": 7,
+    "max": 29,
+    "n": 22
+   },
+   "avg_mv": {
+    "median": 3.4,
+    "mean": 3.45,
+    "p25": 3.19,
+    "p75": 3.69,
+    "min": 2.387,
+    "max": 4.213,
+    "n": 22
+   }
+  },
+  "3": {
+   "lands": {
+    "median": 38.0,
+    "mean": 37.8,
+    "p25": 37.0,
+    "p75": 38.0,
+    "min": 36,
+    "max": 42,
+    "n": 46
+   },
+   "land_basic": {
+    "median": 14.5,
+    "mean": 14.43,
+    "p25": 11.75,
+    "p75": 17.25,
+    "min": 6,
+    "max": 24,
+    "n": 46
+   },
+   "primary_ramp": {
+    "median": 13.5,
+    "mean": 13.63,
+    "p25": 11.0,
+    "p75": 15.25,
+    "min": 8,
+    "max": 20,
+    "n": 46
+   },
+   "role_ramp": {
+    "median": 14.0,
+    "mean": 14.57,
+    "p25": 12.0,
+    "p75": 16.25,
+    "min": 9,
+    "max": 23,
+    "n": 46
+   },
+   "avg_mv": {
+    "median": 3.53,
+    "mean": 3.51,
+    "p25": 3.29,
+    "p75": 3.71,
+    "min": 2.82,
+    "max": 4.113,
+    "n": 46
+   }
+  },
+  "4": {
+   "lands": {
+    "median": 38.0,
+    "mean": 38,
+    "p25": 36.5,
+    "p75": 39.5,
+    "min": 37,
+    "max": 39,
+    "n": 2
+   },
+   "land_basic": {
+    "median": 14.0,
+    "mean": 14,
+    "p25": 9.5,
+    "p75": 18.5,
+    "min": 11,
+    "max": 17,
+    "n": 2
+   },
+   "primary_ramp": {
+    "median": 15.0,
+    "mean": 15,
+    "p25": 13.5,
+    "p75": 16.5,
+    "min": 14,
+    "max": 16,
+    "n": 2
+   },
+   "role_ramp": {
+    "median": 16.0,
+    "mean": 16,
+    "p25": 14.5,
+    "p75": 17.5,
+    "min": 15,
+    "max": 17,
+    "n": 2
+   },
+   "avg_mv": {
+    "median": 3.86,
+    "mean": 3.86,
+    "p25": 3.61,
+    "p75": 4.12,
+    "min": 3.694,
+    "max": 4.033,
+    "n": 2
+   }
+  },
+  "5": {
+   "lands": {
+    "median": 38.5,
+    "mean": 38.5,
+    "p25": 37.25,
+    "p75": 39.75,
+    "min": 37,
+    "max": 40,
+    "n": 4
+   },
+   "land_basic": {
+    "median": 11.5,
+    "mean": 11.25,
+    "p25": 7.25,
+    "p75": 15.0,
+    "min": 6,
+    "max": 16,
+    "n": 4
+   },
+   "primary_ramp": {
+    "median": 13.5,
+    "mean": 14.75,
+    "p25": 9.5,
+    "p75": 21.25,
+    "min": 9,
+    "max": 23,
+    "n": 4
+   },
+   "role_ramp": {
+    "median": 14.0,
+    "mean": 16.25,
+    "p25": 10.25,
+    "p75": 24.5,
+    "min": 10,
+    "max": 27,
+    "n": 4
+   },
+   "avg_mv": {
+    "median": 3.85,
+    "mean": 3.81,
+    "p25": 3.21,
+    "p75": 4.39,
+    "min": 3.129,
+    "max": 4.426,
+    "n": 4
+   }
+  }
+ },
+ "by_colors_all": {
+  "1": {
+   "lands": {
+    "median": 38.5,
+    "mean": 38.67,
+    "p25": 37.0,
+    "p75": 40.25,
+    "min": 37,
+    "max": 41,
+    "n": 6
+   },
+   "land_basic": {
+    "median": 30.5,
+    "mean": 29.83,
+    "p25": 28.0,
+    "p75": 32.0,
+    "min": 25,
+    "max": 32,
+    "n": 6
+   },
+   "primary_ramp": {
+    "median": 11.0,
+    "mean": 10.33,
+    "p25": 8.0,
+    "p75": 13.0,
+    "min": 5,
+    "max": 13,
+    "n": 6
+   },
+   "role_ramp": {
+    "median": 12.0,
+    "mean": 11.17,
+    "p25": 8.75,
+    "p75": 14.0,
+    "min": 5,
+    "max": 14,
+    "n": 6
+   },
+   "avg_mv": {
+    "median": 3.79,
+    "mean": 3.82,
+    "p25": 3.74,
+    "p75": 3.9,
+    "min": 3.667,
+    "max": 4.066,
+    "n": 6
+   }
+  },
+  "2": {
+   "lands": {
+    "median": 38.0,
+    "mean": 38.25,
+    "p25": 37.0,
+    "p75": 39.0,
+    "min": 35,
+    "max": 44,
+    "n": 52
+   },
+   "land_basic": {
+    "median": 23.0,
+    "mean": 21.98,
+    "p25": 18.0,
+    "p75": 25.75,
+    "min": 7,
+    "max": 30,
+    "n": 52
+   },
+   "primary_ramp": {
+    "median": 12.0,
+    "mean": 12.33,
+    "p25": 10.0,
+    "p75": 14.0,
+    "min": 5,
+    "max": 28,
+    "n": 52
+   },
+   "role_ramp": {
+    "median": 13.0,
+    "mean": 12.77,
+    "p25": 10.0,
+    "p75": 15.0,
+    "min": 5,
+    "max": 29,
+    "n": 52
+   },
+   "avg_mv": {
+    "median": 3.69,
+    "mean": 3.66,
+    "p25": 3.31,
+    "p75": 3.98,
+    "min": 2.387,
+    "max": 4.548,
+    "n": 52
+   }
+  },
+  "3": {
+   "lands": {
+    "median": 38,
+    "mean": 38.13,
+    "p25": 37.0,
+    "p75": 39.0,
+    "min": 34,
+    "max": 43,
+    "n": 83
+   },
+   "land_basic": {
+    "median": 16,
+    "mean": 16.53,
+    "p25": 14.0,
+    "p75": 19.0,
+    "min": 6,
+    "max": 28,
+    "n": 83
+   },
+   "primary_ramp": {
+    "median": 12,
+    "mean": 12.23,
+    "p25": 10.0,
+    "p75": 15.0,
+    "min": 4,
+    "max": 21,
+    "n": 83
+   },
+   "role_ramp": {
+    "median": 13,
+    "mean": 12.89,
+    "p25": 10.0,
+    "p75": 15.0,
+    "min": 4,
+    "max": 23,
+    "n": 83
+   },
+   "avg_mv": {
+    "median": 3.63,
+    "mean": 3.61,
+    "p25": 3.34,
+    "p75": 3.81,
+    "min": 2.77,
+    "max": 4.311,
+    "n": 83
+   }
+  },
+  "4": {
+   "lands": {
+    "median": 39,
+    "mean": 38.14,
+    "p25": 37.0,
+    "p75": 39.0,
+    "min": 36,
+    "max": 40,
+    "n": 7
+   },
+   "land_basic": {
+    "median": 18,
+    "mean": 17.57,
+    "p25": 16.0,
+    "p75": 20.0,
+    "min": 11,
+    "max": 21,
+    "n": 7
+   },
+   "primary_ramp": {
+    "median": 11,
+    "mean": 11.71,
+    "p25": 9.0,
+    "p75": 14.0,
+    "min": 9,
+    "max": 16,
+    "n": 7
+   },
+   "role_ramp": {
+    "median": 11,
+    "mean": 12,
+    "p25": 9.0,
+    "p75": 15.0,
+    "min": 9,
+    "max": 17,
+    "n": 7
+   },
+   "avg_mv": {
+    "median": 3.7,
+    "mean": 3.78,
+    "p25": 3.52,
+    "p75": 4.03,
+    "min": 3.46,
+    "max": 4.2,
+    "n": 7
+   }
+  },
+  "5": {
+   "lands": {
+    "median": 38.5,
+    "mean": 38.33,
+    "p25": 37.0,
+    "p75": 39.25,
+    "min": 37,
+    "max": 40,
+    "n": 6
+   },
+   "land_basic": {
+    "median": 11.5,
+    "mean": 12.33,
+    "p25": 9.75,
+    "p75": 16.5,
+    "min": 6,
+    "max": 18,
+    "n": 6
+   },
+   "primary_ramp": {
+    "median": 15.0,
+    "mean": 15.33,
+    "p25": 10.5,
+    "p75": 20.0,
+    "min": 9,
+    "max": 23,
+    "n": 6
+   },
+   "role_ramp": {
+    "median": 16.0,
+    "mean": 16.67,
+    "p25": 10.75,
+    "p75": 21.75,
+    "min": 10,
+    "max": 27,
+    "n": 6
+   },
+   "avg_mv": {
+    "median": 3.95,
+    "mean": 3.86,
+    "p25": 3.36,
+    "p75": 4.32,
+    "min": 3.129,
+    "max": 4.426,
+    "n": 6
+   }
+  }
+ },
+ "by_year": {
+  "2011": {
+   "lands": 39,
+   "primary_ramp": 6,
+   "primary_draw": 8,
+   "primary_removal": 17,
+   "primary_wipe": 3,
+   "new_cards": 15,
+   "avg_mv": 4.05,
+   "type_Creature": 26,
+   "game_changers": 0,
+   "decks": 5
+  },
+  "2013": {
+   "lands": 40,
+   "primary_ramp": 5,
+   "primary_draw": 8,
+   "primary_removal": 11,
+   "primary_wipe": 5,
+   "new_cards": 15,
+   "avg_mv": 3.81,
+   "type_Creature": 27,
+   "game_changers": 0,
+   "decks": 5
+  },
+  "2014": {
+   "lands": 39,
+   "primary_ramp": 10,
+   "primary_draw": 8,
+   "primary_removal": 11,
+   "primary_wipe": 4,
+   "new_cards": 15,
+   "avg_mv": 3.79,
+   "type_Creature": 26,
+   "game_changers": 0,
+   "decks": 5
+  },
+  "2015": {
+   "lands": 39,
+   "primary_ramp": 7,
+   "primary_draw": 11,
+   "primary_removal": 10,
+   "primary_wipe": 3,
+   "new_cards": 15,
+   "avg_mv": 3.83,
+   "type_Creature": 30,
+   "game_changers": 0,
+   "decks": 5
+  },
+  "2016": {
+   "lands": 39,
+   "primary_ramp": 10,
+   "primary_draw": 12,
+   "primary_removal": 8,
+   "primary_wipe": 4,
+   "new_cards": 15,
+   "avg_mv": 3.7,
+   "type_Creature": 27,
+   "game_changers": 0,
+   "decks": 5
+  },
+  "2017": {
+   "lands": 37.0,
+   "primary_ramp": 8.5,
+   "primary_draw": 10.5,
+   "primary_removal": 12.0,
+   "primary_wipe": 3.0,
+   "new_cards": 17.0,
+   "avg_mv": 3.81,
+   "type_Creature": 28.5,
+   "game_changers": 0.0,
+   "decks": 4
+  },
+  "2018": {
+   "lands": 39.5,
+   "primary_ramp": 10.5,
+   "primary_draw": 15.0,
+   "primary_removal": 7.5,
+   "primary_wipe": 3.5,
+   "new_cards": 17.0,
+   "avg_mv": 3.92,
+   "type_Creature": 26.5,
+   "game_changers": 0.0,
+   "decks": 4
+  },
+  "2019": {
+   "lands": 40.0,
+   "primary_ramp": 9.0,
+   "primary_draw": 10.0,
+   "primary_removal": 13.5,
+   "primary_wipe": 2.5,
+   "new_cards": 17.0,
+   "avg_mv": 3.8,
+   "type_Creature": 28.0,
+   "game_changers": 0.0,
+   "decks": 4
+  },
+  "2020": {
+   "lands": 38,
+   "primary_ramp": 9,
+   "primary_draw": 11,
+   "primary_removal": 11,
+   "primary_wipe": 3,
+   "new_cards": 20,
+   "avg_mv": 3.75,
+   "type_Creature": 30,
+   "game_changers": 0,
+   "decks": 9
+  },
+  "2021": {
+   "lands": 38,
+   "primary_ramp": 12,
+   "primary_draw": 13,
+   "primary_removal": 10,
+   "primary_wipe": 3,
+   "new_cards": 20,
+   "avg_mv": 3.86,
+   "type_Creature": 30,
+   "game_changers": 0,
+   "decks": 15
+  },
+  "2022": {
+   "lands": 38,
+   "primary_ramp": 14,
+   "primary_draw": 11,
+   "primary_removal": 9,
+   "primary_wipe": 3,
+   "new_cards": 19,
+   "avg_mv": 3.65,
+   "type_Creature": 29,
+   "game_changers": 0,
+   "decks": 19
+  },
+  "2023": {
+   "lands": 38,
+   "primary_ramp": 13,
+   "primary_draw": 12,
+   "primary_removal": 9,
+   "primary_wipe": 3,
+   "new_cards": 12,
+   "avg_mv": 3.42,
+   "type_Creature": 30,
+   "game_changers": 0,
+   "decks": 25
+  },
+  "2024": {
+   "lands": 38.0,
+   "primary_ramp": 13.0,
+   "primary_draw": 12.0,
+   "primary_removal": 9.5,
+   "primary_wipe": 3.0,
+   "new_cards": 13.0,
+   "avg_mv": 3.56,
+   "type_Creature": 28.5,
+   "game_changers": 0.0,
+   "decks": 24
+  },
+  "2025": {
+   "lands": 37,
+   "primary_ramp": 14,
+   "primary_draw": 13,
+   "primary_removal": 9,
+   "primary_wipe": 3,
+   "new_cards": 12,
+   "avg_mv": 3.37,
+   "type_Creature": 31,
+   "game_changers": 0,
+   "decks": 13
+  },
+  "2026": {
+   "lands": 38,
+   "primary_ramp": 13,
+   "primary_draw": 13,
+   "primary_removal": 11,
+   "primary_wipe": 3,
+   "new_cards": 16,
+   "avg_mv": 3.65,
+   "type_Creature": 27,
+   "game_changers": 0,
+   "decks": 13
+  }
+ },
+ "staples": {
+  "modern_2023_plus": [
+   {
+    "name": "Sol Ring",
+    "decks": 75,
+    "eligible": 75,
+    "rate": 1.0,
+    "ci": ""
+   },
+   {
+    "name": "Command Tower",
+    "decks": 74,
+    "eligible": 75,
+    "rate": 0.987,
+    "ci": ""
+   },
+   {
+    "name": "Arcane Signet",
+    "decks": 74,
+    "eligible": 75,
+    "rate": 0.987,
+    "ci": ""
+   },
+   {
+    "name": "Smoldering Marsh",
+    "decks": 14,
+    "eligible": 17,
+    "rate": 0.824,
+    "ci": "BR"
+   },
+   {
+    "name": "Exotic Orchard",
+    "decks": 61,
+    "eligible": 75,
+    "rate": 0.813,
+    "ci": ""
+   },
+   {
+    "name": "Canopy Vista",
+    "decks": 17,
+    "eligible": 21,
+    "rate": 0.81,
+    "ci": "GW"
+   },
+   {
+    "name": "Cinder Glade",
+    "decks": 15,
+    "eligible": 19,
+    "rate": 0.789,
+    "ci": "GR"
+   },
+   {
+    "name": "Sunken Hollow",
+    "decks": 14,
+    "eligible": 18,
+    "rate": 0.778,
+    "ci": "BU"
+   },
+   {
+    "name": "Sandsteppe Citadel",
+    "decks": 6,
+    "eligible": 8,
+    "rate": 0.75,
+    "ci": "BGW"
+   },
+   {
+    "name": "Prairie Stream",
+    "decks": 18,
+    "eligible": 24,
+    "rate": 0.75,
+    "ci": "UW"
+   },
+   {
+    "name": "Jungle Shrine",
+    "decks": 8,
+    "eligible": 11,
+    "rate": 0.727,
+    "ci": "GRW"
+   },
+   {
+    "name": "Path of Ancestry",
+    "decks": 52,
+    "eligible": 75,
+    "rate": 0.693,
+    "ci": ""
+   },
+   {
+    "name": "Frontier Bivouac",
+    "decks": 6,
+    "eligible": 9,
+    "rate": 0.667,
+    "ci": "GRU"
+   },
+   {
+    "name": "Seaside Citadel",
+    "decks": 6,
+    "eligible": 9,
+    "rate": 0.667,
+    "ci": "GUW"
+   },
+   {
+    "name": "Temple of Silence",
+    "decks": 13,
+    "eligible": 20,
+    "rate": 0.65,
+    "ci": "BW"
+   },
+   {
+    "name": "Temple of Malady",
+    "decks": 11,
+    "eligible": 17,
+    "rate": 0.647,
+    "ci": "BG"
+   },
+   {
+    "name": "Mystic Monastery",
+    "decks": 10,
+    "eligible": 16,
+    "rate": 0.625,
+    "ci": "RUW"
+   },
+   {
+    "name": "Sungrass Prairie",
+    "decks": 13,
+    "eligible": 21,
+    "rate": 0.619,
+    "ci": "GW"
+   },
+   {
+    "name": "Temple of Mystery",
+    "decks": 13,
+    "eligible": 21,
+    "rate": 0.619,
+    "ci": "GU"
+   },
+   {
+    "name": "Hinterland Harbor",
+    "decks": 13,
+    "eligible": 21,
+    "rate": 0.619,
+    "ci": "GU"
+   },
+   {
+    "name": "Dragonskull Summit",
+    "decks": 10,
+    "eligible": 17,
+    "rate": 0.588,
+    "ci": "BR"
+   },
+   {
+    "name": "Temple of Enlightenment",
+    "decks": 14,
+    "eligible": 24,
+    "rate": 0.583,
+    "ci": "UW"
+   },
+   {
+    "name": "Glacial Fortress",
+    "decks": 14,
+    "eligible": 24,
+    "rate": 0.583,
+    "ci": "UW"
+   },
+   {
+    "name": "Sheltered Thicket",
+    "decks": 11,
+    "eligible": 19,
+    "rate": 0.579,
+    "ci": "GR"
+   },
+   {
+    "name": "Sulfur Falls",
+    "decks": 15,
+    "eligible": 26,
+    "rate": 0.577,
+    "ci": "RU"
+   },
+   {
+    "name": "Fortified Village",
+    "decks": 12,
+    "eligible": 21,
+    "rate": 0.571,
+    "ci": "GW"
+   },
+   {
+    "name": "Nomad Outpost",
+    "decks": 5,
+    "eligible": 9,
+    "rate": 0.556,
+    "ci": "BRW"
+   },
+   {
+    "name": "Temple of Triumph",
+    "decks": 16,
+    "eligible": 29,
+    "rate": 0.552,
+    "ci": "RW"
+   },
+   {
+    "name": "Clifftop Retreat",
+    "decks": 16,
+    "eligible": 29,
+    "rate": 0.552,
+    "ci": "RW"
+   },
+   {
+    "name": "Isolated Chapel",
+    "decks": 11,
+    "eligible": 20,
+    "rate": 0.55,
+    "ci": "BW"
+   },
+   {
+    "name": "Swords to Plowshares",
+    "decks": 25,
+    "eligible": 46,
+    "rate": 0.543,
+    "ci": "W"
+   },
+   {
+    "name": "Frostboil Snarl",
+    "decks": 14,
+    "eligible": 26,
+    "rate": 0.538,
+    "ci": "RU"
+   },
+   {
+    "name": "Temple of Epiphany",
+    "decks": 14,
+    "eligible": 26,
+    "rate": 0.538,
+    "ci": "RU"
+   },
+   {
+    "name": "Evolving Wilds",
+    "decks": 40,
+    "eligible": 75,
+    "rate": 0.533,
+    "ci": ""
+   },
+   {
+    "name": "Woodland Cemetery",
+    "decks": 9,
+    "eligible": 17,
+    "rate": 0.529,
+    "ci": "BG"
+   },
+   {
+    "name": "Canyon Slough",
+    "decks": 9,
+    "eligible": 17,
+    "rate": 0.529,
+    "ci": "BR"
+   },
+   {
+    "name": "Temple of Plenty",
+    "decks": 11,
+    "eligible": 21,
+    "rate": 0.524,
+    "ci": "GW"
+   },
+   {
+    "name": "Skycloud Expanse",
+    "decks": 12,
+    "eligible": 24,
+    "rate": 0.5,
+    "ci": "UW"
+   },
+   {
+    "name": "Talisman of Dominance",
+    "decks": 9,
+    "eligible": 18,
+    "rate": 0.5,
+    "ci": "BU"
+   },
+   {
+    "name": "Terramorphic Expanse",
+    "decks": 37,
+    "eligible": 75,
+    "rate": 0.493,
+    "ci": ""
+   },
+   {
+    "name": "Furycalm Snarl",
+    "decks": 14,
+    "eligible": 29,
+    "rate": 0.483,
+    "ci": "RW"
+   },
+   {
+    "name": "Vineglimmer Snarl",
+    "decks": 10,
+    "eligible": 21,
+    "rate": 0.476,
+    "ci": "GU"
+   },
+   {
+    "name": "Rootbound Crag",
+    "decks": 9,
+    "eligible": 19,
+    "rate": 0.474,
+    "ci": "GR"
+   },
+   {
+    "name": "Putrefy",
+    "decks": 8,
+    "eligible": 17,
+    "rate": 0.471,
+    "ci": "BG"
+   },
+   {
+    "name": "Cultivate",
+    "decks": 18,
+    "eligible": 40,
+    "rate": 0.45,
+    "ci": "G"
+   },
+   {
+    "name": "Shineshadow Snarl",
+    "decks": 9,
+    "eligible": 20,
+    "rate": 0.45,
+    "ci": "BW"
+   },
+   {
+    "name": "Choked Estuary",
+    "decks": 8,
+    "eligible": 18,
+    "rate": 0.444,
+    "ci": "BU"
+   },
+   {
+    "name": "Arcane Sanctum",
+    "decks": 4,
+    "eligible": 9,
+    "rate": 0.444,
+    "ci": "BUW"
+   },
+   {
+    "name": "Drowned Catacomb",
+    "decks": 8,
+    "eligible": 18,
+    "rate": 0.444,
+    "ci": "BU"
+   },
+   {
+    "name": "Crumbling Necropolis",
+    "decks": 4,
+    "eligible": 9,
+    "rate": 0.444,
+    "ci": "BRU"
+   },
+   {
+    "name": "Temple of Abandon",
+    "decks": 8,
+    "eligible": 19,
+    "rate": 0.421,
+    "ci": "GR"
+   },
+   {
+    "name": "Bojuka Bog",
+    "decks": 15,
+    "eligible": 36,
+    "rate": 0.417,
+    "ci": "B"
+   },
+   {
+    "name": "Port Town",
+    "decks": 10,
+    "eligible": 24,
+    "rate": 0.417,
+    "ci": "UW"
+   },
+   {
+    "name": "Talisman of Progress",
+    "decks": 10,
+    "eligible": 24,
+    "rate": 0.417,
+    "ci": "UW"
+   },
+   {
+    "name": "Battlefield Forge",
+    "decks": 12,
+    "eligible": 29,
+    "rate": 0.414,
+    "ci": "RW"
+   },
+   {
+    "name": "Sulfurous Springs",
+    "decks": 7,
+    "eligible": 17,
+    "rate": 0.412,
+    "ci": "BR"
+   },
+   {
+    "name": "Talisman of Indulgence",
+    "decks": 7,
+    "eligible": 17,
+    "rate": 0.412,
+    "ci": "BR"
+   },
+   {
+    "name": "Viridescent Bog",
+    "decks": 7,
+    "eligible": 17,
+    "rate": 0.412,
+    "ci": "BG"
+   },
+   {
+    "name": "Llanowar Wastes",
+    "decks": 7,
+    "eligible": 17,
+    "rate": 0.412,
+    "ci": "BG"
+   },
+   {
+    "name": "Temple of Deceit",
+    "decks": 7,
+    "eligible": 18,
+    "rate": 0.389,
+    "ci": "BU"
+   },
+   {
+    "name": "Underground River",
+    "decks": 7,
+    "eligible": 18,
+    "rate": 0.389,
+    "ci": "BU"
+   },
+   {
+    "name": "Darkwater Catacombs",
+    "decks": 7,
+    "eligible": 18,
+    "rate": 0.389,
+    "ci": "BU"
+   },
+   {
+    "name": "Fetid Pools",
+    "decks": 7,
+    "eligible": 18,
+    "rate": 0.389,
+    "ci": "BU"
+   },
+   {
+    "name": "Shivan Reef",
+    "decks": 10,
+    "eligible": 26,
+    "rate": 0.385,
+    "ci": "RU"
+   },
+   {
+    "name": "Flooded Grove",
+    "decks": 8,
+    "eligible": 21,
+    "rate": 0.381,
+    "ci": "GU"
+   },
+   {
+    "name": "Scattered Groves",
+    "decks": 8,
+    "eligible": 21,
+    "rate": 0.381,
+    "ci": "GW"
+   },
+   {
+    "name": "Sunpetal Grove",
+    "decks": 8,
+    "eligible": 21,
+    "rate": 0.381,
+    "ci": "GW"
+   },
+   {
+    "name": "Overflowing Basin",
+    "decks": 8,
+    "eligible": 21,
+    "rate": 0.381,
+    "ci": "GU"
+   },
+   {
+    "name": "Yavimaya Coast",
+    "decks": 8,
+    "eligible": 21,
+    "rate": 0.381,
+    "ci": "GU"
+   },
+   {
+    "name": "Talisman of Conviction",
+    "decks": 11,
+    "eligible": 29,
+    "rate": 0.379,
+    "ci": "RW"
+   },
+   {
+    "name": "Irrigated Farmland",
+    "decks": 9,
+    "eligible": 24,
+    "rate": 0.375,
+    "ci": "UW"
+   },
+   {
+    "name": "Path to Exile",
+    "decks": 17,
+    "eligible": 46,
+    "rate": 0.37,
+    "ci": "W"
+   },
+   {
+    "name": "Game Trail",
+    "decks": 7,
+    "eligible": 19,
+    "rate": 0.368,
+    "ci": "GR"
+   },
+   {
+    "name": "Mossfire Valley",
+    "decks": 7,
+    "eligible": 19,
+    "rate": 0.368,
+    "ci": "GR"
+   },
+   {
+    "name": "Necroblossom Snarl",
+    "decks": 6,
+    "eligible": 17,
+    "rate": 0.353,
+    "ci": "BG"
+   },
+   {
+    "name": "Tainted Wood",
+    "decks": 6,
+    "eligible": 17,
+    "rate": 0.353,
+    "ci": "BG"
+   },
+   {
+    "name": "Foreboding Ruins",
+    "decks": 6,
+    "eligible": 17,
+    "rate": 0.353,
+    "ci": "BR"
+   },
+   {
+    "name": "Shadowblood Ridge",
+    "decks": 6,
+    "eligible": 17,
+    "rate": 0.353,
+    "ci": "BR"
+   },
+   {
+    "name": "Twilight Mire",
+    "decks": 6,
+    "eligible": 17,
+    "rate": 0.353,
+    "ci": "BG"
+   },
+   {
+    "name": "Orzhov Signet",
+    "decks": 7,
+    "eligible": 20,
+    "rate": 0.35,
+    "ci": "BW"
+   },
+   {
+    "name": "Talisman of Hierarchy",
+    "decks": 7,
+    "eligible": 20,
+    "rate": 0.35,
+    "ci": "BW"
+   },
+   {
+    "name": "Fetid Heath",
+    "decks": 7,
+    "eligible": 20,
+    "rate": 0.35,
+    "ci": "BW"
+   },
+   {
+    "name": "Caves of Koilos",
+    "decks": 7,
+    "eligible": 20,
+    "rate": 0.35,
+    "ci": "BW"
+   },
+   {
+    "name": "Temple of the False God",
+    "decks": 26,
+    "eligible": 75,
+    "rate": 0.347,
+    "ci": ""
+   },
+   {
+    "name": "Adarkar Wastes",
+    "decks": 8,
+    "eligible": 24,
+    "rate": 0.333,
+    "ci": "UW"
+   },
+   {
+    "name": "Farseek",
+    "decks": 13,
+    "eligible": 40,
+    "rate": 0.325,
+    "ci": "G"
+   },
+   {
+    "name": "Chaos Warp",
+    "decks": 14,
+    "eligible": 44,
+    "rate": 0.318,
+    "ci": "R"
+   },
+   {
+    "name": "Blasphemous Act",
+    "decks": 14,
+    "eligible": 44,
+    "rate": 0.318,
+    "ci": "R"
+   },
+   {
+    "name": "Talisman of Creativity",
+    "decks": 8,
+    "eligible": 26,
+    "rate": 0.308,
+    "ci": "RU"
+   },
+   {
+    "name": "Ash Barrens",
+    "decks": 23,
+    "eligible": 75,
+    "rate": 0.307,
+    "ci": ""
+   },
+   {
+    "name": "Tainted Field",
+    "decks": 6,
+    "eligible": 20,
+    "rate": 0.3,
+    "ci": "BW"
+   },
+   {
+    "name": "Culling Ritual",
+    "decks": 5,
+    "eligible": 17,
+    "rate": 0.294,
+    "ci": "BG"
+   },
+   {
+    "name": "Binding the Old Gods",
+    "decks": 5,
+    "eligible": 17,
+    "rate": 0.294,
+    "ci": "BG"
+   },
+   {
+    "name": "Golgari Rot Farm",
+    "decks": 5,
+    "eligible": 17,
+    "rate": 0.294,
+    "ci": "BG"
+   },
+   {
+    "name": "Temple of Malice",
+    "decks": 5,
+    "eligible": 17,
+    "rate": 0.294,
+    "ci": "BR"
+   },
+   {
+    "name": "Talisman of Resilience",
+    "decks": 5,
+    "eligible": 17,
+    "rate": 0.294,
+    "ci": "BG"
+   },
+   {
+    "name": "Fellwar Stone",
+    "decks": 21,
+    "eligible": 75,
+    "rate": 0.28,
+    "ci": ""
+   },
+   {
+    "name": "Mind Stone",
+    "decks": 21,
+    "eligible": 75,
+    "rate": 0.28,
+    "ci": ""
+   },
+   {
+    "name": "Dimir Signet",
+    "decks": 5,
+    "eligible": 18,
+    "rate": 0.278,
+    "ci": "BU"
+   },
+   {
+    "name": "Rugged Prairie",
+    "decks": 8,
+    "eligible": 29,
+    "rate": 0.276,
+    "ci": "RW"
+   },
+   {
+    "name": "Beast Within",
+    "decks": 11,
+    "eligible": 40,
+    "rate": 0.275,
+    "ci": "G"
+   },
+   {
+    "name": "Rampant Growth",
+    "decks": 11,
+    "eligible": 40,
+    "rate": 0.275,
+    "ci": "G"
+   },
+   {
+    "name": "Izzet Signet",
+    "decks": 7,
+    "eligible": 26,
+    "rate": 0.269,
+    "ci": "RU"
+   },
+   {
+    "name": "Myriad Landscape",
+    "decks": 20,
+    "eligible": 75,
+    "rate": 0.267,
+    "ci": ""
+   },
+   {
+    "name": "Commander's Sphere",
+    "decks": 20,
+    "eligible": 75,
+    "rate": 0.267,
+    "ci": ""
+   },
+   {
+    "name": "Kessig Wolf Run",
+    "decks": 5,
+    "eligible": 19,
+    "rate": 0.263,
+    "ci": "GR"
+   },
+   {
+    "name": "Decimate",
+    "decks": 5,
+    "eligible": 19,
+    "rate": 0.263,
+    "ci": "GR"
+   },
+   {
+    "name": "Talisman of Impulse",
+    "decks": 5,
+    "eligible": 19,
+    "rate": 0.263,
+    "ci": "GR"
+   },
+   {
+    "name": "Karplusan Forest",
+    "decks": 5,
+    "eligible": 19,
+    "rate": 0.263,
+    "ci": "GR"
+   },
+   {
+    "name": "Night's Whisper",
+    "decks": 9,
+    "eligible": 36,
+    "rate": 0.25,
+    "ci": "B"
+   },
+   {
+    "name": "Despark",
+    "decks": 5,
+    "eligible": 20,
+    "rate": 0.25,
+    "ci": "BW"
+   },
+   {
+    "name": "Whirlwind of Thought",
+    "decks": 4,
+    "eligible": 16,
+    "rate": 0.25,
+    "ci": "RUW"
+   },
+   {
+    "name": "Azorius Signet",
+    "decks": 6,
+    "eligible": 24,
+    "rate": 0.25,
+    "ci": "UW"
+   },
+   {
+    "name": "Desolate Mire",
+    "decks": 5,
+    "eligible": 20,
+    "rate": 0.25,
+    "ci": "BW"
+   },
+   {
+    "name": "Rogue's Passage",
+    "decks": 18,
+    "eligible": 75,
+    "rate": 0.24,
+    "ci": ""
+   },
+   {
+    "name": "Reliquary Tower",
+    "decks": 18,
+    "eligible": 75,
+    "rate": 0.24,
+    "ci": ""
+   },
+   {
+    "name": "Simic Growth Chamber",
+    "decks": 5,
+    "eligible": 21,
+    "rate": 0.238,
+    "ci": "GU"
+   },
+   {
+    "name": "Growth Spiral",
+    "decks": 5,
+    "eligible": 21,
+    "rate": 0.238,
+    "ci": "GU"
+   },
+   {
+    "name": "Brushland",
+    "decks": 5,
+    "eligible": 21,
+    "rate": 0.238,
+    "ci": "GW"
+   },
+   {
+    "name": "Talisman of Curiosity",
+    "decks": 5,
+    "eligible": 21,
+    "rate": 0.238,
+    "ci": "GU"
+   },
+   {
+    "name": "Rakdos Signet",
+    "decks": 4,
+    "eligible": 17,
+    "rate": 0.235,
+    "ci": "BR"
+   },
+   {
+    "name": "Tainted Peak",
+    "decks": 4,
+    "eligible": 17,
+    "rate": 0.235,
+    "ci": "BR"
+   },
+   {
+    "name": "Casualties of War",
+    "decks": 4,
+    "eligible": 17,
+    "rate": 0.235,
+    "ci": "BG"
+   },
+   {
+    "name": "Vernal Fen",
+    "decks": 4,
+    "eligible": 17,
+    "rate": 0.235,
+    "ci": "BG"
+   },
+   {
+    "name": "Cascade Bluffs",
+    "decks": 6,
+    "eligible": 26,
+    "rate": 0.231,
+    "ci": "RU"
+   },
+   {
+    "name": "Harmonize",
+    "decks": 9,
+    "eligible": 40,
+    "rate": 0.225,
+    "ci": "G"
+   },
+   {
+    "name": "Tainted Isle",
+    "decks": 4,
+    "eligible": 18,
+    "rate": 0.222,
+    "ci": "BU"
+   },
+   {
+    "name": "Dimir Aqueduct",
+    "decks": 4,
+    "eligible": 18,
+    "rate": 0.222,
+    "ci": "BU"
+   },
+   {
+    "name": "Ruinous Ultimatum",
+    "decks": 2,
+    "eligible": 9,
+    "rate": 0.222,
+    "ci": "BRW"
+   },
+   {
+    "name": "Time Wipe",
+    "decks": 5,
+    "eligible": 24,
+    "rate": 0.208,
+    "ci": "UW"
+   },
+   {
+    "name": "Sunscorched Divide",
+    "decks": 6,
+    "eligible": 29,
+    "rate": 0.207,
+    "ci": "RW"
+   },
+   {
+    "name": "Mortify",
+    "decks": 4,
+    "eligible": 20,
+    "rate": 0.2,
+    "ci": "BW"
+   },
+   {
+    "name": "Solemn Simulacrum",
+    "decks": 15,
+    "eligible": 75,
+    "rate": 0.2,
+    "ci": ""
+   },
+   {
+    "name": "Vault of the Archangel",
+    "decks": 4,
+    "eligible": 20,
+    "rate": 0.2,
+    "ci": "BW"
+   },
+   {
+    "name": "Anguished Unmaking",
+    "decks": 4,
+    "eligible": 20,
+    "rate": 0.2,
+    "ci": "BW"
+   },
+   {
+    "name": "Orzhov Basilica",
+    "decks": 4,
+    "eligible": 20,
+    "rate": 0.2,
+    "ci": "BW"
+   },
+   {
+    "name": "Feed the Swarm",
+    "decks": 7,
+    "eligible": 36,
+    "rate": 0.194,
+    "ci": "B"
+   },
+   {
+    "name": "Morbid Opportunist",
+    "decks": 7,
+    "eligible": 36,
+    "rate": 0.194,
+    "ci": "B"
+   },
+   {
+    "name": "Ferrous Lake",
+    "decks": 5,
+    "eligible": 26,
+    "rate": 0.192,
+    "ci": "RU"
+   },
+   {
+    "name": "Simic Signet",
+    "decks": 4,
+    "eligible": 21,
+    "rate": 0.19,
+    "ci": "GU"
+   },
+   {
+    "name": "Dreamroot Cascade",
+    "decks": 4,
+    "eligible": 21,
+    "rate": 0.19,
+    "ci": "GU"
+   },
+   {
+    "name": "Sodden Verdure",
+    "decks": 4,
+    "eligible": 21,
+    "rate": 0.19,
+    "ci": "GU"
+   },
+   {
+    "name": "Thriving Isle",
+    "decks": 8,
+    "eligible": 44,
+    "rate": 0.182,
+    "ci": "U"
+   },
+   {
+    "name": "Arcane Denial",
+    "decks": 8,
+    "eligible": 44,
+    "rate": 0.182,
+    "ci": "U"
+   },
+   {
+    "name": "Moldervine Reclamation",
+    "decks": 3,
+    "eligible": 17,
+    "rate": 0.176,
+    "ci": "BG"
+   },
+   {
+    "name": "Golgari Signet",
+    "decks": 3,
+    "eligible": 17,
+    "rate": 0.176,
+    "ci": "BG"
+   },
+   {
+    "name": "Nyx Weaver",
+    "decks": 3,
+    "eligible": 17,
+    "rate": 0.176,
+    "ci": "BG"
+   },
+   {
+    "name": "Rakdos Charm",
+    "decks": 3,
+    "eligible": 17,
+    "rate": 0.176,
+    "ci": "BR"
+   },
+   {
+    "name": "Terminate",
+    "decks": 3,
+    "eligible": 17,
+    "rate": 0.176,
+    "ci": "BR"
+   },
+   {
+    "name": "Grisly Salvage",
+    "decks": 3,
+    "eligible": 17,
+    "rate": 0.176,
+    "ci": "BG"
+   }
+  ],
+  "all": [
+   {
+    "name": "Sol Ring",
+    "decks": 154,
+    "eligible": 155,
+    "rate": 0.994,
+    "ci": ""
+   },
+   {
+    "name": "Command Tower",
+    "decks": 148,
+    "eligible": 155,
+    "rate": 0.955,
+    "ci": ""
+   },
+   {
+    "name": "Jungle Shrine",
+    "decks": 16,
+    "eligible": 19,
+    "rate": 0.842,
+    "ci": "GRW"
+   },
+   {
+    "name": "Seaside Citadel",
+    "decks": 14,
+    "eligible": 17,
+    "rate": 0.824,
+    "ci": "GUW"
+   },
+   {
+    "name": "Savage Lands",
+    "decks": 11,
+    "eligible": 14,
+    "rate": 0.786,
+    "ci": "BGR"
+   },
+   {
+    "name": "Sandsteppe Citadel",
+    "decks": 11,
+    "eligible": 14,
+    "rate": 0.786,
+    "ci": "BGW"
+   },
+   {
+    "name": "Opulent Palace",
+    "decks": 11,
+    "eligible": 14,
+    "rate": 0.786,
+    "ci": "BGU"
+   },
+   {
+    "name": "Frontier Bivouac",
+    "decks": 12,
+    "eligible": 16,
+    "rate": 0.75,
+    "ci": "GRU"
+   },
+   {
+    "name": "Arcane Sanctum",
+    "decks": 14,
+    "eligible": 19,
+    "rate": 0.737,
+    "ci": "BUW"
+   },
+   {
+    "name": "Arcane Signet",
+    "decks": 114,
+    "eligible": 155,
+    "rate": 0.735,
+    "ci": ""
+   },
+   {
+    "name": "Crumbling Necropolis",
+    "decks": 13,
+    "eligible": 18,
+    "rate": 0.722,
+    "ci": "BRU"
+   },
+   {
+    "name": "Nomad Outpost",
+    "decks": 12,
+    "eligible": 17,
+    "rate": 0.706,
+    "ci": "BRW"
+   },
+   {
+    "name": "Mystic Monastery",
+    "decks": 16,
+    "eligible": 23,
+    "rate": 0.696,
+    "ci": "RUW"
+   },
+   {
+    "name": "Exotic Orchard",
+    "decks": 103,
+    "eligible": 155,
+    "rate": 0.665,
+    "ci": ""
+   },
+   {
+    "name": "Cinder Glade",
+    "decks": 24,
+    "eligible": 37,
+    "rate": 0.649,
+    "ci": "GR"
+   },
+   {
+    "name": "Prairie Stream",
+    "decks": 29,
+    "eligible": 45,
+    "rate": 0.644,
+    "ci": "UW"
+   },
+   {
+    "name": "Sunken Hollow",
+    "decks": 25,
+    "eligible": 40,
+    "rate": 0.625,
+    "ci": "BU"
+   },
+   {
+    "name": "Canopy Vista",
+    "decks": 23,
+    "eligible": 38,
+    "rate": 0.605,
+    "ci": "GW"
+   },
+   {
+    "name": "Smoldering Marsh",
+    "decks": 22,
+    "eligible": 37,
+    "rate": 0.595,
+    "ci": "BR"
+   },
+   {
+    "name": "Evolving Wilds",
+    "decks": 82,
+    "eligible": 155,
+    "rate": 0.529,
+    "ci": ""
+   },
+   {
+    "name": "Sungrass Prairie",
+    "decks": 20,
+    "eligible": 38,
+    "rate": 0.526,
+    "ci": "GW"
+   },
+   {
+    "name": "Path of Ancestry",
+    "decks": 77,
+    "eligible": 155,
+    "rate": 0.497,
+    "ci": ""
+   },
+   {
+    "name": "Golgari Rot Farm",
+    "decks": 16,
+    "eligible": 33,
+    "rate": 0.485,
+    "ci": "BG"
+   },
+   {
+    "name": "Cultivate",
+    "decks": 36,
+    "eligible": 77,
+    "rate": 0.468,
+    "ci": "G"
+   },
+   {
+    "name": "Terramorphic Expanse",
+    "decks": 72,
+    "eligible": 155,
+    "rate": 0.465,
+    "ci": ""
+   },
+   {
+    "name": "Orzhov Basilica",
+    "decks": 18,
+    "eligible": 40,
+    "rate": 0.45,
+    "ci": "BW"
+   },
+   {
+    "name": "Orzhov Signet",
+    "decks": 18,
+    "eligible": 40,
+    "rate": 0.45,
+    "ci": "BW"
+   },
+   {
+    "name": "Temple of Silence",
+    "decks": 18,
+    "eligible": 40,
+    "rate": 0.45,
+    "ci": "BW"
+   },
+   {
+    "name": "Skycloud Expanse",
+    "decks": 20,
+    "eligible": 45,
+    "rate": 0.444,
+    "ci": "UW"
+   },
+   {
+    "name": "Darkwater Catacombs",
+    "decks": 17,
+    "eligible": 40,
+    "rate": 0.425,
+    "ci": "BU"
+   },
+   {
+    "name": "Putrefy",
+    "decks": 14,
+    "eligible": 33,
+    "rate": 0.424,
+    "ci": "BG"
+   },
+   {
+    "name": "Fortified Village",
+    "decks": 16,
+    "eligible": 38,
+    "rate": 0.421,
+    "ci": "GW"
+   },
+   {
+    "name": "Temple of Epiphany",
+    "decks": 19,
+    "eligible": 46,
+    "rate": 0.413,
+    "ci": "RU"
+   },
+   {
+    "name": "Simic Growth Chamber",
+    "decks": 16,
+    "eligible": 39,
+    "rate": 0.41,
+    "ci": "GU"
+   },
+   {
+    "name": "Temple of Mystery",
+    "decks": 16,
+    "eligible": 39,
+    "rate": 0.41,
+    "ci": "GU"
+   },
+   {
+    "name": "Swords to Plowshares",
+    "decks": 35,
+    "eligible": 87,
+    "rate": 0.402,
+    "ci": "W"
+   },
+   {
+    "name": "Temple of the False God",
+    "decks": 62,
+    "eligible": 155,
+    "rate": 0.4,
+    "ci": ""
+   },
+   {
+    "name": "Dimir Aqueduct",
+    "decks": 16,
+    "eligible": 40,
+    "rate": 0.4,
+    "ci": "BU"
+   },
+   {
+    "name": "Azorius Chancery",
+    "decks": 18,
+    "eligible": 45,
+    "rate": 0.4,
+    "ci": "UW"
+   },
+   {
+    "name": "Temple of Triumph",
+    "decks": 19,
+    "eligible": 48,
+    "rate": 0.396,
+    "ci": "RW"
+   },
+   {
+    "name": "Temple of Malady",
+    "decks": 13,
+    "eligible": 33,
+    "rate": 0.394,
+    "ci": "BG"
+   },
+   {
+    "name": "Myriad Landscape",
+    "decks": 60,
+    "eligible": 155,
+    "rate": 0.387,
+    "ci": ""
+   },
+   {
+    "name": "Commander's Sphere",
+    "decks": 59,
+    "eligible": 155,
+    "rate": 0.381,
+    "ci": ""
+   },
+   {
+    "name": "Rakdos Carnarium",
+    "decks": 14,
+    "eligible": 37,
+    "rate": 0.378,
+    "ci": "BR"
+   },
+   {
+    "name": "Port Town",
+    "decks": 17,
+    "eligible": 45,
+    "rate": 0.378,
+    "ci": "UW"
+   },
+   {
+    "name": "Temple of Enlightenment",
+    "decks": 17,
+    "eligible": 45,
+    "rate": 0.378,
+    "ci": "UW"
+   },
+   {
+    "name": "Bojuka Bog",
+    "decks": 28,
+    "eligible": 79,
+    "rate": 0.354,
+    "ci": "B"
+   },
+   {
+    "name": "Boros Garrison",
+    "decks": 17,
+    "eligible": 48,
+    "rate": 0.354,
+    "ci": "RW"
+   },
+   {
+    "name": "Gruul Turf",
+    "decks": 13,
+    "eligible": 37,
+    "rate": 0.351,
+    "ci": "GR"
+   },
+   {
+    "name": "Shadowblood Ridge",
+    "decks": 13,
+    "eligible": 37,
+    "rate": 0.351,
+    "ci": "BR"
+   },
+   {
+    "name": "Mossfire Valley",
+    "decks": 13,
+    "eligible": 37,
+    "rate": 0.351,
+    "ci": "GR"
+   },
+   {
+    "name": "Game Trail",
+    "decks": 13,
+    "eligible": 37,
+    "rate": 0.351,
+    "ci": "GR"
+   },
+   {
+    "name": "Choked Estuary",
+    "decks": 14,
+    "eligible": 40,
+    "rate": 0.35,
+    "ci": "BU"
+   },
+   {
+    "name": "Selesnya Sanctuary",
+    "decks": 13,
+    "eligible": 38,
+    "rate": 0.342,
+    "ci": "GW"
+   },
+   {
+    "name": "Hinterland Harbor",
+    "decks": 13,
+    "eligible": 39,
+    "rate": 0.333,
+    "ci": "GU"
+   },
+   {
+    "name": "Clifftop Retreat",
+    "decks": 16,
+    "eligible": 48,
+    "rate": 0.333,
+    "ci": "RW"
+   },
+   {
+    "name": "Izzet Boilerworks",
+    "decks": 15,
+    "eligible": 46,
+    "rate": 0.326,
+    "ci": "RU"
+   },
+   {
+    "name": "Sulfur Falls",
+    "decks": 15,
+    "eligible": 46,
+    "rate": 0.326,
+    "ci": "RU"
+   },
+   {
+    "name": "Dimir Signet",
+    "decks": 13,
+    "eligible": 40,
+    "rate": 0.325,
+    "ci": "BU"
+   },
+   {
+    "name": "Talisman of Dominance",
+    "decks": 13,
+    "eligible": 40,
+    "rate": 0.325,
+    "ci": "BU"
+   },
+   {
+    "name": "Rakdos Signet",
+    "decks": 12,
+    "eligible": 37,
+    "rate": 0.324,
+    "ci": "BR"
+   },
+   {
+    "name": "Dragonskull Summit",
+    "decks": 12,
+    "eligible": 37,
+    "rate": 0.324,
+    "ci": "BR"
+   },
+   {
+    "name": "Foreboding Ruins",
+    "decks": 12,
+    "eligible": 37,
+    "rate": 0.324,
+    "ci": "BR"
+   },
+   {
+    "name": "Temple of Plenty",
+    "decks": 12,
+    "eligible": 38,
+    "rate": 0.316,
+    "ci": "GW"
+   },
+   {
+    "name": "Chaos Warp",
+    "decks": 27,
+    "eligible": 86,
+    "rate": 0.314,
+    "ci": "R"
+   },
+   {
+    "name": "Battlefield Forge",
+    "decks": 15,
+    "eligible": 48,
+    "rate": 0.312,
+    "ci": "RW"
+   },
+   {
+    "name": "Glacial Fortress",
+    "decks": 14,
+    "eligible": 45,
+    "rate": 0.311,
+    "ci": "UW"
+   },
+   {
+    "name": "Simic Signet",
+    "decks": 12,
+    "eligible": 39,
+    "rate": 0.308,
+    "ci": "GU"
+   },
+   {
+    "name": "Izzet Signet",
+    "decks": 14,
+    "eligible": 46,
+    "rate": 0.304,
+    "ci": "RU"
+   },
+   {
+    "name": "Frostboil Snarl",
+    "decks": 14,
+    "eligible": 46,
+    "rate": 0.304,
+    "ci": "RU"
+   },
+   {
+    "name": "Jungle Hollow",
+    "decks": 10,
+    "eligible": 33,
+    "rate": 0.303,
+    "ci": "BG"
+   },
+   {
+    "name": "Llanowar Wastes",
+    "decks": 10,
+    "eligible": 33,
+    "rate": 0.303,
+    "ci": "BG"
+   },
+   {
+    "name": "Ash Barrens",
+    "decks": 46,
+    "eligible": 155,
+    "rate": 0.297,
+    "ci": ""
+   },
+   {
+    "name": "Temple of Abandon",
+    "decks": 11,
+    "eligible": 37,
+    "rate": 0.297,
+    "ci": "GR"
+   },
+   {
+    "name": "Sheltered Thicket",
+    "decks": 11,
+    "eligible": 37,
+    "rate": 0.297,
+    "ci": "GR"
+   },
+   {
+    "name": "Furycalm Snarl",
+    "decks": 14,
+    "eligible": 48,
+    "rate": 0.292,
+    "ci": "RW"
+   },
+   {
+    "name": "Azorius Signet",
+    "decks": 13,
+    "eligible": 45,
+    "rate": 0.289,
+    "ci": "UW"
+   },
+   {
+    "name": "Beast Within",
+    "decks": 22,
+    "eligible": 77,
+    "rate": 0.286,
+    "ci": "G"
+   },
+   {
+    "name": "Thornwood Falls",
+    "decks": 11,
+    "eligible": 39,
+    "rate": 0.282,
+    "ci": "GU"
+   },
+   {
+    "name": "Yavimaya Coast",
+    "decks": 11,
+    "eligible": 39,
+    "rate": 0.282,
+    "ci": "GU"
+   },
+   {
+    "name": "Mortify",
+    "decks": 11,
+    "eligible": 40,
+    "rate": 0.275,
+    "ci": "BW"
+   },
+   {
+    "name": "Caves of Koilos",
+    "decks": 11,
+    "eligible": 40,
+    "rate": 0.275,
+    "ci": "BW"
+   },
+   {
+    "name": "Temple of Deceit",
+    "decks": 11,
+    "eligible": 40,
+    "rate": 0.275,
+    "ci": "BU"
+   },
+   {
+    "name": "Isolated Chapel",
+    "decks": 11,
+    "eligible": 40,
+    "rate": 0.275,
+    "ci": "BW"
+   },
+   {
+    "name": "Woodland Cemetery",
+    "decks": 9,
+    "eligible": 33,
+    "rate": 0.273,
+    "ci": "BG"
+   },
+   {
+    "name": "Terminate",
+    "decks": 10,
+    "eligible": 37,
+    "rate": 0.27,
+    "ci": "BR"
+   },
+   {
+    "name": "Rootbound Crag",
+    "decks": 10,
+    "eligible": 37,
+    "rate": 0.27,
+    "ci": "GR"
+   },
+   {
+    "name": "Blasphemous Act",
+    "decks": 23,
+    "eligible": 86,
+    "rate": 0.267,
+    "ci": "R"
+   },
+   {
+    "name": "Naya Charm",
+    "decks": 5,
+    "eligible": 19,
+    "rate": 0.263,
+    "ci": "GRW"
+   },
+   {
+    "name": "Shivan Reef",
+    "decks": 12,
+    "eligible": 46,
+    "rate": 0.261,
+    "ci": "RU"
+   },
+   {
+    "name": "Rampant Growth",
+    "decks": 20,
+    "eligible": 77,
+    "rate": 0.26,
+    "ci": "G"
+   },
+   {
+    "name": "Farseek",
+    "decks": 20,
+    "eligible": 77,
+    "rate": 0.26,
+    "ci": "G"
+   },
+   {
+    "name": "Fellwar Stone",
+    "decks": 40,
+    "eligible": 155,
+    "rate": 0.258,
+    "ci": ""
+   },
+   {
+    "name": "Vineglimmer Snarl",
+    "decks": 10,
+    "eligible": 39,
+    "rate": 0.256,
+    "ci": "GU"
+   },
+   {
+    "name": "Sakura-Tribe Elder",
+    "decks": 19,
+    "eligible": 77,
+    "rate": 0.247,
+    "ci": "G"
+   },
+   {
+    "name": "Mind Stone",
+    "decks": 38,
+    "eligible": 155,
+    "rate": 0.245,
+    "ci": ""
+   },
+   {
+    "name": "Talisman of Progress",
+    "decks": 11,
+    "eligible": 45,
+    "rate": 0.244,
+    "ci": "UW"
+   },
+   {
+    "name": "Talisman of Indulgence",
+    "decks": 9,
+    "eligible": 37,
+    "rate": 0.243,
+    "ci": "BR"
+   },
+   {
+    "name": "Canyon Slough",
+    "decks": 9,
+    "eligible": 37,
+    "rate": 0.243,
+    "ci": "BR"
+   },
+   {
+    "name": "Tainted Wood",
+    "decks": 8,
+    "eligible": 33,
+    "rate": 0.242,
+    "ci": "BG"
+   },
+   {
+    "name": "Talisman of Creativity",
+    "decks": 11,
+    "eligible": 46,
+    "rate": 0.239,
+    "ci": "RU"
+   },
+   {
+    "name": "Sunpetal Grove",
+    "decks": 9,
+    "eligible": 38,
+    "rate": 0.237,
+    "ci": "GW"
+   },
+   {
+    "name": "Crackling Doom",
+    "decks": 4,
+    "eligible": 17,
+    "rate": 0.235,
+    "ci": "BRW"
+   },
+   {
+    "name": "Kodama's Reach",
+    "decks": 18,
+    "eligible": 77,
+    "rate": 0.234,
+    "ci": "G"
+   },
+   {
+    "name": "Flooded Grove",
+    "decks": 9,
+    "eligible": 39,
+    "rate": 0.231,
+    "ci": "GU"
+   },
+   {
+    "name": "Path to Exile",
+    "decks": 20,
+    "eligible": 87,
+    "rate": 0.23,
+    "ci": "W"
+   },
+   {
+    "name": "Talisman of Conviction",
+    "decks": 11,
+    "eligible": 48,
+    "rate": 0.229,
+    "ci": "RW"
+   },
+   {
+    "name": "Tainted Field",
+    "decks": 9,
+    "eligible": 40,
+    "rate": 0.225,
+    "ci": "BW"
+   },
+   {
+    "name": "Utter End",
+    "decks": 9,
+    "eligible": 40,
+    "rate": 0.225,
+    "ci": "BW"
+   },
+   {
+    "name": "Despark",
+    "decks": 9,
+    "eligible": 40,
+    "rate": 0.225,
+    "ci": "BW"
+   },
+   {
+    "name": "Talisman of Hierarchy",
+    "decks": 9,
+    "eligible": 40,
+    "rate": 0.225,
+    "ci": "BW"
+   },
+   {
+    "name": "Shineshadow Snarl",
+    "decks": 9,
+    "eligible": 40,
+    "rate": 0.225,
+    "ci": "BW"
+   },
+   {
+    "name": "Irrigated Farmland",
+    "decks": 10,
+    "eligible": 45,
+    "rate": 0.222,
+    "ci": "UW"
+   },
+   {
+    "name": "Harmonize",
+    "decks": 17,
+    "eligible": 77,
+    "rate": 0.221,
+    "ci": "G"
+   },
+   {
+    "name": "Mosswort Bridge",
+    "decks": 17,
+    "eligible": 77,
+    "rate": 0.221,
+    "ci": "G"
+   },
+   {
+    "name": "Decimate",
+    "decks": 8,
+    "eligible": 37,
+    "rate": 0.216,
+    "ci": "GR"
+   },
+   {
+    "name": "Kessig Wolf Run",
+    "decks": 8,
+    "eligible": 37,
+    "rate": 0.216,
+    "ci": "GR"
+   },
+   {
+    "name": "Temple of Malice",
+    "decks": 8,
+    "eligible": 37,
+    "rate": 0.216,
+    "ci": "BR"
+   },
+   {
+    "name": "Duneblast",
+    "decks": 3,
+    "eligible": 14,
+    "rate": 0.214,
+    "ci": "BGW"
+   },
+   {
+    "name": "Murmuring Bosk",
+    "decks": 3,
+    "eligible": 14,
+    "rate": 0.214,
+    "ci": "BGW"
+   },
+   {
+    "name": "Lavalanche",
+    "decks": 3,
+    "eligible": 14,
+    "rate": 0.214,
+    "ci": "BGR"
+   },
+   {
+    "name": "Abzan Charm",
+    "decks": 3,
+    "eligible": 14,
+    "rate": 0.214,
+    "ci": "BGW"
+   },
+   {
+    "name": "Swiftfoot Boots",
+    "decks": 33,
+    "eligible": 155,
+    "rate": 0.213,
+    "ci": ""
+   },
+   {
+    "name": "Golgari Signet",
+    "decks": 7,
+    "eligible": 33,
+    "rate": 0.212,
+    "ci": "BG"
+   },
+   {
+    "name": "Grim Backwoods",
+    "decks": 7,
+    "eligible": 33,
+    "rate": 0.212,
+    "ci": "BG"
+   },
+   {
+    "name": "Twilight Mire",
+    "decks": 7,
+    "eligible": 33,
+    "rate": 0.212,
+    "ci": "BG"
+   },
+   {
+    "name": "Viridescent Bog",
+    "decks": 7,
+    "eligible": 33,
+    "rate": 0.212,
+    "ci": "BG"
+   },
+   {
+    "name": "Scattered Groves",
+    "decks": 8,
+    "eligible": 38,
+    "rate": 0.211,
+    "ci": "GW"
+   },
+   {
+    "name": "Boros Signet",
+    "decks": 10,
+    "eligible": 48,
+    "rate": 0.208,
+    "ci": "RW"
+   },
+   {
+    "name": "Rogue's Passage",
+    "decks": 32,
+    "eligible": 155,
+    "rate": 0.206,
+    "ci": ""
+   },
+   {
+    "name": "Growth Spiral",
+    "decks": 8,
+    "eligible": 39,
+    "rate": 0.205,
+    "ci": "GU"
+   },
+   {
+    "name": "Overflowing Basin",
+    "decks": 8,
+    "eligible": 39,
+    "rate": 0.205,
+    "ci": "GU"
+   },
+   {
+    "name": "Baleful Strix",
+    "decks": 8,
+    "eligible": 40,
+    "rate": 0.2,
+    "ci": "BU"
+   },
+   {
+    "name": "Underground River",
+    "decks": 8,
+    "eligible": 40,
+    "rate": 0.2,
+    "ci": "BU"
+   },
+   {
+    "name": "Fetid Heath",
+    "decks": 8,
+    "eligible": 40,
+    "rate": 0.2,
+    "ci": "BW"
+   },
+   {
+    "name": "Drowned Catacomb",
+    "decks": 8,
+    "eligible": 40,
+    "rate": 0.2,
+    "ci": "BU"
+   },
+   {
+    "name": "Reliquary Tower",
+    "decks": 30,
+    "eligible": 155,
+    "rate": 0.194,
+    "ci": ""
+   },
+   {
+    "name": "Rakdos Charm",
+    "decks": 7,
+    "eligible": 37,
+    "rate": 0.189,
+    "ci": "BR"
+   },
+   {
+    "name": "Bedevil",
+    "decks": 7,
+    "eligible": 37,
+    "rate": 0.189,
+    "ci": "BR"
+   },
+   {
+    "name": "Sulfurous Springs",
+    "decks": 7,
+    "eligible": 37,
+    "rate": 0.189,
+    "ci": "BR"
+   },
+   {
+    "name": "Rugged Prairie",
+    "decks": 9,
+    "eligible": 48,
+    "rate": 0.188,
+    "ci": "RW"
+   },
+   {
+    "name": "Lightning Greaves",
+    "decks": 29,
+    "eligible": 155,
+    "rate": 0.187,
+    "ci": ""
+   },
+   {
+    "name": "Secluded Steppe",
+    "decks": 16,
+    "eligible": 87,
+    "rate": 0.184,
+    "ci": "W"
+   },
+   {
+    "name": "Sun Titan",
+    "decks": 16,
+    "eligible": 87,
+    "rate": 0.184,
+    "ci": "W"
+   },
+   {
+    "name": "Grisly Salvage",
+    "decks": 6,
+    "eligible": 33,
+    "rate": 0.182,
+    "ci": "BG"
+   },
+   {
+    "name": "Binding the Old Gods",
+    "decks": 6,
+    "eligible": 33,
+    "rate": 0.182,
+    "ci": "BG"
+   },
+   {
+    "name": "Talisman of Resilience",
+    "decks": 6,
+    "eligible": 33,
+    "rate": 0.182,
+    "ci": "BG"
+   },
+   {
+    "name": "Necroblossom Snarl",
+    "decks": 6,
+    "eligible": 33,
+    "rate": 0.182,
+    "ci": "BG"
+   },
+   {
+    "name": "Solemn Simulacrum",
+    "decks": 28,
+    "eligible": 155,
+    "rate": 0.181,
+    "ci": ""
+   },
+   {
+    "name": "Adarkar Wastes",
+    "decks": 8,
+    "eligible": 45,
+    "rate": 0.178,
+    "ci": "UW"
+   }
+  ]
+ }
+}

@@ -1,0 +1,864 @@
+{
+ "commander": [
+  "Hapatra, the Desert Fang"
+ ],
+ "color_identity": "BG",
+ "theme": "graveyard",
+ "bracket": 2,
+ "skeleton": {
+  "lands": 38,
+  "basics": 18,
+  "ramp": 13,
+  "draw": 12,
+  "removal": 9,
+  "wipe": 3,
+  "protection": 1,
+  "tutor": 0,
+  "creatures": 29,
+  "curve": {
+   "0": 0,
+   "1": 4,
+   "2": 15,
+   "3": 15,
+   "4": 11,
+   "5": 7,
+   "6": 4,
+   "7": 3
+  },
+  "avg_mv": 3.5,
+  "slots": 99,
+  "synergy": 23,
+  "notes": [
+   "Base: medians of 75 modern (2023+) WotC precons; lands/basics/ramp from 2-color decks."
+  ]
+ },
+ "deck": [
+  {
+   "name": "Sol Ring",
+   "qty": 1,
+   "slot": "ramp",
+   "mv": 1.0,
+   "type": "Artifact",
+   "score": 8.05,
+   "why": "WotC auto-include: in 100% of modern precons in these colors"
+  },
+  {
+   "name": "Command Tower",
+   "qty": 1,
+   "slot": "land",
+   "mv": 0.0,
+   "type": "Land",
+   "score": 7.69,
+   "why": "WotC auto-include: in 98% of modern precons in these colors"
+  },
+  {
+   "name": "Arcane Signet",
+   "qty": 1,
+   "slot": "ramp",
+   "mv": 2.0,
+   "type": "Artifact",
+   "score": 7.33,
+   "why": "WotC auto-include: in 98% of modern precons in these colors"
+  },
+  {
+   "name": "Exotic Orchard",
+   "qty": 1,
+   "slot": "land",
+   "mv": 0.0,
+   "type": "Land",
+   "score": 4.94,
+   "why": "WotC auto-include: in 81% of modern precons in these colors"
+  },
+  {
+   "name": "Woodland Cemetery",
+   "qty": 1,
+   "slot": "land",
+   "mv": 0.0,
+   "type": "Land",
+   "score": 4.88,
+   "why": "WotC auto-include: in 52% of modern precons in these colors"
+  },
+  {
+   "name": "Temple of Malady",
+   "qty": 1,
+   "slot": "land",
+   "mv": 0.0,
+   "type": "Land",
+   "score": 4.75,
+   "why": "WotC auto-include: in 64% of modern precons in these colors"
+  },
+  {
+   "name": "Evolving Wilds",
+   "qty": 1,
+   "slot": "land",
+   "mv": 0.0,
+   "type": "Land",
+   "score": 3.84,
+   "why": "WotC auto-include: in 53% of modern precons in these colors"
+  },
+  {
+   "name": "Path of Ancestry",
+   "qty": 1,
+   "slot": "land",
+   "mv": 0.0,
+   "type": "Land",
+   "score": 3.78,
+   "why": "WotC auto-include: in 69% of modern precons in these colors"
+  },
+  {
+   "name": "Cultivate",
+   "qty": 1,
+   "slot": "ramp",
+   "mv": 3.0,
+   "type": "Sorcery",
+   "score": 3.85,
+   "why": "in 29% of Bracket-2 decks; WotC staple: in 45% of modern precons"
+  },
+  {
+   "name": "Rampant Growth",
+   "qty": 1,
+   "slot": "ramp",
+   "mv": 2.0,
+   "type": "Sorcery",
+   "score": 2.96,
+   "why": "in 27% of Bracket-2 decks; WotC staple: in 27% of modern precons"
+  },
+  {
+   "name": "Farseek",
+   "qty": 1,
+   "slot": "ramp",
+   "mv": 2.0,
+   "type": "Sorcery",
+   "score": 2.75,
+   "why": "in 12% of Bracket-2 decks; EDHREC synergy +0.11; WotC staple: in 32% of modern precons"
+  },
+  {
+   "name": "Talisman of Resilience",
+   "qty": 1,
+   "slot": "ramp",
+   "mv": 2.0,
+   "type": "Artifact",
+   "score": 2.71,
+   "why": "in 18% of Bracket-2 decks; WotC staple: in 29% of modern precons"
+  },
+  {
+   "name": "Golgari Signet",
+   "qty": 1,
+   "slot": "ramp",
+   "mv": 2.0,
+   "type": "Artifact",
+   "score": 2.44,
+   "why": "in 25% of Bracket-2 decks"
+  },
+  {
+   "name": "Solemn Simulacrum",
+   "qty": 1,
+   "slot": "ramp",
+   "mv": 4.0,
+   "type": "Artifact Creature \u2014 Golem",
+   "score": 2.09,
+   "why": "in 14% of Bracket-2 decks"
+  },
+  {
+   "name": "Sakura-Tribe Elder",
+   "qty": 1,
+   "slot": "ramp",
+   "mv": 2.0,
+   "type": "Creature \u2014 Snake Shaman",
+   "score": 2.03,
+   "why": "in 34% of Bracket-2 decks; EDHREC synergy +0.14"
+  },
+  {
+   "name": "Mind Stone",
+   "qty": 1,
+   "slot": "ramp",
+   "mv": 2.0,
+   "type": "Artifact",
+   "score": 2.09,
+   "why": "in 6% of Bracket-2 decks; WotC staple: in 28% of modern precons"
+  },
+  {
+   "name": "Commander's Sphere",
+   "qty": 1,
+   "slot": "ramp",
+   "mv": 3.0,
+   "type": "Artifact",
+   "score": 2.07,
+   "why": "in 5% of Bracket-2 decks; WotC staple: in 26% of modern precons"
+  },
+  {
+   "name": "Fellwar Stone",
+   "qty": 1,
+   "slot": "ramp",
+   "mv": 2.0,
+   "type": "Artifact",
+   "score": 1.99,
+   "why": "in 3% of Bracket-2 decks; WotC staple: in 28% of modern precons"
+  },
+  {
+   "name": "Binding the Old Gods",
+   "qty": 1,
+   "slot": "ramp",
+   "mv": 4.0,
+   "type": "Enchantment \u2014 Saga",
+   "score": 1.97,
+   "why": "in 2% of Bracket-2 decks; WotC staple: in 29% of modern precons"
+  },
+  {
+   "name": "Putrefy",
+   "qty": 1,
+   "slot": "removal",
+   "mv": 3.0,
+   "type": "Instant",
+   "score": 3.74,
+   "why": "in 26% of Bracket-2 decks; WotC staple: in 47% of modern precons"
+  },
+  {
+   "name": "Beast Within",
+   "qty": 1,
+   "slot": "removal",
+   "mv": 3.0,
+   "type": "Instant",
+   "score": 2.97,
+   "why": "in 28% of Bracket-2 decks; WotC staple: in 27% of modern precons"
+  },
+  {
+   "name": "Feed the Swarm",
+   "qty": 1,
+   "slot": "removal",
+   "mv": 2.0,
+   "type": "Sorcery",
+   "score": 2.07,
+   "why": "in 15% of Bracket-2 decks"
+  },
+  {
+   "name": "Casualties of War",
+   "qty": 1,
+   "slot": "removal",
+   "mv": 6.0,
+   "type": "Sorcery",
+   "score": 1.86,
+   "why": "in 6% of Bracket-2 decks"
+  },
+  {
+   "name": "Cankerbloom",
+   "qty": 1,
+   "slot": "removal",
+   "mv": 2.0,
+   "type": "Creature \u2014 Phyrexian Fungus",
+   "score": 1.54,
+   "why": "in 21% of Bracket-2 decks; EDHREC synergy +0.16"
+  },
+  {
+   "name": "Wickerbough Elder",
+   "qty": 1,
+   "slot": "removal",
+   "mv": 4.0,
+   "type": "Creature \u2014 Treefolk Shaman",
+   "score": 1.41,
+   "why": "in 18% of Bracket-2 decks; EDHREC synergy +0.18"
+  },
+  {
+   "name": "Assassin's Trophy",
+   "qty": 1,
+   "slot": "removal",
+   "mv": 2.0,
+   "type": "Instant",
+   "score": 1.71,
+   "why": "in 28% of Bracket-2 decks"
+  },
+  {
+   "name": "Contagion Clasp",
+   "qty": 1,
+   "slot": "removal",
+   "mv": 2.0,
+   "type": "Artifact",
+   "score": 1.63,
+   "why": "in 21% of Bracket-2 decks; EDHREC synergy +0.20"
+  },
+  {
+   "name": "Braids, Arisen Nightmare",
+   "qty": 1,
+   "slot": "removal",
+   "mv": 3.0,
+   "type": "Legendary Creature \u2014 Nightmare",
+   "score": 1.32,
+   "why": "in 17% of Bracket-2 decks"
+  },
+  {
+   "name": "Culling Ritual",
+   "qty": 1,
+   "slot": "wipe",
+   "mv": 4.0,
+   "type": "Sorcery",
+   "score": 2.91,
+   "why": "in 22% of Bracket-2 decks; WotC staple: in 29% of modern precons"
+  },
+  {
+   "name": "Massacre Wurm",
+   "qty": 1,
+   "slot": "wipe",
+   "mv": 6.0,
+   "type": "Creature \u2014 Phyrexian Wurm",
+   "score": 1.93,
+   "why": "in 30% of Bracket-2 decks; EDHREC synergy +0.23"
+  },
+  {
+   "name": "Golgari Charm",
+   "qty": 1,
+   "slot": "wipe",
+   "mv": 2.0,
+   "type": "Instant",
+   "score": 2.0,
+   "why": "in 32% of Bracket-2 decks; EDHREC synergy +0.21"
+  },
+  {
+   "name": "Morbid Opportunist",
+   "qty": 1,
+   "slot": "draw",
+   "mv": 3.0,
+   "type": "Creature \u2014 Human Rogue",
+   "score": 2.62,
+   "why": "in 26% of Bracket-2 decks; EDHREC synergy +0.15"
+  },
+  {
+   "name": "Skullclamp",
+   "qty": 1,
+   "slot": "draw",
+   "mv": 1.0,
+   "type": "Artifact \u2014 Equipment",
+   "score": 2.76,
+   "why": "in 51% of Bracket-2 decks; EDHREC synergy +0.24"
+  },
+  {
+   "name": "Moldervine Reclamation",
+   "qty": 1,
+   "slot": "draw",
+   "mv": 5.0,
+   "type": "Enchantment",
+   "score": 2.76,
+   "why": "in 32% of Bracket-2 decks; EDHREC synergy +0.15"
+  },
+  {
+   "name": "Nyx Weaver",
+   "qty": 1,
+   "slot": "draw",
+   "mv": 3.0,
+   "type": "Enchantment Creature \u2014 Spider",
+   "score": 2.18,
+   "why": "in 3% of Bracket-2 decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Eternal Witness",
+   "qty": 1,
+   "slot": "draw",
+   "mv": 3.0,
+   "type": "Creature \u2014 Human Shaman",
+   "score": 1.82,
+   "why": "in 22% of Bracket-2 decks; EDHREC synergy +0.11; text matches commander's mechanics"
+  },
+  {
+   "name": "Night's Whisper",
+   "qty": 1,
+   "slot": "draw",
+   "mv": 2.0,
+   "type": "Sorcery",
+   "score": 2.06,
+   "why": "in 7% of Bracket-2 decks; WotC staple: in 25% of modern precons"
+  },
+  {
+   "name": "Village Rites",
+   "qty": 1,
+   "slot": "draw",
+   "mv": 1.0,
+   "type": "Instant",
+   "score": 2.01,
+   "why": "in 31% of Bracket-2 decks; EDHREC synergy +0.15"
+  },
+  {
+   "name": "Massacre Girl, Known Killer",
+   "qty": 1,
+   "slot": "draw",
+   "mv": 4.0,
+   "type": "Legendary Creature \u2014 Human Assassin",
+   "score": 1.67,
+   "why": "in 20% of Bracket-2 decks; EDHREC synergy +0.20"
+  },
+  {
+   "name": "Grisly Salvage",
+   "qty": 1,
+   "slot": "draw",
+   "mv": 2.0,
+   "type": "Instant",
+   "score": 1.91,
+   "why": "in 7% of Bracket-2 decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Deathreap Ritual",
+   "qty": 1,
+   "slot": "draw",
+   "mv": 4.0,
+   "type": "Enchantment",
+   "score": 1.75,
+   "why": "in 26% of Bracket-2 decks; EDHREC synergy +0.19"
+  },
+  {
+   "name": "Grim Haruspex",
+   "qty": 1,
+   "slot": "draw",
+   "mv": 3.0,
+   "type": "Creature \u2014 Human Wizard",
+   "score": 1.32,
+   "why": "in 16% of Bracket-2 decks; EDHREC synergy +0.14"
+  },
+  {
+   "name": "Generous Patron",
+   "qty": 1,
+   "slot": "draw",
+   "mv": 3.0,
+   "type": "Creature \u2014 Elf Advisor",
+   "score": 1.3,
+   "why": "in 15% of Bracket-2 decks; EDHREC synergy +0.15"
+  },
+  {
+   "name": "Swiftfoot Boots",
+   "qty": 1,
+   "slot": "protection",
+   "mv": 2.0,
+   "type": "Artifact \u2014 Equipment",
+   "score": 1.81,
+   "why": "in 30% of Bracket-2 decks"
+  },
+  {
+   "name": "Zulaport Cutthroat",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 2.0,
+   "type": "Creature \u2014 Human Rogue Ally",
+   "score": 2.66,
+   "why": "in 48% of Bracket-2 decks; EDHREC synergy +0.27"
+  },
+  {
+   "name": "Blood Artist",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 2.0,
+   "type": "Creature \u2014 Vampire",
+   "score": 2.58,
+   "why": "in 46% of Bracket-2 decks; EDHREC synergy +0.24"
+  },
+  {
+   "name": "Syr Konrad, the Grim",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 5.0,
+   "type": "Legendary Creature \u2014 Human Knight",
+   "score": 2.06,
+   "why": "in 27% of Bracket-2 decks; EDHREC synergy +0.17; text matches commander's mechanics"
+  },
+  {
+   "name": "Poison-Tip Archer",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 4.0,
+   "type": "Creature \u2014 Elf Archer",
+   "score": 2.03,
+   "why": "in 33% of Bracket-2 decks; EDHREC synergy +0.21"
+  },
+  {
+   "name": "Necroskitter",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 3.0,
+   "type": "Creature \u2014 Elemental",
+   "score": 1.96,
+   "why": "in 24% of Bracket-2 decks; EDHREC synergy +0.29"
+  },
+  {
+   "name": "Victimize",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 3.0,
+   "type": "Sorcery",
+   "score": 2.21,
+   "why": "in 31% of Bracket-2 decks; EDHREC synergy +0.14; text matches commander's mechanics"
+  },
+  {
+   "name": "Gray Merchant of Asphodel",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 5.0,
+   "type": "Creature \u2014 Zombie",
+   "score": 1.74,
+   "why": "in 27% of Bracket-2 decks; EDHREC synergy +0.14"
+  },
+  {
+   "name": "Pitiless Plunderer",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 4.0,
+   "type": "Creature \u2014 Human Pirate",
+   "score": 1.69,
+   "why": "in 25% of Bracket-2 decks; EDHREC synergy +0.11"
+  },
+  {
+   "name": "Viscera Seer",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 1.0,
+   "type": "Creature \u2014 Vampire Wizard",
+   "score": 1.67,
+   "why": "in 25% of Bracket-2 decks; EDHREC synergy +0.14"
+  },
+  {
+   "name": "Nest of Scarabs",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 3.0,
+   "type": "Enchantment",
+   "score": 1.93,
+   "why": "in 36% of Bracket-2 decks; EDHREC synergy +0.35"
+  },
+  {
+   "name": "Bastion of Remembrance",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 3.0,
+   "type": "Enchantment",
+   "score": 1.9,
+   "why": "in 30% of Bracket-2 decks; EDHREC synergy +0.17"
+  },
+  {
+   "name": "Woe Strider",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 3.0,
+   "type": "Creature \u2014 Horror",
+   "score": 1.55,
+   "why": "in 8% of Bracket-2 decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Ophiomancer",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 3.0,
+   "type": "Creature \u2014 Human Shaman",
+   "score": 1.5,
+   "why": "in 20% of Bracket-2 decks; EDHREC synergy +0.15"
+  },
+  {
+   "name": "Carnifex Demon",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 6.0,
+   "type": "Creature \u2014 Phyrexian Demon",
+   "score": 1.47,
+   "why": "in 17% of Bracket-2 decks; EDHREC synergy +0.17"
+  },
+  {
+   "name": "Dread Return",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 4.0,
+   "type": "Sorcery",
+   "score": 1.71,
+   "why": "in 8% of Bracket-2 decks; EDHREC synergy +0.13; text matches commander's mechanics"
+  },
+  {
+   "name": "Mirkwood Bats",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 4.0,
+   "type": "Creature \u2014 Bat",
+   "score": 1.38,
+   "why": "in 18% of Bracket-2 decks"
+  },
+  {
+   "name": "Spore Frog",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 1.0,
+   "type": "Creature \u2014 Frog",
+   "score": 1.35,
+   "why": "in 16% of Bracket-2 decks; EDHREC synergy +0.15"
+  },
+  {
+   "name": "Jarad, Golgari Lich Lord",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 4.0,
+   "type": "Legendary Creature \u2014 Zombie Elf",
+   "score": 1.34,
+   "why": "in 7% of Bracket-2 decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Harmonize",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 4.0,
+   "type": "Sorcery",
+   "score": 1.66,
+   "why": "in 1% of Bracket-2 decks"
+  },
+  {
+   "name": "Butcher of Malakir",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 7.0,
+   "type": "Creature \u2014 Vampire Warrior",
+   "score": 1.12,
+   "why": "in 11% of Bracket-2 decks; EDHREC synergy +0.10"
+  },
+  {
+   "name": "Endrek Sahr, Master Breeder",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 5.0,
+   "type": "Legendary Creature \u2014 Human Wizard",
+   "score": 1.11,
+   "why": "in 12% of Bracket-2 decks; EDHREC synergy +0.10"
+  },
+  {
+   "name": "Perennial Behemoth",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 5.0,
+   "type": "Artifact Creature \u2014 Beast",
+   "score": 1.1,
+   "why": "text matches commander's mechanics"
+  },
+  {
+   "name": "Buried Alive",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 3.0,
+   "type": "Sorcery",
+   "score": 1.5,
+   "why": "in 11% of Bracket-2 decks; EDHREC synergy +0.18; text matches commander's mechanics"
+  },
+  {
+   "name": "Llanowar Wastes",
+   "qty": 1,
+   "slot": "land",
+   "mv": 0.0,
+   "type": "Land",
+   "score": 4.0,
+   "why": "in 38% of Bracket-2 decks; WotC staple: in 41% of modern precons"
+  },
+  {
+   "name": "Bojuka Bog",
+   "qty": 1,
+   "slot": "land",
+   "mv": 0.0,
+   "type": "Land",
+   "score": 3.99,
+   "why": "in 39% of Bracket-2 decks; WotC staple: in 41% of modern precons"
+  },
+  {
+   "name": "Tainted Wood",
+   "qty": 1,
+   "slot": "land",
+   "mv": 0.0,
+   "type": "Land",
+   "score": 3.87,
+   "why": "in 40% of Bracket-2 decks; WotC staple: in 35% of modern precons"
+  },
+  {
+   "name": "Terramorphic Expanse",
+   "qty": 1,
+   "slot": "land",
+   "mv": 0.0,
+   "type": "Land",
+   "score": 3.45,
+   "why": "in 15% of Bracket-2 decks; WotC staple: in 49% of modern precons"
+  },
+  {
+   "name": "Golgari Rot Farm",
+   "qty": 1,
+   "slot": "land",
+   "mv": 0.0,
+   "type": "Land",
+   "score": 3.36,
+   "why": "in 34% of Bracket-2 decks; WotC staple: in 29% of modern precons"
+  },
+  {
+   "name": "Necroblossom Snarl",
+   "qty": 1,
+   "slot": "land",
+   "mv": 0.0,
+   "type": "Land",
+   "score": 3.34,
+   "why": "in 25% of Bracket-2 decks; WotC staple: in 35% of modern precons"
+  },
+  {
+   "name": "Twilight Mire",
+   "qty": 1,
+   "slot": "land",
+   "mv": 0.0,
+   "type": "Land",
+   "score": 3.22,
+   "why": "in 25% of Bracket-2 decks; WotC staple: in 35% of modern precons"
+  },
+  {
+   "name": "Viridescent Bog",
+   "qty": 1,
+   "slot": "land",
+   "mv": 0.0,
+   "type": "Land",
+   "score": 3.01,
+   "why": "in 15% of Bracket-2 decks; WotC staple: in 41% of modern precons"
+  },
+  {
+   "name": "Rogue's Passage",
+   "qty": 1,
+   "slot": "land",
+   "mv": 0.0,
+   "type": "Land",
+   "score": 2.83,
+   "why": "in 27% of Bracket-2 decks; EDHREC synergy +0.13"
+  },
+  {
+   "name": "Reliquary Tower",
+   "qty": 1,
+   "slot": "land",
+   "mv": 0.0,
+   "type": "Land",
+   "score": 2.45,
+   "why": "in 20% of Bracket-2 decks"
+  },
+  {
+   "name": "Vernal Fen",
+   "qty": 1,
+   "slot": "land",
+   "mv": 0.0,
+   "type": "Land \u2014 Swamp Forest",
+   "score": 2.32,
+   "why": "in 12% of Bracket-2 decks; EDHREC synergy +0.10"
+  },
+  {
+   "name": "Undergrowth Stadium",
+   "qty": 1,
+   "slot": "land",
+   "mv": 0.0,
+   "type": "Land",
+   "score": 1.65,
+   "why": "in 24% of Bracket-2 decks"
+  },
+  {
+   "name": "Overgrown Tomb",
+   "qty": 1,
+   "slot": "land",
+   "mv": 0.0,
+   "type": "Land \u2014 Swamp Forest",
+   "score": 1.43,
+   "why": "in 29% of Bracket-2 decks"
+  },
+  {
+   "name": "Jungle Hollow",
+   "qty": 1,
+   "slot": "land",
+   "mv": 0.0,
+   "type": "Land",
+   "score": 1.36,
+   "why": "in 19% of Bracket-2 decks"
+  },
+  {
+   "name": "Swamp",
+   "qty": 12,
+   "slot": "land",
+   "mv": 0,
+   "type": "Basic Land",
+   "score": 0,
+   "why": "basic land, split by color requirements"
+  },
+  {
+   "name": "Forest",
+   "qty": 6,
+   "slot": "land",
+   "mv": 0,
+   "type": "Basic Land",
+   "score": 0,
+   "why": "basic land, split by color requirements"
+  }
+ ],
+ "report": {
+  "issues": [],
+  "comparison": [
+   {
+    "metric": "Lands",
+    "value": 38,
+    "precon_median": 38,
+    "precon_range": [
+     37.0,
+     38.0
+    ],
+    "flag": "ok"
+   },
+   {
+    "metric": "Creatures",
+    "value": 29,
+    "precon_median": 29,
+    "precon_range": [
+     25.0,
+     33.0
+    ],
+    "flag": "ok"
+   },
+   {
+    "metric": "Ramp",
+    "value": 14,
+    "precon_median": 14,
+    "precon_range": [
+     11.0,
+     17.0
+    ],
+    "flag": "ok"
+   },
+   {
+    "metric": "Card draw",
+    "value": 13,
+    "precon_median": 12,
+    "precon_range": [
+     10.0,
+     14.0
+    ],
+    "flag": "ok"
+   },
+   {
+    "metric": "Removal",
+    "value": 10,
+    "precon_median": 9,
+    "precon_range": [
+     7.0,
+     11.0
+    ],
+    "flag": "ok"
+   },
+   {
+    "metric": "Board wipes",
+    "value": 4,
+    "precon_median": 3,
+    "precon_range": [
+     3.0,
+     4.0
+    ],
+    "flag": "ok"
+   },
+   {
+    "metric": "Avg mana value",
+    "value": 3.11,
+    "precon_median": 3.5,
+    "precon_range": [
+     3.28,
+     3.73
+    ],
+    "flag": "low"
+   }
+  ],
+  "game_changers": [],
+  "tutors": 1,
+  "total": 100,
+  "new_card_slots": 0,
+  "combos": []
+ }
+}

@@ -1,0 +1,245 @@
+#!/usr/bin/env python3
+"""Precon Builder — build a WotC-style Commander precon for any legendary creature.
+
+Interactive walkthrough:   python3 precon.py
+One-shot:                  python3 precon.py "Lathliss, Dragon Queen" --theme dragons --bracket 2 --yes
+"""
+import argparse
+import collections
+import json
+import os
+import sys
+
+from pcb import builder
+
+BAR = "─" * 72
+STEP_INTRO = {
+    1: ("Pick the face commander",
+        "WotC starts every precon from a theme and a face commander. The commander's text tells us what the "
+        "deck rewards; EDHREC tells us what thousands of players actually build around it."),
+    2: ("Choose ONE clear theme",
+        "Precons commit to a single, easy-to-grasp archetype that the commander pays off. Pick from what EDHREC "
+        "players build most, or what the commander's text points at."),
+    3: ("Set the power target (Commander Bracket)",
+        "Modern precons land in Bracket 2 'Core': zero Game Changers, no mass land denial, no extra turns, "
+        "no 2-card infinite combos. Since April 2025, no precon has shipped a Game Changer."),
+    4: ("Lay out the skeleton",
+        "The slot counts come from the medians of every modern WotC precon. Designers build the functional "
+        "core first (lands, ramp, draw, interaction) and spend the rest on the theme."),
+    5: ("Fill the slots",
+        "Auto-includes go in first (Sol Ring, Arcane Signet, Command Tower…), then each role slot gets the best "
+        "on-theme option, then theme payoffs, keeping the curve and creature count on target."),
+    6: ("Check it like a WotC lead would",
+        "Is it 100 cards, legal, inside the bracket, and does it look like a real precon on paper?"),
+}
+
+
+def header(n):
+    title, why = STEP_INTRO[n]
+    print("\n" + BAR + "\nSTEP %d · %s\n%s\n" % (n, title, BAR) + why + "\n")
+
+
+def ask(prompt, default=None, auto=False):
+    if auto:
+        return default
+    try:
+        v = input("%s%s: " % (prompt, " [%s]" % default if default not in (None, "") else "")).strip()
+    except EOFError:
+        v = ""
+    return v or default
+
+
+def show_commander(info):
+    c = info["card"]
+    print("  %s  %s  (%s)" % (c["name"], c["mana_cost"] or "", info["color_identity"] or "colorless"))
+    print("  " + (c["type_line"] or ""))
+    for line in (c["oracle_text"] or "").splitlines():
+        print("    " + line)
+    if info["partner"]:
+        print("  + partner: %s" % info["partner"]["name"])
+    if info["num_decks"]:
+        print("\n  EDHREC: %d decks." % info["num_decks"], end=" ")
+        bc = (info["edhrec_main"] or {}).get("bracket_counts") or {}
+        tot = sum(bc.values()) or 1
+        print("Bracket mix: " + ", ".join("B%s %d%%" % (k, 100 * v / tot) for k, v in sorted(bc.items())))
+    else:
+        print("\n  EDHREC has no page for this commander — falling back to text-based synergy + precon staples.")
+    if info["mechanics"]:
+        print("  Mechanics detected in the commander's text: " + ", ".join(info["mechanics"]))
+
+
+def choose_theme(info, auto, preset):
+    options = []
+    for t in info["themes"][:8]:
+        options.append((t["slug"], "%s — %d EDHREC decks" % (t["name"], t["decks"])))
+    for m in info["mechanics"]:
+        slug = m if m.startswith("tribal:") else m
+        if not any(o[0] == slug for o in options):
+            options.append((slug, "%s — from the commander's rules text" % m))
+    if preset:
+        return preset
+    if not options:
+        return None
+    for i, (slug, label) in enumerate(options, 1):
+        print("  %d) %s" % (i, label))
+    print("  0) no specific theme (generic 'goodstuff' around the commander)")
+    pick = ask("Theme number or slug", "1", auto)
+    if pick in ("0", "none"):
+        return None
+    if pick.isdigit() and 1 <= int(pick) <= len(options):
+        return options[int(pick) - 1][0]
+    return pick
+
+
+def show_skeleton(skel):
+    order = [("lands", "Lands"), ("basics", "  of which basics"), ("ramp", "Ramp"), ("draw", "Card draw"),
+             ("removal", "Removal/interaction"), ("wipe", "Board wipes"), ("protection", "Protection"),
+             ("tutor", "Tutors"), ("synergy", "Theme & synergy"), ("creatures", "Creature target (overlaps)")]
+    for k, label in order:
+        print("  %-28s %3d" % (label, skel[k]))
+    print("  Target curve (nonland): " + "  ".join("%s:%s" % ("7+" if k == 7 else k, v)
+                                                  for k, v in sorted(skel["curve"].items())))
+    for n in skel["notes"]:
+        print("  · " + n)
+
+
+def show_deck(result, verbose=True):
+    sections = collections.OrderedDict((k, []) for k in builder.SECTION_TITLES if k != "commander")
+    for e in result["deck"]:
+        sections.setdefault(e["slot"], []).append(e)
+    print("  COMMANDER: " + " + ".join(result["info"]["names"]))
+    for slot, entries in sections.items():
+        if not entries:
+            continue
+        n = sum(e["qty"] for e in entries)
+        print("\n  %s (%d)" % (builder.SECTION_TITLES.get(slot, slot).upper(), n))
+        for e in sorted(entries, key=lambda e: (e["card"].get("cmc") or 0, e["name"])):
+            line = "    %s%-34s" % ("%d " % e["qty"] if e["qty"] > 1 else "", e["name"])
+            if verbose and e["slot"] != "land" or (verbose and e["qty"] == 1 and e["why"]):
+                line += "  %s" % e["why"][:70]
+            print(line)
+
+
+def show_report(rep, bracket):
+    print("  %-18s %8s %14s %10s" % ("", "this deck", "precon median", "precon IQR"))
+    for r in rep["comparison"]:
+        mark = {"ok": "✓", "low": "↓ low", "high": "↑ high"}[r["flag"]]
+        print("  %-18s %8s %14s %10s  %s" % (r["metric"], r["value"], r["precon_median"],
+                                             "%s–%s" % tuple(r["precon_range"]), mark))
+    print("\n  Total cards: %d   Game Changers: %d   Tutors: %d   Target bracket: %d"
+          % (rep["total"], len(rep["game_changers"]), rep["tutors"], bracket))
+    for c in rep.get("combos") or []:
+        print("  Combo in deck (%d cards): %s → %s" % (c["size"], " + ".join(c["cards"]), ", ".join(c["produces"][:2])))
+    for i in rep["issues"]:
+        print("  ⚠ " + i)
+    if not rep["issues"]:
+        print("  No legality or bracket issues found.")
+
+
+def review_loop(cdb, model, info, skel, deck, pool, bracket):
+    """Let the user cut cards; offer the best unused replacements for the same slot."""
+    while True:
+        name = ask("\n  Swap a card? Type its name (blank = done)", "")
+        if not name:
+            return deck
+        idx = next((i for i, e in enumerate(deck) if e["name"].lower() == name.lower()), None)
+        if idx is None:
+            hits = [e["name"] for e in deck if name.lower() in e["name"].lower()]
+            print("  Not in the deck." + (" Did you mean: " + ", ".join(hits[:5]) if hits else ""))
+            continue
+        old = deck[idx]
+        used = {e["name"] for e in deck}
+        want_land = old["slot"] == "land"
+        alts = [e for e in pool if e["name"] not in used and (e["primary"] == "land") == want_land
+                and (old["slot"] in ("synergy", "land") or e["primary"] == old["slot"])][:5]
+        if not alts:
+            print("  No alternatives left in the pool for that slot.")
+            continue
+        for i, e in enumerate(alts, 1):
+            print("  %d) %-32s MV %d  %s" % (i, e["name"], e["card"]["cmc"] or 0, "; ".join(e["why"])[:60]))
+        pick = ask("  Replace %s with" % old["name"], "1")
+        if pick and pick.isdigit() and 1 <= int(pick) <= len(alts):
+            new = alts[int(pick) - 1]
+            deck[idx] = {"name": new["name"], "qty": 1, "slot": old["slot"], "card": new["card"],
+                         "score": round(new["score"], 2), "why": "; ".join(new["why"]) or "your pick"}
+            print("  ✓ %s → %s" % (old["name"], new["name"]))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("commander", nargs="?")
+    ap.add_argument("--partner")
+    ap.add_argument("--theme")
+    ap.add_argument("--bracket", type=int)
+    ap.add_argument("--max-price", type=float, default=25.0, help="skip cards above this USD price (0 = no cap)")
+    ap.add_argument("--yes", action="store_true", help="accept defaults, no prompts")
+    ap.add_argument("--out", help="write decklist .txt (and .json alongside)")
+    a = ap.parse_args()
+    auto = a.yes
+
+    model = builder.load_model()
+    cdb = builder.CardDB()
+
+    header(1)
+    name = a.commander or ask("Commander name", None, False)
+    if not name:
+        sys.exit("No commander given.")
+    info = builder.analyze_commander(cdb, name, a.partner)
+    show_commander(info)
+
+    header(2)
+    theme = choose_theme(info, auto, a.theme)
+    builder.resolve_theme(cdb, info, theme)
+    print("  → Theme: %s%s" % (theme or "none", " (typal: %s)" % info["tribe"] if info.get("tribe") else ""))
+
+    header(3)
+    bracket = a.bracket or int(ask("Bracket 1-5 (2 = real precon power)", "2", auto))
+    print("  → Bracket %d (%s)" % (bracket, builder.BRACKET_NAMES[bracket]))
+
+    header(4)
+    skel = builder.make_skeleton(model, info, theme)
+    show_skeleton(skel)
+
+    header(5)
+    pool = builder.candidate_pool(cdb, model, info, theme, bracket, a.max_price or None)
+    print("  Scored %d candidate cards.\n" % len(pool))
+    deck = builder.fill_deck(cdb, model, info, skel, pool, bracket)
+    print("  Checking Commander Spellbook for 2-card infinite combos...")
+    deck, combos = builder.enforce_combos(cdb, model, info, skel, deck, pool, bracket)
+    result = {"info": info, "skeleton": skel, "deck": deck, "theme": theme, "bracket": bracket}
+    show_deck(result)
+
+    if not auto:
+        print("\n  Review time: WotC leads iterate on lists. Cut anything you don't like.")
+        deck = review_loop(cdb, model, info, skel, deck, pool, bracket)
+        result["deck"] = deck
+
+    header(6)
+    rep = builder.validate(cdb, model, info, skel, deck, bracket)
+    rep["combos"] = combos
+    if not builder.BRACKET_RULES[bracket]["two_card_combos"]:
+        rep["issues"] += ["2-card combo left in deck: " + " + ".join(c["cards"])
+                          for c in combos if c["size"] <= 2 and c["infinite"]]
+    show_report(rep, bracket)
+    result["report"] = rep
+
+    print("\n" + BAR + "\nWHERE WotC WOULD PRINT NEW CARDS\n" + BAR)
+    print("  A real precon replaces ~10 of these slots with brand-new cards. The weakest-scoring theme slots\n"
+          "  below are where a designer would put them:")
+    weakest = sorted((e for e in deck if e["slot"] == "synergy"), key=lambda e: e["score"])[:10]
+    for e in weakest:
+        print("    - %s (MV %d) — %s" % (e["name"], e["card"]["cmc"] or 0, builder.design_brief(e, info, theme)))
+
+    out = a.out or ask("\nSave decklist to file (blank = skip)", "", auto)
+    if out:
+        with open(out, "w") as f:
+            f.write(builder.to_text(result) + "\n")
+        with open(os.path.splitext(out)[0] + ".json", "w") as f:
+            json.dump(builder.to_json(result), f, indent=1)
+        print("  Saved %s (Moxfield/Archidekt import format) + .json" % out)
+    else:
+        print("\n" + builder.to_text(result))
+
+
+if __name__ == "__main__":
+    main()

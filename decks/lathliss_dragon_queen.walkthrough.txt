@@ -1,0 +1,176 @@
+
+────────────────────────────────────────────────────────────────────────
+STEP 1 · Pick the face commander
+────────────────────────────────────────────────────────────────────────
+WotC starts every precon from a theme and a face commander. The commander's text tells us what the deck rewards; EDHREC tells us what thousands of players actually build around it.
+
+  Lathliss, Dragon Queen  {4}{R}{R}  (R)
+  Legendary Creature — Dragon
+    Flying
+    Whenever another nontoken Dragon you control enters, create a 5/5 red Dragon creature token with flying.
+    {1}{R}: Dragons you control get +1/+0 until end of turn.
+
+  EDHREC: 4891 decks. Bracket mix: B1 1%, B2 55%, B3 31%, B4 11%, B5 0%
+  Mechanics detected in the commander's text: tribal:Dragon, tokens, flying
+
+────────────────────────────────────────────────────────────────────────
+STEP 2 · Choose ONE clear theme
+────────────────────────────────────────────────────────────────────────
+Precons commit to a single, easy-to-grasp archetype that the commander pays off. Pick from what EDHREC players build most, or what the commander's text points at.
+
+  → Theme: dragons (typal: Dragon)
+
+────────────────────────────────────────────────────────────────────────
+STEP 3 · Set the power target (Commander Bracket)
+────────────────────────────────────────────────────────────────────────
+Modern precons land in Bracket 2 'Core': zero Game Changers, no mass land denial, no extra turns, no 2-card infinite combos. Since April 2025, no precon has shipped a Game Changer.
+
+  → Bracket 2 (Core)
+
+────────────────────────────────────────────────────────────────────────
+STEP 4 · Lay out the skeleton
+────────────────────────────────────────────────────────────────────────
+The slot counts come from the medians of every modern WotC precon. Designers build the functional core first (lands, ramp, draw, interaction) and spend the rest on the theme.
+
+  Lands                         38
+    of which basics             30
+  Ramp                          13
+  Card draw                     12
+  Removal/interaction            9
+  Board wipes                    3
+  Protection                     1
+  Tutors                         0
+  Theme & synergy               23
+  Creature target (overlaps)    33
+  Target curve (nonland): 0:0  1:4  2:15  3:15  4:11  5:7  6:4  7+:3
+  · Base: medians of 75 modern (2023+) WotC precons; lands/basics/ramp from 1-color decks.
+  · Commander costs 6: +1 ramp so it lands on curve.
+  · Typal (Dragon) theme: creature target raised to 33 (WotC typal decks run 30-45).
+
+────────────────────────────────────────────────────────────────────────
+STEP 5 · Fill the slots
+────────────────────────────────────────────────────────────────────────
+Auto-includes go in first (Sol Ring, Arcane Signet, Command Tower…), then each role slot gets the best on-theme option, then theme payoffs, keeping the curve and creature count on target.
+
+  Scored 341 candidate cards.
+
+  Checking Commander Spellbook for 2-card infinite combos...
+  COMMANDER: Lathliss, Dragon Queen
+
+  RAMP (13)
+    Sol Ring                            WotC auto-include: in 100% of modern precons in these colors
+    Arcane Signet                       WotC auto-include: in 98% of modern precons in these colors
+    Dragonlord's Servant                in 84% of Bracket-2 decks; EDHREC synergy +0.83; 84% of dragons-theme 
+    Orb of Dragonkind                   in 47% of Bracket-2 decks; EDHREC synergy +0.48; 48% of dragons-theme 
+    Carnelian Orb of Dragonkind         in 72% of Bracket-2 decks; EDHREC synergy +0.66; 70% of dragons-theme 
+    Dragon's Hoard                      in 79% of Bracket-2 decks; EDHREC synergy +0.76; 77% of dragons-theme 
+    Dragonspeaker Shaman                in 80% of Bracket-2 decks; EDHREC synergy +0.81; 83% of dragons-theme 
+    Herald's Horn                       in 50% of Bracket-2 decks; EDHREC synergy +0.55; 54% of dragons-theme 
+    Atsushi, the Blazing Sky            in 45% of Bracket-2 decks; EDHREC synergy +0.44; 41% of dragons-theme 
+    Leyline Tyrant                      in 47% of Bracket-2 decks; EDHREC synergy +0.49; 50% of dragons-theme 
+    Ganax, Astral Hunter                in 68% of Bracket-2 decks; EDHREC synergy +0.64; 71% of dragons-theme 
+    Goldspan Dragon                     in 45% of Bracket-2 decks; EDHREC synergy +0.43; 60% of dragons-theme 
+    Rapacious Dragon                    in 48% of Bracket-2 decks; EDHREC synergy +0.43; 36% of dragons-theme 
+
+  CARD DRAW (12)
+    Faithless Looting                   in 26% of Bracket-2 decks; 29% of dragons-theme decks
+    Endless Atlas                       in 14% of Bracket-2 decks; 10% of dragons-theme decks
+    Thrill of Possibility               in 36% of Bracket-2 decks; 34% of dragons-theme decks
+    Descendants' Fury                   in 10% of Bracket-2 decks; EDHREC synergy +0.11; 14% of dragons-theme 
+    Thundermane Dragon                  in 42% of Bracket-2 decks; EDHREC synergy +0.47; 43% of dragons-theme 
+    Breaching Dragonstorm               in 36% of Bracket-2 decks; EDHREC synergy +0.43; 43% of dragons-theme 
+    Dragonhawk, Fate's Tempest          in 31% of Bracket-2 decks; EDHREC synergy +0.37; 39% of dragons-theme 
+    Stormshriek Feral // Flush Out      in 17% of Bracket-2 decks; text matches commander's mechanics
+    Vanquisher's Banner                 in 15% of Bracket-2 decks; EDHREC synergy +0.12; 19% of dragons-theme 
+    Dragon Mage                         in 27% of Bracket-2 decks; EDHREC synergy +0.19; 22% of dragons-theme 
+    Knollspine Dragon                   in 21% of Bracket-2 decks; EDHREC synergy +0.15; 18% of dragons-theme 
+    Skyline Despot                      in 45% of Bracket-2 decks; EDHREC synergy +0.47; 44% of dragons-theme 
+
+  REMOVAL & INTERACTION (9)
+    Dragon Tempest                      in 77% of Bracket-2 decks; EDHREC synergy +0.81; 81% of dragons-theme 
+    Chaos Warp                          in 61% of Bracket-2 decks; 62% of dragons-theme decks; WotC staple: in
+    Spit Flame                          in 49% of Bracket-2 decks; EDHREC synergy +0.49; 51% of dragons-theme 
+    Parapet Thrasher                    in 36% of Bracket-2 decks; EDHREC synergy +0.41; 38% of dragons-theme 
+    Scourge of Valkas                   in 73% of Bracket-2 decks; EDHREC synergy +0.75; 77% of dragons-theme 
+    Wrathful Red Dragon                 in 48% of Bracket-2 decks; EDHREC synergy +0.50; 61% of dragons-theme 
+    Warstorm Surge                      in 44% of Bracket-2 decks; EDHREC synergy +0.40; 43% of dragons-theme 
+    Drakuseth, Maw of Flames            in 74% of Bracket-2 decks; EDHREC synergy +0.66; 73% of dragons-theme 
+    Tyrant's Familiar                   in 44% of Bracket-2 decks; EDHREC synergy +0.42; 40% of dragons-theme 
+
+  BOARD WIPES (3)
+    Ryusei, the Falling Star            in 36% of Bracket-2 decks; EDHREC synergy +0.30; 34% of dragons-theme 
+    Steel Hellkite                      in 38% of Bracket-2 decks; EDHREC synergy +0.28; 34% of dragons-theme 
+    Blasphemous Act                     in 48% of Bracket-2 decks; 52% of dragons-theme decks; WotC staple: in
+
+  PROTECTION (1)
+    Swiftfoot Boots                     in 38% of Bracket-2 decks; 36% of dragons-theme decks
+
+  THEME & SYNERGY (23)
+    Dragonmaster Outcast                in 56% of Bracket-2 decks; EDHREC synergy +0.58; 60% of dragons-theme 
+    Minion of the Mighty                in 43% of Bracket-2 decks; EDHREC synergy +0.45; 48% of dragons-theme 
+    Shivan Devastator                   in 39% of Bracket-2 decks; EDHREC synergy +0.44; 39% of dragons-theme 
+    Abrade                              in 44% of Bracket-2 decks; 40% of dragons-theme decks
+    Dragon's Fire                       in 38% of Bracket-2 decks; EDHREC synergy +0.32; 40% of dragons-theme 
+    Magmaquake                          in 39% of Bracket-2 decks; EDHREC synergy +0.39; 36% of dragons-theme 
+    Mind Stone                          in 33% of Bracket-2 decks; 28% of dragons-theme decks; WotC staple: in
+    Chaos Dragon                        in 22% of Bracket-2 decks; EDHREC synergy +0.17; 21% of dragons-theme 
+    Dragonstorm Globe                   in 45% of Bracket-2 decks; EDHREC synergy +0.49; 47% of dragons-theme 
+    Firespitter Whelp                   in 38% of Bracket-2 decks; EDHREC synergy +0.37; 41% of dragons-theme 
+    Hazoret's Monument                  in 56% of Bracket-2 decks; EDHREC synergy +0.41; 52% of dragons-theme 
+    Nogi, Draco-Zealot                  in 34% of Bracket-2 decks; EDHREC synergy +0.43; 35% of dragons-theme 
+    Sarkhan's Triumph                   in 40% of Bracket-2 decks; EDHREC synergy +0.43; 48% of dragons-theme 
+    Sarkhan, Fireblood                  in 37% of Bracket-2 decks; EDHREC synergy +0.39; 43% of dragons-theme 
+    Crucible of Fire                    in 57% of Bracket-2 decks; EDHREC synergy +0.61; 61% of dragons-theme 
+    Desolation of Smaug                 in 26% of Bracket-2 decks; EDHREC synergy +0.28; 34% of dragons-theme 
+    Thunderbreak Regent                 in 65% of Bracket-2 decks; EDHREC synergy +0.65; 66% of dragons-theme 
+    Nesting Dragon                      in 24% of Bracket-2 decks; EDHREC synergy +0.19; 22% of dragons-theme 
+    Hellkite Charger                    in 45% of Bracket-2 decks; EDHREC synergy +0.49; 46% of dragons-theme 
+    Hellkite Tyrant                     in 39% of Bracket-2 decks; EDHREC synergy +0.34; 50% of dragons-theme 
+    Scourge of the Throne               in 49% of Bracket-2 decks; EDHREC synergy +0.53; 49% of dragons-theme 
+    Terror of Mount Velus               in 33% of Bracket-2 decks; EDHREC synergy +0.36; 32% of dragons-theme 
+    Utvara Hellkite                     in 56% of Bracket-2 decks; EDHREC synergy +0.65; 68% of dragons-theme 
+
+  LANDS (38)
+    Arena of Glory                      in 16% of Bracket-2 decks; 23% of dragons-theme decks
+    Bonders' Enclave                    in 33% of Bracket-2 decks; EDHREC synergy +0.32; 30% of dragons-theme 
+    Castle Embereth                     in 12% of Bracket-2 decks; 12% of dragons-theme decks
+    Dormant Volcano                     in 8% of Bracket-2 decks; 7% of dragons-theme decks
+    Forgotten Cave                      in 29% of Bracket-2 decks; EDHREC synergy +0.13; 21% of dragons-theme 
+    30 Mountain                          
+    Myriad Landscape                    in 34% of Bracket-2 decks; 38% of dragons-theme decks; WotC staple: in
+    Spinerock Knoll                     in 35% of Bracket-2 decks; EDHREC synergy +0.25; 35% of dragons-theme 
+    Temple of the False God             in 29% of Bracket-2 decks; EDHREC synergy +0.22; 24% of dragons-theme 
+
+────────────────────────────────────────────────────────────────────────
+STEP 6 · Check it like a WotC lead would
+────────────────────────────────────────────────────────────────────────
+Is it 100 cards, legal, inside the bracket, and does it look like a real precon on paper?
+
+                     this deck  precon median precon IQR
+  Lands                    38             38  37.0–38.0  ✓
+  Creatures                33             29  25.0–33.0  ✓
+  Ramp                     18             14  11.0–17.0  ↑ high
+  Card draw                12             12  10.0–14.0  ✓
+  Removal                  11              9   7.0–11.0  ✓
+  Board wipes               5              3    3.0–4.0  ↑ high
+  Avg mana value         3.98            3.5  3.28–3.73  ↑ high
+
+  Total cards: 100   Game Changers: 0   Tutors: 1   Target bracket: 2
+  No legality or bracket issues found.
+
+────────────────────────────────────────────────────────────────────────
+WHERE WotC WOULD PRINT NEW CARDS
+────────────────────────────────────────────────────────────────────────
+  A real precon replaces ~10 of these slots with brand-new cards. The weakest-scoring theme slots
+  below are where a designer would put them:
+    - Chaos Dragon (MV 3) — new 3-mana creature: an on-theme body that rewards Dragon
+    - Desolation of Smaug (MV 4) — new 4-mana sorcery: a payoff or enabler for Dragon
+    - Nesting Dragon (MV 5) — new 5-mana creature: an on-theme body that rewards Dragon
+    - Abrade (MV 2) — new 2-mana instant: a payoff or enabler for Dragon
+    - Terror of Mount Velus (MV 7) — new 7-mana creature: an on-theme body that rewards Dragon
+    - Mind Stone (MV 2) — new 2-mana artifact: a payoff or enabler for Dragon
+    - Dragon's Fire (MV 2) — new 2-mana instant: a payoff or enabler for Dragon
+    - Magmaquake (MV 2) — new 2-mana instant: a payoff or enabler for Dragon
+    - Sarkhan, Fireblood (MV 3) — new 3-mana planeswalker: a payoff or enabler for Dragon
+    - Sarkhan's Triumph (MV 3) — new 3-mana instant: a payoff or enabler for Dragon
+  Saved decks/lathliss_dragon_queen.txt (Moxfield/Archidekt import format) + .json

@@ -1,0 +1,303 @@
+#!/usr/bin/env python3
+"""Precon Builder web app.
+
+    python3 app.py            # then open http://localhost:8000
+    python3 app.py --port 9000
+
+Standard library only. Serves the single-page UI from web/ and a small JSON API over pcb.builder.
+"""
+import argparse
+import collections
+import concurrent.futures
+import hashlib
+import json
+import os
+import re
+import threading
+import traceback
+import urllib.request
+import uuid
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
+
+from pcb import builder, net, roles
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+WEB = os.path.join(ROOT, "web")
+MIME = {".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "application/javascript",
+        ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon"}
+
+print("Loading card database...")
+MODEL = builder.load_model()
+CDB = builder.CardDB()
+COMMANDERS = sorted((c for c in CDB.by_id.values() if c["can_be_commander"] and c["legal_commander"]),
+                    key=lambda c: c["edhrec_rank"] or 999999)
+BUILDS = collections.OrderedDict()  # build_id -> state needed for swaps (pool, skeleton, ...)
+BUILDS_LOCK = threading.Lock()
+MAX_BUILDS = 30
+print("Ready: %d cards, %d possible commanders." % (len(CDB.by_id), len(COMMANDERS)))
+
+
+# ------------------------------------------------------------------------------------------ image cache
+# Scryfall's image CDN can take seconds per card on a cold fetch; cache every image on disk and warm the
+# cache in the background as soon as a deck is built, so hover previews and swap dialogs are instant.
+IMG_CACHE = os.path.join(net.CACHE, "img")
+IMG_HOST = "cards.scryfall.io"
+PREFETCH = concurrent.futures.ThreadPoolExecutor(max_workers=8)
+
+
+def cached_image(url):
+    if urlparse(url).netloc != IMG_HOST:
+        raise ValueError("images are only proxied from " + IMG_HOST)
+    path = os.path.join(IMG_CACHE, hashlib.sha1(url.encode()).hexdigest() + ".jpg")
+    if os.path.exists(path):
+        with open(path, "rb") as f:
+            return f.read()
+    req = urllib.request.Request(url, headers={"User-Agent": net.HEADERS["User-Agent"]})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        data = r.read()
+    os.makedirs(IMG_CACHE, exist_ok=True)
+    tmp = path + ".%d.tmp" % threading.get_ident()
+    with open(tmp, "wb") as f:
+        f.write(data)
+    os.replace(tmp, path)
+    return data
+
+
+def prefetch_images(urls):
+    for u in urls:
+        if u:
+            PREFETCH.submit(lambda x=u: _quiet(cached_image, x))
+
+
+def _quiet(fn, *args):
+    try:
+        fn(*args)
+    except Exception:
+        pass
+
+
+# ------------------------------------------------------------------------------------------ serializers
+def card_summary(c):
+    return {"name": c["name"], "mana_cost": c.get("mana_cost") or "", "type_line": c.get("type_line") or "",
+            "ci": c.get("color_identity") or "", "image": c.get("image"), "cmc": c.get("cmc") or 0,
+            "oracle_text": c.get("oracle_text") or "", "scryfall_uri": c.get("scryfall_uri")}
+
+
+def image_for(entry):
+    img = entry["card"].get("image")
+    if not img:
+        img = (CDB.by_name.get(entry["name"].lower()) or {}).get("image")
+    return img
+
+
+def deck_entry(e):
+    c = e["card"]
+    return {"name": e["name"], "qty": e["qty"], "slot": e["slot"], "mv": int(c.get("cmc") or 0),
+            "type": roles.primary_type(c) if c.get("type_line") else "Land", "mana_cost": c.get("mana_cost") or "",
+            "image": image_for(e), "why": e["why"], "score": e["score"],
+            "game_changer": bool(c.get("game_changer"))}
+
+
+def theme_options(info):
+    opts = [{"slug": t["slug"], "label": t["name"], "detail": "%d EDHREC decks" % t["decks"], "source": "edhrec"}
+            for t in info["themes"][:8]]
+    norm = lambda x: re.sub(r"[^a-z0-9]", "", x.lower()).rstrip("s")  # noqa: E731
+    seen = {norm(o["label"]) for o in opts}
+    for m in info["mechanics"]:
+        key = norm(m.split(":", 1)[1] if m.startswith("tribal:") else m)
+        if key in seen or any(o["slug"] == m for o in opts):
+            continue  # already offered as an EDHREC theme (e.g. "Vampires" vs "tribal:Vampire")
+        seen.add(key)
+        label = "%s typal" % m.split(":", 1)[1] if m.startswith("tribal:") else m.title()
+        opts.append({"slug": m, "label": label, "detail": "from the commander's rules text", "source": "text"})
+    return opts
+
+
+def info_payload(info):
+    main = info["edhrec_main"] or {}
+    return {"commander": card_summary(info["card"]),
+            "partner": card_summary(info["partner"]) if info["partner"] else None,
+            "names": info["names"], "color_identity": info["color_identity"], "num_decks": info["num_decks"],
+            "bracket_counts": main.get("bracket_counts") or {}, "mechanics": info["mechanics"],
+            "themes": theme_options(info), "edhrec_url": "https://edhrec.com/commanders/" + info["slug"]}
+
+
+def report_payload(state):
+    info, skel, deck, bracket = state["info"], state["skel"], state["deck"], state["bracket"]
+    rep = builder.validate(CDB, MODEL, info, skel, deck, bracket)
+    combos = state.get("combos") or []
+    if not builder.BRACKET_RULES[bracket]["two_card_combos"]:
+        rep["issues"] += ["2-card combo in deck: " + " + ".join(c["cards"])
+                          for c in combos if c["size"] <= 2 and c["infinite"]]
+    rep["combos"] = combos
+    curve = collections.Counter(min(int(e["card"].get("cmc") or 0), 7) for e in deck if e["slot"] != "land")
+    rep["curve"] = [{"mv": k, "count": curve[k], "target": round(skel["curve"].get(k, 0) *
+                                                                (skel["slots"] - skel["lands"]) /
+                                                                (sum(skel["curve"].values()) or 1), 1)}
+                    for k in range(8)]
+    weakest = sorted((e for e in deck if e["slot"] == "synergy"), key=lambda e: e["score"])[:10]
+    rep["new_card_slots"] = [{"name": e["name"], "mv": int(e["card"].get("cmc") or 0),
+                              "brief": builder.design_brief(e, info, state["theme"])} for e in weakest]
+    return rep
+
+
+def build_payload(build_id, state):
+    skel = {k: v for k, v in state["skel"].items() if k != "curve"}
+    return {"build_id": build_id, "info": info_payload(state["info"]), "theme": state["theme"],
+            "bracket": state["bracket"], "bracket_name": builder.BRACKET_NAMES[state["bracket"]],
+            "skeleton": skel, "deck": [deck_entry(e) for e in state["deck"]],
+            "report": report_payload(state), "pool_size": len(state["pool"]),
+            "decklist": builder.to_text({"info": state["info"], "deck": state["deck"]})}
+
+
+# ------------------------------------------------------------------------------------------ API
+def api_search(q):
+    q = (q or "").strip().lower()
+    if len(q) < 2:
+        return {"results": []}
+    starts, contains = [], []
+    for c in COMMANDERS:
+        n = (c["front_name"] or c["name"]).lower()
+        if n.startswith(q):
+            starts.append(c)
+        elif q in n:
+            contains.append(c)
+        if len(starts) >= 12:
+            break
+    return {"results": [card_summary(c) for c in (starts + contains)[:12]]}
+
+
+def api_analyze(body):
+    info = builder.analyze_commander(CDB, body["commander"], body.get("partner") or None)
+    return info_payload(info)
+
+
+def api_build(body):
+    bracket = int(body.get("bracket") or 2)
+    theme = body.get("theme") or None
+    max_price = float(body.get("max_price") or 0) or None
+    info = builder.analyze_commander(CDB, body["commander"], body.get("partner") or None)
+    builder.resolve_theme(CDB, info, theme)
+    skel = builder.make_skeleton(MODEL, info, theme)
+    pool = builder.candidate_pool(CDB, MODEL, info, theme, bracket, max_price)
+    deck = builder.fill_deck(CDB, MODEL, info, skel, pool, bracket)
+    deck, combos = builder.enforce_combos(CDB, MODEL, info, skel, deck, pool, bracket)
+    state = {"info": info, "skel": skel, "pool": pool, "deck": deck, "bracket": bracket, "theme": theme,
+             "combos": combos}
+    build_id = uuid.uuid4().hex[:12]
+    prefetch_images([image_for(e) for e in deck] + [info["card"].get("image")])
+    with BUILDS_LOCK:
+        BUILDS[build_id] = state
+        while len(BUILDS) > MAX_BUILDS:
+            BUILDS.popitem(last=False)
+    return build_payload(build_id, state)
+
+
+def _state(build_id):
+    with BUILDS_LOCK:
+        state = BUILDS.get(build_id)
+    if not state:
+        raise ValueError("That build expired — please build again.")
+    return state
+
+
+def api_alternatives(body):
+    state = _state(body["build_id"])
+    old = next((e for e in state["deck"] if e["name"] == body["name"]), None)
+    if not old:
+        raise ValueError("Card not in deck.")
+    used = {e["name"] for e in state["deck"]}
+    want_land = old["slot"] == "land"
+    alts = [e for e in state["pool"] if e["name"] not in used and (e["primary"] == "land") == want_land
+            and (old["slot"] in ("synergy", "land") or e["primary"] == old["slot"])][:8]
+    prefetch_images([e["card"].get("image") for e in alts])
+    return {"for": old["name"], "slot": old["slot"],
+            "alternatives": [dict(card_summary(e["card"]), why="; ".join(e["why"]), score=round(e["score"], 2))
+                             for e in alts]}
+
+
+def api_swap(body):
+    state = _state(body["build_id"])
+    idx = next((i for i, e in enumerate(state["deck"]) if e["name"] == body["old"]), None)
+    new = next((e for e in state["pool"] if e["name"] == body["new"]), None)
+    if idx is None or new is None:
+        raise ValueError("Swap failed: card not found.")
+    old = state["deck"][idx]
+    state["deck"][idx] = {"name": new["name"], "qty": 1, "slot": old["slot"], "card": new["card"],
+                          "score": round(new["score"], 2), "why": "; ".join(new["why"]) or "your pick"}
+    state["combos"] = builder.find_combos(state["info"], state["deck"]) or []
+    return build_payload(body["build_id"], state)
+
+
+ROUTES_POST = {"/api/analyze": api_analyze, "/api/build": api_build,
+               "/api/alternatives": api_alternatives, "/api/swap": api_swap}
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, fmt, *args):
+        if "/api/" in (args[0] if args else ""):
+            print("  " + fmt % args)
+
+    def _send(self, code, payload, ctype="application/json", cache="no-store"):
+        data = payload if isinstance(payload, bytes) else json.dumps(payload).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", cache)
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        url = urlparse(self.path)
+        if url.path == "/api/search":
+            return self._send(200, api_search(parse_qs(url.query).get("q", [""])[0]))
+        if url.path == "/img":
+            try:
+                data = cached_image(parse_qs(url.query).get("u", [""])[0])
+            except Exception as e:
+                return self._send(404, {"error": str(e)})
+            return self._send(200, data, "image/jpeg", cache="public, max-age=604800, immutable")
+        path = "index.html" if url.path in ("/", "") else url.path.lstrip("/")
+        full = os.path.normpath(os.path.join(WEB, path))
+        if not full.startswith(WEB) or not os.path.isfile(full):
+            return self._send(404, {"error": "not found"})
+        with open(full, "rb") as f:
+            self._send(200, f.read(), MIME.get(os.path.splitext(full)[1], "application/octet-stream"))
+
+    def do_POST(self):
+        fn = ROUTES_POST.get(urlparse(self.path).path)
+        if not fn:
+            return self._send(404, {"error": "not found"})
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
+            self._send(200, fn(body))
+        except ValueError as e:
+            self._send(400, {"error": str(e)})
+        except Exception as e:  # keep the server alive, show the error in the UI
+            traceback.print_exc()
+            self._send(500, {"error": "%s: %s" % (type(e).__name__, re.sub(r"\s+", " ", str(e))[:300])})
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--port", type=int, default=int(os.environ.get("PORT", 8000)))
+    ap.add_argument("--host", default="127.0.0.1")
+    a = ap.parse_args()
+    try:
+        srv = ThreadingHTTPServer((a.host, a.port), Handler)
+    except OSError as e:
+        if e.errno in (48, 98):  # EADDRINUSE on macOS / Linux
+            raise SystemExit("Port %d is already in use, so Precon Builder is probably already running at "
+                             "http://localhost:%d\nStop that copy (Ctrl-C in its terminal) or run another one "
+                             "with: python3 app.py --port %d" % (a.port, a.port, a.port + 1))
+        raise
+    print("Precon Builder running at http://%s:%d" % ("localhost" if a.host == "127.0.0.1" else a.host, a.port))
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+
+
+if __name__ == "__main__":
+    main()

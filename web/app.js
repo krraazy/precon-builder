@@ -1,0 +1,355 @@
+"use strict";
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// Card images go through the local cache (/img) — Scryfall's CDN is slow on a cold fetch.
+const img = (url, size = "normal") => url ? "/img?u=" + encodeURIComponent(url.replace("/normal/", "/" + size + "/")) : "";
+const small = (url) => img(url, "small");
+const artCrop = (url) => img(url, "art_crop");
+
+const BRACKETS = [
+  { n: 1, name: "Exhibition", desc: "Ultra-casual and thematic. No Game Changers, combos, extra turns, or mass land denial." },
+  { n: 2, name: "Core", tag: "precon", desc: "Where modern WotC precons sit: 0 Game Changers, no mass land denial, no extra turns, no 2-card infinite combos." },
+  { n: 3, name: "Upgraded", desc: "A tuned precon: up to 3 Game Changers, still no 2-card infinites or mass land denial." },
+  { n: 4, name: "Optimized", desc: "High power. No restrictions beyond the ban list." },
+  { n: 5, name: "cEDH", desc: "Competitive. Anything goes." },
+];
+const SECTIONS = [
+  ["ramp", "Ramp"], ["draw", "Card Draw"], ["removal", "Removal & Interaction"], ["wipe", "Board Wipes"],
+  ["protection", "Protection"], ["tutor", "Tutors"], ["synergy", "Theme & Synergy"], ["land", "Lands"],
+];
+const BRACKET_COLORS = { 1: "#6f8f6a", 2: "#c9a45c", 3: "#d98b4a", 4: "#c95a4a", 5: "#8c4ab0" };
+
+const state = { commander: null, partner: null, info: null, theme: null, bracket: 2, maxPrice: 25, build: null, swapped: new Set() };
+
+// ------------------------------------------------------------------ helpers
+async function api(path, body) {
+  const res = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+  const data = await res.json().catch(() => ({ error: "Bad response from server" }));
+  if (!res.ok) throw new Error(data.error || res.statusText);
+  return data;
+}
+
+function mana(cost) {
+  if (!cost) return "";
+  const parts = cost.split("//")[0].match(/\{[^}]+\}/g) || [];
+  return `<span class="mana">${parts.map((p) => {
+    const s = p.slice(1, -1);
+    if (/^[WUBRGC]$/.test(s)) return `<span class="pip ${s}"></span>`;
+    if (/^[WUBRG]\/[WUBRGP]$/.test(s)) {
+      const [a, b] = s.split("/");
+      return `<span class="pip hy" style="--a:var(--${a});--b:var(--${b === "P" ? a : b})"></span>`;
+    }
+    return `<span class="pip">${esc(s)}</span>`;
+  }).join("")}</span>`;
+}
+
+function ciPips(ci) {
+  return `<span class="ci">${(ci || "C").split("").map((c) => `<span class="pip ${c}"></span>`).join("")}</span>`;
+}
+
+function toast(msg, err) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.className = "toast" + (err ? " err" : "");
+  t.hidden = false;
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => (t.hidden = true), err ? 5000 : 2200);
+}
+
+function goto(step) {
+  [1, 2, 3].forEach((n) => ($("#step" + n).hidden = n !== step));
+  document.querySelectorAll("#stepper li").forEach((li) => {
+    const n = +li.dataset.step;
+    li.classList.toggle("active", n === step);
+    li.classList.toggle("done", n < step);
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// ------------------------------------------------------------------ step 1: search
+function attachSearch(input, list, onPick) {
+  let timer, items = [], hl = -1;
+  const render = () => {
+    list.hidden = !items.length;
+    list.innerHTML = items.map((c, i) => `
+      <li data-i="${i}" class="${i === hl ? "hl" : ""}">
+        <img src="${esc(artCrop(c.image))}" alt="" loading="lazy">
+        <div><div class="r-name">${esc(c.name)}</div><div class="r-type">${esc(c.type_line)}</div></div>
+        <div class="r-cost">${mana(c.mana_cost)}</div>
+      </li>`).join("");
+  };
+  input.addEventListener("input", () => {
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      const q = input.value.trim();
+      if (q.length < 2) { items = []; return render(); }
+      try { items = (await api("/api/search?q=" + encodeURIComponent(q))).results; hl = -1; render(); } catch (e) { toast(e.message, true); }
+    }, 140);
+  });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") { hl = Math.min(items.length - 1, hl + 1); render(); e.preventDefault(); }
+    else if (e.key === "ArrowUp") { hl = Math.max(0, hl - 1); render(); e.preventDefault(); }
+    else if (e.key === "Enter") {
+      if (items[hl >= 0 ? hl : 0]) onPick(items[hl >= 0 ? hl : 0].name);
+      else if (input.value.trim()) onPick(input.value.trim());
+    } else if (e.key === "Escape") { items = []; render(); }
+  });
+  list.addEventListener("mousedown", (e) => {
+    const li = e.target.closest("li");
+    if (li) onPick(items[+li.dataset.i].name);
+  });
+  input.addEventListener("blur", () => setTimeout(() => (list.hidden = true), 150));
+  input.addEventListener("focus", () => items.length && (list.hidden = false));
+}
+
+attachSearch($("#search"), $("#results"), (name) => { $("#search").value = name; state.commander = name; analyze(); });
+attachSearch($("#partnerSearch"), $("#partnerResults"), (name) => { $("#partnerSearch").value = name; state.partner = name; $("#partnerResults").hidden = true; });
+$("#partnerToggle").onclick = () => { $("#partnerWrap").hidden = !$("#partnerWrap").hidden; $("#partnerSearch").focus(); };
+document.querySelectorAll("[data-try]").forEach((b) => (b.onclick = () => { $("#search").value = b.dataset.try; state.commander = b.dataset.try; analyze(); }));
+$("#home").onclick = () => goto(1);
+$("#back1").onclick = () => goto(1);
+
+// ------------------------------------------------------------------ step 2: commander + theme + bracket
+async function analyze() {
+  state.partner = $("#partnerWrap").hidden ? null : ($("#partnerSearch").value.trim() || null);
+  showLoading(["Reading the commander's rules text", "Fetching EDHREC data", "Finding themes"]);
+  try {
+    state.info = await api("/api/analyze", { commander: state.commander, partner: state.partner });
+    state.theme = state.info.themes[0]?.slug ?? null;
+    renderStep2();
+    goto(2);
+  } catch (e) {
+    toast(e.message, true);
+  } finally { hideLoading(); }
+}
+
+function renderStep2() {
+  const info = state.info, c = info.commander;
+  $("#cmdrImg").src = img(c.image);
+  $("#partnerImg").hidden = !info.partner;
+  if (info.partner) $("#partnerImg").src = img(info.partner.image);
+  $("#cmdrName").innerHTML = esc(info.names.join(" + ")) + " " + mana(c.mana_cost);
+  $("#cmdrType").innerHTML = esc(c.type_line) + " &nbsp;·&nbsp; " + ciPips(info.color_identity);
+  $("#cmdrText").textContent = c.oracle_text + (info.partner ? "\n\n" + info.partner.name + ": " + info.partner.oracle_text : "");
+
+  const bc = info.bracket_counts, tot = Object.values(bc).reduce((a, b) => a + b, 0);
+  $("#edhStats").innerHTML = info.num_decks
+    ? `<span><strong>${info.num_decks.toLocaleString()}</strong> EDHREC decks</span>
+       <span title="How EDHREC players build this commander, Bracket 1 to 5">Bracket mix
+         <span class="bmix">${Object.entries(bc).sort().map(([k, v]) => `<span title="B${k}: ${Math.round(100 * v / tot)}%" style="width:${100 * v / tot}%;background:${BRACKET_COLORS[k]}"></span>`).join("")}</span></span>
+       <a href="${esc(info.edhrec_url)}" target="_blank" rel="noopener">View on EDHREC ↗</a>`
+    : `<span>EDHREC has little or no data for this commander, so we'll borrow from similar commanders and the card's rules text.</span>`;
+
+  const opts = [...info.themes, { slug: null, label: "No specific theme", detail: "best cards for the commander overall", source: "" }];
+  $("#themes").innerHTML = opts.map((t, i) => `
+    <button type="button" class="theme ${t.slug === state.theme ? "sel" : ""}" data-i="${i}">
+      ${t.source ? `<span class="src">${t.source === "edhrec" ? "EDHREC" : "text"}</span>` : ""}
+      <b>${esc(t.label)}</b><small>${esc(t.detail)}</small>
+    </button>`).join("");
+  $("#themes").querySelectorAll(".theme").forEach((b) => (b.onclick = () => { state.theme = opts[+b.dataset.i].slug; renderStep2(); }));
+
+  $("#brackets").innerHTML = BRACKETS.map((b) => `
+    <button type="button" class="bracket ${b.n === state.bracket ? "sel" : ""}" data-n="${b.n}">
+      <b>${b.n}</b><small>${b.name}</small>${b.tag ? `<span class="tag">${b.tag}</span>` : ""}
+    </button>`).join("");
+  $("#brackets").querySelectorAll(".bracket").forEach((b) => (b.onclick = () => { state.bracket = +b.dataset.n; renderStep2(); }));
+  $("#bracketHint").textContent = BRACKETS[state.bracket - 1].desc;
+  renderPrice();
+}
+
+function renderPrice() {
+  const v = +$("#price").value;
+  state.maxPrice = v;
+  $("#priceLabel").textContent = v === 0 ? "No price cap" : `Skip cards over $${v}`;
+}
+$("#price").oninput = renderPrice;
+$("#buildBtn").onclick = build;
+
+// ------------------------------------------------------------------ step 3: build
+async function build() {
+  showLoading([
+    "Laying out the skeleton from 75 modern precons",
+    "Scoring candidates (EDHREC, WotC reprint habits, synergy)",
+    "Adding WotC auto-includes and role slots",
+    "Filling theme slots on curve",
+    "Building the mana base",
+    "Checking Commander Spellbook for combos",
+  ]);
+  try {
+    state.build = await api("/api/build", {
+      commander: state.commander, partner: state.partner, theme: state.theme,
+      bracket: state.bracket, max_price: state.maxPrice,
+    });
+    state.swapped = new Set();
+    renderStep3();
+    goto(3);
+  } catch (e) {
+    toast(e.message, true);
+  } finally { hideLoading(); }
+}
+
+function renderStep3() {
+  const b = state.build, info = b.info, rep = b.report;
+  const total = 1 + (info.partner ? 1 : 0) + b.deck.reduce((a, e) => a + e.qty, 0);
+  const themeLabel = (info.themes.find((t) => t.slug === b.theme) || {}).label || b.theme || "No specific theme";
+  const get = (m) => (rep.comparison.find((r) => r.metric === m) || {}).value;
+  $("#deckHead").innerHTML = `
+    <img src="${esc(small(info.commander.image))}" alt="">
+    <div>
+      <h2>${esc(info.names.join(" + "))}</h2>
+      <div class="meta">${ciPips(info.color_identity)} &nbsp; Theme: <b>${esc(themeLabel)}</b> &nbsp;·&nbsp; Bracket <b>${b.bracket} (${esc(b.bracket_name)})</b></div>
+      <div class="stats">
+        <span class="stat"><b>${total}</b> cards</span>
+        <span class="stat"><b>${get("Lands")}</b> lands</span>
+        <span class="stat"><b>${get("Creatures")}</b> creatures</span>
+        <span class="stat">avg MV <b>${get("Avg mana value")}</b></span>
+        <span class="stat"><b>${rep.game_changers.length}</b> Game Changers</span>
+        <span class="stat"><b>${b.pool_size}</b> cards considered</span>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <div class="btns">
+      <button class="ghost" id="rebuild">↻ Rebuild</button>
+      <button class="ghost" id="back2">← Theme &amp; power</button>
+      <button class="ghost" id="dl">Download .txt</button>
+      <button class="primary" id="copy">Copy decklist</button>
+    </div>`;
+  $("#rebuild").onclick = build;
+  $("#back2").onclick = () => goto(2);
+  $("#copy").onclick = async () => {
+    try { await navigator.clipboard.writeText(b.decklist); toast("Decklist copied: paste it into Moxfield or Archidekt"); }
+    catch { toast("Couldn't access the clipboard; use Download instead", true); }
+  };
+  $("#dl").onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([b.decklist + "\n"], { type: "text/plain" }));
+    a.download = info.names[0].toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-precon.txt";
+    a.click();
+  };
+
+  // deck list
+  const bySlot = {};
+  b.deck.forEach((e) => (bySlot[e.slot] = bySlot[e.slot] || []).push(e));
+  const cmdrRows = [info.commander, info.partner].filter(Boolean).map((c) => `
+    <div class="row" data-img="${esc(img(c.image))}"><span class="qty">1</span><span class="name">${esc(c.name)}</span>${mana(c.mana_cost)}</div>`).join("");
+  $("#decklist").innerHTML = `<div class="section"><h4>Commander</h4>${cmdrRows}</div>` + SECTIONS.filter(([k]) => bySlot[k]).map(([k, title]) => {
+    const rows = bySlot[k].sort((x, y) => x.mv - y.mv || x.name.localeCompare(y.name));
+    const n = rows.reduce((a, e) => a + e.qty, 0);
+    return `<div class="section"><h4>${title}<span>${n}</span></h4>${rows.map((e) => `
+      <div class="row ${state.swapped.has(e.name) ? "swapped" : ""}" data-name="${esc(e.name)}" data-img="${esc(img(e.image))}" title="Click to swap">
+        <span class="qty">${e.qty}</span>
+        <span class="name">${esc(e.name)}${e.game_changer ? '<span class="gc">GC</span>' : ""}</span>
+        ${mana(e.mana_cost)}
+        ${e.qty === 1 ? `<span class="why">${esc(e.why)}</span>` : ""}
+      </div>`).join("")}</div>`;
+  }).join("");
+  $("#decklist").querySelectorAll(".row[data-name]").forEach((r) => (r.onclick = () => openSwap(r.dataset.name)));
+  bindPreview($("#decklist"));
+  preload(b.deck.map((e) => img(e.image)));
+
+  // sidebar
+  $("#compare").innerHTML = `<tr><th>Metric</th><th>This deck</th><th>Precon</th><th></th></tr>` + rep.comparison.map((r) => `
+    <tr><td>${esc(r.metric)}</td><td>${r.value}</td><td title="typical range ${r.precon_range[0]}–${r.precon_range[1]}">${r.precon_median}</td>
+    <td class="flag ${r.flag}">${r.flag === "ok" ? "✓" : r.flag === "low" ? "↓ low" : "↑ high"}</td></tr>`).join("");
+
+  const max = Math.max(...rep.curve.map((c) => Math.max(c.count, c.target)), 1);
+  $("#curve").innerHTML = rep.curve.map((c) => `
+    <div class="bar" title="MV ${c.mv}${c.mv === 7 ? "+" : ""}: ${c.count} cards (precon ≈ ${c.target})">
+      <span class="n">${c.count}</span>
+      <div class="fill" style="height:${(c.count / max) * 85}%"></div>
+      <div class="tick" style="bottom:calc(${(c.target / max) * 85}% + 18px)"></div>
+      <span class="lbl">${c.mv}${c.mv === 7 ? "+" : ""}</span>
+    </div>`).join("");
+
+  const checks = [];
+  checks.push(total === 100 ? ["ok", "Exactly 100 cards, singleton, inside color identity"] : ["warn", `${total} cards`]);
+  rep.issues.forEach((i) => checks.push(["warn", i]));
+  checks.push(["ok", `${rep.game_changers.length} Game Changers (bracket ${b.bracket} allows ${b.bracket <= 2 ? 0 : b.bracket === 3 ? 3 : "any"})`]);
+  checks.push([rep.tutors <= 1 || b.bracket >= 4 ? "ok" : "info", `${rep.tutors} non-land tutor${rep.tutors === 1 ? "" : "s"}`]);
+  (rep.combos || []).forEach((c) => c.cards.length
+    ? checks.push([c.size <= 2 && c.infinite && b.bracket <= 3 ? "warn" : "info", `${c.size}-card combo: ${c.cards.join(" + ")} → ${c.produces.slice(0, 2).join(", ")}`])
+    : checks.push(["info", c.produces[0]]));
+  if (!(rep.combos || []).length) checks.push(["ok", "No combos found by Commander Spellbook"]);
+  $("#checks").innerHTML = checks.map(([k, t]) => `<div class="check ${k}">${esc(t)}</div>`).join("");
+
+  $("#briefs").innerHTML = rep.new_card_slots.map((s) => `<li><b>${esc(s.name)}</b><span>${esc(s.brief)}</span></li>`).join("");
+  $("#notes").innerHTML = b.skeleton.notes.map((n) => `<li>${esc(n)}</li>`).join("") +
+    `<li>Targets: ${b.skeleton.lands} lands (${b.skeleton.basics} basic) · ${b.skeleton.ramp} ramp · ${b.skeleton.draw} draw · ${b.skeleton.removal} removal · ${b.skeleton.wipe} wipes · ${b.skeleton.creatures} creatures</li>`;
+}
+
+// ------------------------------------------------------------------ swaps
+async function openSwap(name) {
+  const entry = state.build.deck.find((e) => e.name === name);
+  try {
+    const data = await api("/api/alternatives", { build_id: state.build.build_id, name });
+    $("#modalBody").innerHTML = `
+      <div class="swap-head">
+        <img src="${esc(img(entry.image))}" alt="">
+        <div><p class="eyebrow">Swap a card · ${esc(data.slot)} slot</p><h3>${esc(name)}</h3>
+          <p class="why">Why it's here: ${esc(entry.why)}</p>
+          <p class="hint">WotC leads iterate on lists. Pick a replacement below, ranked by the same scoring the builder uses.</p></div>
+      </div>
+      ${data.alternatives.length ? `<div class="alts">${data.alternatives.map((a, i) => `
+        <button type="button" class="alt" data-i="${i}">
+          <img src="${esc(img(a.image))}" alt="" loading="lazy">
+          <b>${esc(a.name)}</b><small>${esc(a.why || "fits the slot")}</small>
+        </button>`).join("")}</div>` : `<p class="hint">No unused alternatives left for this slot.</p>`}`;
+    $("#modal").hidden = false;
+    $("#modalBody").querySelectorAll(".alt").forEach((btn) => (btn.onclick = async () => {
+      const alt = data.alternatives[+btn.dataset.i];
+      $("#modalBody").querySelectorAll(".alt").forEach((x) => (x.disabled = true));
+      toast(`Swapping in ${alt.name}… re-checking combos`);
+      try {
+        state.build = await api("/api/swap", { build_id: state.build.build_id, old: name, new: alt.name });
+        state.swapped.add(alt.name);
+        $("#modal").hidden = true;
+        renderStep3();
+        toast(`${name} → ${alt.name}`);
+      } catch (e) { toast(e.message, true); }
+    }));
+  } catch (e) { toast(e.message, true); }
+}
+$("#modalClose").onclick = () => ($("#modal").hidden = true);
+$("#modal").onclick = (e) => { if (e.target.id === "modal") $("#modal").hidden = true; };
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("#modal").hidden = true; });
+
+// Warm the browser cache so hover previews pop instantly.
+const preloaded = new Set();
+function preload(urls) {
+  urls.filter((u) => u && !preloaded.has(u)).forEach((u) => { preloaded.add(u); const i = new Image(); i.decoding = "async"; i.src = u; });
+}
+
+// ------------------------------------------------------------------ card preview on hover
+function bindPreview(root) {
+  const p = $("#preview");
+  if (window.matchMedia("(hover: none)").matches) return;
+  root.addEventListener("mouseover", (e) => {
+    const r = e.target.closest("[data-img]");
+    if (r && r.dataset.img) { p.src = r.dataset.img; p.hidden = false; }
+  });
+  root.addEventListener("mouseout", (e) => { if (!e.relatedTarget || !e.relatedTarget.closest?.("[data-img]")) p.hidden = true; });
+  root.addEventListener("mousemove", (e) => {
+    const x = e.clientX + 24 + 250 > innerWidth ? e.clientX - 274 : e.clientX + 24;
+    const y = Math.min(e.clientY - 60, innerHeight - 360);
+    p.style.left = x + "px"; p.style.top = Math.max(10, y) + "px";
+  });
+}
+
+// ------------------------------------------------------------------ loading overlay
+function showLoading(steps) {
+  $("#loadSteps").innerHTML = steps.map((s) => `<li>${esc(s)}</li>`).join("");
+  $("#loading").hidden = false;
+  const lis = [...$("#loadSteps").children];
+  let i = 0;
+  const tick = () => {
+    lis.forEach((li, j) => { li.className = j < i ? "done" : j === i ? "on" : ""; });
+    if (i < lis.length - 1) { i++; showLoading._t = setTimeout(tick, 900); }
+  };
+  clearTimeout(showLoading._t);
+  tick();
+}
+function hideLoading() { clearTimeout(showLoading._t); $("#loading").hidden = true; }
+
+goto(1);
+$("#search").focus();

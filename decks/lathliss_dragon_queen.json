@@ -1,0 +1,749 @@
+{
+ "commander": [
+  "Lathliss, Dragon Queen"
+ ],
+ "color_identity": "R",
+ "theme": "dragons",
+ "bracket": 2,
+ "skeleton": {
+  "lands": 38,
+  "basics": 30,
+  "ramp": 13,
+  "draw": 12,
+  "removal": 9,
+  "wipe": 3,
+  "protection": 1,
+  "tutor": 0,
+  "creatures": 33,
+  "curve": {
+   "0": 0,
+   "1": 4,
+   "2": 15,
+   "3": 15,
+   "4": 11,
+   "5": 7,
+   "6": 4,
+   "7": 3
+  },
+  "avg_mv": 3.5,
+  "slots": 99,
+  "synergy": 23,
+  "notes": [
+   "Base: medians of 75 modern (2023+) WotC precons; lands/basics/ramp from 1-color decks.",
+   "Commander costs 6: +1 ramp so it lands on curve.",
+   "Typal (Dragon) theme: creature target raised to 33 (WotC typal decks run 30-45)."
+  ]
+ },
+ "deck": [
+  {
+   "name": "Sol Ring",
+   "qty": 1,
+   "slot": "ramp",
+   "mv": 1.0,
+   "type": "Artifact",
+   "score": 10.1,
+   "why": "WotC auto-include: in 100% of modern precons in these colors"
+  },
+  {
+   "name": "Arcane Signet",
+   "qty": 1,
+   "slot": "ramp",
+   "mv": 2.0,
+   "type": "Artifact",
+   "score": 8.82,
+   "why": "WotC auto-include: in 98% of modern precons in these colors"
+  },
+  {
+   "name": "Dragonlord's Servant",
+   "qty": 1,
+   "slot": "ramp",
+   "mv": 2.0,
+   "type": "Creature \u2014 Goblin Shaman",
+   "score": 7.68,
+   "why": "in 84% of Bracket-2 decks; EDHREC synergy +0.83; 84% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Dragonspeaker Shaman",
+   "qty": 1,
+   "slot": "ramp",
+   "mv": 3.0,
+   "type": "Creature \u2014 Human Barbarian Shaman",
+   "score": 7.51,
+   "why": "in 80% of Bracket-2 decks; EDHREC synergy +0.81; 83% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Dragon's Hoard",
+   "qty": 1,
+   "slot": "ramp",
+   "mv": 3.0,
+   "type": "Artifact",
+   "score": 7.2,
+   "why": "in 79% of Bracket-2 decks; EDHREC synergy +0.76; 77% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Ganax, Astral Hunter",
+   "qty": 1,
+   "slot": "ramp",
+   "mv": 5.0,
+   "type": "Legendary Creature \u2014 Dragon",
+   "score": 6.34,
+   "why": "in 68% of Bracket-2 decks; EDHREC synergy +0.64; 71% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Carnelian Orb of Dragonkind",
+   "qty": 1,
+   "slot": "ramp",
+   "mv": 3.0,
+   "type": "Artifact",
+   "score": 6.57,
+   "why": "in 72% of Bracket-2 decks; EDHREC synergy +0.66; 70% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Goldspan Dragon",
+   "qty": 1,
+   "slot": "ramp",
+   "mv": 5.0,
+   "type": "Creature \u2014 Dragon",
+   "score": 4.9,
+   "why": "in 45% of Bracket-2 decks; EDHREC synergy +0.43; 60% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Leyline Tyrant",
+   "qty": 1,
+   "slot": "ramp",
+   "mv": 4.0,
+   "type": "Creature \u2014 Dragon",
+   "score": 4.89,
+   "why": "in 47% of Bracket-2 decks; EDHREC synergy +0.49; 50% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Orb of Dragonkind",
+   "qty": 1,
+   "slot": "ramp",
+   "mv": 2.0,
+   "type": "Artifact",
+   "score": 5.03,
+   "why": "in 47% of Bracket-2 decks; EDHREC synergy +0.48; 48% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Atsushi, the Blazing Sky",
+   "qty": 1,
+   "slot": "ramp",
+   "mv": 4.0,
+   "type": "Legendary Creature \u2014 Dragon Spirit",
+   "score": 4.66,
+   "why": "in 45% of Bracket-2 decks; EDHREC synergy +0.44; 41% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Rapacious Dragon",
+   "qty": 1,
+   "slot": "ramp",
+   "mv": 5.0,
+   "type": "Creature \u2014 Dragon",
+   "score": 4.62,
+   "why": "in 48% of Bracket-2 decks; EDHREC synergy +0.43; 36% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Herald's Horn",
+   "qty": 1,
+   "slot": "ramp",
+   "mv": 3.0,
+   "type": "Artifact",
+   "score": 4.89,
+   "why": "in 50% of Bracket-2 decks; EDHREC synergy +0.55; 54% of dragons-theme decks"
+  },
+  {
+   "name": "Dragon Tempest",
+   "qty": 1,
+   "slot": "removal",
+   "mv": 2.0,
+   "type": "Enchantment",
+   "score": 7.66,
+   "why": "in 77% of Bracket-2 decks; EDHREC synergy +0.81; 81% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Scourge of Valkas",
+   "qty": 1,
+   "slot": "removal",
+   "mv": 5.0,
+   "type": "Creature \u2014 Dragon",
+   "score": 7.28,
+   "why": "in 73% of Bracket-2 decks; EDHREC synergy +0.75; 77% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Drakuseth, Maw of Flames",
+   "qty": 1,
+   "slot": "removal",
+   "mv": 7.0,
+   "type": "Legendary Creature \u2014 Dragon",
+   "score": 6.9,
+   "why": "in 74% of Bracket-2 decks; EDHREC synergy +0.66; 73% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Chaos Warp",
+   "qty": 1,
+   "slot": "removal",
+   "mv": 3.0,
+   "type": "Instant",
+   "score": 5.75,
+   "why": "in 61% of Bracket-2 decks; 62% of dragons-theme decks; WotC staple: in 31% of modern precons"
+  },
+  {
+   "name": "Wrathful Red Dragon",
+   "qty": 1,
+   "slot": "removal",
+   "mv": 5.0,
+   "type": "Creature \u2014 Dragon",
+   "score": 4.83,
+   "why": "in 48% of Bracket-2 decks; EDHREC synergy +0.50; 61% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Spit Flame",
+   "qty": 1,
+   "slot": "removal",
+   "mv": 3.0,
+   "type": "Instant",
+   "score": 4.86,
+   "why": "in 49% of Bracket-2 decks; EDHREC synergy +0.49; 51% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Tyrant's Familiar",
+   "qty": 1,
+   "slot": "removal",
+   "mv": 7.0,
+   "type": "Creature \u2014 Dragon",
+   "score": 4.38,
+   "why": "in 44% of Bracket-2 decks; EDHREC synergy +0.42; 40% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Parapet Thrasher",
+   "qty": 1,
+   "slot": "removal",
+   "mv": 4.0,
+   "type": "Creature \u2014 Dragon",
+   "score": 4.17,
+   "why": "in 36% of Bracket-2 decks; EDHREC synergy +0.41; 38% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Warstorm Surge",
+   "qty": 1,
+   "slot": "removal",
+   "mv": 6.0,
+   "type": "Enchantment",
+   "score": 4.08,
+   "why": "in 44% of Bracket-2 decks; EDHREC synergy +0.40; 43% of dragons-theme decks"
+  },
+  {
+   "name": "Blasphemous Act",
+   "qty": 1,
+   "slot": "wipe",
+   "mv": 9.0,
+   "type": "Sorcery",
+   "score": 5.03,
+   "why": "in 48% of Bracket-2 decks; 52% of dragons-theme decks; WotC staple: in 31% of modern precons"
+  },
+  {
+   "name": "Ryusei, the Falling Star",
+   "qty": 1,
+   "slot": "wipe",
+   "mv": 6.0,
+   "type": "Legendary Creature \u2014 Dragon Spirit",
+   "score": 3.87,
+   "why": "in 36% of Bracket-2 decks; EDHREC synergy +0.30; 34% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Steel Hellkite",
+   "qty": 1,
+   "slot": "wipe",
+   "mv": 6.0,
+   "type": "Artifact Creature \u2014 Dragon",
+   "score": 3.8,
+   "why": "in 38% of Bracket-2 decks; EDHREC synergy +0.28; 34% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Skyline Despot",
+   "qty": 1,
+   "slot": "draw",
+   "mv": 7.0,
+   "type": "Creature \u2014 Dragon",
+   "score": 4.8,
+   "why": "in 45% of Bracket-2 decks; EDHREC synergy +0.47; 44% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Thundermane Dragon",
+   "qty": 1,
+   "slot": "draw",
+   "mv": 4.0,
+   "type": "Creature \u2014 Dragon",
+   "score": 4.49,
+   "why": "in 42% of Bracket-2 decks; EDHREC synergy +0.47; 43% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Dragonhawk, Fate's Tempest",
+   "qty": 1,
+   "slot": "draw",
+   "mv": 5.0,
+   "type": "Legendary Creature \u2014 Bird Dragon",
+   "score": 3.82,
+   "why": "in 31% of Bracket-2 decks; EDHREC synergy +0.37; 39% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Breaching Dragonstorm",
+   "qty": 1,
+   "slot": "draw",
+   "mv": 5.0,
+   "type": "Enchantment",
+   "score": 4.05,
+   "why": "in 36% of Bracket-2 decks; EDHREC synergy +0.43; 43% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Thrill of Possibility",
+   "qty": 1,
+   "slot": "draw",
+   "mv": 2.0,
+   "type": "Instant",
+   "score": 2.8,
+   "why": "in 36% of Bracket-2 decks; 34% of dragons-theme decks"
+  },
+  {
+   "name": "Dragon Mage",
+   "qty": 1,
+   "slot": "draw",
+   "mv": 7.0,
+   "type": "Creature \u2014 Dragon Wizard",
+   "score": 2.86,
+   "why": "in 27% of Bracket-2 decks; EDHREC synergy +0.19; 22% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Faithless Looting",
+   "qty": 1,
+   "slot": "draw",
+   "mv": 1.0,
+   "type": "Sorcery",
+   "score": 2.18,
+   "why": "in 26% of Bracket-2 decks; 29% of dragons-theme decks"
+  },
+  {
+   "name": "Knollspine Dragon",
+   "qty": 1,
+   "slot": "draw",
+   "mv": 7.0,
+   "type": "Creature \u2014 Dragon",
+   "score": 2.44,
+   "why": "in 21% of Bracket-2 decks; EDHREC synergy +0.15; 18% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Vanquisher's Banner",
+   "qty": 1,
+   "slot": "draw",
+   "mv": 5.0,
+   "type": "Artifact",
+   "score": 1.87,
+   "why": "in 15% of Bracket-2 decks; EDHREC synergy +0.12; 19% of dragons-theme decks"
+  },
+  {
+   "name": "Descendants' Fury",
+   "qty": 1,
+   "slot": "draw",
+   "mv": 4.0,
+   "type": "Enchantment",
+   "score": 1.58,
+   "why": "in 10% of Bracket-2 decks; EDHREC synergy +0.11; 14% of dragons-theme decks"
+  },
+  {
+   "name": "Stormshriek Feral // Flush Out",
+   "qty": 1,
+   "slot": "draw",
+   "mv": 5.0,
+   "type": "Creature \u2014 Dragon // Sorcery \u2014 Omen",
+   "score": 1.52,
+   "why": "in 17% of Bracket-2 decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Endless Atlas",
+   "qty": 1,
+   "slot": "draw",
+   "mv": 2.0,
+   "type": "Artifact",
+   "score": 1.44,
+   "why": "in 14% of Bracket-2 decks; 10% of dragons-theme decks"
+  },
+  {
+   "name": "Swiftfoot Boots",
+   "qty": 1,
+   "slot": "protection",
+   "mv": 2.0,
+   "type": "Artifact \u2014 Equipment",
+   "score": 2.84,
+   "why": "in 38% of Bracket-2 decks; 36% of dragons-theme decks"
+  },
+  {
+   "name": "Thunderbreak Regent",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 4.0,
+   "type": "Creature \u2014 Dragon",
+   "score": 6.51,
+   "why": "in 65% of Bracket-2 decks; EDHREC synergy +0.65; 66% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Dragonmaster Outcast",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 1.0,
+   "type": "Creature \u2014 Human Shaman",
+   "score": 5.72,
+   "why": "in 56% of Bracket-2 decks; EDHREC synergy +0.58; 60% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Crucible of Fire",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 4.0,
+   "type": "Enchantment",
+   "score": 5.67,
+   "why": "in 57% of Bracket-2 decks; EDHREC synergy +0.61; 61% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Scourge of the Throne",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 6.0,
+   "type": "Creature \u2014 Dragon",
+   "score": 5.06,
+   "why": "in 49% of Bracket-2 decks; EDHREC synergy +0.53; 49% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Utvara Hellkite",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 8.0,
+   "type": "Creature \u2014 Dragon",
+   "score": 5.83,
+   "why": "in 56% of Bracket-2 decks; EDHREC synergy +0.65; 68% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Hellkite Charger",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 6.0,
+   "type": "Creature \u2014 Dragon",
+   "score": 4.73,
+   "why": "in 45% of Bracket-2 decks; EDHREC synergy +0.49; 46% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Hazoret's Monument",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 3.0,
+   "type": "Legendary Artifact",
+   "score": 4.78,
+   "why": "in 56% of Bracket-2 decks; EDHREC synergy +0.41; 52% of dragons-theme decks"
+  },
+  {
+   "name": "Minion of the Mighty",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 1.0,
+   "type": "Creature \u2014 Kobold",
+   "score": 4.46,
+   "why": "in 43% of Bracket-2 decks; EDHREC synergy +0.45; 48% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Firespitter Whelp",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 3.0,
+   "type": "Creature \u2014 Dragon",
+   "score": 4.27,
+   "why": "in 38% of Bracket-2 decks; EDHREC synergy +0.37; 41% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Shivan Devastator",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 1.0,
+   "type": "Creature \u2014 Dragon Hydra",
+   "score": 4.21,
+   "why": "in 39% of Bracket-2 decks; EDHREC synergy +0.44; 39% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Dragonstorm Globe",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 3.0,
+   "type": "Artifact",
+   "score": 4.6,
+   "why": "in 45% of Bracket-2 decks; EDHREC synergy +0.49; 47% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Hellkite Tyrant",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 6.0,
+   "type": "Creature \u2014 Dragon",
+   "score": 4.34,
+   "why": "in 39% of Bracket-2 decks; EDHREC synergy +0.34; 50% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Sarkhan's Triumph",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 3.0,
+   "type": "Instant",
+   "score": 3.93,
+   "why": "in 40% of Bracket-2 decks; EDHREC synergy +0.43; 48% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Magmaquake",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 2.0,
+   "type": "Instant",
+   "score": 3.88,
+   "why": "in 39% of Bracket-2 decks; EDHREC synergy +0.39; 36% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Dragon's Fire",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 2.0,
+   "type": "Instant",
+   "score": 3.75,
+   "why": "in 38% of Bracket-2 decks; EDHREC synergy +0.32; 40% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Nogi, Draco-Zealot",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 3.0,
+   "type": "Legendary Creature \u2014 Kobold Shaman",
+   "score": 4.05,
+   "why": "in 34% of Bracket-2 decks; EDHREC synergy +0.43; 35% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Abrade",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 2.0,
+   "type": "Instant",
+   "score": 3.22,
+   "why": "in 44% of Bracket-2 decks; 40% of dragons-theme decks"
+  },
+  {
+   "name": "Terror of Mount Velus",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 7.0,
+   "type": "Creature \u2014 Dragon",
+   "score": 3.62,
+   "why": "in 33% of Bracket-2 decks; EDHREC synergy +0.36; 32% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Sarkhan, Fireblood",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 3.0,
+   "type": "Legendary Planeswalker \u2014 Sarkhan",
+   "score": 3.89,
+   "why": "in 37% of Bracket-2 decks; EDHREC synergy +0.39; 43% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Chaos Dragon",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 3.0,
+   "type": "Creature \u2014 Dragon",
+   "score": 2.6,
+   "why": "in 22% of Bracket-2 decks; EDHREC synergy +0.17; 21% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Nesting Dragon",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 5.0,
+   "type": "Creature \u2014 Dragon",
+   "score": 2.91,
+   "why": "in 24% of Bracket-2 decks; EDHREC synergy +0.19; 22% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Desolation of Smaug",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 4.0,
+   "type": "Sorcery",
+   "score": 2.79,
+   "why": "in 26% of Bracket-2 decks; EDHREC synergy +0.28; 34% of dragons-theme decks; text matches commander's mechanics"
+  },
+  {
+   "name": "Mind Stone",
+   "qty": 1,
+   "slot": "synergy",
+   "mv": 2.0,
+   "type": "Artifact",
+   "score": 3.66,
+   "why": "in 33% of Bracket-2 decks; 28% of dragons-theme decks; WotC staple: in 28% of modern precons"
+  },
+  {
+   "name": "Temple of the False God",
+   "qty": 1,
+   "slot": "land",
+   "mv": 0.0,
+   "type": "Land",
+   "score": 4.24,
+   "why": "in 29% of Bracket-2 decks; EDHREC synergy +0.22; 24% of dragons-theme decks; WotC staple: in 34% of modern precons"
+  },
+  {
+   "name": "Myriad Landscape",
+   "qty": 1,
+   "slot": "land",
+   "mv": 0.0,
+   "type": "Land",
+   "score": 4.15,
+   "why": "in 34% of Bracket-2 decks; 38% of dragons-theme decks; WotC staple: in 26% of modern precons"
+  },
+  {
+   "name": "Spinerock Knoll",
+   "qty": 1,
+   "slot": "land",
+   "mv": 0.0,
+   "type": "Land",
+   "score": 3.22,
+   "why": "in 35% of Bracket-2 decks; EDHREC synergy +0.25; 35% of dragons-theme decks"
+  },
+  {
+   "name": "Bonders' Enclave",
+   "qty": 1,
+   "slot": "land",
+   "mv": 0.0,
+   "type": "Land",
+   "score": 3.2,
+   "why": "in 33% of Bracket-2 decks; EDHREC synergy +0.32; 30% of dragons-theme decks"
+  },
+  {
+   "name": "Forgotten Cave",
+   "qty": 1,
+   "slot": "land",
+   "mv": 0.0,
+   "type": "Land",
+   "score": 2.37,
+   "why": "in 29% of Bracket-2 decks; EDHREC synergy +0.13; 21% of dragons-theme decks"
+  },
+  {
+   "name": "Arena of Glory",
+   "qty": 1,
+   "slot": "land",
+   "mv": 0.0,
+   "type": "Land",
+   "score": 1.7,
+   "why": "in 16% of Bracket-2 decks; 23% of dragons-theme decks"
+  },
+  {
+   "name": "Castle Embereth",
+   "qty": 1,
+   "slot": "land",
+   "mv": 0.0,
+   "type": "Land",
+   "score": 1.31,
+   "why": "in 12% of Bracket-2 decks; 12% of dragons-theme decks"
+  },
+  {
+   "name": "Dormant Volcano",
+   "qty": 1,
+   "slot": "land",
+   "mv": 0.0,
+   "type": "Land",
+   "score": 1.14,
+   "why": "in 8% of Bracket-2 decks; 7% of dragons-theme decks"
+  },
+  {
+   "name": "Mountain",
+   "qty": 30,
+   "slot": "land",
+   "mv": 0,
+   "type": "Basic Land",
+   "score": 0,
+   "why": "basic land, split by color requirements"
+  }
+ ],
+ "report": {
+  "issues": [],
+  "comparison": [
+   {
+    "metric": "Lands",
+    "value": 38,
+    "precon_median": 38,
+    "precon_range": [
+     37.0,
+     38.0
+    ],
+    "flag": "ok"
+   },
+   {
+    "metric": "Creatures",
+    "value": 33,
+    "precon_median": 29,
+    "precon_range": [
+     25.0,
+     33.0
+    ],
+    "flag": "ok"
+   },
+   {
+    "metric": "Ramp",
+    "value": 18,
+    "precon_median": 14,
+    "precon_range": [
+     11.0,
+     17.0
+    ],
+    "flag": "high"
+   },
+   {
+    "metric": "Card draw",
+    "value": 12,
+    "precon_median": 12,
+    "precon_range": [
+     10.0,
+     14.0
+    ],
+    "flag": "ok"
+   },
+   {
+    "metric": "Removal",
+    "value": 11,
+    "precon_median": 9,
+    "precon_range": [
+     7.0,
+     11.0
+    ],
+    "flag": "ok"
+   },
+   {
+    "metric": "Board wipes",
+    "value": 5,
+    "precon_median": 3,
+    "precon_range": [
+     3.0,
+     4.0
+    ],
+    "flag": "high"
+   },
+   {
+    "metric": "Avg mana value",
+    "value": 3.98,
+    "precon_median": 3.5,
+    "precon_range": [
+     3.28,
+     3.73
+    ],
+    "flag": "high"
+   }
+  ],
+  "game_changers": [],
+  "tutors": 1,
+  "total": 100,
+  "new_card_slots": 0,
+  "combos": []
+ }
+}
