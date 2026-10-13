@@ -1,0 +1,116 @@
+"""Discovery stage: six pipelines, provenance, quotas, eligibility, logged failures. Offline."""
+import copy
+import unittest
+
+from pcb import builder, discover, roles
+from tests import helpers
+
+NO_ARTS = "/nonexistent/arts.db"
+
+
+def no_theme(slug, variant):
+    return None
+
+
+class Discover(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cdb, model = helpers.cdb(), helpers.model()
+        cls.info = builder.analyze_commander(cdb, "Anowon, the Ruin Thief")
+        cls.base = builder.candidate_pool(cdb, model, cls.info, None, 2, 25.0)
+        cls.flavor = discover.FlavorIndex(NO_ARTS)
+        cls.out = cls.run_with(helpers.FAKE_IDENTITY)
+
+    @classmethod
+    def run_with(cls, brief, **kw):
+        kw.setdefault("fetch_theme", no_theme)
+        return discover.discover(helpers.cdb(), helpers.model(), cls.info, brief, 2, 25.0, cls.flavor,
+                                 base_pool=cls.base, **kw)
+
+    def test_candidates_are_eligible_unique_nonland_with_provenance(self):
+        cands = self.out["candidates"]
+        self.assertLessEqual(len(cands), discover.CAP)
+        self.assertEqual(len({e["name"] for e in cands}), len(cands))
+        for e in cands:
+            with self.subTest(card=e["name"]):
+                self.assertTrue(builder.card_allowed(helpers.cdb(), e["card"], self.info, 2, 25.0))
+                self.assertFalse(roles.is_land(e["card"]))
+                self.assertTrue(e["pipelines"])
+                self.assertTrue(set(e["card"]["color_identity"] or "") <= set("UB"))
+
+    def test_every_pipeline_with_input_contributes(self):
+        found = {p["pipeline"] for e in self.out["candidates"] for p in e["pipelines"]}
+        self.assertTrue({"A", "B", "D", "E", "F"} <= found, found)
+
+    def test_interaction_query_hits_match_the_query(self):
+        d = [e for e in self.out["candidates"] if any(p["pipeline"] == "D" for p in e["pipelines"])]
+        self.assertTrue(d)
+        for e in d:
+            self.assertRegex(e["card"]["oracle_text"], "(?i)can't be blocked")
+            self.assertRegex(e["card"]["type_line"], "(?i)Rogue")
+
+    def test_role_alternatives_cover_each_role(self):
+        e_cards = [e for e in self.out["candidates"] if any(p["pipeline"] == "E" for p in e["pipelines"])]
+        for role in ("ramp", "draw", "removal"):
+            self.assertTrue(any(role in e["roles"] for e in e_cards), role)
+
+    def test_bad_regexes_are_skipped_and_logged(self):
+        brief = copy.deepcopy(helpers.FAKE_IDENTITY)
+        brief["queries"] = [{"job": "", "pipeline": "interaction", "why": "broken", "filter": {"oracle": "("}},
+                            {"job": "", "pipeline": "interaction", "why": "long", "filter": {"oracle": "a" * 201}},
+                            {"job": "", "pipeline": "interaction", "why": "empty", "filter": {}}]
+        out = self.run_with(brief)
+        text = " ".join(out["limitations"])
+        self.assertIn("doesn't compile", text)
+        self.assertIn("over 200", text)
+        self.assertIn("no regex", text)
+
+    def test_broad_query_is_capped_per_query(self):
+        brief = copy.deepcopy(helpers.FAKE_IDENTITY)
+        brief["queries"] = [{"job": "", "pipeline": "interaction", "why": "everything", "filter": {"oracle": "."}}]
+        out = self.run_with(brief)
+        self.assertLessEqual(out["counts"]["D"], discover.PER_QUERY)
+
+    def test_flavor_query_without_arts_db_is_logged(self):
+        brief = copy.deepcopy(helpers.FAKE_IDENTITY)
+        brief["queries"] = [{"job": "", "pipeline": "flavor", "why": "quotes", "filter": {"flavor": "ruin"}}]
+        out = self.run_with(brief)
+        self.assertTrue(any("arts.db" in x for x in out["limitations"]))
+
+    def test_theme_pages_feed_pipeline_c_and_respect_color(self):
+        info = dict(self.info, themes=[{"slug": "rogues", "name": "Rogues", "decks": 100}])
+        page = {"cards": {"Lightning Bolt": {"name": "Lightning Bolt", "inclusion": 0.9},
+                          "Thieves' Guild Enforcer": {"name": "Thieves' Guild Enforcer", "inclusion": 0.5}}}
+        out = discover.discover(helpers.cdb(), helpers.model(), info, helpers.FAKE_IDENTITY, 2, 25.0, self.flavor,
+                                base_pool=self.base, fetch_theme=lambda slug, t: page)
+        c = {e["name"] for e in out["candidates"] if any(p["pipeline"] == "C" for p in e["pipelines"])}
+        self.assertIn("Thieves' Guild Enforcer", c)
+        self.assertNotIn("Lightning Bolt", c)
+
+    def test_failed_theme_page_is_logged(self):
+        info = dict(self.info, themes=[{"slug": "rogues", "name": "Rogues", "decks": 100}])
+        out = discover.discover(helpers.cdb(), helpers.model(), info, helpers.FAKE_IDENTITY, 2, 25.0, self.flavor,
+                                base_pool=self.base, fetch_theme=no_theme)
+        self.assertTrue(any("didn't load" in x for x in out["limitations"]))
+
+
+class Merge(unittest.TestCase):
+    def test_round_robin_gives_every_pipeline_a_share(self):
+        lists = {"A": [({"name": "a%d" % i}, "") for i in range(100)],
+                 "D": [({"name": "d%d" % i}, "") for i in range(300)],
+                 "F": [({"name": "f%d" % i}, "") for i in range(5)]}
+        out = discover.merge(lists, cap=60)
+        names = [e["name"] for e in out]
+        self.assertEqual(len(names), 60)
+        self.assertEqual(sum(n.startswith("f") for n in names), 5)
+        self.assertGreaterEqual(sum(n.startswith("a") for n in names), 27)
+        self.assertGreaterEqual(sum(n.startswith("d") for n in names), 27)
+
+    def test_provenance_keeps_every_pipeline(self):
+        card = {"name": "X"}
+        out = discover.merge({"A": [(card, "in 40% of decks")], "F": [(card, "flavor")]})
+        self.assertEqual([p["pipeline"] for p in out[0]["pipelines"]], ["A", "F"])
+
+
+if __name__ == "__main__":
+    unittest.main()

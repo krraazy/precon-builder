@@ -1,0 +1,210 @@
+"""Step 2 of Design mode: gather candidates through six independent pipelines so no single source writes the deck.
+
+  A Proven      EDHREC inclusion          D Interaction  Claude's rules-text queries on every legal card
+  B Association EDHREC lift               E Alternatives role cards, theme-matching ones (role compressors) first
+  C Themes      EDHREC theme subpages     F Flavor       Claude's flavor queries + the commander's set family
+
+Each card remembers every pipeline that found it. EDHREC numbers ride along as evidence for the scorer (pcb.curate);
+nothing here produces a score, and edhrec_rank only orders query matches so the most-played come first.
+"""
+import itertools
+import os
+import re
+import sqlite3
+
+from . import builder, edhrec, net, roles
+
+ARTS_DB = os.path.join(net.DATA, "arts.db")
+CAP = 220
+PER_QUERY = 15
+QUOTA = {"A": 50, "B": 40, "C": 30, "F": 30}
+E_ROLES = {"ramp": 12, "draw": 12, "removal": 12, "protection": 6, "wipe": 6}
+ORDER = ["A", "B", "C", "D", "E", "F"]
+NAMES = {"A": "proven", "B": "association", "C": "theme", "D": "interaction", "E": "alternative", "F": "flavor"}
+FIELDS = ("oracle", "type", "name", "flavor")
+MAX_REGEX = 200
+
+
+class FlavorIndex:
+    """Flavor text and set families from data/arts.db (scripts/fetch_arts.py); empty but usable without it."""
+
+    def __init__(self, path=ARTS_DB):
+        self.available = os.path.exists(path)
+        self.flavor, self.family_of_set, self.families = {}, {}, {}
+        if not self.available:
+            return
+        con = sqlite3.connect(path)
+        try:
+            for oid, text, set_code, fam in con.execute("SELECT oracle_id, flavor_text, set_code, set_family FROM arts"):
+                if text:
+                    self.flavor.setdefault(oid, set()).add(text)
+                if set_code and fam:
+                    self.family_of_set[set_code.upper()] = fam.upper()
+                    self.families.setdefault(fam.upper(), set()).add(oid)
+        finally:
+            con.close()
+
+    def flavor_text(self, oid):
+        return " / ".join(sorted(self.flavor.get(oid, ())))
+
+    def family_members(self, set_code):
+        fam = self.family_of_set.get((set_code or "").upper())
+        return self.families.get(fam, set()) if fam else set()
+
+
+def compile_filter(f):
+    """{"oracle": regex, ...} -> (compiled filter, None) or (None, reason it was skipped)."""
+    out = {}
+    for k in FIELDS:
+        pat = (f or {}).get(k)
+        if not pat:
+            continue
+        if len(pat) > MAX_REGEX:
+            return None, "%s regex is over %d characters" % (k, MAX_REGEX)
+        try:
+            out[k] = re.compile(pat, re.I)
+        except re.error as e:
+            return None, "%s regex doesn't compile (%s)" % (k, e)
+    if not out:
+        return None, "no regex given"
+    cmc = (f or {}).get("cmc_max")
+    out["cmc_max"] = cmc if isinstance(cmc, int) else None
+    return out, None
+
+
+def matches(card, filt, flavor):
+    if filt.get("cmc_max") is not None and (card.get("cmc") or 0) > filt["cmc_max"]:
+        return False
+    fields = {"oracle": card.get("oracle_text") or "", "type": card.get("type_line") or "", "name": card["name"],
+              "flavor": flavor.flavor_text(card["oracle_id"])}
+    return all(rx.search(fields[k]) for k, rx in filt.items() if k in FIELDS)
+
+
+def new_entry(cdb, card):
+    """A pool entry for a card EDHREC never showed us, shaped like builder.candidate_pool's entries."""
+    r = cdb.roles(card)
+    return {"card": card, "name": card["name"], "bracket_incl": 0.0, "all_incl": 0.0, "theme_incl": 0.0,
+            "synergy": 0.0, "theme_synergy": 0.0, "text_match": 0, "why": [], "lift": 0.0, "incl_best": 0.0,
+            "roles": r, "primary": roles.primary_role(r), "staple_rate": 0.0, "low_data": False,
+            "in_precons": 1 if cdb.precon_appearances.get(card["oracle_id"]) else 0, "score": 0.0}
+
+
+def _interleave(lists):
+    out, seen = [], set()
+    for row in itertools.zip_longest(*lists):
+        for item in row:
+            if item and item[0]["name"] not in seen:
+                seen.add(item[0]["name"])
+                out.append(item)
+    return out
+
+
+def merge(lists, cap=CAP):
+    """Round-robin by rank across pipelines (A1, B1, ... F1, A2, ...) up to the cap, so each gets a fair share.
+    Every card keeps every pipeline that found it, even ones whose turn came after the card was taken."""
+    prov = {}
+    for k in ORDER:
+        for e, detail in lists.get(k, []):
+            prov.setdefault(e["name"], []).append({"pipeline": k, "name": NAMES[k], "detail": detail})
+    out, seen = [], set()
+    for row in itertools.zip_longest(*(lists.get(k, []) for k in ORDER)):
+        for item in row:
+            if item and item[0]["name"] not in seen and len(out) < cap:
+                seen.add(item[0]["name"])
+                out.append(dict(item[0], pipelines=prov[item[0]["name"]]))
+    return out
+
+
+def _theme_pipeline(info, brief, entry, eligible, fetch_theme, limitations):
+    d = (brief.get("directions") or {}).get("C") or {}
+    text = " ".join([d.get("summary") or ""] + (d.get("packages") or [])
+                    + ((brief.get("brief") or {}).get("secondary_themes") or [])).lower()
+    themes = info.get("themes") or []
+    picks = [t for t in themes if t["name"].lower() in text or t["slug"].replace("-", " ") in text][:2]
+    if not picks:
+        if themes:
+            limitations.append("No EDHREC theme matched the chosen direction, so the theme pipeline found nothing.")
+        return []
+    lists = []
+    for t in picks:
+        page = fetch_theme(info["slug"], t["slug"])
+        if not page:
+            limitations.append("EDHREC theme page %r didn't load." % t["name"])
+            continue
+        hits = []
+        for v in sorted(page["cards"].values(), key=lambda v: -(v.get("inclusion") or 0)):
+            c = eligible(v["name"])
+            if c:
+                hits.append((entry(c), "%d%% of %s decks" % (round(100 * (v.get("inclusion") or 0)), t["name"])))
+        lists.append(hits)
+    return _interleave(lists)[:QUOTA["C"]]
+
+
+def discover(cdb, model, info, brief, bracket=2, max_price=25.0, flavor=None, base_pool=None, fetch_theme=None):
+    flavor = flavor if flavor is not None else FlavorIndex()
+    fetch_theme = fetch_theme or edhrec.commander_page
+    limitations = []
+    base = base_pool if base_pool is not None else builder.candidate_pool(cdb, model, info, None, bracket, max_price)
+    by_name = {e["name"]: e for e in base}
+
+    def entry(card):
+        return by_name.get(card["name"]) or new_entry(cdb, card)
+
+    def allowed(card):
+        return card is not None and not roles.is_land(card) and builder.card_allowed(cdb, card, info, bracket,
+                                                                                      max_price)
+
+    def eligible(name):
+        c = cdb.by_name.get((name or "").lower())
+        return c if allowed(c) else None
+
+    legal = sorted((c for c in cdb.by_id.values() if allowed(c)), key=lambda c: c.get("edhrec_rank") or 99999)
+
+    compiled = {p: [] for p in ("interaction", "alternative", "flavor")}
+    for q in brief.get("queries") or []:
+        filt, err = compile_filter(q.get("filter"))
+        if err:
+            limitations.append("Skipped a %s query (%s): %s" % (q.get("pipeline"), q.get("why") or "no reason", err))
+            continue
+        if "flavor" in filt and not flavor.available:
+            limitations.append("No data/arts.db, so a flavor-text query matched nothing (%s)." % (q.get("why") or ""))
+        compiled.setdefault(q.get("pipeline"), []).append((q, filt))
+
+    def run(q, filt, cards):
+        hits = []
+        for c in cards:
+            if matches(c, filt, flavor):
+                hits.append((entry(c), "query: %s" % (q.get("why") or q.get("job") or "")))
+                if len(hits) == PER_QUERY:
+                    break
+        return hits
+
+    nonland = [e for e in base if e["primary"] != "land"]
+    lists = {"A": [(e, "in %d%% of decks" % round(100 * e["incl_best"]))
+                   for e in sorted(nonland, key=lambda e: -e["incl_best"]) if e["incl_best"] > 0][:QUOTA["A"]]}
+    in_a = {e["name"] for e, _ in lists["A"]}
+    lists["B"] = [(e, "lift %.1f" % e["lift"]) for e in sorted(nonland, key=lambda e: -e["lift"])
+                  if e["lift"] > 0 and e["name"] not in in_a][:QUOTA["B"]]
+    lists["C"] = _theme_pipeline(info, brief, entry, eligible, fetch_theme, limitations)
+    lists["D"] = _interleave([run(q, f, legal) for q, f in compiled["interaction"]])
+
+    theme_filters = [f for _, f in compiled["interaction"] + compiled["alternative"]]
+    per_role = []
+    for role, n in E_ROLES.items():
+        cards = [c for c in legal if role in cdb.roles(c)]
+        comp = [c for c in cards if any(matches(c, f, flavor) for f in theme_filters)]
+        comp_ids = {c["oracle_id"] for c in comp}
+        picked = (comp + [c for c in cards if c["oracle_id"] not in comp_ids])[:n]
+        per_role.append([(entry(c), "%s that also fits the theme" % role if c["oracle_id"] in comp_ids
+                          else "%s option" % role) for c in picked])
+    lists["E"] = _interleave(per_role)
+
+    set_code = (info["card"].get("set_code") or "").upper()
+    fam = flavor.family_members(set_code) or None
+    family = [c for c in legal if (c["oracle_id"] in fam if fam else (c.get("set_code") or "").upper() == set_code)]
+    lists["F"] = _interleave([run(q, f, legal) for q, f in compiled["flavor"]]
+                             + [[(entry(c), "from the commander's world (%s)" % set_code)
+                                 for c in family[:QUOTA["F"]]]])[:QUOTA["F"]]
+
+    return {"candidates": merge(lists), "limitations": limitations, "base_pool": base,
+            "counts": {k: len(lists.get(k, [])) for k in ORDER}}

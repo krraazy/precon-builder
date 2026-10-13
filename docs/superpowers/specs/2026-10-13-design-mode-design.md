@@ -87,7 +87,7 @@ Extra cards found by queries get the same entry shape with zeroed EDHREC fields.
 | B Association | top by trust-shrunk `lift`, minus A | 40 |
 | C Themes | EDHREC theme subpages for themes named in direction C that match `info["themes"]` (≤2 pages, cached) | 30 |
 | D Interaction | `interaction` queries on the local card DB | ≤15 per query |
-| E Alternatives | role cards whose text also matches any theme query (role compressors) first, then best in-color role cards by `edhrec_rank` | 30 |
+| E Alternatives | role cards whose text also matches any theme query (role compressors) first, then best in-color role cards by `edhrec_rank` | 12 ramp, 12 draw, 12 removal, 6 protection, 6 wipe |
 | F Flavor | `flavor` queries over name, type line and flavor text (`arts.db` when present); cards from the commander's set family | 30 |
 
 - Every card passes `card_allowed` (color identity, bracket, price, Reserved List) and is not a land.
