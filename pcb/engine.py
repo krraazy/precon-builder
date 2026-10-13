@@ -1,0 +1,319 @@
+"""Read a commander as an engine, then find cards that push it.
+
+Every engine is   trigger  ->  a number it scales with  ->  a payoff.
+Anowon: Rogues deal combat damage -> the damage dealt -> that player mills that many cards.
+
+A card can push the engine through one of five levers:
+  enable       make the trigger happen (evasion so Rogues connect, a sac outlet for a death trigger...)
+  grow         make the number bigger (pump, double strike, equipment)
+  cash_in      turn the payoff into more value (cast the milled cards, anthems for the tokens...)
+  second_axis  a different way to win alongside the main one (life loss next to mill)
+  legendary    cheap or better because the commander is legendary (Blackblade Reforged)
+
+Rules text only: no popularity. That is the point; EDHREC already covers popularity.
+"""
+import re
+
+LEVER_LABELS = {
+    "enable": "Enable the trigger",
+    "grow": "Grow the number",
+    "cash_in": "Cash in the payoff",
+    "second_axis": "Second way to win",
+    "legendary": "Legendary bonus",
+}
+
+EVASION = ("Flying", "Menace", "Shadow", "Fear", "Intimidate", "Skulk", "Horsemanship", "Ninjutsu")
+_EVASION_RX = r"flying|menace|shadow|fear|intimidate|skulk|horsemanship|can't be blocked"
+_GRANT_RX = re.compile(r"(creatures you control|equipped creature|enchanted creature|target creature|attacking creatures|"
+                       r"\w+s you control)[^.]*\b(gains?|gets?|has|have)\b[^.]*\b(%s)" % _EVASION_RX, re.I)
+_PUMP_RX = re.compile(r"(equipped|enchanted) creature gets \+|creatures you control get \+|\w+s you control get \+|"
+                      r"double strike|deals? double|twice that much damage|\+1/\+1 for each", re.I)
+
+
+def short_name(card):
+    name = (card.get("front_name") or card["name"]).split(" // ")[0]
+    return name.split(",")[0]
+
+
+def _commander_text(card):
+    """Rules text with every way the card refers to itself ("Rhys the Exiled", "Rhys", "this creature") as CARDNAME."""
+    text = card.get("oracle_text") or ""
+    full = card.get("front_name") or card["name"]
+    names = sorted({card["name"], full, short_name(card), full.split()[0]}, key=len, reverse=True)
+    for n in names:
+        if len(n) >= 4:
+            text = re.sub(r"\b%s\b" % re.escape(n), "CARDNAME", text)
+    text = re.sub(r"\bthis creature\b", "CARDNAME", text, flags=re.I)
+    return re.sub(r"\([^)]*\)", "", text)  # drop reminder text
+
+
+def _plural(word):
+    word = word.title()
+    if word.endswith("f"):
+        return word[:-1] + "ves"
+    return word if word.endswith("s") else word + "s"
+
+
+def _plural_forms(tribe):
+    return {tribe.lower(), tribe.lower() + "s", tribe.lower()[:-1] + "ves" if tribe.endswith("f") else tribe.lower()}
+
+
+# --------------------------------------------------------------------------------------------- reading
+def read_engine(info):
+    """Engine breakdown for a commander (and partner). Empty facets mean the text didn't say."""
+    cards = [c for c in (info["card"], info.get("partner")) if c]
+    text = " ".join(_commander_text(c) for c in cards)
+    tribes = [m.split(":", 1)[1] for m in info.get("mechanics", []) if m.startswith("tribal:")]
+    if info.get("tribe") and info["tribe"] not in tribes:
+        tribes.append(info["tribe"])
+    eng = {"commander": short_name(info["card"]), "subject": "any", "tribe": None,
+           "triggers": [], "scalers": [], "outputs": [], "legendary": True}
+
+    # Who has to do the thing? ("one or more Rogues you control deal combat damage" -> only Rogues count)
+    m = re.search(r"whenever (?:one or more )?(?:other )?(\w+?) you control deals? combat damage", text, re.I)
+    if m:
+        word = m.group(1).lower()
+        hit = next((t for t in tribes if word in _plural_forms(t)), None)
+        eng["subject"], eng["tribe"] = ("tribe", hit) if hit else ("any", None)
+    elif re.search(r"whenever CARDNAME (deals combat damage|attacks)", text, re.I):
+        eng["subject"] = "self"
+
+    t = text.lower()
+    if re.search(r"deals? combat damage to (a player|an opponent|one or more)", t):
+        eng["triggers"].append("combat_damage")
+    if re.search(r"whenever [^.]*\battacks\b", t):
+        eng["triggers"].append("attacks")
+    if re.search(r"whenever you cast", t):
+        eng["triggers"].append("cast")
+    if re.search(r"whenever (?:another |a |an |one or more )?(?:nontoken )?[\w ]*?enters", t):
+        eng["triggers"].append("enters")
+    if re.search(r"\bdies\b|whenever you sacrifice", t):
+        eng["triggers"].append("dies")
+    cm = re.search(r"whenever (?:you put|one or more) (?:one or more )?([+-]1/[+-]1) counters?", t)
+    if cm:
+        eng["triggers"].append("counters")
+        eng["counter"] = cm.group(1)
+    if re.search(r"whenever you gain life", t):
+        eng["triggers"].append("lifegain")
+    if re.search(r"whenever you draw", t):
+        eng["triggers"].append("draw")
+    if re.search(r"landfall|whenever a land (?:you control )?enters", t):
+        eng["triggers"].append("landfall")
+
+    if re.search(r"for each 1 damage|equal to (?:the )?(?:amount of )?damage|that much damage|for each damage", t):
+        eng["scalers"].append("damage")
+    if re.search(r"equal to (?:its|their|that creature's|cardname's) power|total power|greatest power", t):
+        eng["scalers"].append("power")
+    pm = re.search(r"for each (\w+) you control", t)
+    if pm and pm.group(1) not in ("land", "card", "artifact", "enchantment"):
+        eng["scalers"].append("count")
+        eng["count_of"] = pm.group(1)
+
+    if re.search(r"(that player|target player|each opponent|target opponent|defending player) mills", t):
+        eng["outputs"].append("mill")
+    elif re.search(r"\bmills?\b", t):
+        eng["outputs"].append("self_mill")
+    if re.search(r"create [^.]*tokens?", t):
+        eng["outputs"].append("tokens")
+    if re.search(r"you draw|draw (a|two|that many) cards?", t):
+        eng["outputs"].append("draw")
+    if re.search(r"you gain (\d+|x|\w+) life", t):
+        eng["outputs"].append("lifegain")
+    if re.search(r"(each opponent|that player|target opponent|defending player) loses", t):
+        eng["outputs"].append("drain")
+    if re.search(r"\+1/\+1 counters?", t):
+        eng["outputs"].append("plus_counters")
+    if re.search(r"treasure", t):
+        eng["outputs"].append("treasure")
+
+    eng["levers"] = _lever_ideas(eng)
+    eng["summary"] = _summary(eng)
+    return eng
+
+
+OUTPUT_PHRASES = {"mill": "the mill", "self_mill": "your graveyard", "tokens": "the tokens", "draw": "the card draw",
+                  "lifegain": "the life you gain", "drain": "the drain", "plus_counters": "the counters",
+                  "treasure": "the Treasure"}
+TRIGGER_PHRASES = {"combat_damage": "%s deal combat damage to a player", "attacks": "%s attack",
+                   "cast": "you cast spells", "enters": "creatures enter", "dies": "creatures die",
+                   "counters": "counters go on creatures", "lifegain": "you gain life", "draw": "you draw",
+                   "landfall": "lands enter"}
+SCALER_PHRASES = {"damage": "the damage dealt", "power": "power", "count": "how many %s you control"}
+
+
+def _who(eng):
+    if eng["subject"] == "tribe":
+        return eng["tribe"] + "s"
+    if eng["subject"] == "self":
+        return eng["commander"]
+    return "your creatures"
+
+
+def _summary(eng):
+    def phrase(k):
+        p = TRIGGER_PHRASES[k]
+        if "%s" not in p:
+            return p
+        p = p % _who(eng)
+        return p.replace(" deal ", " deals ").replace(" attack", " attacks") if eng["subject"] == "self" else p
+
+    trig = "; ".join(phrase(k) for k in eng["triggers"])
+    scal = ", ".join(SCALER_PHRASES[k] % _plural(eng.get("count_of", "creature")) if "%s" in SCALER_PHRASES[k]
+                     else SCALER_PHRASES[k] for k in eng["scalers"])
+    outp = ", ".join(OUTPUT_PHRASES[k] for k in eng["outputs"])
+    return {"trigger": trig or None, "scaling": scal or None, "payoff": outp or None}
+
+
+def _lever_ideas(eng):
+    ideas = []
+    if "combat_damage" in eng["triggers"]:
+        ideas.append(("enable", "evasion (flying, menace, can't be blocked) so %s connect" % _who(eng)))
+    if "attacks" in eng["triggers"]:
+        ideas.append(("enable", "extra combats and haste"))
+    if "cast" in eng["triggers"]:
+        ideas.append(("enable", "cost reducers, so you cast more per turn"))
+    if "enters" in eng["triggers"]:
+        ideas.append(("enable", "flicker effects re-use enter triggers"))
+    if "dies" in eng["triggers"]:
+        ideas.append(("enable", "free sacrifice outlets"))
+    if "counters" in eng["triggers"]:
+        ideas.append(("enable", "more ways to place %s counters, plus proliferate" % eng.get("counter", "")))
+    if "lifegain" in eng["triggers"]:
+        ideas.append(("enable", "lifelink and repeatable life gain"))
+    if "draw" in eng["triggers"]:
+        ideas.append(("enable", "extra card draw"))
+    if "landfall" in eng["triggers"]:
+        ideas.append(("enable", "extra land drops and fetch effects"))
+    if {"damage", "power"} & set(eng["scalers"]):
+        ideas.append(("grow", "pump, equipment and double strike make the hit bigger"))
+    if "count" in eng["scalers"]:
+        ideas.append(("grow", "token makers raise the count"))
+    if "mill" in eng["outputs"]:
+        ideas.append(("grow", "extra mill effects stack with the trigger"))
+        ideas.append(("cash_in", "cast or steal cards from opponents' graveyards"))
+        ideas.append(("second_axis", "life loss or poison as a second clock"))
+    if "self_mill" in eng["outputs"]:
+        ideas.append(("cash_in", "flashback, escape and reanimation use what you mill"))
+    if "tokens" in eng["outputs"]:
+        ideas.append(("cash_in", "anthems and sacrifice payoffs turn tokens into damage or value"))
+    if "draw" in eng["outputs"]:
+        ideas.append(("cash_in", "draw-trigger payoffs"))
+    if "lifegain" in eng["outputs"]:
+        ideas.append(("cash_in", "life-gain payoffs"))
+    if "drain" in eng["outputs"]:
+        ideas.append(("cash_in", "payoffs for opponents losing life"))
+        ideas.append(("second_axis", "mill as a second clock"))
+    if "plus_counters" in eng["outputs"]:
+        ideas.append(("cash_in", "payoffs for creatures with +1/+1 counters"))
+    if "treasure" in eng["outputs"]:
+        ideas.append(("cash_in", "artifact-sacrifice payoffs"))
+    ideas.append(("legendary", "cards that are cheaper or better with a legendary creature"))
+    return [{"lever": k, "label": LEVER_LABELS[k], "idea": v} for k, v in ideas]
+
+
+# --------------------------------------------------------------------------------------------- matching
+def _is_creature(card):
+    return "Creature" in (card.get("type_line") or "").split("//")[0]
+
+
+def _subject_fits(card, eng):
+    """Would this creature itself fire the commander's trigger?"""
+    if eng["subject"] == "any":
+        return True
+    if eng["subject"] == "tribe":
+        return eng["tribe"] in (card.get("type_line") or "") or "Changeling" in (card.get("keywords") or [])
+    return False  # only the commander triggers it
+
+
+def card_levers(card, eng):
+    """[{lever, reason}] for one card against an engine read; at most one hit per lever, strongest reason first."""
+    if "Land" in (card.get("type_line") or "").split("//")[0]:
+        return []
+    text = (card.get("oracle_text") or "")
+    low = text.lower()
+    me = eng["commander"]
+    hits = {}
+
+    def hit(lever, reason):
+        hits.setdefault(lever, reason)
+
+    if "combat_damage" in eng["triggers"]:  # attack triggers fire whether or not the attacker gets through
+        kws = [k for k in EVASION if k in (card.get("keywords") or [])]
+        if _is_creature(card) and _subject_fits(card, eng) and (kws or "can't be blocked" in low):
+            hit("enable", "%s %s, so it gets %s's trigger through"
+                % ("Evasive " + eng["tribe"] if eng["subject"] == "tribe" else "Evasive",
+                   "(%s)" % ", ".join(k.lower() for k in kws) if kws else "(can't be blocked)", me))
+        elif _GRANT_RX.search(text) and (eng["subject"] != "self" or not _is_creature(card)
+                                         or re.search(r"(equipped|enchanted|target) creature", low)):
+            hit("enable", "Hands out evasion, so %s connect and %s's trigger fires" % (_who(eng), me))
+        elif "Ninjutsu" in (card.get("keywords") or []) and _subject_fits(card, eng):
+            hit("enable", "Ninjutsu sneaks it in unblocked, firing %s's trigger" % me)
+    if "attacks" in eng["triggers"] and re.search(r"additional combat phase", low):
+        hit("enable", "An extra combat means %s's attack trigger fires again" % me)
+    if "cast" in eng["triggers"] and re.search(r"spells?[^.]*cost \{\d\} less|costs? \{\d\} less", low):
+        hit("enable", "Makes spells cheaper, so you cast more of them each turn")
+    if "enters" in eng["triggers"] and re.search(r"exile [^.]*(then )?return [^.]*to the battlefield", low):
+        hit("enable", "Flickers a creature to fire %s's enter trigger again" % me)
+    if "dies" in eng["triggers"] and re.search(r"sacrifice (a|another) (creature|\w+): ", low):
+        hit("enable", "A free sacrifice outlet: turns on %s's death trigger whenever you want" % me)
+    if "counters" in eng["triggers"]:
+        kind = eng.get("counter", "+1/+1")
+        if "proliferate" in low:
+            hit("enable", "Proliferate adds more %s counters, firing %s again" % (kind, me))
+        elif re.search(r"put (a|an|one|two|three|x|\w+) %s counters?" % re.escape(kind), low):
+            hit("enable", "Puts %s counters out, which fires %s" % (kind, me))
+    if "lifegain" in eng["triggers"] and ("Lifelink" in (card.get("keywords") or []) or re.search(r"gain \d+ life", low)):
+        hit("enable", "Life gain that fires %s" % me)
+    if "landfall" in eng["triggers"] and re.search(r"additional land|play lands from", low):
+        hit("enable", "Extra land drops mean extra landfall triggers")
+
+    if {"damage", "power"} & set(eng["scalers"]) and _PUMP_RX.search(text):
+        what = OUTPUT_PHRASES.get(next(iter(eng["outputs"]), ""), "the payoff")
+        if re.search(r"\+1/\+1 for each land", low):
+            hit("grow", "Grows with your lands: with 10 lands that's +10 damage, and %s grows with it" % what)
+        elif "double strike" in low:
+            hit("grow", "Double strike doubles the damage, so %s doubles too" % what)
+        else:
+            hit("grow", "Makes the hit bigger, so %s grows with it" % what)
+    if "count" in eng["scalers"] and re.search(r"create [^.]*tokens?", low):
+        hit("grow", "Makes more bodies for %s to count" % me)
+
+    outs = eng["outputs"]
+    if "mill" in outs:
+        if re.search(r"(target player|each opponent|target opponent|that player|each player) mills", low):
+            hit("grow", "More mill on top of %s's trigger" % me)
+        if re.search(r"(an opponent's|opponents'|each opponent's|that player's|target opponent's|target player's|"
+                     r"any|all) graveyards?|(cast|play) [^.]*(you don't own|an opponent owns)", low):
+            hit("cash_in", "Turns the cards %s mills into your resources" % me)
+        if (re.search(r"loses (half|\w+) (of )?(their |his or her )?life|poison counter", low)
+                or {"Infect", "Toxic"} & set(card.get("keywords") or [])) and "combat damage" in low:
+            hit("second_axis", "A second clock: life loss isn't damage, so it adds no mill, but it races their "
+                               "life total while %s races their library" % me)
+    if "self_mill" in outs and re.search(r"from your graveyard|flashback|escape|unearth", low):
+        hit("cash_in", "Uses what %s puts in your graveyard" % me)
+    if "tokens" in outs and re.search(r"creatures you control get \+|sacrifice (a|another) creature|"
+                                      r"whenever (a|another) creature (you control )?dies", low):
+        hit("cash_in", "Turns %s's tokens into damage or value" % me)
+    if "draw" in outs and "whenever you draw" in low:
+        hit("cash_in", "Pays you again for every card %s draws" % me)
+    if "lifegain" in outs and "whenever you gain life" in low:
+        hit("cash_in", "Pays off the life %s gains" % me)
+    if "drain" in outs:
+        if re.search(r"whenever an opponent loses life", low):
+            hit("cash_in", "Pays off every point %s drains" % me)
+        if re.search(r"(target player|each opponent|target opponent) mills", low):
+            hit("second_axis", "A second clock: mill races their library while %s drains their life" % me)
+    if "plus_counters" in outs and re.search(r"with (a )?\+1/\+1 counters? on it|for each \+1/\+1 counter", low):
+        hit("cash_in", "Rewards the +1/+1 counters %s hands out" % me)
+    if "treasure" in outs and re.search(r"sacrifice an artifact|whenever you sacrifice", low):
+        hit("cash_in", "Turns %s's Treasure into value" % me)
+
+    if eng.get("legendary"):
+        lm = re.search(r"equip legendary creature \{(\d+)\}", low)
+        if lm:
+            hit("legendary", "Equips to %s (legendary) for just %s" % (me, lm.group(1)))
+        elif re.search(r"legendary creature|if you control a legendary|historic", low):
+            hit("legendary", "Better with a legendary creature, and %s is one" % me)
+
+    order = ["enable", "grow", "cash_in", "second_axis", "legendary"]
+    return [{"lever": k, "reason": hits[k]} for k in order if k in hits]
