@@ -8,7 +8,7 @@
 """
 import os
 
-from . import claude, designer, net
+from . import builder, claude, designer, net
 
 CACHE_DIR = os.path.join(net.CACHE, "design")
 WEIGHTS = {"M": 0.40, "T": 0.35, "R": 0.15, "D": 0.10}
@@ -122,3 +122,79 @@ def score_candidates(brief, candidates, taste_summary="", client=None, cache_dir
     if missing:
         limitations.append("%d candidates got no score, so Design mode can't play them." % missing)
     return {"scored": scored, "call": claude.call_meta(call), "limitations": limitations}
+
+
+# ------------------------------------------------------------------------------------------ assembly
+STAPLE = 0.5  # same bar as fill_deck's WotC auto-includes (Sol Ring, Arcane Signet, Command Tower)
+DESIGN_KEYS = ("jobs", "M", "T", "R", "D", "total", "pipelines", "reason")
+
+
+def design_pool(scored, base_pool):
+    """Scored cards at total/10 (0-4, the scale fill_deck's curve and creature nudges expect) + the precon pool's
+    lands and staples, which keep their precon scores. Unscored nonland cards are left out on purpose."""
+    pool = [dict(e, score=e["total"] / 10) for e in scored]
+    have = {e["name"] for e in pool}
+    pool += [e for e in base_pool if e["name"] not in have and (e["primary"] == "land" or e["staple_rate"] >= STAPLE)]
+    return sorted(pool, key=lambda e: -e["score"])
+
+
+def _carry(d, by_name):
+    e = by_name.get(d["name"])
+    if not e or "total" not in e:
+        return dict(d, tag="proven")
+    return dict(d, tag="design", why=e["reason"] or d["why"], **{k: e[k] for k in DESIGN_KEYS})
+
+
+def job_counts(deck, jobs):
+    counts = {j["id"]: 0 for j in jobs}
+    for d in deck:
+        for j in d.get("jobs") or []:
+            if j in counts:
+                counts[j] += 1
+    return counts
+
+
+def balance_jobs(cdb, info, deck, pool, jobs, bracket=2, max_price=25.0):
+    """While a job is under its minimum, swap its best unplayed candidate in for the lowest-total theme card that
+    holds no job at or under its own minimum. Each move raises a short job and lowers none below its minimum."""
+    deck = [dict(d) for d in deck]
+    ranked = sorted((e for e in pool if "total" in e and e["primary"] != "land"), key=lambda e: -e["total"])
+    moves = []
+    for _ in range(60):
+        counts = job_counts(deck, jobs)
+        protected = {j["id"] for j in jobs if counts[j["id"]] <= j["min"]}
+        moved = False
+        for j in (j for j in jobs if counts[j["id"]] < j["min"]):
+            victims = [i for i, d in enumerate(deck) if d["slot"] == "synergy" and "total" in d
+                       and not set(d.get("jobs") or []) & protected]
+            if not victims:
+                continue
+            i = min(victims, key=lambda i: deck[i]["total"])
+            rest = deck[:i] + deck[i + 1:]
+            used = {d["name"] for d in deck}
+            cand = next((e for e in ranked if j["id"] in e["jobs"] and e["name"] not in used
+                         and designer.why_not(cdb, e["card"], info, bracket, max_price, rest) is None), None)
+            if not cand:
+                continue
+            old = deck[i]
+            deck[i] = dict(_carry({"name": cand["name"], "qty": 1, "slot": "synergy", "card": cand["card"],
+                                   "score": round(cand["score"], 2), "why": cand["reason"]},
+                                  {cand["name"]: cand}), replaced=old["name"])
+            moves.append({"job": j["id"], "add": cand["name"], "cut": old["name"]})
+            moved = True
+            break
+        if not moved:
+            break
+    return deck, moves
+
+
+def assemble(cdb, model, info, skel, scored, base_pool, jobs, bracket=2, max_price=25.0, check_combos=True):
+    pool = design_pool(scored, base_pool)
+    deck = builder.fill_deck(cdb, model, info, skel, pool, bracket)
+    combos = None
+    if check_combos:
+        deck, combos = builder.enforce_combos(cdb, model, info, skel, deck, pool, bracket)
+    by_name = {e["name"]: e for e in pool}
+    deck = [_carry(d, by_name) for d in deck]
+    deck, moves = balance_jobs(cdb, info, deck, pool, jobs, bracket, max_price)
+    return deck, pool, combos, moves

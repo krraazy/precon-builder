@@ -75,5 +75,90 @@ class Scoring(unittest.TestCase):
         self.assertIn("rogue_bodies", p)
 
 
+def scored_for(found, info):
+    with tempfile.TemporaryDirectory() as d:
+        return curate.score_candidates(helpers.FAKE_IDENTITY, found["candidates"], "",
+                                       FakeClient([block("text", json.dumps(helpers.fake_scores(found["candidates"])))]),
+                                       d)["scored"]
+
+
+@mock.patch.object(builder, "find_combos", return_value=[])
+class Assembly(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.info, cls.found = anowon_discovery()
+        cls.skel = builder.make_skeleton(helpers.model(), cls.info, None)
+        cls.scored = scored_for(cls.found, cls.info)
+
+    def build(self, jobs=None, info=None, skel=None, scored=None, base=None, max_price=25.0, bracket=2):
+        return curate.assemble(helpers.cdb(), helpers.model(), info or self.info, skel or self.skel,
+                               self.scored if scored is None else scored,
+                               self.found["base_pool"] if base is None else base,
+                               helpers.FAKE_IDENTITY["jobs"] if jobs is None else jobs, bracket, max_price)
+
+    def test_draft_is_legal_and_totals_100(self, _):
+        deck, pool, combos, moves = self.build()
+        rep = builder.validate(helpers.cdb(), helpers.model(), self.info, self.skel, deck, 2)
+        self.assertEqual(rep["total"], 100)
+        self.assertEqual(rep["issues"], [])
+
+    def test_role_counts_match_the_skeleton(self, _):
+        deck, *_ = self.build()
+        slots = collections.Counter(d["slot"] for d in deck)
+        for r in ("ramp", "draw", "removal"):
+            self.assertEqual(slots[r], self.skel[r], r)
+
+    def test_only_scored_cards_staples_and_lands_are_played(self, _):
+        deck, pool, *_ = self.build()
+        staples = {e["name"] for e in self.found["base_pool"] if e["staple_rate"] >= curate.STAPLE}
+        for d in deck:
+            if d["slot"] != "land" and d["name"] not in staples:
+                self.assertIn("total", d, d["name"])
+                self.assertEqual(d["tag"], "design")
+
+    def test_balancing_fills_a_short_job_without_breaking_others(self, _):
+        loose = [dict(j, min=0) for j in helpers.FAKE_IDENTITY["jobs"]]
+        before = curate.job_counts(self.build(loose)[0], loose)["rogue_bodies"]
+        tight = [dict(j, min=before + 3) if j["id"] == "rogue_bodies" else dict(j, min=0) for j in loose]
+        deck, pool, combos, moves = self.build(tight)
+        after = curate.job_counts(deck, tight)["rogue_bodies"]
+        self.assertGreater(after, before)
+        self.assertTrue(moves)
+        self.assertTrue(all(m["job"] == "rogue_bodies" for m in moves))
+        self.assertEqual(sum(d["qty"] for d in deck), self.skel["slots"])
+
+    def test_cold_commander_still_gets_100(self, _):
+        cold = [dict(e, incl_best=0.0, lift=0.0, bracket_incl=0.0, all_incl=0.0) for e in self.found["base_pool"]]
+        found = discover.discover(helpers.cdb(), helpers.model(), dict(self.info, themes=[]), helpers.FAKE_IDENTITY,
+                                  2, 25.0, discover.FlavorIndex("/nonexistent"), base_pool=cold,
+                                  fetch_theme=lambda s, t: None)
+        deck, *_ = self.build(scored=scored_for(found, self.info), base=found["base_pool"])
+        self.assertEqual(sum(d["qty"] for d in deck), self.skel["slots"])
+
+    def test_tiny_price_cap_still_100(self, _):
+        cdb, model = helpers.cdb(), helpers.model()
+        base = builder.candidate_pool(cdb, model, self.info, None, 1, 1.0)
+        found = discover.discover(cdb, model, self.info, helpers.FAKE_IDENTITY, 1, 1.0,
+                                  discover.FlavorIndex("/nonexistent"), base_pool=base, fetch_theme=lambda s, t: None)
+        deck, *_ = self.build(scored=scored_for(found, self.info), base=base, max_price=1.0, bracket=1)
+        self.assertEqual(sum(d["qty"] for d in deck), self.skel["slots"])
+        self.assertTrue(all((d["card"].get("price_usd") or 0) <= 1.0 for d in deck
+                            if "Basic" not in (d["card"].get("type_line") or "")))
+
+    @mock.patch("pcb.edhrec.commander_page", return_value=None)
+    @mock.patch.object(builder, "proxy_pages", return_value=[])
+    def test_partner_pair_totals_100(self, _proxy, _page, _combo):
+        cdb, model = helpers.cdb(), helpers.model()
+        info = builder.analyze_commander(cdb, "Halana, Kessig Ranger", "Alena, Kessig Trapper")
+        builder.resolve_theme(cdb, info, None)
+        skel = builder.make_skeleton(model, info, None)
+        found = discover.discover(cdb, model, info, helpers.FAKE_IDENTITY, 2, 25.0,
+                                  discover.FlavorIndex("/nonexistent"), fetch_theme=lambda s, t: None)
+        deck, *_ = self.build(info=info, skel=skel, scored=scored_for(found, info), base=found["base_pool"])
+        rep = builder.validate(cdb, model, info, skel, deck, 2)
+        self.assertEqual(rep["total"], 100)
+        self.assertEqual(rep["issues"], [])
+
+
 if __name__ == "__main__":
     unittest.main()
