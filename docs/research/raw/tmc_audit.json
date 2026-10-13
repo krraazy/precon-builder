@@ -1,0 +1,3875 @@
+[
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Heroes in a Half Shell",
+  "commander": true,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "6",
+   "artist": "Victor Maury",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Legendary Creature — Mutant Ninja Turtle",
+  "mechanical_role": "commander / combat card-advantage engine",
+  "reference": {
+   "kind": "character",
+   "subject": "all four Turtles as one team card; card name and flavor text are lines from the 1987 cartoon theme song",
+   "source": "name + flavor text + art (all four Turtles mid-leap) + WUBRG cost"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text",
+   "artwork",
+   "rules_text",
+   "type_line"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "five-color stand-alone commander: evasive 5/5 haste that grows and draws whenever Mutants/Ninjas/Turtles connect",
+  "better_alternative": null,
+  "notes": "Official decklist names Leonardo as face commander; Heroes is one of five foil 'featured commanders' and MTGJSON's designated commander. It does NOT have Partner—Character select. DeTora says representing all four Turtles on one five-color card was a considered option with power risk; the product ships it anyway, but not as the face [INFERRED]. Combat-damage trigger rewards the light typal touch DeTora describes. Also printed as a pixel-treatment card (TMC 96).",
+  "sources": [
+   "https://scryfall.com/card/tmc/6/heroes-in-a-half-shell",
+   "https://magic.wizards.com/en/news/feature/designing-the-turtle-power-commander-deck",
+   "https://magic.wizards.com/en/news/announcements/teenage-mutant-ninja-turtles-commander-decklist",
+   "https://magic.wizards.com/en/news/feature/collecting-teenage-mutant-ninja-turtles"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Acidic Slime",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "48",
+   "artist": "Michele Giorgi",
+   "flavor_name": "Marauding Mutagen",
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Creature — Ooze",
+  "mechanical_role": "artifact/enchantment/land removal",
+  "reference": {
+   "kind": "object",
+   "subject": "mutagen ooze / a Mutagen-Man-like suited ooze creature",
+   "source": "flavor name Marauding Mutagen + flavor text (Donatello) + art (checked: containment-suited figure leaking green ooze in a sewer)"
+  },
+  "connection_via": [
+   "flavor_name",
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "artifact/enchantment removal on a deathtouch body",
+  "better_alternative": null,
+  "notes": "Universes Beyond flavor name re-skins a generic removal creature. Main set has Mutagen Man, Living Ooze [VERIFIED, MUT]; whether this art depicts him is [UNRESOLVED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/48/acidic-slime",
+   "https://magic.wizards.com/en/news/feature/mutants-and-mutagen-in-teenage-mutant-ninja-turtles"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "April O'Neil, Live on the Scene",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "9",
+   "artist": "Jakob Eirich",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Legendary Creature — Human Detective",
+  "mechanical_role": "card draw (Clues)",
+  "reference": {
+   "kind": "character",
+   "subject": "April the TV reporter investigating the story",
+   "source": "name + Human Detective type + investigate on Mutant/Ninja/Turtle ETB + art (checked: yellow jumpsuit, camcorder, sewer)"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "rules_text",
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "two-mana Clue engine keyed to the typal creatures; also has Partner—Character select",
+  "better_alternative": null,
+  "notes": "Sixth Character select card but not one of the foil commander-slot cards [VERIFIED, DL]. Jumpsuit nods to the 1987 cartoon look [INFERRED from art].",
+  "sources": [
+   "https://scryfall.com/card/tmc/9/april-oneil-live-on-the-scene",
+   "https://magic.wizards.com/en/news/announcements/teenage-mutant-ninja-turtles-commander-decklist"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Arcade Cabinet",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "36",
+   "artist": "Randy Gallegos",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "counters / counter doubler",
+  "reference": {
+   "kind": "object",
+   "subject": "a four-player arcade cabinet; in-world 'Pizza Time' game",
+   "source": "name + art (checked: cabinet showing an in-world pizza game and an insert-coin prompt, skateboard nearby) + 'up to four target creatures' + flavor text"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "rules_text",
+   "flavor_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "spread four counters, later double counters by sacrificing tokens",
+  "better_alternative": null,
+  "notes": "'Arcade cabinets', 'Insert coin' and 'Pizza time!' are on DeTora's brainstorm list [VERIFIED]. 'Up to four' mirrors the four-player TMNT arcade cabinet [INFERRED]. Art keeps the game diegetic (a machine the Turtles play), matching the no-fourth-wall rule [INFERRED from IC].",
+  "sources": [
+   "https://scryfall.com/card/tmc/36/arcade-cabinet",
+   "https://magic.wizards.com/en/news/feature/designing-the-turtle-power-commander-deck",
+   "https://magic.wizards.com/en/news/feature/insert-coin"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Arcane Signet",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "57",
+   "artist": "Jo Cordisco",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "mana rock",
+  "reference": {
+   "kind": "object",
+   "subject": "the Turtles' handheld communicator (shell phone)",
+   "source": "flavor text (draw on allies' wisdom anywhere... or trade cat pics)"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "fixing",
+  "better_alternative": null,
+  "notes": "Communicator identification is [INFERRED] from flavor text.",
+  "sources": [
+   "https://scryfall.com/card/tmc/57/arcane-signet"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Ash Barrens",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "60",
+   "artist": "Lucas Staniec",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "mana fixing",
+  "reference": {
+   "kind": "location",
+   "subject": "Planet Morbus, an interstellar dumping ground",
+   "source": "flavor text + new TMNT art"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "five-color mana base",
+  "better_alternative": null,
+  "notes": "Source [UNRESOLVED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/60/ash-barrens"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Assassin's Trophy",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "55",
+   "artist": "Svetlin Velinov",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "spot removal",
+  "reference": {
+   "kind": "character",
+   "subject": "a villain interrogating the Turtles about their fighting skill",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "speculative",
+  "why_useful": "instant answer to any permanent",
+  "better_alternative": null,
+  "notes": "Speaker/source [UNRESOLVED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/55/assassins-trophy"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Baxter, Fly in the Ointment",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "10",
+   "artist": "Michele Giorgi",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Insect Mutant Scientist",
+  "mechanical_role": "evasion granter / grows on draws",
+  "reference": {
+   "kind": "character",
+   "subject": "Baxter Stockman mutated into a fly (1987 cartoon); recurring game boss",
+   "source": "name pun + Insect Mutant Scientist type + grants flying + flavor text (his despair at being a freak)"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "rules_text",
+   "flavor_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "gives countered creatures flying on ETB/attack",
+  "better_alternative": null,
+  "notes": "Baxter named among bosses in every game on DeTora's list [VERIFIED]. Turtles in Time's first-stage boss is the fly Baxter [community: Wikipedia]. Flying ties to the fly form; Engelhard notes TMNT has few natural flyers [VERIFIED, TT].",
+  "sources": [
+   "https://scryfall.com/card/tmc/10/baxter-fly-in-the-ointment",
+   "https://magic.wizards.com/en/news/feature/designing-the-turtle-power-commander-deck",
+   "https://magic.wizards.com/en/news/feature/talking-turtles-with-magic-design",
+   "https://en.wikipedia.org/wiki/Teenage_Mutant_Ninja_Turtles:_Turtles_in_Time"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Bebop, Skull & Crossbones",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "15",
+   "artist": "Benjamin Ee",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Boar Mutant",
+  "mechanical_role": "card draw on hit / partner pair",
+  "reference": {
+   "kind": "relationship",
+   "subject": "Bebop as a pirate, Turtles in Time's pirate stage; Bebop and Rocksteady as an inseparable duo",
+   "source": "name (pirate-stage title) + Partner with Rocksteady + pirate art (per DeTora)"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "artwork"
+  ],
+  "labels": [
+   "top_down",
+   "story_character"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "deathtouch two-drop that draws cards equal to its counters",
+  "better_alternative": null,
+  "notes": "DeTora: partner pair because the two are always together; shown in Turtles in Time pirate costumes [VERIFIED]. Frasier: the team wanted them as pirates and needed a goofy Turtle win over them, which did not fit their tough main-set role [VERIFIED, IC]. Official decklist spells it 'Skull and Crossbones' [VERIFIED, DL].",
+  "sources": [
+   "https://scryfall.com/card/tmc/15/bebop-skull-&-crossbones",
+   "https://magic.wizards.com/en/news/feature/designing-the-turtle-power-commander-deck",
+   "https://magic.wizards.com/en/news/feature/insert-coin",
+   "https://magic.wizards.com/en/news/announcements/teenage-mutant-ninja-turtles-commander-decklist"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Big Apple, 3 a.m.",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "42",
+   "artist": "Daniel Romanovsky",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Land",
+  "mechanical_role": "land (any color, Rat tokens)",
+  "reference": {
+   "kind": "location",
+   "subject": "Turtles in Time's opening stage, Big Apple 3 A.M.; NYC alleys",
+   "source": "name + art (checked: graffiti alley at night) + flavor text (Michelangelo on comic books) + Rat tokens"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "any-color land that late-game makes a Rat per opponent",
+  "better_alternative": null,
+  "notes": "Turtles in Time's first stage is titled Big Apple, 3 A.M. [community: Wikipedia/Giant Bomb]. Mikey's line nods to TMNT's comic-book origin [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/42/big-apple-3-am",
+   "https://en.wikipedia.org/wiki/Teenage_Mutant_Ninja_Turtles:_Turtles_in_Time"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Big Mother Mouser",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "37",
+   "artist": "Miklós Ligeti",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Artifact Creature — Robot",
+  "mechanical_role": "counter-doubling attacker / token maker on death",
+  "reference": {
+   "kind": "character",
+   "subject": "Mousers (Baxter's robots) as a boss-sized mother unit",
+   "source": "name + art (checked: giant Mouser with many small Mousers pouring out) + dies into Robot tokens"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "grows fast and splits into Robot tokens",
+  "better_alternative": null,
+  "notes": "'Mousers' on DeTora's list [VERIFIED]. Boss-version naming is [INFERRED]. Also a pixel-treatment card (TMC 97) [VERIFIED, Scryfall].",
+  "sources": [
+   "https://scryfall.com/card/tmc/37/big-mother-mouser",
+   "https://magic.wizards.com/en/news/feature/designing-the-turtle-power-commander-deck"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Biogenic Ooze",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "49",
+   "artist": "James Bousema",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Creature — Ooze",
+  "mechanical_role": "token maker / counters",
+  "reference": {
+   "kind": "object",
+   "subject": "a mutated ooze/plant creature in a sewer alley",
+   "source": "art only (checked: tentacled ooze-plant with glowing eye rising from a manhole)"
+  },
+  "connection_via": [
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "growing Ooze army; on-plan with counters and tokens",
+  "better_alternative": null,
+  "notes": "No flavor name or flavor text; Ooze tokens double as 'mutagen' ooze [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/49/biogenic-ooze"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Blasphemous Act",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "47",
+   "artist": "Erikas Perl",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "board wipe",
+  "reference": {
+   "kind": "event",
+   "subject": "a dark storyline moment where the Turtles lose their past",
+   "source": "flavor text only"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "speculative",
+  "why_useful": "cheap 13-damage sweeper",
+  "better_alternative": null,
+  "notes": "Flavor text's specific storyline source is [UNRESOLVED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/47/blasphemous-act"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Casey Jones, Back Alley Brute",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "22",
+   "artist": "Kieran Yanner",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Berserker",
+  "mechanical_role": "counters payoff / burn",
+  "reference": {
+   "kind": "character",
+   "subject": "Casey Jones the hockey-masked street vigilante",
+   "source": "name + menace + damage when counters are placed"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "turns every counter placement into damage to an opponent",
+  "better_alternative": null,
+  "notes": "B-tier recognizable character per Engelhard [VERIFIED, TT]. Pixel-treatment card (TMC 90).",
+  "sources": [
+   "https://scryfall.com/card/tmc/22/casey-jones-back-alley-brute",
+   "https://magic.wizards.com/en/news/feature/talking-turtles-with-magic-design"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Chromatic Lantern",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "58",
+   "artist": "Leanna Crossan",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "mana rock / fixing",
+  "reference": {
+   "kind": "object",
+   "subject": "the Time Scepter",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "five-color fixing",
+  "better_alternative": null,
+  "notes": "Time travel thread connects to Turtles in Time and land flavor texts (Smoldering Marsh, Sunken Hollow, Hinterland Harbor) [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/58/chromatic-lantern"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Cinder Glade",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "61",
+   "artist": "Matteo Bassini",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land — Mountain Forest",
+  "mechanical_role": "mana fixing",
+  "reference": {
+   "kind": "location",
+   "subject": "Old West / Turtles in Time's 'Bury My Shell at Wounded Knee' stage",
+   "source": "flavor text + new TMNT art"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "five-color mana base",
+  "better_alternative": null,
+  "notes": "Flavor text riffs on an old cowboy song; Turtles in Time's Old West stage is 'Bury My Shell at Wounded Knee' [community: Wikipedia]. Link [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/61/cinder-glade"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "City of Brass",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "62",
+   "artist": "Robin Olausson",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "mana fixing",
+  "reference": {
+   "kind": "event",
+   "subject": "the brothers crashing the future",
+   "source": "flavor text + new TMNT art"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "five-color mana base",
+  "better_alternative": null,
+  "notes": "Possibly the 2003 series' Fast Forward era [UNRESOLVED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/62/city-of-brass"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Coin of Mastery",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "38",
+   "artist": "Madeline Boni",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp (Treasure) / counters",
+  "reference": {
+   "kind": "object",
+   "subject": "arcade token / stack of quarters buying extra lives",
+   "source": "name + art (checked: green hand holding an arcade token over a stack of coins at a cabinet) + flavor text (a coin buys a second chance) + rules (artifact mana adds counters)"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "Treasure rock that makes creatures enter bigger when paid with artifact mana",
+  "better_alternative": null,
+  "notes": "'Stacks of quarters' and 'Insert coin' on DeTora's brainstorm [VERIFIED]. Spend coins -> power up is a direct metaphor [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/38/coin-of-mastery",
+   "https://magic.wizards.com/en/news/feature/designing-the-turtle-power-commander-deck",
+   "https://magic.wizards.com/en/news/feature/insert-coin"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Command Tower",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "63",
+   "artist": "Jocelin Carmes",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "mana fixing",
+  "reference": {
+   "kind": "location",
+   "subject": "Channel 6 headquarters (1987 cartoon)",
+   "source": "flavor text + new TMNT art"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "five-color mana base",
+  "better_alternative": null,
+  "notes": "April's TV station; 'Spectacle and Scandal' joke [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/63/command-tower"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Continue?",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "7",
+   "artist": "Irina Nordsol",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Instant",
+  "mechanical_role": "mass recursion (combat trick)",
+  "reference": {
+   "kind": "event",
+   "subject": "the arcade continue screen",
+   "source": "name + rules (return up to four creatures that died this turn) + art (checked: battered Leonardo kneeling amid Foot ninjas)"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "two-mana instant that undoes a lost combat or board wipe for up to four creatures",
+  "better_alternative": null,
+  "notes": "'Continue?' is on DeTora's generic trope list and shown in Insert Coin [VERIFIED]. 'Up to four' = the four Turtles/players [INFERRED]. Art frames the trope in-world (getting back up) rather than as a game screen [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/7/continue%3F",
+   "https://magic.wizards.com/en/news/feature/designing-the-turtle-power-commander-deck",
+   "https://magic.wizards.com/en/news/feature/insert-coin"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Corpsejack Menace",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "56",
+   "artist": "Benjamin Ee",
+   "flavor_name": "Humongous Fungus",
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Creature — Fungus",
+  "mechanical_role": "counter doubler",
+  "reference": {
+   "kind": "character",
+   "subject": "Fungus Humungous, the fear-spore mushroom mutant of the 2012 series",
+   "source": "flavor name Humongous Fungus + flavor text (fear and spreading spawn) + art (checked: giant one-eyed fungus in a psychedelic landscape)"
+  },
+  "connection_via": [
+   "flavor_name",
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "story_character"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "doubles every +1/+1 counter placement",
+  "better_alternative": null,
+  "notes": "2012-series villain whose spores cause fear [community: TMNT 2012 wiki]; Fungus type unchanged [INFERRED]. Name order is swapped versus the show's spelling.",
+  "sources": [
+   "https://scryfall.com/card/tmc/56/corpsejack-menace",
+   "https://tmnt2012series.fandom.com/wiki/Fungus_Humungous"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Cultivate",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "50",
+   "artist": "Irina Nordsol",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "character",
+   "subject": "Splinter teaching that peace can come from helping things grow",
+   "source": "flavor text (Splinter)"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "land ramp/fixing for five colors",
+  "better_alternative": null,
+  "notes": "Mentor voice reinforces Splinter's role [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/50/cultivate"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Dimension X Pizzasaur",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "16",
+   "artist": "Xavier Ribeiro",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Artifact Creature — Food Alien Mutant",
+  "mechanical_role": "removal + counters + drain",
+  "reference": {
+   "kind": "joke",
+   "subject": "pizza-based aliens / pizza monsters from Dimension X",
+   "source": "name + Food Alien Mutant type + art (checked: a cheese-dripping pizza monster in an alien jungle)"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "artwork",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "counters plus scalable creature removal; sacrifice like a Food for a drain",
+  "better_alternative": null,
+  "notes": "Frasier names pizza-based aliens as a weird element the deck could house [VERIFIED, IC]. Turtles in Time's arcade boss list includes Pizza Monsters [community: Wikipedia]. Its sacrifice ability is a pumped-up Food ability, keeping 'Food' meaning consistent (cf. Pizza Face debate in DPR) [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/16/dimension-x-pizzasaur",
+   "https://magic.wizards.com/en/news/feature/insert-coin",
+   "https://en.wikipedia.org/wiki/Teenage_Mutant_Ninja_Turtles:_Turtles_in_Time",
+   "https://magic.wizards.com/en/news/feature/disappear-pizza-and-rats-in-teenage-mutant-ninja-turtles"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Donatello, the Brains",
+  "commander": true,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "2",
+   "artist": "Jason Rainville",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Mutant Ninja Turtle",
+  "mechanical_role": "commander option / token amplifier",
+  "reference": {
+   "kind": "character",
+   "subject": "Donatello the scientist who makes mutagen / tech",
+   "source": "name epithet + rules text (extra Mutagen token whenever tokens are made) + blue identity"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "gameplay"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "every token batch also yields a Mutagen token (counter source)",
+  "better_alternative": null,
+  "notes": "Blue = intellect/tinkering per Engelhard and Frasier [VERIFIED]. 'Brains' epithet plus token engine reads as the team's inventor [INFERRED]. Flavor text jokes about ooze.",
+  "sources": [
+   "https://scryfall.com/card/tmc/2/donatello-the-brains",
+   "https://magic.wizards.com/en/news/feature/talking-turtles-with-magic-design",
+   "https://magic.wizards.com/en/news/feature/turtles-by-design",
+   "https://magic.wizards.com/en/news/announcements/teenage-mutant-ninja-turtles-commander-decklist"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Double Jump // Flying Kick",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "35",
+   "artist": "Kevin Sidharta",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Instant // Instant",
+  "mechanical_role": "pump / removal (fuse)",
+  "reference": {
+   "kind": "ability",
+   "subject": "pressing jump and attack together",
+   "source": "names + fuse (cast both halves together)"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "flying 5/5 trick and a bite; both at once for a combo",
+  "better_alternative": null,
+  "notes": "DeTora's trope list defines combo attacks as hitting attack and jump at the same time [VERIFIED]; fuse literally lets you 'press both buttons' [INFERRED]. A rare use of an old split-card keyword for flavor.",
+  "sources": [
+   "https://scryfall.com/card/tmc/35/double-jump-flying-kick",
+   "https://magic.wizards.com/en/news/feature/designing-the-turtle-power-commander-deck"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Dragonskull Summit",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "64",
+   "artist": "Svetlin Velinov",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "mana fixing",
+  "reference": {
+   "kind": "event",
+   "subject": "an unnamed roar-then-silence moment",
+   "source": "flavor text + new TMNT art"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "none",
+  "confidence": "speculative",
+  "why_useful": "five-color mana base",
+  "better_alternative": null,
+  "notes": "Source [UNRESOLVED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/64/dragonskull-summit"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Electric Seaweed",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "23",
+   "artist": "Randy Gallegos",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Creature — Plant Wall",
+  "mechanical_role": "pinger / defensive wall",
+  "reference": {
+   "kind": "object",
+   "subject": "the instant-kill electric seaweed of the 8-bit TMNT dam/water level",
+   "source": "name + Plant Wall type + art (checked: a Turtle swimming over crackling seaweed around a timed bomb)"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "rules_text",
+   "type_line"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "pinger and death-chain sweeper on a defender",
+  "better_alternative": null,
+  "notes": "The first item DeTora wrote on the brainstorm; she recalls the NES water level's time limit and seaweed [VERIFIED]. The bomb in the art matches that level's defuse-the-bombs task [INFERRED]. A weak-looking 0/4 wall chosen because the hazard is iconic [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/23/electric-seaweed",
+   "https://magic.wizards.com/en/news/feature/designing-the-turtle-power-commander-deck"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Endless Foot Assault",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "8",
+   "artist": "Ryan Valle",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "token maker (attacking Ninjas)",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "endless waves of Foot Clan soldiers",
+   "source": "name + squad copies + Ninja tokens attacking each opponent + art (checked: Foot ninjas leaping in a neon street)"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "artwork"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "every attack adds a Ninja per opponent; squad multiplies it",
+  "better_alternative": null,
+  "notes": "'Lots of Foot Clan soldiers' on DeTora's list [VERIFIED]. The beat-'em-up enemy wave becomes your army via Tempestra's clone frame [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/8/endless-foot-assault",
+   "https://magic.wizards.com/en/news/feature/designing-the-turtle-power-commander-deck"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Escape Tunnel",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMT",
+   "number": "184",
+   "artist": "Aenami",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "fetch land / unblockable",
+  "reference": {
+   "kind": "location",
+   "subject": "escaping through the sewers",
+   "source": "flavor text (Michelangelo sewer joke) + reprint with TMNT art"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "fixing; can make a small creature unblockable",
+  "better_alternative": null,
+  "notes": "Printed from the main set (TMT #184) with new art; first printed 2024 [VERIFIED, Scryfall].",
+  "sources": [
+   "https://scryfall.com/card/tmt/184/escape-tunnel",
+   "https://magic.wizards.com/en/news/announcements/teenage-mutant-ninja-turtles-commander-decklist"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Everything Pizza",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMT",
+   "number": "173",
+   "artist": "James Bousema",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact — Food",
+  "mechanical_role": "land fetch / WUBRG utility",
+  "reference": {
+   "kind": "joke",
+   "subject": "a pizza with every topping",
+   "source": "name + five-color activation (one effect per color)"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "fixes early, late game a five-color everything-at-once burst",
+  "better_alternative": null,
+  "notes": "Main-set (TMT #173) card included in the Commander deck [VERIFIED, DL deck-list set='TMC,TMT']. Engelhard lists designing the set's pizzas and their gross ingredients as an untold story [VERIFIED, BRA].",
+  "sources": [
+   "https://scryfall.com/card/tmt/173/everything-pizza",
+   "https://magic.wizards.com/en/news/announcements/teenage-mutant-ninja-turtles-commander-decklist",
+   "https://magic.wizards.com/en/news/feature/blue-and-red-artifacts-in-teenage-mutant-ninja-turtles"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Evolving Wilds",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "65",
+   "artist": "Daniel Romanovsky",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "mana fixing",
+  "reference": {
+   "kind": "joke",
+   "subject": "Irma Langinstein complaining about weird TMNT characters on video",
+   "source": "flavor text + new TMNT art"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "five-color mana base",
+  "better_alternative": null,
+  "notes": "Lists absurd franchise characters as a self-aware joke [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/65/evolving-wilds"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Exotic Orchard",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "66",
+   "artist": "Shahab Alizadeh",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "mana fixing",
+  "reference": {
+   "kind": "joke",
+   "subject": "Bebop and Rocksteady at a mutant music club",
+   "source": "flavor text + new TMNT art"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "five-color mana base",
+  "better_alternative": null,
+  "notes": "Source [UNRESOLVED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/66/exotic-orchard"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Exploding Barrel",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "39",
+   "artist": "Eliz Roxs",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "mana rock / delayed removal",
+  "reference": {
+   "kind": "object",
+   "subject": "beat-'em-up exploding barrel",
+   "source": "name + pressure counters + big damage + flavor text (Michelangelo 'inflammable' joke)"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "flavor_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor",
+   "story_character"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "any-color rock that becomes cheap 20-damage removal later",
+  "better_alternative": null,
+  "notes": "DeTora explains the card as the common beat-'em-up hazard [VERIFIED]. Pressure counters ticking up = the barrel about to blow [INFERRED]. Flavor text is a classic inflammable/flammable joke [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/39/exploding-barrel",
+   "https://magic.wizards.com/en/news/feature/designing-the-turtle-power-commander-deck"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Fabled Passage",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "67",
+   "artist": "Ignatius Budi",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "mana fixing",
+  "reference": {
+   "kind": "none",
+   "subject": "none (no flavor text)",
+   "source": "flavor text + new TMNT art"
+  },
+  "connection_via": [
+   "artwork"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "five-color mana base",
+  "better_alternative": null,
+  "notes": "New art only.",
+  "sources": [
+   "https://scryfall.com/card/tmc/67/fabled-passage"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Fast Forward",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "24",
+   "artist": "Narendra Bintara Adi",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "mass goad",
+  "reference": {
+   "kind": "location",
+   "subject": "Turtles in Time's future highway stage (Neon Night-Riders)",
+   "source": "name + flavor text referencing neon night-riders + cost reduction per opponent attacked"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "goads every opposing creature, cheaper after attacking",
+  "better_alternative": null,
+  "notes": "Turtles in Time includes a 'Neon Night-Riders' future stage [community: Wikipedia]. 'Fast Forward' also echoes time travel / the 2003 series' Fast Forward season [INFERRED]. Goad as 'everyone races ahead' is a loose metaphor [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/24/fast-forward",
+   "https://en.wikipedia.org/wiki/Teenage_Mutant_Ninja_Turtles:_Turtles_in_Time"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Foot Chopper",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "17",
+   "artist": "Adrián Rodríguez Pérez",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Artifact — Equipment",
+  "mechanical_role": "equipment / card draw",
+  "reference": {
+   "kind": "object",
+   "subject": "Foot ninjas with personal heli-packs",
+   "source": "name + art (checked: Foot soldier with rotor backpack and guns over a city) + flying + Ninja token"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "makes a flying Ninja that can cash itself in for cards",
+  "better_alternative": null,
+  "notes": "Frasier names Foot ninjas in personal heli-packs as a weird element the deck could hold [VERIFIED, IC]. 'Chasing the helicopter' was also on DeTora's list [VERIFIED]; link to that item [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/17/foot-chopper",
+   "https://magic.wizards.com/en/news/feature/insert-coin",
+   "https://magic.wizards.com/en/news/feature/designing-the-turtle-power-commander-deck"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Forest",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMT",
+   "number": "319",
+   "artist": "Sylvain Sarrailh",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Basic Land — Forest",
+  "mechanical_role": "mana fixing",
+  "reference": {
+   "kind": "location",
+   "subject": "New York (main-set basic land art)",
+   "source": "flavor text + new TMNT art"
+  },
+  "connection_via": [
+   "artwork",
+   "set_or_frame"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "five-color mana base",
+  "better_alternative": null,
+  "notes": "Main-set TMT basic printing; art not checked.",
+  "sources": [
+   "https://scryfall.com/card/tmt/319/forest"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Game Over",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "18",
+   "artist": "Kim Sokol",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "board wipe",
+  "reference": {
+   "kind": "event",
+   "subject": "game over; bosses flashing red at low health",
+   "source": "name + cost reduction when a player is at half life or less + art (checked: Leonardo caught in a red laser grid) + flavor text (Karai)"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "five-mana (three when someone is low) Wrath",
+  "better_alternative": null,
+  "notes": "'Game over' and 'bosses flashing red when at low health' both on DeTora's list [VERIFIED]; the low-life discount is a plausible encoding of the second [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/18/game-over",
+   "https://magic.wizards.com/en/news/feature/designing-the-turtle-power-commander-deck",
+   "https://magic.wizards.com/en/news/feature/insert-coin"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Grand Coliseum",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "68",
+   "artist": "Julian Kok Joon Wen",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "mana fixing",
+  "reference": {
+   "kind": "location",
+   "subject": "the Battle Nexus tournament and its Daimyo",
+   "source": "flavor text + new TMNT art"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "five-color mana base",
+  "better_alternative": null,
+  "notes": "Battle Nexus is a 2003-series arc [INFERRED]; arena land name fits a fighting tournament.",
+  "sources": [
+   "https://scryfall.com/card/tmc/68/grand-coliseum"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Harmonize",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "51",
+   "artist": "Zoltan Boros",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "card draw",
+  "reference": {
+   "kind": "tone",
+   "subject": "the 1990 'Turtle Power' rap song",
+   "source": "flavor text (song lyric)"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "draw three",
+  "better_alternative": null,
+  "notes": "Flavor text quotes song lyrics associated with the 1990 film soundtrack; the deck's name Turtle Power! shares that song title [INFERRED]. Lyrics not reproduced here.",
+  "sources": [
+   "https://scryfall.com/card/tmc/51/harmonize"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Here Comes a New Hero!",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "11",
+   "artist": "Leonardo Santanna",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "card draw + clone",
+  "reference": {
+   "kind": "joke",
+   "subject": "fighting-game 'new challenger' join-in / a new player joining",
+   "source": "name (riff on the fighting-game join message) + rules (copy a creature, draw X) + art (checked: two red-masked Turtles flank a figure materializing in a glowing ring)"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "flexible X draw plus a token copy of a creature",
+  "better_alternative": null,
+  "notes": "Shown in Insert Coin [VERIFIED]. The phrase parodies the classic fighting-game join message; that link is [INFERRED]. Copy token = a new 'player' character appearing [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/11/here-comes-a-new-hero!",
+   "https://magic.wizards.com/en/news/feature/insert-coin"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Hidden Hideout",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "43",
+   "artist": "Erikas Perl",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land (lifelink utility)",
+  "reference": {
+   "kind": "location",
+   "subject": "the Turtles' secret underground home",
+   "source": "name + flavor text (joke about the competitive subterranean housing market)"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text"
+  ],
+  "labels": [
+   "top_down",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "commander-identity land with a counters-keyed lifelink ability",
+  "better_alternative": null,
+  "notes": "Ability keys off creatures with counters, tying the land to the deck theme [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/43/hidden-hideout"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "High Score",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "29",
+   "artist": "Fahmi Fauzi",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "counter amplifier / card draw",
+  "reference": {
+   "kind": "object",
+   "subject": "the high-score table",
+   "source": "name + rules (extra counters; draw if you have the biggest creature)"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "Hardened Scales-style +1 counter plus end-step draw for having the greatest power",
+  "better_alternative": null,
+  "notes": "On DeTora's trope list and shown in her article, Insert Coin and Popverse [VERIFIED]. 'Greatest power' = top score [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/29/high-score",
+   "https://magic.wizards.com/en/news/feature/designing-the-turtle-power-commander-deck",
+   "https://magic.wizards.com/en/news/feature/insert-coin",
+   "https://www.thepopverse.com/gaming-magic-the-gathering-teenage-mutant-ninja-turtles-commander-deck-video-games/"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Hinterland Harbor",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "69",
+   "artist": "Lucas Staniec",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "mana fixing",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "the Time Masters' home dimension",
+   "source": "flavor text + new TMNT art"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "five-color mana base",
+  "better_alternative": null,
+  "notes": "Time travel thread [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/69/hinterland-harbor"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Irma, Part-Time Mutant",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "12",
+   "artist": "Mirko Failoni",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Legendary Creature — Human Mutant Shapeshifter",
+  "mechanical_role": "copy (clone your best creature)",
+  "reference": {
+   "kind": "character",
+   "subject": "Irma, April's friend who keeps getting mutated",
+   "source": "name + Shapeshifter type + becomes a copy each combat + art (checked: Irma at a computer, a mutated rat figure on screen)"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "rules_text",
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "repeatable copy of your best creature that also grows",
+  "better_alternative": null,
+  "notes": "DeTora and Frasier both single her out: repeated mutation is her defining trait and the card reflects it while tying into counters [VERIFIED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/12/irma-part-time-mutant",
+   "https://magic.wizards.com/en/news/feature/designing-the-turtle-power-commander-deck",
+   "https://magic.wizards.com/en/news/feature/insert-coin"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Island",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMT",
+   "number": "316",
+   "artist": "Sylvain Sarrailh",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Basic Land — Island",
+  "mechanical_role": "mana fixing",
+  "reference": {
+   "kind": "location",
+   "subject": "New York (main-set basic land art)",
+   "source": "flavor text + new TMNT art"
+  },
+  "connection_via": [
+   "artwork",
+   "set_or_frame"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "five-color mana base",
+  "better_alternative": null,
+  "notes": "Main-set TMT basic printing; art not checked.",
+  "sources": [
+   "https://scryfall.com/card/tmt/316/island"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Krang, the All-Powerful",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "13",
+   "artist": "Yuhong Ding",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Artifact Creature — Utrom Robot",
+  "mechanical_role": "draw-trigger doubler",
+  "reference": {
+   "kind": "character",
+   "subject": "Krang, the brain-alien boss, in his android body",
+   "source": "name + flavor text (Krang's boast) + Utrom Robot artifact creature"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "flavor_text"
+  ],
+  "labels": [
+   "story_character",
+   "potential_mismatch"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "doubles draw triggers (Baxter, Ray Fillet, Heroes) and grows",
+  "better_alternative": null,
+  "notes": "Krang named among recurring game bosses [VERIFIED, DET]. Utrom type mixes Mirage/IDW lore with the 1987 persona [INFERRED]. The draw-trigger ability is a 'mastermind' abstraction and the least video-game-flavored legend [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/13/krang-the-all-powerful",
+   "https://magic.wizards.com/en/news/feature/designing-the-turtle-power-commander-deck"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Leatherhead, Iron Gator",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "30",
+   "artist": "Andrey Kuzinskiy",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Crocodile Mutant Rogue",
+  "mechanical_role": "top-end mass counters",
+  "reference": {
+   "kind": "character",
+   "subject": "Leatherhead the mutant crocodile",
+   "source": "name + trample/haste + flavor text (refers to Leatherhead as 'she')"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "flavor_text"
+  ],
+  "labels": [
+   "story_character"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "two counters on everything each attack",
+  "better_alternative": null,
+  "notes": "Leatherhead is a Turtles in Time boss (Old West train stage) [community: Wikipedia]. The female pronoun suggests a modern comics take, while the Sodden Verdure flavor text uses the 1987 Cajun voice; mixing eras is deliberate set policy [VERIFIED, MM] but this specific attribution is [UNRESOLVED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/30/leatherhead-iron-gator",
+   "https://en.wikipedia.org/wiki/Teenage_Mutant_Ninja_Turtles:_Turtles_in_Time",
+   "https://magic.wizards.com/en/news/making-magic/the-heroes-in-a-half-shell-game"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Leonardo, the Balance",
+  "commander": true,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "1",
+   "artist": "Inkognit",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Legendary Creature — Mutant Ninja Turtle",
+  "mechanical_role": "face commander / anthem / five-color enabler",
+  "reference": {
+   "kind": "character",
+   "subject": "Leonardo as the balanced leader who holds the team together",
+   "source": "name epithet + rules text (team-wide counters; WUBRG team buff) + Partner—Character select"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "gameplay",
+   "artwork"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "token-entry anthem that puts a counter on each creature once a turn; WUBRG activation gives the team menace/trample/lifelink and gives any Character select pairing a five-color identity",
+  "better_alternative": null,
+  "notes": "DeTora: the scrapped Character Select was replaced by a partner variant plus a WUBRG ability on one Turtle so the deck is five colors [VERIFIED]. That Turtle is Leonardo (card data: color identity WUBRG though printed white). Flavor: the leader is the one who lets the whole team in [INFERRED]. White = community/family/tradition per Frasier [VERIFIED, TBD]. Engelhard mentions Turtle Power! was redesigned after colliding with an uncommon Lorwyn Eclipsed card and praises the final 'simple Turtle anthem' [VERIFIED, BRA]; whether that anthem is this card's ability is [INFERRED]. Practical consequence: the 99 is only legal as built with Leonardo in the pair or Heroes alone [INFERRED from card data].",
+  "sources": [
+   "https://scryfall.com/card/tmc/1/leonardo-the-balance",
+   "https://magic.wizards.com/en/news/feature/designing-the-turtle-power-commander-deck",
+   "https://magic.wizards.com/en/news/announcements/teenage-mutant-ninja-turtles-commander-decklist",
+   "https://magic.wizards.com/en/news/feature/turtles-by-design",
+   "https://magic.wizards.com/en/news/feature/blue-and-red-artifacts-in-teenage-mutant-ninja-turtles"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Lessons from Life",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMT",
+   "number": "155",
+   "artist": "Kevin Sidharta",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "card draw / ramp",
+  "reference": {
+   "kind": "character",
+   "subject": "Michelangelo mentoring Lita",
+   "source": "flavor text (Michelangelo advising Lita, even about cards)"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "thematic_glue",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "draw three plus a land drop",
+  "better_alternative": null,
+  "notes": "Main-set card (TMT #155) [VERIFIED, DL]. Shows the Turtles as big siblings (Frasier's 'messy little family' core) [INFERRED from TBD].",
+  "sources": [
+   "https://scryfall.com/card/tmt/155/lessons-from-life",
+   "https://magic.wizards.com/en/news/announcements/teenage-mutant-ninja-turtles-commander-decklist",
+   "https://magic.wizards.com/en/news/feature/turtles-by-design"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Level Up",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "31",
+   "artist": "Narendra Bintara Adi",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Enchantment — Aura",
+  "mechanical_role": "aura / counter doubler / draw",
+  "reference": {
+   "kind": "ability",
+   "subject": "leveling up",
+   "source": "name + rules (counter, doubles on attack, draw at power 10)"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "makes one creature snowball and draw",
+  "better_alternative": null,
+  "notes": "DeTora: +1/+1 counters represent leveling up, the reason the deck's theme was chosen [VERIFIED]. Named in Popverse [VERIFIED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/31/level-up",
+   "https://magic.wizards.com/en/news/feature/designing-the-turtle-power-commander-deck",
+   "https://www.thepopverse.com/gaming-magic-the-gathering-teenage-mutant-ninja-turtles-commander-deck-video-games/"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Lita, Little Orphan Amphibian",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMT",
+   "number": "19",
+   "artist": "Anna Pavleeva",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Mutant Ninja Turtle",
+  "mechanical_role": "counters / Food / scry (alliance)",
+  "reference": {
+   "kind": "character",
+   "subject": "Lita, the Turtles' adopted little sister from the IDW comics",
+   "source": "name pun (Little Orphan Annie) + Mutant Ninja Turtle type + alliance"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "rules_text"
+  ],
+  "labels": [
+   "story_character",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "every creature ETB grows her, makes Food, or scrys",
+  "better_alternative": null,
+  "notes": "Main-set card (TMT #19) included in the deck [VERIFIED, DL]. Frasier: Lita is the team's adopted little sister from IDW [VERIFIED, TTE]. Alliance is the red-white main-set mechanic [VERIFIED, MM/RWA].",
+  "sources": [
+   "https://scryfall.com/card/tmt/19/lita-little-orphan-amphibian",
+   "https://magic.wizards.com/en/news/announcements/teenage-mutant-ninja-turtles-commander-decklist",
+   "https://magic.wizards.com/en/news/feature/turtles-turtles-everywhere",
+   "https://magic.wizards.com/en/news/feature/designing-red-white-alliance-in-teenage-mutant-ninja-turtles"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Michelangelo, the Heart",
+  "commander": true,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "5",
+   "artist": "Néstor Ossandón Leal",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Legendary Creature — Mutant Ninja Turtle",
+  "mechanical_role": "commander option / counters + Food",
+  "reference": {
+   "kind": "joke",
+   "subject": "Mikey raiding the fridge after a fight; Mikey 'dreams in pizza'",
+   "source": "ability word 'Raid (the Fridge)' + Food token + art (checked: Mikey leaping with pizza boxes)"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "artwork",
+   "gameplay"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "post-combat +1/+1 counter and a Food every turn you attack",
+  "better_alternative": null,
+  "notes": "Uses the existing raid ability word with a parenthetical joke, a light-touch way to rename a mechanic on one card [INFERRED]. Engelhard: Mikey loves pizza most and is about growth [VERIFIED, TT].",
+  "sources": [
+   "https://scryfall.com/card/tmc/5/michelangelo-the-heart",
+   "https://magic.wizards.com/en/news/feature/talking-turtles-with-magic-design",
+   "https://magic.wizards.com/en/news/announcements/teenage-mutant-ninja-turtles-commander-decklist"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Mole Module",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "40",
+   "artist": "Adrián Rodríguez Pérez",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Artifact — Vehicle",
+  "mechanical_role": "vehicle / mill-to-battlefield",
+  "reference": {
+   "kind": "object",
+   "subject": "a villain drilling vehicle",
+   "source": "name + art (checked: huge drill machine bursting from the ground beside film-set cameras) + rules (digs up permanents)"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "speculative",
+  "why_useful": "menace vehicle that puts a milled permanent onto the battlefield",
+  "better_alternative": null,
+  "notes": "Specific TMNT source of the Mole Module is [UNRESOLVED]; mill-and-put-onto-battlefield reads as digging things up [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/40/mole-module"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Mona Lisa, Science Geek",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMT",
+   "number": "123",
+   "artist": "Oriana Menendez",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Lizard Mutant",
+  "mechanical_role": "mana dork (scales with power)",
+  "reference": {
+   "kind": "character",
+   "subject": "Mona Lisa, the lizard mutant science student",
+   "source": "name + flavor text (excited about her thesis) + Lizard Mutant type"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text",
+   "type_line"
+  ],
+  "labels": [
+   "story_character",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "taps for X mana equal to power; great with counters",
+  "better_alternative": null,
+  "notes": "Main-set card (TMT #123) [VERIFIED, DL]. The flavor is in name/flavor text; the mana ability is not a science metaphor [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmt/123/mona-lisa-science-geek",
+   "https://magic.wizards.com/en/news/announcements/teenage-mutant-ninja-turtles-commander-decklist"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Mountain",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMT",
+   "number": "318",
+   "artist": "Sylvain Sarrailh",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Basic Land — Mountain",
+  "mechanical_role": "mana fixing",
+  "reference": {
+   "kind": "location",
+   "subject": "New York (main-set basic land art)",
+   "source": "flavor text + new TMNT art"
+  },
+  "connection_via": [
+   "artwork",
+   "set_or_frame"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "five-color mana base",
+  "better_alternative": null,
+  "notes": "Main-set TMT basic printing; art not checked.",
+  "sources": [
+   "https://scryfall.com/card/tmt/318/mountain"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Ninja Pizza",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "32",
+   "artist": "Brian Yuen",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "ramp (Food to mana) / Food maker",
+  "reference": {
+   "kind": "joke",
+   "subject": "pizza that vanishes without a trace",
+   "source": "name + Food tokens + flavor text joke"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "flavor_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "turns every Food into a mana source and makes one each turn",
+  "better_alternative": null,
+  "notes": "Main set used 'disappear' partly because pizza disappears near the Turtles [VERIFIED, DPR]; this card's joke echoes it [INFERRED]. Pixel-treatment card (TMC 93).",
+  "sources": [
+   "https://scryfall.com/card/tmc/32/ninja-pizza",
+   "https://magic.wizards.com/en/news/feature/disappear-pizza-and-rats-in-teenage-mutant-ninja-turtles"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Path of Ancestry",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "70",
+   "artist": "Shahab Alizadeh",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "mana fixing",
+  "reference": {
+   "kind": "none",
+   "subject": "none (no flavor text)",
+   "source": "flavor text + new TMNT art"
+  },
+  "connection_via": [
+   "artwork",
+   "rules_text"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "five-color mana base",
+  "better_alternative": null,
+  "notes": "Typal scry rewards Mutant Ninja Turtle creature spells (shares type with the commander) [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/70/path-of-ancestry"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Plains",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMT",
+   "number": "315",
+   "artist": "Sylvain Sarrailh",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Basic Land — Plains",
+  "mechanical_role": "mana fixing",
+  "reference": {
+   "kind": "location",
+   "subject": "New York (main-set basic land art)",
+   "source": "flavor text + new TMNT art"
+  },
+  "connection_via": [
+   "artwork",
+   "set_or_frame"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "five-color mana base",
+  "better_alternative": null,
+  "notes": "Main-set TMT basic printing; art not checked.",
+  "sources": [
+   "https://scryfall.com/card/tmt/315/plains"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Rain-Slicked Copse",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "71",
+   "artist": "Jeremy Paillotin",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land — Forest Island",
+  "mechanical_role": "mana fixing",
+  "reference": {
+   "kind": "object",
+   "subject": "General Traag with Krang's weather machine",
+   "source": "flavor text + new TMNT art"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "five-color mana base",
+  "better_alternative": null,
+  "notes": "Traag is a 1987-era Rock Soldier and 1989 arcade boss [community]; weather land fits weather machine [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/71/rain-slicked-copse"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Raphael, the Muscle",
+  "commander": true,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "4",
+   "artist": "Ryan Pancoast",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Mutant Ninja Turtle",
+  "mechanical_role": "commander option / damage doubler",
+  "reference": {
+   "kind": "character",
+   "subject": "Raphael the brawler/hothead",
+   "source": "name epithet + rules text (doubles damage of countered creatures) + red identity"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "gameplay"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "doubles combat damage for leveled-up creatures; ETB Mutagen",
+  "better_alternative": null,
+  "notes": "Engelhard: Raph is the only Turtle whose mask color matches his Magic color; theme is attacking and damage [VERIFIED, TT].",
+  "sources": [
+   "https://scryfall.com/card/tmc/4/raphael-the-muscle",
+   "https://magic.wizards.com/en/news/feature/talking-turtles-with-magic-design",
+   "https://magic.wizards.com/en/news/announcements/teenage-mutant-ninja-turtles-commander-decklist"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Rat King, Pale Piper",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "19",
+   "artist": "Andrey Kuzinskiy",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Rat Avatar",
+  "mechanical_role": "token maker / sac-draw outlet",
+  "reference": {
+   "kind": "character",
+   "subject": "the Rat King who commands rats (Pied Piper pun)",
+   "source": "name pun + Rat tokens + menace"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "flavor_text"
+  ],
+  "labels": [
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "Rat tokens on nontoken leave-the-battlefield; sac tokens to draw",
+  "better_alternative": null,
+  "notes": "Rat King is an SNES Turtles in Time boss [community: Wikipedia]. Engelhard's main-set Rat King was retuned into a Rat commander in casual play design [VERIFIED, DPR] (that is a different card).",
+  "sources": [
+   "https://scryfall.com/card/tmc/19/rat-king-pale-piper",
+   "https://en.wikipedia.org/wiki/Teenage_Mutant_Ninja_Turtles:_Turtles_in_Time",
+   "https://magic.wizards.com/en/news/feature/disappear-pizza-and-rats-in-teenage-mutant-ninja-turtles"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Ray Fillet, Wave Warrior",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "14",
+   "artist": "Brian Valeza",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Fish Mutant",
+  "mechanical_role": "draw engine / evolve flier",
+  "reference": {
+   "kind": "character",
+   "subject": "Ray Fillet, the mutant manta-ray hero",
+   "source": "name + Fish Mutant type + flying (gliding ray)"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "rules_text"
+  ],
+  "labels": [
+   "story_character"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "draws on combat damage from countered creatures",
+  "better_alternative": null,
+  "notes": "C-tier deep cut [INFERRED]; Engelhard notes flyers are scarce in TMNT so characters like this fill the gap [VERIFIED, TT].",
+  "sources": [
+   "https://scryfall.com/card/tmc/14/ray-fillet-wave-warrior",
+   "https://magic.wizards.com/en/news/feature/talking-turtles-with-magic-design"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Roadkill Rodney",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "41",
+   "artist": "Xavier Ribeiro",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Artifact Creature — Robot",
+  "mechanical_role": "squad deathtouch body / Mutagen",
+  "reference": {
+   "kind": "character",
+   "subject": "Roadkill Rodney robots (1987 cartoon; frequent game enemy)",
+   "source": "name + squad copies + art (checked: dome-headed robot with an electric whip)"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "artwork"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "pay {3} repeatedly for more deathtouch robots that make Mutagen on hits",
+  "better_alternative": null,
+  "notes": "'Roadkill Rodneys everywhere' on DeTora's list [VERIFIED]; squad = 'everywhere' [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/41/roadkill-rodney",
+   "https://magic.wizards.com/en/news/feature/designing-the-turtle-power-commander-deck"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Rocksteady, Mutant Marauder",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "33",
+   "artist": "Kieran Yanner",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Rhino Mutant",
+  "mechanical_role": "counters engine / partner pair",
+  "reference": {
+   "kind": "relationship",
+   "subject": "Rocksteady in his pirate guise, partner of Bebop",
+   "source": "Partner with Bebop + trample + pirate art (per DeTora)"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "artwork"
+  ],
+  "labels": [
+   "top_down",
+   "story_character"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "every nontoken creature ETB puts a counter on a target",
+  "better_alternative": null,
+  "notes": "Same partner-pair rationale as Bebop [VERIFIED, DET]. Commander-only design: partner pairs don't fit a draftable set [VERIFIED, DET]. Pixel-treatment card (TMC 94).",
+  "sources": [
+   "https://scryfall.com/card/tmc/33/rocksteady-mutant-marauder",
+   "https://magic.wizards.com/en/news/feature/designing-the-turtle-power-commander-deck",
+   "https://magic.wizards.com/en/news/feature/insert-coin"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Rootbound Crag",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "72",
+   "artist": "Brian Yuen",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "mana fixing",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "the Triceraton Republic's shattered homeworld",
+   "source": "flavor text + new TMNT art"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "five-color mana base",
+  "better_alternative": null,
+  "notes": "Triceratons are long-running TMNT aliens [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/72/rootbound-crag"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Shellshock",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "25",
+   "artist": "Brandon L. Hunt",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "removal (one per opponent) + Mutagen",
+  "reference": {
+   "kind": "joke",
+   "subject": "'shell shock' / the electrocuted-Turtle skeleton gag",
+   "source": "name pun + X damage + Mutagen creation"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "X damage to one creature per opponent, refunds Mutagen tokens",
+  "better_alternative": null,
+  "notes": "'Shell shock' on DeTora's trope list [VERIFIED]. Making Mutagen per hit ties the trope back to the counters engine [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/25/shellshock",
+   "https://magic.wizards.com/en/news/feature/designing-the-turtle-power-commander-deck",
+   "https://magic.wizards.com/en/news/feature/insert-coin"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Shredder, Shadow Master",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "20",
+   "artist": "Miklós Ligeti",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Legendary Creature — Human Ninja",
+  "mechanical_role": "evasive finisher / copies per opponent",
+  "reference": {
+   "kind": "event",
+   "subject": "the Shredder boss fight; the 1989 arcade Shredder making clones scaled to player count",
+   "source": "name + rules (a copy attacks each other opponent) + art (checked: Shredder with shadowy duplicates behind him)"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "artwork"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "attacks every opponent at once; halves life on hit",
+  "better_alternative": null,
+  "notes": "'A Shredder boss fight' on DeTora's list [VERIFIED]. Fan wiki says the 1989 arcade Shredder creates clones, one more than the number of attacking Turtles [community: Turtlepedia]; per-opponent copies mirror that [INFERRED]. Also matches Tempestra's 'digital clones' frame [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/20/shredder-shadow-master",
+   "https://magic.wizards.com/en/news/feature/designing-the-turtle-power-commander-deck",
+   "https://turtlepedia.fandom.com/wiki/Shredder_(1987_video_games)",
+   "https://magic.wizards.com/en/news/feature/insert-coin"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Smoldering Marsh",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "73",
+   "artist": "Daniel Romanovsky",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land — Swamp Mountain",
+  "mechanical_role": "mana fixing",
+  "reference": {
+   "kind": "event",
+   "subject": "Bebop and Rocksteady time-travelling to prehistoric Earth with the stolen Time Scepter",
+   "source": "flavor text + new TMNT art"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "five-color mana base",
+  "better_alternative": null,
+  "notes": "Mirrors Turtles in Time's prehistoric stage [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/73/smoldering-marsh"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Sodden Verdure",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "74",
+   "artist": "Maël Ollivier-Henry",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land — Forest Island",
+  "mechanical_role": "mana fixing",
+  "reference": {
+   "kind": "character",
+   "subject": "Leatherhead (Cajun voice) on the dangerous river",
+   "source": "flavor text + new TMNT art"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "five-color mana base",
+  "better_alternative": null,
+  "notes": "1987-style Leatherhead voice [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/74/sodden-verdure"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Sol Ring",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "59",
+   "artist": "Daniel Romanovsky",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "mana rock",
+  "reference": {
+   "kind": "location",
+   "subject": "Antonio's, the late-night pizzeria",
+   "source": "flavor text + art (checked: a glowing neon pizza sign)"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "fast mana",
+  "better_alternative": null,
+  "notes": "Ring = neon round pizza sign is a cute visual pun [INFERRED]. 'Antonio's' as the 2012-series pizzeria is [community, unverified].",
+  "sources": [
+   "https://scryfall.com/card/tmc/59/sol-ring"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Special Move",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "26",
+   "artist": "Victor Maury",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "modal removal / pump",
+  "reference": {
+   "kind": "ability",
+   "subject": "beat-'em-up moves, including throwing a Foot soldier",
+   "source": "mode names Jump Kick / Dash Attack / Foot Toss + rules"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "choose two: artifact removal, two counters, fling-style damage",
+  "better_alternative": null,
+  "notes": "Turtles in Time lets players throw Foot soldiers at enemies/the screen [community: Wikipedia]; 'Foot Toss' (target creature deals damage then is sacrificed) matches that [INFERRED]. Modal 'choose two' resembles a move list [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/26/special-move",
+   "https://en.wikipedia.org/wiki/Teenage_Mutant_Ninja_Turtles:_Turtles_in_Time"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Spire Garden",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "75",
+   "artist": "Salvatorre Zee Yazzie",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "mana fixing",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Dimension X's strange ecosystems",
+   "source": "flavor text + new TMNT art"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "five-color mana base",
+  "better_alternative": null,
+  "notes": "",
+  "sources": [
+   "https://scryfall.com/card/tmc/75/spire-garden"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Splinter, the Mentor",
+  "commander": true,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "3",
+   "artist": "Andrea Tentori Montalto",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Legendary Creature — Mutant Ninja Rat",
+  "mechanical_role": "commander option / death-to-Mutagen value",
+  "reference": {
+   "kind": "character",
+   "subject": "Splinter as sensei; losses turned into growth",
+   "source": "name epithet + rules text + flavor text (a mentor's maxim) + black identity"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "menace body; nontoken creatures leaving the battlefield leave Mutagen behind",
+  "better_alternative": null,
+  "notes": "Each Turtle and Splinter got a monocolor identity [VERIFIED, DET]; black because Rats and Ninjas are black [VERIFIED, TT]. Art (checked): robed rat with cane in a sewer setting.",
+  "sources": [
+   "https://scryfall.com/card/tmc/3/splinter-the-mentor",
+   "https://magic.wizards.com/en/news/feature/designing-the-turtle-power-commander-deck",
+   "https://magic.wizards.com/en/news/feature/talking-turtles-with-magic-design",
+   "https://magic.wizards.com/en/news/announcements/teenage-mutant-ninja-turtles-commander-decklist"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Steelbane Hydra",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "52",
+   "artist": "Mirko Failoni",
+   "flavor_name": "Slash Clone",
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Creature — Turtle Hydra",
+  "mechanical_role": "artifact/enchantment removal / X body",
+  "reference": {
+   "kind": "character",
+   "subject": "clones of Slash, the evil Turtle",
+   "source": "flavor name Slash Clone + flavor text (Null Group made knockoffs) + art (checked: spiky Turtle fighting raptors in a canyon) + existing Turtle Hydra type"
+  },
+  "connection_via": [
+   "flavor_name",
+   "flavor_text",
+   "artwork",
+   "type_line"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "X-sized body that spends counters to kill artifacts/enchantments",
+  "better_alternative": null,
+  "notes": "The reprint already has the Turtle creature type, so it counts for Heroes in a Half Shell, Turtle Lair and Path of Ancestry: a reprint chosen where type line, flavor name and theme align [INFERRED]. Null Group appears in IDW's Mutanimals comics [community]. 'Clone' fits Tempestra's copy frame [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/52/steelbane-hydra",
+   "https://magic.wizards.com/en/news/feature/turtles-turtles-everywhere"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Sunken Hollow",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "76",
+   "artist": "Samuele Bandini",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land — Island Swamp",
+  "mechanical_role": "mana fixing",
+  "reference": {
+   "kind": "event",
+   "subject": "Renet tracking Bebop and Rocksteady to the 1530 Caribbean",
+   "source": "flavor text + new TMNT art"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "five-color mana base",
+  "better_alternative": null,
+  "notes": "Pirate era = Turtles in Time pirate stage and Bebop/Rocksteady's pirate guise [INFERRED; DeTora on pirate costumes VERIFIED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/76/sunken-hollow"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Super Combo",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "34",
+   "artist": "Caroline Gariba",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "removal (bite, replicate)",
+  "reference": {
+   "kind": "ability",
+   "subject": "combo attacks",
+   "source": "name + replicate (repeatable hits) + flavor text"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "flavor_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "scalable one-sided fights",
+  "better_alternative": null,
+  "notes": "'Combo attacks' on DeTora's list; card shown in Insert Coin [VERIFIED]. Replicate = chaining hits [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/34/super-combo",
+   "https://magic.wizards.com/en/news/feature/designing-the-turtle-power-commander-deck",
+   "https://magic.wizards.com/en/news/feature/insert-coin"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Swamp",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMT",
+   "number": "317",
+   "artist": "Sylvain Sarrailh",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Basic Land — Swamp",
+  "mechanical_role": "mana fixing",
+  "reference": {
+   "kind": "location",
+   "subject": "New York (main-set basic land art)",
+   "source": "flavor text + new TMNT art"
+  },
+  "connection_via": [
+   "artwork",
+   "set_or_frame"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "five-color mana base",
+  "better_alternative": null,
+  "notes": "Main-set TMT basic printing; art not checked.",
+  "sources": [
+   "https://scryfall.com/card/tmt/317/swamp"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Swift Demise",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "21",
+   "artist": "Anna Pavleeva",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "one-sided sweeper (damaged creatures)",
+  "reference": {
+   "kind": "tone",
+   "subject": "a ninja strike that finishes every wounded foe; villain's impatience line",
+   "source": "name + flavor text (an exasperated villain line) + rules"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "flavor_text"
+  ],
+  "labels": [
+   "thematic_glue",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "speculative",
+  "why_useful": "pings one creature then destroys every opposing creature damaged this turn (combos with Electric Seaweed, Shellshock, pingers)",
+  "better_alternative": null,
+  "notes": "Speaker of the flavor text is unattributed [UNRESOLVED]. Strong mechanical glue with the deck's damage sources [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/21/swift-demise"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Tempestra, Dame of Games",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "27",
+   "artist": "Hokyoung Kim",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Legendary Creature — Elemental Illusion",
+  "mechanical_role": "copy / sacrifice outlet",
+  "reference": {
+   "kind": "character",
+   "subject": "Tempestra, 1987-cartoon video-game villain who brings games to life",
+   "source": "name + Elemental Illusion type + temporary hasty copies + art (checked: holographic figure emerging from an arcade machine)"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "rules_text",
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "turns spare artifacts (Mutagen/Food/Treasure/Clue) into hasty attacking copies",
+  "better_alternative": null,
+  "notes": "Frasier: Tempestra is the deck's narrative frame; Turtles visit an arcade, she is unleashed, and she makes 'digital clones' / video-game doppelgangers of allies and foes [VERIFIED, IC, POP]. Her copy-token ability is that frame in rules text [INFERRED]. Solves the fourth-wall problem: game tropes exist in-world because a game villain made them real [VERIFIED, IC].",
+  "sources": [
+   "https://scryfall.com/card/tmc/27/tempestra-dame-of-games",
+   "https://magic.wizards.com/en/news/feature/insert-coin",
+   "https://www.thepopverse.com/gaming-magic-the-gathering-teenage-mutant-ninja-turtles-commander-deck-video-games/"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Thriving Grove",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "77",
+   "artist": "Salvatorre Zee Yazzie",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "mana fixing",
+  "reference": {
+   "kind": "joke",
+   "subject": "Bebop mocking zoo animals",
+   "source": "flavor text + new TMNT art"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "five-color mana base",
+  "better_alternative": null,
+  "notes": "",
+  "sources": [
+   "https://scryfall.com/card/tmc/77/thriving-grove"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Thriving Isle",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "78",
+   "artist": "Samuele Bandini",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "mana fixing",
+  "reference": {
+   "kind": "character",
+   "subject": "Ray Fillet on his preservation",
+   "source": "flavor text + new TMNT art"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "five-color mana base",
+  "better_alternative": null,
+  "notes": "",
+  "sources": [
+   "https://scryfall.com/card/tmc/78/thriving-isle"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Thriving Moor",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "79",
+   "artist": "Jeremy Paillotin",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "mana fixing",
+  "reference": {
+   "kind": "character",
+   "subject": "Tokka missing home",
+   "source": "flavor text + new TMNT art"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "five-color mana base",
+  "better_alternative": null,
+  "notes": "",
+  "sources": [
+   "https://scryfall.com/card/tmc/79/thriving-moor"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Together Forever",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "44",
+   "artist": "Adam Volker",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "counters + death protection",
+  "reference": {
+   "kind": "tone",
+   "subject": "the team as a family; 1987 theme-song lyric as flavor text",
+   "source": "name + flavor text (theme-song line) + support 2"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "counters plus repeatable save for countered creatures",
+  "better_alternative": null,
+  "notes": "Reprint whose existing name already fits the Turtles' family core [INFERRED; Frasier on family, TBD].",
+  "sources": [
+   "https://scryfall.com/card/tmc/44/together-forever",
+   "https://magic.wizards.com/en/news/feature/turtles-by-design"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Tokka & Rahzar, Unsupervised",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMC",
+   "number": "28",
+   "artist": "Narendra Bintara Adi",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Turtle Wolf Mutant",
+  "mechanical_role": "counters + Treasure on deaths",
+  "reference": {
+   "kind": "character",
+   "subject": "Tokka and Rahzar, the overgrown infant mutants of the 1991 film; Turtles in Time bosses",
+   "source": "name joke ('Unsupervised') + flavor text (professor calls them infants) + Turtle Wolf type"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text",
+   "type_line"
+  ],
+  "labels": [
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "first strike; grows and makes Treasure when your nontoken creatures leave",
+  "better_alternative": null,
+  "notes": "Arcade Turtles in Time pirate-stage bosses [community: Wikipedia]. Main set also has Tokka & Rahzar, Terrible Twos [VERIFIED, TTE]. Turtle type counts for Heroes/typal lands.",
+  "sources": [
+   "https://scryfall.com/card/tmc/28/tokka-&-rahzar-unsupervised",
+   "https://en.wikipedia.org/wiki/Teenage_Mutant_Ninja_Turtles:_Turtles_in_Time",
+   "https://magic.wizards.com/en/news/feature/turtles-turtles-everywhere"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Turtle Lair",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TMT",
+   "number": "190",
+   "artist": "Marina Ortega Lorente",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "utility land (Ninja/Turtle mana, unblockable)",
+  "reference": {
+   "kind": "location",
+   "subject": "the Turtles' sewer lair",
+   "source": "name + flavor text (pizza delivery joke) + typal mana"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "thematic_glue",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "fixes for Ninja/Turtle spells and makes one unblockable",
+  "better_alternative": null,
+  "notes": "Main-set card (TMT #190) [VERIFIED, DL].",
+  "sources": [
+   "https://scryfall.com/card/tmt/190/turtle-lair",
+   "https://magic.wizards.com/en/news/announcements/teenage-mutant-ninja-turtles-commander-decklist"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Undergrowth Stadium",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "80",
+   "artist": "Gabriel Tanko",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "mana fixing",
+  "reference": {
+   "kind": "location",
+   "subject": "Stump Asteroid wrestling arena; theme-song riff",
+   "source": "flavor text + new TMNT art"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "five-color mana base",
+  "better_alternative": null,
+  "notes": "Flavor text riffs on the 1987 theme-song lyric [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/80/undergrowth-stadium"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Vanquish the Horde",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "45",
+   "artist": "Lordigan",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "board wipe",
+  "reference": {
+   "kind": "character",
+   "subject": "April O'Neil teaming up / fighting alongside a roller-derby character",
+   "source": "flavor text (April)"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "speculative",
+  "why_useful": "cost-reduced Wrath",
+  "better_alternative": null,
+  "notes": "Specific source [UNRESOLVED]. The card name ('horde') suits fighting Foot waves [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/45/vanquish-the-horde"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Vernal Fen",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "81",
+   "artist": "Hristo D. Chukov",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land — Swamp Forest",
+  "mechanical_role": "mana fixing",
+  "reference": {
+   "kind": "character",
+   "subject": "Shredder recruiting the Foot as a family (1990 film-style speech)",
+   "source": "flavor text + new TMNT art"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "five-color mana base",
+  "better_alternative": null,
+  "notes": "Dark mirror of the Turtles' family theme [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/81/vernal-fen"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Vibrant Cityscape",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "82",
+   "artist": "Matteo Bassini",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "mana fixing",
+  "reference": {
+   "kind": "joke",
+   "subject": "Donatello picking a video-game level (jungle/ice/lava)",
+   "source": "flavor text + new TMNT art"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "five-color mana base",
+  "better_alternative": null,
+  "notes": "Shown in Insert Coin [VERIFIED, IC]. Generic level tropes [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/82/vibrant-cityscape"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Vigor",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "53",
+   "artist": "Robin Olausson",
+   "flavor_name": "Heralds of the Shredder",
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Creature — Elemental Incarnation",
+  "mechanical_role": "damage-to-counters protection",
+  "reference": {
+   "kind": "character",
+   "subject": "an elemental warrior group serving the Shredder",
+   "source": "flavor name Heralds of the Shredder + art (checked: four armored warriors each wreathed in a different element on a rooftop) + Elemental Incarnation type"
+  },
+  "connection_via": [
+   "flavor_name",
+   "artwork",
+   "type_line"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "potential_mismatch"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "turns combat damage to your creatures into counters",
+  "better_alternative": null,
+  "notes": "Elemental type line fits elemental warriors [INFERRED]. Source of the 'Heralds' is [UNRESOLVED]; Engelhard mentions a North/South/East/West Wind Avatars cycle in the main set [VERIFIED, BRA], which may be related [INFERRED]. A villain group protecting the Turtles' team is a light mismatch, softened by the clone frame [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/53/vigor",
+   "https://magic.wizards.com/en/news/feature/blue-and-red-artifacts-in-teenage-mutant-ninja-turtles"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Voracious Hydra",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "54",
+   "artist": "Aaron J. Riley",
+   "flavor_name": "Aggro Amalgam",
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Creature — Hydra",
+  "mechanical_role": "X body / fight removal",
+  "reference": {
+   "kind": "character",
+   "subject": "a multi-limbed mutant fusion",
+   "source": "flavor name Aggro Amalgam + art (checked: many-armed, boar-faced mutant with a mohawk and goggles, wielding several weapons)"
+  },
+  "connection_via": [
+   "flavor_name",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "flexible removal or a doubled-counters threat",
+  "better_alternative": null,
+  "notes": "Specific TMNT source of 'Aggro Amalgam' is [UNRESOLVED]; the Hydra's many heads become many arms [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/54/voracious-hydra"
+  ]
+ },
+ {
+  "product": "Teenage Mutant Ninja Turtles",
+  "set_code": "TMC",
+  "deck": "Turtle Power!",
+  "deck_id": "TurtlePower_TMC",
+  "card": "Wave Goodbye",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TMC",
+   "number": "46",
+   "artist": "Hristo D. Chukov",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "one-sided bounce sweeper",
+  "reference": {
+   "kind": "joke",
+   "subject": "Donatello science lecture before a flood / water level",
+   "source": "name pun + flavor text (Donatello physics)"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "bounces everything without a +1/+1 counter, sparing your leveled team",
+  "better_alternative": null,
+  "notes": "Rules text cares about +1/+1 counters, so the reprint fits the deck's mechanical theme [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tmc/46/wave-goodbye"
+  ]
+ }
+]

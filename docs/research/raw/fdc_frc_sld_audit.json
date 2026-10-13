@@ -1,0 +1,5173 @@
+[
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Lathliss, Dragon Queen",
+  "commander": true,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "7",
+   "artist": "Zoltan Boros",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Legendary Creature — Dragon",
+  "mechanical_role": "commander / token engine",
+  "reference": {
+   "kind": "character",
+   "subject": "Lathliss, the dragon queen of the core-set/Foundations world",
+   "source": "card name + new FDC art + new flavor text"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "flavor_text",
+   "rules_text",
+   "gameplay"
+  ],
+  "labels": [
+   "mechanical_metaphor",
+   "story_character"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "makes a 5/5 Dragon whenever another nontoken Dragon enters and pumps Dragons; the deck's whole plan",
+  "better_alternative": null,
+  "notes": "FDC #7 has new art (Zoltan Boros; viewed: a dragon with more dragons below) and new flavor text about her brood filling the sky. Her rules text is the fantasy: a queen whose arrival multiplies her kind. Not a new card (first printed M19); new art in this product (Scryfall printing comparison); new flavor text in this product (Scryfall printing comparison)",
+  "sources": [
+   "https://scryfall.com/card/fdc/7/lathliss-dragon-queen",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Abrade",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "136",
+   "artist": "Bartek Fedyczak",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "removal",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "flexible creature/artifact removal",
+  "better_alternative": null,
+  "notes": "generic red removal; flavor text is an Ixalan pirate joke unrelated to dragons",
+  "sources": [
+   "https://scryfall.com/card/fdc/136/abrade",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Anger",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "137",
+   "artist": "Svetlin Velinov",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Incarnation",
+  "mechanical_role": "haste enabler",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "gives the team haste from the graveyard so big Dragons swing immediately",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/137/anger",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Arcane Signet",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "245",
+   "artist": "Dan Murayama Scott",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "mana rock",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/245/arcane-signet",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Atsushi, the Blazing Sky",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "138",
+   "artist": "Victor Adame Minguez",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Dragon Spirit",
+  "mechanical_role": "dragon threat / value",
+  "reference": {
+   "kind": "character",
+   "subject": "Atsushi, Kamigawa dragon spirit",
+   "source": "name + type line"
+  },
+  "connection_via": [
+   "name",
+   "type_line"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "4-mana flying trample Dragon that leaves Treasure or cards",
+  "better_alternative": null,
+  "notes": "a named dragon from another plane; adds to the 'flight' but not tied to Lathliss",
+  "sources": [
+   "https://scryfall.com/card/fdc/138/atsushi-the-blazing-sky",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Basilisk Collar",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "246",
+   "artist": "Craig J Spearing",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact — Equipment",
+  "mechanical_role": "equipment / combo piece",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "none",
+  "confidence": "inferred",
+  "why_useful": "deathtouch+lifelink on damage-dealers (Drakuseth, Scourge of Valkas triggers)",
+  "better_alternative": null,
+  "notes": "a basilisk object in a dragon deck; pure function",
+  "sources": [
+   "https://scryfall.com/card/fdc/246/basilisk-collar",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Bitter Reunion",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "139",
+   "artist": "Jake Murray",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "card filtering / haste",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "inferred",
+  "why_useful": "loot + team haste",
+  "better_alternative": null,
+  "notes": "flavor text is Urza/Mishra, unrelated",
+  "sources": [
+   "https://scryfall.com/card/fdc/139/bitter-reunion",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Blasphemous Act",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "140",
+   "artist": "Daarken",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "board wipe",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "cheap mass removal",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/140/blasphemous-act",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Breaching Dragonstorm",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "141",
+   "artist": "Danny Schwartz",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "card advantage / cheat",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Tarkir dragonstorms",
+   "source": "name + rules text (returns when a Dragon enters)"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "free spell, rebought by Dragons",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/141/breaching-dragonstorm",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Breath Weapon",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "142",
+   "artist": "Cliff Childs",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "one-sided sweeper",
+  "reference": {
+   "kind": "ability",
+   "subject": "a dragon's breath attack",
+   "source": "name + rules text (spares Dragons) + new art/flavor text in FDC"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "mechanical_metaphor",
+   "thematic_glue"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "deals 2 to each non-Dragon creature",
+  "better_alternative": null,
+  "notes": "FDC #142 has new art (Cliff Childs) and new flavor text (per Scryfall printing comparison). One of only two cards in the deck with new creative; new art in this product (Scryfall printing comparison); new flavor text in this product (Scryfall printing comparison)",
+  "sources": [
+   "https://scryfall.com/card/fdc/142/breath-weapon",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Carnelian Orb of Dragonkind",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "143",
+   "artist": "Lars Grant-West",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "object",
+   "subject": "dragon orb; flavor text names Lathliss",
+   "source": "flavor text names the commander"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "red mana that gives Dragon spells haste",
+  "better_alternative": null,
+  "notes": "the FDC printing reuses the Foundations (FDN 2024) art/flavor text, which mentions Lathliss keeping an old dragon queen's heart: the deck's only reprint whose text names the commander",
+  "sources": [
+   "https://scryfall.com/card/fdc/143/carnelian-orb-of-dragonkind",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Chain Reaction",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "144",
+   "artist": "Maxime Minard",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "board wipe",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "scaling sweeper",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/144/chain-reaction",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Chandra's Ignition",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "145",
+   "artist": "Eric Deschamps",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "removal / finisher",
+  "reference": {
+   "kind": "character",
+   "subject": "Chandra (flavor text)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "a big Dragon deals its power to every other creature and each opponent",
+  "better_alternative": null,
+  "notes": "Chandra reference is irrelevant to the dragon fantasy, but the play (one huge dragon scorches the board) fits",
+  "sources": [
+   "https://scryfall.com/card/fdc/145/chandras-ignition",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Chaos Warp",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "146",
+   "artist": "Trevor Claxton",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "removal",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "catch-all removal for red",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/146/chaos-warp",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Commander's Sphere",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "250",
+   "artist": "Ryan Alexander Lee",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "mana rock",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/250/commanders-sphere",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Count on Luck",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "147",
+   "artist": "Michal Ivan",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "card advantage",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "impulse draw every upkeep",
+  "better_alternative": null,
+  "notes": "flavor text is Chandra and Loot; unrelated",
+  "sources": [
+   "https://scryfall.com/card/fdc/147/count-on-luck",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Crucible of Fire",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "148",
+   "artist": "Dominick Domingo",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "anthem",
+  "reference": {
+   "kind": "tone",
+   "subject": "dragons as power + will (Sarkhan quote)",
+   "source": "rules text + flavor text"
+  },
+  "connection_via": [
+   "rules_text",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "Dragons get +3/+3",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/148/crucible-of-fire",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Cursed Mirror",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "149",
+   "artist": "David Gaillet",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp / copy",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "mana rock that can copy the best Dragon for a turn",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/149/cursed-mirror",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Dragon Tempest",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "150",
+   "artist": "Willian Murai",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "dragon payoff",
+  "reference": {
+   "kind": "tone",
+   "subject": "a sky full of dragons",
+   "source": "name + rules text"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "haste for flyers and damage per Dragon",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/150/dragon-tempest",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Dragon's Hoard",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "253",
+   "artist": "Adam Paquette",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp / draw",
+  "reference": {
+   "kind": "object",
+   "subject": "a dragon's gold hoard",
+   "source": "name + gold counters per Dragon"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "mechanical_metaphor",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana of any color; gold counters from Dragons become cards",
+  "better_alternative": null,
+  "notes": "the hoard fills as dragons arrive; a clean mechanical metaphor in an otherwise generic rock slot",
+  "sources": [
+   "https://scryfall.com/card/fdc/253/dragons-hoard",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Dragonhawk, Fate's Tempest",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "151",
+   "artist": "Victor Adame Minguez",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Bird Dragon",
+  "mechanical_role": "dragon threat / value",
+  "reference": {
+   "kind": "character",
+   "subject": "Bloomburrow bird-dragon",
+   "source": "type line"
+  },
+  "connection_via": [
+   "type_line"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "flying value engine that counts power-4+ creatures",
+  "better_alternative": null,
+  "notes": "counts as a Dragon; tonally from a cute-animal plane",
+  "sources": [
+   "https://scryfall.com/card/fdc/151/dragonhawk-fates-tempest",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Dragonlord's Servant",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "152",
+   "artist": "Steve Prescott",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Goblin Shaman",
+  "mechanical_role": "cost reducer",
+  "reference": {
+   "kind": "relationship",
+   "subject": "goblins serving Tarkir dragonlords",
+   "source": "name + flavor text"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "Dragon spells cost 1 less",
+  "better_alternative": null,
+  "notes": "servant-of-dragons framing supports a queen-and-subjects reading",
+  "sources": [
+   "https://scryfall.com/card/fdc/152/dragonlords-servant",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Dragonmaster Outcast",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "153",
+   "artist": "Raymond Swanland",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Human Shaman",
+  "mechanical_role": "token maker",
+  "reference": {
+   "kind": "character",
+   "subject": "a dragon-summoning outcast",
+   "source": "name + rules text"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "late-game 5/5 Dragon every upkeep",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/153/dragonmaster-outcast",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Dragonspeaker Shaman",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "154",
+   "artist": "Kev Walker",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Human Barbarian Shaman",
+  "mechanical_role": "cost reducer",
+  "reference": {
+   "kind": "relationship",
+   "subject": "humans who speak with dragons",
+   "source": "name + flavor text"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "Dragon spells cost 2 less",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/154/dragonspeaker-shaman",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Dragonstorm Globe",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "254",
+   "artist": "Adrián Rodríguez Pérez",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Tarkir dragonstorm forecasting device",
+   "source": "name + flavor text + rules text"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "any-color rock; Dragons enter bigger",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/254/dragonstorm-globe",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Drakuseth, Maw of Flames",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "155",
+   "artist": "Grzegorz Rutkowski",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Dragon",
+  "mechanical_role": "finisher",
+  "reference": {
+   "kind": "character",
+   "subject": "Drakuseth (M20 dragon)",
+   "source": "name + flavor text joke"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "attacks deal 4+3+3 damage",
+  "better_alternative": null,
+  "notes": "the 'spread out!' last-words flavor text sells the big scary dragon",
+  "sources": [
+   "https://scryfall.com/card/fdc/155/drakuseth-maw-of-flames",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Fire Diamond",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "257",
+   "artist": "Lindsey Look",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "mana rock",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/257/fire-diamond",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Firespitter Whelp",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "157",
+   "artist": "David Álvarez",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Dragon",
+  "mechanical_role": "early dragon / pinger",
+  "reference": {
+   "kind": "tone",
+   "subject": "a young dragon",
+   "source": "type line + flavor text"
+  },
+  "connection_via": [
+   "type_line",
+   "flavor_text"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "3-mana Dragon that pings opponents",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/157/firespitter-whelp",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Goddric, Cloaked Reveler",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "158",
+   "artist": "Jason A. Engle",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Noble",
+  "mechanical_role": "early threat",
+  "reference": {
+   "kind": "character",
+   "subject": "Goddric, Eldraine noble who is secretly a dragon",
+   "source": "rules text (becomes a Dragon)"
+  },
+  "connection_via": [
+   "rules_text",
+   "name"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "3-mana haste creature that turns into a 4/4 flying Dragon",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/158/goddric-cloaked-reveler",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Goldlust Triad",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "159",
+   "artist": "Arif Wijaya",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Dragon",
+  "mechanical_role": "dragon threat / ramp",
+  "reference": {
+   "kind": "tone",
+   "subject": "dragon greed for gold",
+   "source": "name + Treasure on damage"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "mechanical_metaphor",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "myriad flier that makes Treasure",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/159/goldlust-triad",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Haven of the Spirit Dragon",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "304",
+   "artist": "Raymond Swanland",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / recursion",
+  "reference": {
+   "kind": "location",
+   "subject": "Ugin's haven (Tarkir)",
+   "source": "name + Dragon-only mana and Dragon recursion"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "Dragon mana fixing and regrowth",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/304/haven-of-the-spirit-dragon",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Hazoret's Monument",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "261",
+   "artist": "Richard Wright",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Artifact",
+  "mechanical_role": "cost reducer / loot",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "none",
+  "confidence": "inferred",
+  "why_useful": "red creature spells cost 1 less, loot on creature cast",
+  "better_alternative": null,
+  "notes": "an Amonkhet god's monument in a dragon deck",
+  "sources": [
+   "https://scryfall.com/card/fdc/261/hazorets-monument",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Hellkite Charger",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "160",
+   "artist": "Jaime Jones",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Dragon",
+  "mechanical_role": "dragon threat",
+  "reference": {
+   "kind": "tone",
+   "subject": "hellkite",
+   "source": "type line"
+  },
+  "connection_via": [
+   "type_line"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "extra combats",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/160/hellkite-charger",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Herald's Horn",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "264",
+   "artist": "Jason Felix",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "typal support",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "gameplay"
+  ],
+  "labels": [
+   "functional_filler",
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "Dragons cost 1 less and get pulled to hand",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/264/heralds-horn",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Hit the Mother Lode",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "161",
+   "artist": "Diego Gisbert",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "ramp / cheat",
+  "reference": {
+   "kind": "object",
+   "subject": "treasure hoard",
+   "source": "name + Treasure creation"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "discover 10 + Treasures",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/161/hit-the-mother-lode",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Leyline Tyrant",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "162",
+   "artist": "Chase Stone",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Dragon",
+  "mechanical_role": "dragon threat / ramp",
+  "reference": {
+   "kind": "tone",
+   "subject": "dragon",
+   "source": "type line"
+  },
+  "connection_via": [
+   "type_line"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "4-mana Dragon, keeps red mana",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/162/leyline-tyrant",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Lightning Bolt",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "163",
+   "artist": "Christopher Moeller",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "removal",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "cheap removal",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/163/lightning-bolt",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Magmaquake",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "164",
+   "artist": "Gabor Szikszai",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "one-sided sweeper",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "gameplay"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "X damage to non-flyers: misses the deck's flying Dragons",
+  "better_alternative": null,
+  "notes": "mechanically one-sided for a flying deck; no flavor tie",
+  "sources": [
+   "https://scryfall.com/card/fdc/164/magmaquake",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Mana Geyser",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "165",
+   "artist": "Martina Pilcerova",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "burst mana for big Dragons",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/165/mana-geyser",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Minion of the Mighty",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "166",
+   "artist": "Oriana Menendez",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Kobold",
+  "mechanical_role": "cheat",
+  "reference": {
+   "kind": "relationship",
+   "subject": "kobold minion serving a dragon",
+   "source": "rules text + type line (Kobold puts a Dragon into play)"
+  },
+  "connection_via": [
+   "rules_text",
+   "type_line"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "puts a Dragon from hand into play attacking",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/166/minion-of-the-mighty",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Nogi, Draco-Zealot",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "167",
+   "artist": "Dmitry Burmak",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Kobold Shaman",
+  "mechanical_role": "cost reducer",
+  "reference": {
+   "kind": "relationship",
+   "subject": "kobold dragon-worshipper",
+   "source": "name + flavor text + becomes a Dragon"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "Dragons cost 1 less; becomes a Dragon itself",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/167/nogi-draco-zealot",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Orb of Dragonkind",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "168",
+   "artist": "Brian Valeza",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp / tutor",
+  "reference": {
+   "kind": "object",
+   "subject": "orb of dragonkind (D&D)",
+   "source": "name + rules text"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "Dragon-only mana; can dig for a Dragon",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/168/orb-of-dragonkind",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Outpost Siege",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "169",
+   "artist": "Daarken",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "card advantage",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Tarkir Khans vs Dragons",
+   "source": "rules text mode name"
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "repeatable card advantage",
+  "better_alternative": null,
+  "notes": "the 'Dragons' mode is a nod, but the deck plays the Khans mode",
+  "sources": [
+   "https://scryfall.com/card/fdc/169/outpost-siege",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Parapet Thrasher",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "170",
+   "artist": "Cristi Balanescu",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Dragon",
+  "mechanical_role": "dragon threat",
+  "reference": {
+   "kind": "tone",
+   "subject": "dragon",
+   "source": "type line"
+  },
+  "connection_via": [
+   "type_line"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "Dragon combat triggers",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/170/parapet-thrasher",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Rapacious Dragon",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "171",
+   "artist": "Johan Grenier",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Dragon",
+  "mechanical_role": "dragon / ramp",
+  "reference": {
+   "kind": "tone",
+   "subject": "dragon greed",
+   "source": "type line + Treasure + flavor text joke"
+  },
+  "connection_via": [
+   "type_line",
+   "rules_text",
+   "flavor_text"
+  ],
+  "labels": [
+   "mechanical_metaphor",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "flier that makes two Treasure",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/171/rapacious-dragon",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Sarkhan, Dragon Ascendant",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "172",
+   "artist": "Billy Christian",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Druid",
+  "mechanical_role": "early ramp / dragon matters",
+  "reference": {
+   "kind": "character",
+   "subject": "Sarkhan, the dragon-obsessed planeswalker",
+   "source": "name + becomes a Dragon"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "mechanical_metaphor",
+   "story_character"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "2-drop that beholds a Dragon for Treasure and grows",
+  "better_alternative": null,
+  "notes": "the one major story character in the deck; his card literally turns him into a dragon when dragons arrive",
+  "sources": [
+   "https://scryfall.com/card/fdc/172/sarkhan-dragon-ascendant",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Scourge of Valkas",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "174",
+   "artist": "Lucas Graciano",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Dragon",
+  "mechanical_role": "dragon payoff",
+  "reference": {
+   "kind": "tone",
+   "subject": "dragon",
+   "source": "type line + rules text"
+  },
+  "connection_via": [
+   "type_line",
+   "rules_text"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "damage per Dragon on each Dragon ETB",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/174/scourge-of-valkas",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Scourge of the Throne",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "173",
+   "artist": "Michael Komarck",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Dragon",
+  "mechanical_role": "dragon threat",
+  "reference": {
+   "kind": "tone",
+   "subject": "dragon seizing a throne",
+   "source": "name + dethrone"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "extra combat vs the life leader",
+  "better_alternative": null,
+  "notes": "'throne' fits a queen deck loosely",
+  "sources": [
+   "https://scryfall.com/card/fdc/173/scourge-of-the-throne",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Shivan Devastator",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "175",
+   "artist": "Brent Hollowell",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Dragon Hydra",
+  "mechanical_role": "flexible dragon",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Shivan dragons (Dominaria)",
+   "source": "name + flavor text"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "X-cost hasty flier",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/175/shivan-devastator",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Skyline Despot",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "176",
+   "artist": "Lucas Graciano",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Dragon",
+  "mechanical_role": "dragon / token engine",
+  "reference": {
+   "kind": "ability",
+   "subject": "a ruler dragon (monarch)",
+   "source": "monarch + Dragon tokens"
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "mechanical_metaphor",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "monarch makes a 5/5 Dragon each upkeep",
+  "better_alternative": null,
+  "notes": "monarch suits a queen; the product includes a Monarch helper token",
+  "sources": [
+   "https://scryfall.com/card/fdc/176/skyline-despot",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Sol Ring",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "286",
+   "artist": "Mike Bierek",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "mana rock",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/286/sol-ring",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Spit Flame",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "177",
+   "artist": "Chris Rahn",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "removal",
+  "reference": {
+   "kind": "ability",
+   "subject": "dragon fire",
+   "source": "rules text (returns when a Dragon enters)"
+  },
+  "connection_via": [
+   "rules_text",
+   "name"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "recursive 4 damage",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/177/spit-flame",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Swiftfoot Boots",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "291",
+   "artist": "Svetlin Velinov",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact — Equipment",
+  "mechanical_role": "protection",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "protects the commander",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/291/swiftfoot-boots",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Taurean Mauler",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "178",
+   "artist": "Dominick Domingo",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Shapeshifter",
+  "mechanical_role": "threat",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "gameplay"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "changeling counts as a Dragon for synergies",
+  "better_alternative": null,
+  "notes": "a shapeshifter beast, not a dragon in art",
+  "sources": [
+   "https://scryfall.com/card/fdc/178/taurean-mauler",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Terror of Mount Velus",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "179",
+   "artist": "Billy Christian",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Dragon",
+  "mechanical_role": "finisher",
+  "reference": {
+   "kind": "tone",
+   "subject": "dragon of Theros",
+   "source": "type line + flavor text"
+  },
+  "connection_via": [
+   "type_line",
+   "flavor_text"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "team double strike",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/179/terror-of-mount-velus",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "The Elder Dragon War",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "156",
+   "artist": "Filip Burburan",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Enchantment — Saga",
+  "mechanical_role": "sweeper / dragon maker",
+  "reference": {
+   "kind": "event",
+   "subject": "Dominaria's Elder Dragon War",
+   "source": "name + saga chapters + Dragon token"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "small sweeper, loot, then a 4/4 Dragon",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/156/the-elder-dragon-war",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Thrill of Possibility",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "180",
+   "artist": "Steve Argyle",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "card filtering",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "loot",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/180/thrill-of-possibility",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Thunderbreak Regent",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "181",
+   "artist": "Ryan Pancoast",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Dragon",
+  "mechanical_role": "dragon threat",
+  "reference": {
+   "kind": "tone",
+   "subject": "dragon",
+   "source": "type line + flavor text"
+  },
+  "connection_via": [
+   "type_line",
+   "flavor_text"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "punishes targeting Dragons",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/181/thunderbreak-regent",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Thundermane Dragon",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "182",
+   "artist": "Slawomir Maniak",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Dragon",
+  "mechanical_role": "dragon / card advantage",
+  "reference": {
+   "kind": "tone",
+   "subject": "dragon",
+   "source": "type line"
+  },
+  "connection_via": [
+   "type_line"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "cast big creatures off the top",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/182/thundermane-dragon",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Tyrant's Familiar",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "183",
+   "artist": "Todd Lockwood",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Dragon",
+  "mechanical_role": "dragon threat",
+  "reference": {
+   "kind": "relationship",
+   "subject": "a tyrant's familiar (lieutenant of the commander)",
+   "source": "lieutenant keyword"
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "mechanical_metaphor",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "big hasty Dragon that removes a creature while you control your commander",
+  "better_alternative": null,
+  "notes": "lieutenant = serving the queen",
+  "sources": [
+   "https://scryfall.com/card/fdc/183/tyrants-familiar",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Unexpected Windfall",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "184",
+   "artist": "Lorenzo Mastroianni",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "draw / ramp",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "draw two plus Treasure",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/184/unexpected-windfall",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Utvara Hellkite",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "185",
+   "artist": "Mark Zug",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Dragon",
+  "mechanical_role": "dragon token engine",
+  "reference": {
+   "kind": "tone",
+   "subject": "dragons begetting dragons",
+   "source": "rules text"
+  },
+  "connection_via": [
+   "rules_text",
+   "type_line"
+  ],
+  "labels": [
+   "mechanical_metaphor",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "each attacking Dragon makes a 6/6 Dragon",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/185/utvara-hellkite",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Foundations Commander",
+  "set_code": "FDC",
+  "deck": "Reign of Dragons",
+  "deck_id": "ReignOfDragons_FDC",
+  "card": "Warstorm Surge",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FDC",
+   "number": "186",
+   "artist": "Raymond Swanland",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "damage payoff",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "gameplay"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "big creatures entering deal damage",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fdc/186/warstorm-surge",
+   "https://magic.wizards.com/en/news/announcements/foundations-commander-decklists"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Jace, Multiverse Architect",
+  "commander": true,
+  "new_in_product": true,
+  "printing": {
+   "set": "FRC",
+   "number": "1",
+   "artist": "Volkan Baǵa",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Legendary Planeswalker — Jace",
+  "mechanical_role": "commander / polymorph engine / card advantage",
+  "reference": {
+   "kind": "character",
+   "subject": "Jace as architect of the Echoverse",
+   "source": "new card: name, rules text (-3 swaps a creature for one from the library), art, lore entry"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "artwork",
+   "gameplay"
+  ],
+  "labels": [
+   "mechanical_metaphor",
+   "story_character",
+   "top_down"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "card draw, a tax on attacking him, and a -3 that exiles your creature and reveals until a creature or planeswalker",
+  "better_alternative": null,
+  "notes": "Gavin Verhey: polymorph felt true to Jace, turning creatures from one reality into his own creations (Reality Check Part 2). The -3 is that sentence as rules text",
+  "sources": [
+   "https://scryfall.com/card/frc/1/jace-multiverse-architect",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist",
+   "https://magic.wizards.com/en/news/making-magic/reality-check-part-2"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Akroma, Angel of Fury",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "19",
+   "artist": "Slawomir Maniak",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Angel",
+  "mechanical_role": "polymorph target",
+  "reference": {
+   "kind": "character",
+   "subject": "Akroma as Planar Chaos's original what-if (made by Nivea)",
+   "source": "reprint with Echoverse watermark, new art and a lore entry"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "set_or_frame"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "story_character"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "8-mana evasive angel to hit off polymorph",
+  "better_alternative": null,
+  "notes": "the 2007 'what if Akroma' card from Planar Chaos, the set Rosewater cites as the earlier what-if attempt (Part 1); the official lore article gives it an entry. Watermark per mtg.wiki (community); new art in this product (Scryfall printing comparison)",
+  "sources": [
+   "https://scryfall.com/card/frc/19/akroma-angel-of-fury",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist",
+   "https://magic.wizards.com/en/news/magic-story/the-legends-of-reality-fracture",
+   "https://magic.wizards.com/en/news/making-magic/reality-check-part-1",
+   "https://mtg.wiki/page/Reality_Fracture/Commander"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Arcane Signet",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "20",
+   "artist": "Josu Solano",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "character",
+   "subject": "Jace and Tam (new flavor text)",
+   "source": "new art + new flavor text quoting Jace to Tam"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana rock",
+  "better_alternative": null,
+  "notes": "a staple used as a story channel; new art in this product (Scryfall printing comparison); new flavor text in this product (Scryfall printing comparison)",
+  "sources": [
+   "https://scryfall.com/card/frc/20/arcane-signet",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Archfiend of Despair",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "46",
+   "artist": "Josh Hass",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Demon",
+  "mechanical_role": "polymorph target",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "gameplay"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "big flier to hit off polymorph",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/frc/46/archfiend-of-despair",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Archon of Cruelty",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "47",
+   "artist": "Andrew Mar",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Archon",
+  "mechanical_role": "polymorph target",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "gameplay"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "premier polymorph hit",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/frc/47/archon-of-cruelty",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Avacyn, Angel of Horror",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FRC",
+   "number": "7",
+   "artist": "Pauline Voss",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Angel",
+  "mechanical_role": "threat / recursion",
+  "reference": {
+   "kind": "character",
+   "subject": "Avacyn as a mono-black angel who raises her dead faithful",
+   "source": "new card + lore entry + new flavor text"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "flavor_text",
+   "type_line"
+  ],
+  "labels": [
+   "mechanical_metaphor",
+   "story_character",
+   "top_down"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "deathtouch flier; your nontoken creatures that die return at end step",
+  "better_alternative": null,
+  "notes": "Avacyn, Angel of Hope (white, indestructible protector) inverted; the 'faith beyond death' lore is the recursion text. [INFERRED] canonically dead character, which per Ben Bleiweiss is why such characters went in the Commander deck rather than paired main-set slots",
+  "sources": [
+   "https://scryfall.com/card/frc/7/avacyn-angel-of-horror",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist",
+   "https://magic.wizards.com/en/news/magic-story/the-legends-of-reality-fracture",
+   "https://www.wargamer.com/magic-the-gathering/reality-fracture-commander-deck-dead-characters"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Azorius Signet",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "53",
+   "artist": "Raoul Vitale",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "mana rock",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/frc/53/azorius-signet",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Brainstorm",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "39",
+   "artist": "Daarken",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "card selection",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "can set up the top of the library before a polymorph reveal",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/frc/39/brainstorm",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Brainsurge",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "40",
+   "artist": "Liiga Smilshkalne",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "card selection",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "draw and put back",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/frc/40/brainsurge",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Chromatic Lantern",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "54",
+   "artist": "Jung Park",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "fixing",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/frc/54/chromatic-lantern",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Command Tower",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "22",
+   "artist": "Josu Solano",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Land",
+  "mechanical_role": "land (fixing)",
+  "reference": {
+   "kind": "location",
+   "subject": "the pinnacle of Jace's new Multiverse",
+   "source": "new art (viewed: tilted city spire in clouds) + new flavor text"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "fixing",
+  "better_alternative": null,
+  "notes": "new art in this product (Scryfall printing comparison); new flavor text in this product (Scryfall printing comparison)",
+  "sources": [
+   "https://scryfall.com/card/frc/22/command-tower",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Currency Converter",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "55",
+   "artist": "Sean Murray",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "token maker / filtering",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "gameplay"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "turns discards into Treasure or Rogue tokens",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/frc/55/currency-converter",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Cursed Mirror",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "49",
+   "artist": "David Gaillet",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp / copy",
+  "reference": {
+   "kind": "object",
+   "subject": "a mirror",
+   "source": "name"
+  },
+  "connection_via": [
+   "name"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "mana rock that copies a creature",
+  "better_alternative": null,
+  "notes": "mirror motif",
+  "sources": [
+   "https://scryfall.com/card/frc/49/cursed-mirror",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Dack Fayden, Helping Hand",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FRC",
+   "number": "4",
+   "artist": "Josiah \"Jo\" Cameron",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Advisor",
+  "mechanical_role": "chaos / political creature cheat",
+  "reference": {
+   "kind": "character",
+   "subject": "Dack Fayden the thief reimagined as a philanthropist",
+   "source": "new card + lore entry; rules text gives creatures away"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "gameplay"
+  ],
+  "labels": [
+   "mechanical_metaphor",
+   "story_character",
+   "top_down"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "reveals creatures equal to opponents and hands one to each opponent, goaded",
+  "better_alternative": null,
+  "notes": "the joke is the mechanic: the famous thief now gives cards away (lore: 'greatest philanthropist'). Also a creature-reveal effect that fits polymorph",
+  "sources": [
+   "https://scryfall.com/card/frc/4/dack-fayden-helping-hand",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist",
+   "https://magic.wizards.com/en/news/magic-story/the-legends-of-reality-fracture"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Darksteel Angel",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FRC",
+   "number": "13",
+   "artist": "Chippy",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Artifact Creature — Angel",
+  "mechanical_role": "threat / can't-lose effect",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Mirrodin without Phyrexia ('Mirrodin Pure')",
+   "source": "art made in 2011 for the unreleased 'Mirrodin Pure' sample card (Reality Check Part 2); new flavor text"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text",
+   "rules_text",
+   "name"
+  ],
+  "labels": [
+   "mechanical_metaphor",
+   "top_down"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "indestructible flier with a Platinum Angel effect; your creatures can't get -1/-1 counters",
+  "better_alternative": null,
+  "notes": "[INFERRED] the -1/-1 immunity reads as anti-Phyrexian (infect/toxic), and the Platinum Angel effect references the Mirrodin artifact-angel lineage. Art viewed: dark metal angel with sword. Named by the official buyer's guide as a polymorph target",
+  "sources": [
+   "https://scryfall.com/card/frc/13/darksteel-angel",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist",
+   "https://magic.wizards.com/en/news/making-magic/reality-check-part-2",
+   "https://magic.wizards.com/en/news/feature/reality-fracture-buyers-guide-for-commander"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Despark",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "50",
+   "artist": "Slawomir Maniak",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "removal",
+  "reference": {
+   "kind": "character",
+   "subject": "Liliana / Amonkhet gods (flavor text)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "exile a big permanent",
+  "better_alternative": null,
+  "notes": "War of the Spark flavor in an anti-Bolas premise",
+  "sources": [
+   "https://scryfall.com/card/frc/50/despark",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Dimir Signet",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "56",
+   "artist": "Raoul Vitale",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "mana rock",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/frc/56/dimir-signet",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Dreadhorde Invasion",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "48",
+   "artist": "Stanton Feng",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "token maker",
+  "reference": {
+   "kind": "event",
+   "subject": "Bolas's Dreadhorde (War of the Spark)",
+   "source": "card name"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "a growing Army token each upkeep to polymorph",
+  "better_alternative": "Assemble the Legion (R/W upkeep token engine that also grows every turn, no Bolas reference)",
+  "notes": "[INFERRED] Nicol Bolas never existed in the Echoverse (Reality Check Part 1), so a Dreadhorde card is off-premise unless read as the old reality being overwritten",
+  "sources": [
+   "https://scryfall.com/card/frc/48/dreadhorde-invasion",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist",
+   "https://magic.wizards.com/en/news/making-magic/reality-check-part-1"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Elspeth, Sun's Champion",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "24",
+   "artist": "Eric Deschamps",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Planeswalker — Elspeth",
+  "mechanical_role": "token maker / sweeper",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "gameplay"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "three Soldiers a turn to feed polymorph; wipes big creatures",
+  "better_alternative": null,
+  "notes": "named in the official buyer's guide only as gameplay; no Echoverse framing",
+  "sources": [
+   "https://scryfall.com/card/frc/24/elspeth-suns-champion",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Fact or Fiction",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "41",
+   "artist": "Matt Cavotta",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "card advantage",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "card advantage",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/frc/41/fact-or-fiction",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Fatehold Charm",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FRA",
+   "number": "132",
+   "artist": "Rovina Cai",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "flexible interaction / set mechanic",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Fatehold, Hexhaven's W/U school",
+   "source": "main-set card"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "draw + empower Jace, bounce, or pump",
+  "better_alternative": null,
+  "notes": "ties the deck to Hexhaven (FRA printing)",
+  "sources": [
+   "https://scryfall.com/card/fra/132/fatehold-charm",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist",
+   "https://magic.wizards.com/en/news/making-magic/reality-check-part-2"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Fellwar Stone",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "57",
+   "artist": "John Avon",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "mana rock",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/frc/57/fellwar-stone",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Flawless Maneuver",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "25",
+   "artist": "Zoltan Boros",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "protection",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "free team indestructible",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/frc/25/flawless-maneuver",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Ginger, Queen of Sweets",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FRC",
+   "number": "14",
+   "artist": "Arif Wijaya",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Artifact Creature — Food Noble",
+  "mechanical_role": "value / monarch",
+  "reference": {
+   "kind": "joke",
+   "subject": "a Gingerbrute risen to queen of a baked-goods kingdom",
+   "source": "new card + lore entry (wedding proclamation)"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "type_line"
+  ],
+  "labels": [
+   "mechanical_metaphor",
+   "story_character",
+   "top_down"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "monarch on entry; makes Gingerbrute tokens while monarch; sac for life",
+  "better_alternative": null,
+  "notes": "a deep-cut joke character (Eldraine's Gingerbrute promoted to royalty); the tokens she makes are fodder for polymorph",
+  "sources": [
+   "https://scryfall.com/card/frc/14/ginger-queen-of-sweets",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist",
+   "https://magic.wizards.com/en/news/magic-story/the-legends-of-reality-fracture"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Grand Crescendo",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "26",
+   "artist": "Raluca Marinescu",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "token maker / protection",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "gameplay"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "X Citizens to polymorph",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/frc/26/grand-crescendo",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Izzet Signet",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "58",
+   "artist": "Raoul Vitale",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "mana rock",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/frc/58/izzet-signet",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Jhoira, Weatherlight Corsair",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FRC",
+   "number": "8",
+   "artist": "Wayne Wu",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Pirate",
+  "mechanical_role": "theft / value",
+  "reference": {
+   "kind": "character",
+   "subject": "Jhoira as a sky pirate of the Weatherlight",
+   "source": "new card + lore entry; steals from opponents' libraries"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "mechanical_metaphor",
+   "story_character",
+   "top_down"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "on enter/attack, steals the next historic permanent from an opponent's library",
+  "better_alternative": null,
+  "notes": "artificer captain turned pirate (mono-black); the 'reveal until' structure echoes the deck's polymorph text",
+  "sources": [
+   "https://scryfall.com/card/frc/8/jhoira-weatherlight-corsair",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist",
+   "https://magic.wizards.com/en/news/magic-story/the-legends-of-reality-fracture"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Kher Keep",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "75",
+   "artist": "Paolo Parente",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Land",
+  "mechanical_role": "land / token maker",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Kobolds of Kher Keep",
+   "source": "token-making land"
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "makes 0/1 Kobolds to feed polymorph",
+  "better_alternative": null,
+  "notes": "the classic worst-creature token turned into a polymorph coin; a deep-cut joke if intended [SPECULATIVE]",
+  "sources": [
+   "https://scryfall.com/card/frc/75/kher-keep",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Lingering Souls",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "27",
+   "artist": "John Stanko",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "token maker",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "gameplay"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "four fliers over two casts",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/frc/27/lingering-souls",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Martial Coup",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "28",
+   "artist": "Greg Staples",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "token maker / sweeper",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "gameplay"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "Soldiers plus a wipe",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/frc/28/martial-coup",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Mass Polymorph",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "42",
+   "artist": "Christopher Moeller",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "polymorph",
+  "reference": {
+   "kind": "ability",
+   "subject": "transmutation",
+   "source": "name + rules text"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "gameplay"
+  ],
+  "labels": [
+   "mechanical_metaphor",
+   "thematic_glue"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "swap every creature you control for creatures from the library",
+  "better_alternative": null,
+  "notes": "the deck's theme by name ('Polymorph', Reality Check Part 2)",
+  "sources": [
+   "https://scryfall.com/card/frc/42/mass-polymorph",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist",
+   "https://magic.wizards.com/en/news/making-magic/reality-check-part-2"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Memnarch, the Warden",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FRC",
+   "number": "15",
+   "artist": "Gaboleps",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Artifact Creature — Wizard",
+  "mechanical_role": "finisher / card draw",
+  "reference": {
+   "kind": "character",
+   "subject": "a benevolent Memnarch, Karn's confidant on a Phyrexia-free Mirrodin",
+   "source": "new card + lore entry + new flavor text"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "flavor_text"
+  ],
+  "labels": [
+   "mechanical_metaphor",
+   "story_character",
+   "top_down"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "indestructible, makes two Myr, draws per artifact on attack",
+  "better_alternative": null,
+  "notes": "villain-to-caretaker inversion; Myr helpers are in the lore and the rules text",
+  "sources": [
+   "https://scryfall.com/card/frc/15/memnarch-the-warden",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist",
+   "https://magic.wizards.com/en/news/magic-story/the-legends-of-reality-fracture"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Nissa, Leyline Tamer",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FRC",
+   "number": "2",
+   "artist": "Justyna Dura",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Elf Wizard",
+  "mechanical_role": "alternate commander / landfall polymorph",
+  "reference": {
+   "kind": "character",
+   "subject": "Echoverse Nissa leading an elf revolt against a Kor Empire on Eldrazi-free Zendikar",
+   "source": "new card + lore entry; four-color Nissa with no green"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "set_or_frame",
+   "gameplay"
+  ],
+  "labels": [
+   "mechanical_metaphor",
+   "story_character",
+   "top_down"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "landfall draws and the first trigger each turn reveals until a creature and puts it onto the battlefield",
+  "better_alternative": null,
+  "notes": "a color shift (Nissa outside green) plus the set's landfall; she repeats Jace's polymorph on land drops",
+  "sources": [
+   "https://scryfall.com/card/frc/2/nissa-leyline-tamer",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist",
+   "https://magic.wizards.com/en/news/magic-story/the-legends-of-reality-fracture"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Niv-Mizzet, Ghost Counsel",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FRC",
+   "number": "10",
+   "artist": "Brian Valeza",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Spirit Dragon",
+  "mechanical_role": "card advantage / drain",
+  "reference": {
+   "kind": "character",
+   "subject": "Niv-Mizzet as the sole member of the Orzhov Ghost Council",
+   "source": "new card + lore entry + new flavor text"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "flavor_text",
+   "type_line"
+  ],
+  "labels": [
+   "mechanical_metaphor",
+   "story_character",
+   "top_down"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "pay life to draw on lifegain; taps to drain",
+  "better_alternative": null,
+  "notes": "Izzet (U/R) icon recast as Orzhov (W/B) Spirit Dragon; keeps his card-draw identity but pays for it in life, an Orzhov cost",
+  "sources": [
+   "https://scryfall.com/card/frc/10/niv-mizzet-ghost-counsel",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist",
+   "https://magic.wizards.com/en/news/magic-story/the-legends-of-reality-fracture"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Ob Nixilis, the Ascended",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FRC",
+   "number": "5",
+   "artist": "Caroline Gariba",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Legendary Creature — Angel",
+  "mechanical_role": "one-sided sweeper / token maker",
+  "reference": {
+   "kind": "character",
+   "subject": "Ob Nixilis freed of his demonic contract, now an angel of Capenna",
+   "source": "new card + lore entry; art (viewed) shows a haloed armored angel with shadowy demons fading behind"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "type_line",
+   "rules_text"
+  ],
+  "labels": [
+   "mechanical_metaphor",
+   "story_character",
+   "top_down"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "destroys tapped opposing creatures on entry, makes 4/4 Angels after lifegain",
+  "better_alternative": null,
+  "notes": "demon-to-angel inversion, mono-white; called out by name in the official decklist article",
+  "sources": [
+   "https://scryfall.com/card/frc/5/ob-nixilis-the-ascended",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist",
+   "https://magic.wizards.com/en/news/magic-story/the-legends-of-reality-fracture"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Occult Epiphany",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "43",
+   "artist": "Jason Rainville",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "draw / token maker",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "rummage and make Spirits",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/frc/43/occult-epiphany",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Omnath, Locus of the Void",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FRC",
+   "number": "3",
+   "artist": "Arif Wijaya",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Elemental",
+  "mechanical_role": "ramp / threat",
+  "reference": {
+   "kind": "character",
+   "subject": "colorless Omnath consuming Zendikar's mana",
+   "source": "new card + lore entry (apocalypse-myth elemental)"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "flavor_text",
+   "type_line"
+  ],
+  "labels": [
+   "mechanical_metaphor",
+   "story_character",
+   "top_down"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "landfall adds {C}{C}; grows with unspent mana",
+  "better_alternative": null,
+  "notes": "inverts Omnath, Locus of Mana (green, hoards green mana) into a colorless void that hoards all mana. [INFERRED] in an Echoverse without Eldrazi, Omnath fills the plane's void-monster role",
+  "sources": [
+   "https://scryfall.com/card/frc/3/omnath-locus-of-the-void",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist",
+   "https://magic.wizards.com/en/news/magic-story/the-legends-of-reality-fracture"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Overlord of the Mistmoors",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "29",
+   "artist": "Steven Belledin",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Enchantment Creature — Avatar Horror",
+  "mechanical_role": "token maker / polymorph target",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "gameplay"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "Insect tokens; a 7-drop to hit off polymorph",
+  "better_alternative": null,
+  "notes": "Duskmourn horror, no Echoverse tie",
+  "sources": [
+   "https://scryfall.com/card/frc/29/overlord-of-the-mistmoors",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Path to Exile",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "30",
+   "artist": "Todd Lockwood",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "removal",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "removal",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/frc/30/path-to-exile",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Plan for All Outcomes",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FRA",
+   "number": "35",
+   "artist": "Chris Cold",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "removal / set mechanic",
+  "reference": {
+   "kind": "character",
+   "subject": "Jace's planning; empower Jace",
+   "source": "main-set card; empower Jace makes Jace tokens"
+  },
+  "connection_via": [
+   "rules_text",
+   "name"
+  ],
+  "labels": [
+   "mechanical_metaphor",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "tuck removal; Jace tokens on noncreature spells",
+  "better_alternative": null,
+  "notes": "brings the set's empower Jace mechanic into the deck (FRA printing)",
+  "sources": [
+   "https://scryfall.com/card/fra/35/plan-for-all-outcomes",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist",
+   "https://magic.wizards.com/en/news/making-magic/reality-check-part-2"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Proteus Staff",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "59",
+   "artist": "Trevor Hairsine",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "polymorph",
+  "reference": {
+   "kind": "ability",
+   "subject": "transmutation",
+   "source": "rules text"
+  },
+  "connection_via": [
+   "rules_text",
+   "gameplay"
+  ],
+  "labels": [
+   "mechanical_metaphor",
+   "thematic_glue"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "repeatable single-creature polymorph (also removal)",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/frc/59/proteus-staff",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Rakdos Signet",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "60",
+   "artist": "Martina Pilcerova",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "mana rock",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/frc/60/rakdos-signet",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Reflecting Pool",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "23",
+   "artist": "Marco Gorlei",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land (fixing)",
+  "reference": {
+   "kind": "object",
+   "subject": "the Echoverse as a warped mirror (Vraska quote)",
+   "source": "new art + new flavor text"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text",
+   "name"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "fixing",
+  "better_alternative": null,
+  "notes": "a mirror-named staple given new creative to carry the mirror motif; new art in this product (Scryfall printing comparison); new flavor text in this product (Scryfall printing comparison)",
+  "sources": [
+   "https://scryfall.com/card/frc/23/reflecting-pool",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Secure the Wastes",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "31",
+   "artist": "Scott Murphy",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "token maker",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "gameplay"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "instant-speed X tokens",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/frc/31/secure-the-wastes",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Serra's Emissary",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "32",
+   "artist": "Nils Hamm",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Angel",
+  "mechanical_role": "polymorph target",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "gameplay"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "game-ending angel off polymorph",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/frc/32/serras-emissary",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Shark Typhoon",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "44",
+   "artist": "Caio Monteiro",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "token maker",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "gameplay"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "instant-speed flier token",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/frc/44/shark-typhoon",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Skrelv's Hive",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "33",
+   "artist": "Heonhwa",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "token maker",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Phyrexian Mites",
+   "source": "token type"
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "a Mite every upkeep to polymorph",
+  "better_alternative": "Bitterblossom (same upkeep pay-1-life, make-a-1/1 engine in black, with no Phyrexian baggage)",
+  "notes": "[INFERRED] makes Phyrexian tokens in a story where Jace erased the Phyrexians. Alternative reading: tokens stand for the old reality that Jace's polymorph replaces. [UNRESOLVED] whether intended",
+  "sources": [
+   "https://scryfall.com/card/frc/33/skrelvs-hive",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist",
+   "https://magic.wizards.com/en/news/making-magic/reality-check-part-1"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Sol Ring",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "21",
+   "artist": "Titus Lunter",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "tone",
+   "subject": "Jace's distance from his own Multiverse",
+   "source": "new art (mirrored window, viewed) + new flavor text"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana rock",
+  "better_alternative": null,
+  "notes": "art shows sunlight through a window reflected in a mirror wall; flavor text about Jace losing the warmth of sunlight; new art in this product (Scryfall printing comparison); new flavor text in this product (Scryfall printing comparison)",
+  "sources": [
+   "https://scryfall.com/card/frc/21/sol-ring",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Staff of the Storyteller",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "34",
+   "artist": "Dan Murayama Scott",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "draw / token synergy",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "draws off token creation",
+  "better_alternative": null,
+  "notes": "'storyteller' fits a reality-writer loosely",
+  "sources": [
+   "https://scryfall.com/card/frc/34/staff-of-the-storyteller",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Stroke of Midnight",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "35",
+   "artist": "Julia Metzger",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "removal",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "removal that leaves a 1/1 (polymorph fodder for the opponent)",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/frc/35/stroke-of-midnight",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Sunfall",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "36",
+   "artist": "Kasia 'Kafis' Zielińska",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "board wipe",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "exile sweeper",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/frc/36/sunfall",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Swords to Plowshares",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "37",
+   "artist": "Jesper Ejsing",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "removal",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "removal",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/frc/37/swords-to-plowshares",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Synthetic Destiny",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "45",
+   "artist": "Dave Kendall",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "polymorph",
+  "reference": {
+   "kind": "ability",
+   "subject": "rewriting creatures' fate",
+   "source": "name + rules text"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "gameplay"
+  ],
+  "labels": [
+   "mechanical_metaphor",
+   "thematic_glue"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "instant-speed mass polymorph",
+  "better_alternative": null,
+  "notes": "flavor text names Jin-Gitaxias, a Phyrexian, which sits oddly with the premise",
+  "sources": [
+   "https://scryfall.com/card/frc/45/synthetic-destiny",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Talisman of Creativity",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "61",
+   "artist": "Lindsey Look",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "mana rock",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/frc/61/talisman-of-creativity",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Talisman of Dominance",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "62",
+   "artist": "Mike Dringenberg",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "mana rock",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/frc/62/talisman-of-dominance",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Talisman of Indulgence",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "63",
+   "artist": "Mike Dringenberg",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "mana rock",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/frc/63/talisman-of-indulgence",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Talisman of Progress",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "64",
+   "artist": "Mike Dringenberg",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "mana rock",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/frc/64/talisman-of-progress",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Tamiyo, Upriser Crowned",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FRC",
+   "number": "11",
+   "artist": "Johannes Voss",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Moonfolk Warrior",
+  "mechanical_role": "threat / monarch",
+  "reference": {
+   "kind": "character",
+   "subject": "Tamiyo as a revolutionary who seized Kamigawa's throne",
+   "source": "new card + lore entry + new flavor text"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "flavor_text"
+  ],
+  "labels": [
+   "mechanical_metaphor",
+   "story_character",
+   "top_down"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "flying double strike haste, makes you monarch and stuns attackers",
+  "better_alternative": null,
+  "notes": "scholar (blue) turned crowned rebel (red-white); monarch = the throne",
+  "sources": [
+   "https://scryfall.com/card/frc/11/tamiyo-upriser-crowned",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist",
+   "https://magic.wizards.com/en/news/magic-story/the-legends-of-reality-fracture"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Teferi's Reproach",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FRC",
+   "number": "6",
+   "artist": "Chris Rallis",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "protection / fog-like time-out",
+  "reference": {
+   "kind": "ability",
+   "subject": "Teferi's signature phasing",
+   "source": "name + phasing rules text"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "mechanical_metaphor",
+   "top_down"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "phases out one opponent's board and freezes their life total for a turn cycle",
+  "better_alternative": null,
+  "notes": "no official lore entry for this card; the Teferi link is via name and phasing",
+  "sources": [
+   "https://scryfall.com/card/frc/6/teferis-reproach",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "The Ur-Sphinx",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FRC",
+   "number": "12",
+   "artist": "Alexandre Honoré",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Sphinx Avatar",
+  "mechanical_role": "threat / free spells",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "the progenitor sphinx of the Echoverse, parent of Hexhaven's elder sphinxes",
+   "source": "new card + lore entry; name and eminence mirror The Ur-Dragon"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "type_line"
+  ],
+  "labels": [
+   "mechanical_metaphor",
+   "top_down"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "eminence sphinx discount; attacking Sphinxes mill everyone and let you cast milled cards free",
+  "better_alternative": null,
+  "notes": "a color-shifted version of a Commander-specific icon (The Ur-Dragon) that also ties the deck to the set's Hexhaven setting",
+  "sources": [
+   "https://scryfall.com/card/frc/12/the-ur-sphinx",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist",
+   "https://magic.wizards.com/en/news/magic-story/the-legends-of-reality-fracture"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Turbulent Crater",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FRC",
+   "number": "16",
+   "artist": "Piotr Dura",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land — Swamp Mountain",
+  "mechanical_role": "land (fixing)",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Tam's field notes on the Echoverse",
+   "source": "new card; flavor text quotes Tam"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "thematic_glue",
+   "top_down"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "dual land",
+  "better_alternative": null,
+  "notes": "a new land cycle used as a story channel: each flavor text is Tam doubting the Theorist",
+  "sources": [
+   "https://scryfall.com/card/frc/16/turbulent-crater",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Turbulent Shore",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FRC",
+   "number": "17",
+   "artist": "Piotr Dura",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land — Plains Island",
+  "mechanical_role": "land (fixing)",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Tam's field notes",
+   "source": "new card; flavor text quotes Tam"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "thematic_glue",
+   "top_down"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "dual land",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/frc/17/turbulent-shore",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Turbulent Wetlands",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FRC",
+   "number": "18",
+   "artist": "Piotr Dura",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land — Island Swamp",
+  "mechanical_role": "land (fixing)",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Tam's field notes",
+   "source": "new card; flavor text quotes Tam"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "thematic_glue",
+   "top_down"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "dual land",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/frc/18/turbulent-wetlands",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Venser, Fervent Forger",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FRC",
+   "number": "9",
+   "artist": "Borja Pindado",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Sorcerer",
+  "mechanical_role": "theft / copy",
+  "reference": {
+   "kind": "character",
+   "subject": "Venser as a teleporting thief in Jhoira's crew",
+   "source": "new card + lore entry"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "mechanical_metaphor",
+   "story_character",
+   "top_down"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "flash: copy an opponent's spell twice or copy their permanent twice for a turn",
+  "better_alternative": null,
+  "notes": "pairs with Jhoira in the lore (first mate); mono-red thief instead of white-blue artificer",
+  "sources": [
+   "https://scryfall.com/card/frc/9/venser-fervent-forger",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist",
+   "https://magic.wizards.com/en/news/magic-story/the-legends-of-reality-fracture"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Whirlwind of Thought",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "51",
+   "artist": "Bram Sels",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "card draw",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "draw on noncreature spells",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/frc/51/whirlwind-of-thought",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "White Sun's Twilight",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "38",
+   "artist": "Julian Kok Joon Wen",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "token maker / sweeper",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Phyrexian Mites",
+   "source": "token type"
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "X Mites plus a wipe",
+  "better_alternative": null,
+  "notes": "same Phyrexian-token tension as Skrelv's Hive",
+  "sources": [
+   "https://scryfall.com/card/frc/38/white-suns-twilight",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ },
+ {
+  "product": "Reality Fracture Commander",
+  "set_code": "FRC",
+  "deck": "Multiverse Reforged",
+  "deck_id": "MultiverseReforged_FRC",
+  "card": "Windcrag Siege",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FRC",
+   "number": "52",
+   "artist": "Néstor Ossandón Leal",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "token maker",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "gameplay"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "Goblin each upkeep (Jeskai mode)",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/frc/52/windcrag-siege",
+   "https://magic.wizards.com/en/news/announcements/reality-fracture-multiverse-reforged-commander-decklist"
+  ]
+ }
+]

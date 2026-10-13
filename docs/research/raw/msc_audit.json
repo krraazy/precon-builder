@@ -1,0 +1,6237 @@
+[
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Doctor Doom, King of Latveria",
+  "commander": true,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "6",
+   "artist": "Nathaniel Himawan",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Legendary Creature — Human Noble Villain",
+  "mechanical_role": "commander / Villain lord (connive engine)",
+  "reference": {
+   "kind": "character",
+   "subject": "Doctor Doom as monarch of Latveria commanding his Villain allies",
+   "source": "name + type line (Noble Villain) + art (Doom enthroned, holding a glowing orb) + flavor text catchphrase"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "artwork",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "every-turn connive + menace for any Villain; land discards drain each opponent",
+  "better_alternative": null,
+  "notes": "The precon Doom is a Villain lord, not the main-set Doom (MSH) that makes Doombots and cares about Plans. The land-discard drain has no obvious Doom story hook [INFERRED]; it exists to make connive's land-discard branch pay off.",
+  "sources": [
+   "https://scryfall.com/card/msc/6/doctor-doom-king-of-latveria",
+   "https://magic.wizards.com/en/news/announcements/marvel-super-heroes-commander-decklists",
+   "https://magic.wizards.com/en/news/feature/marvel-super-heroes-release-notes",
+   "https://en.wikipedia.org/wiki/Doctor_Doom"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Abomination, World Ravager",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "47",
+   "artist": "Pavel Kolomeyets",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Gamma Berserker Villain",
+  "mechanical_role": "threat (top end, mayhem)",
+  "reference": {
+   "kind": "character",
+   "subject": "Abomination, gamma-powered Hulk foe",
+   "source": "name + type line (Gamma Berserker Villain) + flavor text"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "flavor_text"
+  ],
+  "labels": [
+   "story_character"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "8-mana evasive beater you can discard and cheat back with mayhem",
+  "better_alternative": null,
+  "notes": "Mayhem (discard then cast from graveyard) loosely reads as 'set free'; the flavor quote is a jailbreak line. Mechanics are generic beater + mayhem enabler.",
+  "sources": [
+   "https://scryfall.com/card/msc/47/abomination-world-ravager",
+   "https://magic.wizards.com/en/news/feature/marvel-super-heroes-release-notes"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Age of Ultron",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "41",
+   "artist": "Serena Malyon",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Enchantment — Saga",
+  "mechanical_role": "removal / token maker (Saga)",
+  "reference": {
+   "kind": "event",
+   "subject": "Age of Ultron storyline: Ultron's robots overrun the heroes",
+   "source": "name + Saga chapters"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "gameplay"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "one-sided creature removal per opponent, then Robot Villain tokens, then pump/deathtouch for artifact creatures",
+  "better_alternative": null,
+  "notes": "Chapter I spares artifact creatures and chapter II makes Robot Villains: the Saga plays out a robot takeover of organic life. Possibly the Avengers-facing hoser of Holt's villain cycle [UNRESOLVED].",
+  "sources": [
+   "https://scryfall.com/card/msc/41/age-of-ultron"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Arcane Signet",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "193",
+   "artist": "Ioannis Fiore",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "joke",
+   "subject": "HYDRA slogan with redacted speaker",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "staple mana rock",
+  "better_alternative": null,
+  "notes": "Per-deck printing: each MSC deck has its own Arcane Signet number and flavor text (Doom: HYDRA; Wakanda: T'Challa's royal ring).",
+  "sources": [
+   "https://scryfall.com/card/msc/193/arcane-signet"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Archnemesis",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "74",
+   "artist": "Riccardo Federici",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Enchantment — Aura",
+  "mechanical_role": "card draw / drain (Aura on opponent)",
+  "reference": {
+   "kind": "relationship",
+   "subject": "Doctor Doom vs Reed Richards rivalry",
+   "source": "name + art (Reed and Doom face off) + flavor text about lifelong rivals"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "enchant an opponent; attacking them drains and draws; the Aura migrates to whoever attacks you",
+  "better_alternative": null,
+  "notes": "The rivalry becomes a portable grudge: your archnemesis is whoever last came at you. A relationship turned into a rules object.",
+  "sources": [
+   "https://scryfall.com/card/msc/74/archnemesis",
+   "https://en.wikipedia.org/wiki/Doctor_Doom"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Baron Strucker, HYDRA Overlord",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSH",
+   "number": "88",
+   "artist": "InHyuk Lee",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Villain",
+  "mechanical_role": "cost reducer / connive enabler",
+  "reference": {
+   "kind": "character",
+   "subject": "Baron Strucker, HYDRA leader",
+   "source": "name + type line + flavor text (HYDRA rally)"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "flavor_text"
+  ],
+  "labels": [
+   "story_character",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "Villain cost reduction and once-per-turn connive for each Villain entering",
+  "better_alternative": null,
+  "notes": "Printed in the main set (MSH #88) and included in the precon; Wizards' 29-new-cards count excludes such MSH cards [INFERRED from counts].",
+  "sources": [
+   "https://scryfall.com/card/msh/88/baron-strucker-hydra-overlord"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Batroc the Leaper",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "49",
+   "artist": "Lucio Parrillo",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Villain",
+  "mechanical_role": "removal (scalable ETB damage)",
+  "reference": {
+   "kind": "character",
+   "subject": "Batroc the Leaper, Captain America villain",
+   "source": "name + type line"
+  },
+  "connection_via": [
+   "name",
+   "type_line"
+  ],
+  "labels": [
+   "story_character"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "multikicker body that deals its power as damage to X targets",
+  "better_alternative": null,
+  "notes": "No flavor text; the kicker-scaling 'leaps' is a loose fit. EDHREC data shows it is among the most-cut cards [community: https://edhrec.com/precon/doom-prevails].",
+  "sources": [
+   "https://scryfall.com/card/msc/49/batroc-the-leaper"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Bedevil",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "182",
+   "artist": "Björn Barends",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "removal",
+  "reference": {
+   "kind": "relationship",
+   "subject": "Grim Reaper gloating about foiling the Avengers",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "instant answer to artifact, creature or planeswalker",
+  "better_alternative": null,
+  "notes": "Flavor text names the Avengers: the villain deck's reprints talk to the hero decks.",
+  "sources": [
+   "https://scryfall.com/card/msc/182/bedevil"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Black Market Connections",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "155",
+   "artist": "Xabi Gaztelua",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "card draw / ramp / tokens",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Marvel criminal underworld (villain bar scene)",
+   "source": "card name + art (costumed villains at a pool table, one with an 8-ball head)"
+  },
+  "connection_via": [
+   "name",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "repeatable Treasure/draw/changeling tokens",
+  "better_alternative": null,
+  "notes": "No flavor text; new art places the Baldur's Gate card in a supervillain dive. Changeling Mercenary token counts as a Villain.",
+  "sources": [
+   "https://scryfall.com/card/msc/155/black-market-connections"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Blasphemous Act",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "163",
+   "artist": "Immanuela Crovius",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "board wipe",
+  "reference": {
+   "kind": "character",
+   "subject": "Namor (anti-hero) boasting",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "cheap one-sided-feeling wipe in a creature-light shell",
+  "better_alternative": null,
+  "notes": "Namor quote in a villain deck; Namor is a commander option in the Fantastic Four deck. Thin link.",
+  "sources": [
+   "https://scryfall.com/card/msc/163/blasphemous-act"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Canyon Slough",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "228",
+   "artist": "Arthur Yuan",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land — Swamp Mountain",
+  "mechanical_role": "land (cycling)",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "gamma radiation",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "dual + discard fodder",
+  "better_alternative": null,
+  "notes": "Cycling lands also feed Doom's land-discard drain [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/msc/228/canyon-slough"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Chameleon, Master of Disguise",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "148",
+   "artist": "Javier Charro",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Shapeshifter Villain",
+  "mechanical_role": "copy / clone",
+  "reference": {
+   "kind": "character",
+   "subject": "Chameleon, Spider-Man's master of disguise",
+   "source": "name + rules (enters as a copy) + flavor text"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "flavor_text"
+  ],
+  "labels": [
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "clone of your best creature that keeps its own name; mayhem rebuy",
+  "better_alternative": null,
+  "notes": "Reprint from Marvel's Spider-Man (SPM, 2025): earlier Marvel Villain cards are reused to deepen Villain typal.",
+  "sources": [
+   "https://scryfall.com/card/msc/148/chameleon-master-of-disguise"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Chaos Warp",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "164",
+   "artist": "Filipe Pagliuso",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "removal",
+  "reference": {
+   "kind": "joke",
+   "subject": "Loki turns Thor into a frog",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "universal answer",
+  "better_alternative": null,
+  "notes": "Comic beat used as flavor text; red chaos fits Loki.",
+  "sources": [
+   "https://scryfall.com/card/msc/164/chaos-warp"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Choked Estuary",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "229",
+   "artist": "Shahab Alizadeh",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "character",
+   "subject": "Loki imprisoned on the Isle of Silence",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "dual",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/229/choked-estuary"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Coastal Peak",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "232",
+   "artist": "Jonas De Ro",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land — Island Mountain",
+  "mechanical_role": "land (cycling)",
+  "reference": {
+   "kind": "character",
+   "subject": "Pepper Potts teasing Tony Stark",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "potential_mismatch"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "dual + discard fodder",
+  "better_alternative": null,
+  "notes": "Single printing shared with Avengers Assemble: hero flavor inside the villain deck.",
+  "sources": [
+   "https://scryfall.com/card/msc/232/coastal-peak"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Command Tower",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "235",
+   "artist": "Lordigan",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "location",
+   "subject": "Castle Loki",
+   "source": "flavor text (Loki)"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "fixing",
+  "better_alternative": null,
+  "notes": "Per-deck printing (each deck's Command Tower is a different headquarters).",
+  "sources": [
+   "https://scryfall.com/card/msc/235/command-tower"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Containment Construct",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "284",
+   "artist": "John Tyler Christopher",
+   "flavor_name": "Awesome Android",
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Artifact Creature — Construct",
+  "mechanical_role": "discard payoff (impulse play)",
+  "reference": {
+   "kind": "character",
+   "subject": "Awesome Android, the Mad Thinker's creation",
+   "source": "flavor name + art (android with the Mad Thinker) + flavor text"
+  },
+  "connection_via": [
+   "flavor_name",
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "story_character"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "turns discards into plays",
+  "better_alternative": null,
+  "notes": "Flavor name renames a generic Construct as a specific Marvel android.",
+  "sources": [
+   "https://scryfall.com/card/msc/284/containment-construct"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Crumbling Necropolis",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "237",
+   "artist": "Shahab Alizadeh",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "character",
+   "subject": "Ultron proclaiming machine supremacy",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "tri-land",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/237/crumbling-necropolis"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Currency Converter",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "197",
+   "artist": "Néstor Ossandón Leal",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "discard payoff / loot",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "villain money laundering",
+   "source": "card name + art (armored woman beside a cash-counting machine)"
+  },
+  "connection_via": [
+   "name",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "loot outlet that converts discards into Treasure or Rogue tokens",
+  "better_alternative": null,
+  "notes": "No flavor text; the figure in the art is not identified by an official source.",
+  "sources": [
+   "https://scryfall.com/card/msc/197/currency-converter"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Damocles Base, Sword of Kang",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "42",
+   "artist": "Anthony Devine",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Artifact — Vehicle",
+  "mechanical_role": "threat / removal (Vehicle)",
+  "reference": {
+   "kind": "object",
+   "subject": "Damocles Base, Kang's space station",
+   "source": "name + 'villainous choice' rules text"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "flying deathtouch Vehicle forcing sacrifice or drain/draw",
+  "better_alternative": null,
+  "notes": "Villainous choice is a Doctor Who-style punisher mode; most-cut card per EDHREC upgrade data (community).",
+  "sources": [
+   "https://scryfall.com/card/msc/42/damocles-base-sword-of-kang",
+   "https://magic.wizards.com/en/news/feature/marvel-super-heroes-release-notes"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Doom's Time Platform",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "103",
+   "artist": "L J Koh",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "value engine (suspend from graveyard)",
+  "reference": {
+   "kind": "object",
+   "subject": "Doctor Doom's time machine/time platform",
+   "source": "name + art (Doom over a glowing platform crackling with energy) + flavor text"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "each attack sends a graveyard card into the future (suspend 2) to be cast free",
+  "better_alternative": null,
+  "notes": "Doom's time travel becomes literal suspend: past (graveyard) cards are sent forward in time. Doom's time machine dates to Fantastic Four #5 [Wikipedia, community].",
+  "sources": [
+   "https://scryfall.com/card/msc/103/dooms-time-platform",
+   "https://en.wikipedia.org/wiki/Doctor_Doom"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Dragonskull Summit",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "238",
+   "artist": "Jonas De Ro",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "character",
+   "subject": "Fin Fang Foom awakening",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "dual",
+  "better_alternative": null,
+  "notes": "Dragon villain on a 'Dragonskull' land.",
+  "sources": [
+   "https://scryfall.com/card/msc/238/dragonskull-summit"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Drowned Catacomb",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "239",
+   "artist": "Jonas De Ro",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "relationship",
+   "subject": "Namor taunting Wakanda",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "top_down"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "dual",
+  "better_alternative": null,
+  "notes": "Flavor text names the Wakanda Forever deck's title: cross-deck trash talk.",
+  "sources": [
+   "https://scryfall.com/card/msc/239/drowned-catacomb"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Endless Ranks of HYDRA",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "43",
+   "artist": "Bartek Fedyczak",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "token maker / recursion",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "HYDRA's 'cut off a head, two more grow' resilience",
+   "source": "name + flavor text (Strucker) + self-return rules"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "a Villain token per opponent, returns to hand when the commander enters or attacks",
+  "better_alternative": null,
+  "notes": "Recursion encodes 'HYDRA is eternal'.",
+  "sources": [
+   "https://scryfall.com/card/msc/43/endless-ranks-of-hydra"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Exotic Orchard",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "241",
+   "artist": "David Szabo",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "location",
+   "subject": "the Watcher's garden in the Blue Area of the Moon",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "fixing",
+  "better_alternative": null,
+  "notes": "Shared printing with Avengers and Fantastic Four decks.",
+  "sources": [
+   "https://scryfall.com/card/msc/241/exotic-orchard"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Extract Power",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "29",
+   "artist": "Ioannis Fiore",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "card advantage (steal from all libraries)",
+  "reference": {
+   "kind": "event",
+   "subject": "Doom stealing the Silver Surfer's Power Cosmic",
+   "source": "flavor text (Doom) + rules (play cards from every library free)"
+  },
+  "connection_via": [
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "free plays from the top of each library",
+  "better_alternative": null,
+  "notes": "Doom took the Surfer's powers in Fantastic Four #57-60 [Wikipedia]. Theft of opponents' resources = stealing power.",
+  "sources": [
+   "https://scryfall.com/card/msc/29/extract-power",
+   "https://en.wikipedia.org/wiki/Doctor_Doom"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Fetid Pools",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "243",
+   "artist": "Jonas De Ro",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land — Island Swamp",
+  "mechanical_role": "land (cycling)",
+  "reference": {
+   "kind": "character",
+   "subject": "the Leader, gamma villain",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "dual + discard fodder",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/243/fetid-pools"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Foreboding Ruins",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "244",
+   "artist": "Alexander Gering",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "location",
+   "subject": "unspecified fallen symbol of hope",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "weak",
+  "confidence": "speculative",
+  "why_useful": "dual",
+  "better_alternative": null,
+  "notes": "Subject not identifiable from text; art not checked.",
+  "sources": [
+   "https://scryfall.com/card/msc/244/foreboding-ruins"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Frostboil Snarl",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "246",
+   "artist": "Fariba Khamseh",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "location",
+   "subject": "Thor in Jotunheim",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "potential_mismatch"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "dual",
+  "better_alternative": null,
+  "notes": "Shared printing with Avengers Assemble.",
+  "sources": [
+   "https://scryfall.com/card/msc/246/frostboil-snarl"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Glorious Purpose",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "31",
+   "artist": "Fariba Khamseh",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Enchantment — Plan",
+  "mechanical_role": "connive payoff (Plan)",
+  "reference": {
+   "kind": "character",
+   "subject": "Loki's 'glorious purpose'",
+   "source": "name (Loki phrase) + Plan subtype"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "counts connives toward a free-spell jackpot",
+  "better_alternative": null,
+  "notes": "Uses the main set's Plan subtype (added to make players feel like a Super Villain [VERIFIED: https://magic.wizards.com/en/news/making-magic/a-marvel-of-magic-design]). Name echoes a Loki line from the MCU [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/msc/31/glorious-purpose",
+   "https://magic.wizards.com/en/news/making-magic/a-marvel-of-magic-design",
+   "https://magic.wizards.com/en/news/feature/marvel-super-heroes-release-notes"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Helmut Zemo, Mastermind",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "32",
+   "artist": "Bartek Fedyczak",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Noble Villain",
+  "mechanical_role": "recursion (spells from graveyard)",
+  "reference": {
+   "kind": "character",
+   "subject": "Baron Helmut Zemo, Masters of Evil mastermind",
+   "source": "name + type line"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "rules_text"
+  ],
+  "labels": [
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "attacks to recast instants/sorceries from the graveyard",
+  "better_alternative": null,
+  "notes": "Re-running old schemes = mastermind. Zemo is named by Geist as a conniving villain archetype [VERIFIED: https://magic.wizards.com/en/news/feature/conniving-and-designing-for-marvel-super-heroes].",
+  "sources": [
+   "https://scryfall.com/card/msc/32/helmut-zemo-mastermind",
+   "https://magic.wizards.com/en/news/feature/conniving-and-designing-for-marvel-super-heroes"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Iron Monger, Sadistic Tycoon",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "45",
+   "artist": "Bartek Fedyczak",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Artifact Creature — Human Villain",
+  "mechanical_role": "connive payoff (anthem counters)",
+  "reference": {
+   "kind": "character",
+   "subject": "Iron Monger (Obadiah Stane), Iron Man's corporate rival",
+   "source": "name + type line + flavor text"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "flavor_text"
+  ],
+  "labels": [
+   "story_character"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "every connive grows every Villain",
+  "better_alternative": null,
+  "notes": "Artifact creature with flying = armor suit.",
+  "sources": [
+   "https://scryfall.com/card/msc/45/iron-monger-sadistic-tycoon"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Kang Dynasty",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "35",
+   "artist": "Serena Malyon",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Enchantment — Saga",
+  "mechanical_role": "goad / card draw (Saga)",
+  "reference": {
+   "kind": "event",
+   "subject": "The Kang Dynasty storyline",
+   "source": "name + Saga structure"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "taps and goads opposing creatures, draws when they hit others, then unblockable finisher",
+  "better_alternative": null,
+  "notes": "Conquest-by-proxy rather than direct assault; possibly the Avengers-facing card of the villain cycle [UNRESOLVED].",
+  "sources": [
+   "https://scryfall.com/card/msc/35/kang-dynasty"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Kang Prime",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "85",
+   "artist": "Lixin Yin",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Villain",
+  "mechanical_role": "value (suspend from library)",
+  "reference": {
+   "kind": "character",
+   "subject": "Kang the Conqueror (time-travelling tyrant)",
+   "source": "name + time-counter/suspend rules"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "flier that suspends a free spell on ETB/attack",
+  "better_alternative": null,
+  "notes": "Time travel = suspend, shared with Doom's Time Platform: Kang and Doom share a time-manipulation mechanic.",
+  "sources": [
+   "https://scryfall.com/card/msc/85/kang-prime"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Kang, Temporal Tyrant",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSH",
+   "number": "217",
+   "artist": "David Szabo",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Villain",
+  "mechanical_role": "connive creature / drain",
+  "reference": {
+   "kind": "character",
+   "subject": "Kang",
+   "source": "name + type line"
+  },
+  "connection_via": [
+   "name",
+   "type_line"
+  ],
+  "labels": [
+   "story_character"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "attacking conniver; second-draw drain",
+  "better_alternative": null,
+  "notes": "Main-set card (MSH #217) included in the precon.",
+  "sources": [
+   "https://scryfall.com/card/msh/217/kang-temporal-tyrant"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Killmonger, Ruthless Usurper",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "53",
+   "artist": "L.A. Draws",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Legendary Creature — Human Villain",
+  "mechanical_role": "artifact hate / Treasure",
+  "reference": {
+   "kind": "character",
+   "subject": "Erik Killmonger, usurper of Wakanda's throne",
+   "source": "name + art (Killmonger on a throne holding the Panther mask) + rules (punishes artifacts)"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "rules_text",
+   "flavor_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "grows against artifact decks and forces artifact sacrifices",
+  "better_alternative": null,
+  "notes": "Holt: the villain deck includes 'a villain of Wakanda' that hurts their artifacts [VERIFIED: https://butwhytho.net/2026/06/marvel-commander-deck-magic-the-gathering/]. Card is the Wakanda foil in the villain cycle [INFERRED: only Wakanda villain in the deck with artifact hate]. Release notes erratum adds 'until end of turn'.",
+  "sources": [
+   "https://scryfall.com/card/msc/53/killmonger-ruthless-usurper",
+   "https://butwhytho.net/2026/06/marvel-commander-deck-magic-the-gathering/",
+   "https://monstervine.com/2026/06/magic-the-gathering-marvel-interview/",
+   "https://magic.wizards.com/en/news/feature/marvel-super-heroes-release-notes",
+   "https://en.wikipedia.org/wiki/Erik_Killmonger"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Kindred Dominance",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "156",
+   "artist": "Lordigan",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "board wipe",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "unspecified serpent-themed villains",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "speculative",
+  "why_useful": "one-sided wipe naming Villain",
+  "better_alternative": null,
+  "notes": "Name 'Villain' and only your team survives; the flavor text's serpent reference is not attributed.",
+  "sources": [
+   "https://scryfall.com/card/msc/156/kindred-dominance"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Klaw, Master of Sound",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "46",
+   "artist": "Ioannis Fiore",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Elemental Rogue Villain",
+  "mechanical_role": "theft / threat",
+  "reference": {
+   "kind": "character",
+   "subject": "Ulysses Klaw, solid-sound villain and killer of T'Chaka",
+   "source": "name + type line (Elemental Rogue Villain) + rules (steals cards)"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "rules_text"
+  ],
+  "labels": [
+   "story_character"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "deathtouch thief that plays opponents' top cards",
+  "better_alternative": null,
+  "notes": "Klaw is a Wakanda villain and a Frightful Four member [Wikipedia]; here his vibranium theft is generalised to card theft.",
+  "sources": [
+   "https://scryfall.com/card/msc/46/klaw-master-of-sound",
+   "https://en.wikipedia.org/wiki/Klaw_(character)"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Lady Loki, Agent of Chaos",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "54",
+   "artist": "Marta Nael",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — God Sorcerer Villain",
+  "mechanical_role": "cascade-like value / burn",
+  "reference": {
+   "kind": "character",
+   "subject": "Lady Loki",
+   "source": "name + type line + random-free-cast rules"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "rules_text"
+  ],
+  "labels": [
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "free spell + damage each turn",
+  "better_alternative": null,
+  "notes": "Chaos = random top-of-library cast.",
+  "sources": [
+   "https://scryfall.com/card/msc/54/lady-loki-agent-of-chaos"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Lethal Scheme",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "157",
+   "artist": "Néstor Ossandón Leal",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "removal / connive",
+  "reference": {
+   "kind": "tone",
+   "subject": "villainous scheme",
+   "source": "card name"
+  },
+  "connection_via": [
+   "name"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "instant removal that makes convokers connive",
+  "better_alternative": null,
+  "notes": "New Capenna Commander reprint: an original-Magic connive card whose name already reads as villainy; no flavor text.",
+  "sources": [
+   "https://scryfall.com/card/msc/157/lethal-scheme"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Living Laser",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "55",
+   "artist": "Nathaniel Himawan",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Elemental Villain",
+  "mechanical_role": "threat (copy tokens)",
+  "reference": {
+   "kind": "character",
+   "subject": "Living Laser, a being of light",
+   "source": "name + rules (light copies)"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "makes temporary attacking copies per card discarded this turn",
+  "better_alternative": null,
+  "notes": "No flavor text.",
+  "sources": [
+   "https://scryfall.com/card/msc/55/living-laser"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Loki's Scepter",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "56",
+   "artist": "L J Koh",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Artifact",
+  "mechanical_role": "ramp / threaten (theft)",
+  "reference": {
+   "kind": "object",
+   "subject": "Loki's mind-controlling scepter",
+   "source": "name + flavor text + rules (steal creature and make it a Villain)"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text",
+   "rules_text",
+   "type_line"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "Threaten effect plus a mana rock",
+  "better_alternative": null,
+  "notes": "Mind control rewrites the stolen creature's type line to Villain: the creature-type system itself carries the story.",
+  "sources": [
+   "https://scryfall.com/card/msc/56/lokis-scepter"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Loki, the Deceiver",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "86",
+   "artist": "Alexander Mokhov",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — God Sorcerer Villain",
+  "mechanical_role": "alternate face commander / copy engine",
+  "reference": {
+   "kind": "character",
+   "subject": "Loki the trickster god",
+   "source": "name + type line + Illusion copy rules"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "copies Villains as attacking Illusion tokens, draws on Villain damage",
+  "better_alternative": null,
+  "notes": "Official alternate face commander that 'copies the most powerful Villains' [VERIFIED: https://magic.wizards.com/en/news/announcements/marvel-super-heroes-commander-decklists].",
+  "sources": [
+   "https://scryfall.com/card/msc/86/loki-the-deceiver",
+   "https://magic.wizards.com/en/news/announcements/marvel-super-heroes-commander-decklists"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Luxury Suite",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "252",
+   "artist": "Leon Tukker",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "character",
+   "subject": "Doom on his people's adulation (Latveria)",
+   "source": "flavor text (Doom)"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "dual",
+  "better_alternative": null,
+  "notes": "A Battlebond land re-cast as Doom's palace.",
+  "sources": [
+   "https://scryfall.com/card/msc/252/luxury-suite"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Madame Hydra",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSH",
+   "number": "221",
+   "artist": "Pauline Voss",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Villain",
+  "mechanical_role": "token maker",
+  "reference": {
+   "kind": "character",
+   "subject": "Madame Hydra, HYDRA commander",
+   "source": "name + flavor text"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text"
+  ],
+  "labels": [
+   "story_character",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "Villain token per Villain spell",
+  "better_alternative": null,
+  "notes": "Main-set card (MSH #221).",
+  "sources": [
+   "https://scryfall.com/card/msh/221/madame-hydra"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Molecule Man",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "9",
+   "artist": "Simon Dominic",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Villain",
+  "mechanical_role": "engine (miracle {0})",
+  "reference": {
+   "kind": "character",
+   "subject": "Molecule Man, controller of all matter",
+   "source": "name + flavor text + rules"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "every first draw may be cast free",
+  "better_alternative": null,
+  "notes": "Reality-warping = free spells. Doom borrowed Molecule Man's power in Secret Wars (2015) [Wikipedia]; colourless so it fits any deck.",
+  "sources": [
+   "https://scryfall.com/card/msc/9/molecule-man",
+   "https://en.wikipedia.org/wiki/Doctor_Doom"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Moonstone, Harsh Mistress",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSH",
+   "number": "107",
+   "artist": "Grace Zhu",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Doctor Villain",
+  "mechanical_role": "discard payoff",
+  "reference": {
+   "kind": "character",
+   "subject": "Moonstone, Thunderbolts/Masters of Evil villain",
+   "source": "name + type line (Doctor Villain) + flavor text"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "flavor_text"
+  ],
+  "labels": [
+   "story_character"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "makes discarded cards playable",
+  "better_alternative": null,
+  "notes": "Main-set card (MSH #107). Psychiatrist = Doctor subtype.",
+  "sources": [
+   "https://scryfall.com/card/msh/107/moonstone-harsh-mistress"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Night's Whisper",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "158",
+   "artist": "Fariba Khamseh",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "card draw",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Loki's whispering manipulation (Ragnarok reference)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "cheap draw",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/158/nights-whisper"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Patchwork Banner",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "207",
+   "artist": "Bartek Fedyczak",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp / anthem",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "The Hand ninja clan",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "Villain anthem + mana",
+  "better_alternative": null,
+  "notes": "A Daredevil-side faction, unrelated to Doom: catch-all villain flavor.",
+  "sources": [
+   "https://scryfall.com/card/msc/207/patchwork-banner"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Progenitor's Icon",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "208",
+   "artist": "Jonas De Ro",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp / flash enabler",
+  "reference": {
+   "kind": "character",
+   "subject": "Rama-Tut, an incarnation of Kang",
+   "source": "flavor text (statue inscription)"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana + flash for Villains",
+  "better_alternative": null,
+  "notes": "Pastiche of 'Ozymandias' attributed to Rama-Tut.",
+  "sources": [
+   "https://scryfall.com/card/msc/208/progenitors-icon"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Propaganda",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "151",
+   "artist": "Borja Pindado",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "protection (attack tax)",
+  "reference": {
+   "kind": "joke",
+   "subject": "a god running for office (Loki)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "slows attackers",
+  "better_alternative": null,
+  "notes": "Speaker unattributed; reads as Loki's presidential run [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/msc/151/propaganda"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Prowler, Clawed Thief",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "186",
+   "artist": "Anthony Devine",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Rogue Villain",
+  "mechanical_role": "connive engine",
+  "reference": {
+   "kind": "character",
+   "subject": "Prowler",
+   "source": "name + type line + flavor text"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "flavor_text"
+  ],
+  "labels": [
+   "story_character",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "connives whenever another Villain enters",
+  "better_alternative": null,
+  "notes": "SPM reprint; a Spider-Man villain in the Doom deck = catch-all villain roster.",
+  "sources": [
+   "https://scryfall.com/card/msc/186/prowler-clawed-thief"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Puppet Master, String Puller",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "59",
+   "artist": "John Tyler Christopher",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Artificer Villain",
+  "mechanical_role": "goad / Treasure",
+  "reference": {
+   "kind": "character",
+   "subject": "Puppet Master, Fantastic Four villain who controls people with clay puppets",
+   "source": "name + rules (goad)"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "goads a creature every attack and profits when it hits others",
+  "better_alternative": null,
+  "notes": "Goad = forcing others to fight for you; one of the clearest power-to-mechanic translations in the deck.",
+  "sources": [
+   "https://scryfall.com/card/msc/59/puppet-master-string-puller"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Red Ghost, Intangible Genius",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "92",
+   "artist": "Nathaniel Himawan",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Scientist Villain",
+  "mechanical_role": "token maker / evasive threat",
+  "reference": {
+   "kind": "character",
+   "subject": "Red Ghost and his Super-Apes",
+   "source": "name + flavor text + Ape Villain tokens + unblockable/ward"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "unblockable; makes 3/3 haste Ape Villains on second draw",
+  "better_alternative": null,
+  "notes": "Intangibility = can't be blocked + ward; signature Super-Apes become tokens.",
+  "sources": [
+   "https://scryfall.com/card/msc/92/red-ghost-intangible-genius"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Scavenger Grounds",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "263",
+   "artist": "Bastien Grivet",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land — Desert",
+  "mechanical_role": "utility land (graveyard hate)",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "battle remnants",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "graveyard hate",
+  "better_alternative": null,
+  "notes": "Generic shared printing (Avengers, Doom, Wakanda).",
+  "sources": [
+   "https://scryfall.com/card/msc/263/scavenger-grounds"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Scorched Geyser",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "264",
+   "artist": "Maxim Ruabtsev",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land — Island Mountain",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "character",
+   "subject": "the Thing on New York",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "potential_mismatch"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "dual",
+  "better_alternative": null,
+  "notes": "Shared printing with Avengers and Fantastic Four decks: hero voice in villain deck.",
+  "sources": [
+   "https://scryfall.com/card/msc/264/scorched-geyser"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Skullclamp",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "210",
+   "artist": "Lordigan",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact — Equipment",
+  "mechanical_role": "card draw",
+  "reference": {
+   "kind": "joke",
+   "subject": "M.O.D.O.K. 'head games' pun",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "draw engine with tokens",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/210/skullclamp"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Smoldering Marsh",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "266",
+   "artist": "Shahab Alizadeh",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land — Swamp Mountain",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Lava Men of Subterranea",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "dual",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/266/smoldering-marsh"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Sol Ring",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "213",
+   "artist": "Alexander Gering",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "object",
+   "subject": "a Doom invention of global domination",
+   "source": "flavor text + art (giant glowing ring-shaped machine with a figure on a platform)"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "top_down"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "staple ramp",
+  "better_alternative": null,
+  "notes": "Per-deck printing with Doom-specific flavor text; ring device art turns 'Sol Ring' into a doomsday machine.",
+  "sources": [
+   "https://scryfall.com/card/msc/213/sol-ring"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Spark Double",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "279",
+   "artist": "Immanuela Crovius",
+   "flavor_name": "Loki's Double",
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Illusion",
+  "mechanical_role": "clone",
+  "reference": {
+   "kind": "character",
+   "subject": "a Loki double/illusion",
+   "source": "flavor name 'Loki's Double' + flavor text"
+  },
+  "connection_via": [
+   "flavor_name",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "non-legendary copy of a legendary Villain",
+  "better_alternative": null,
+  "notes": "Flavor name maps an Illusion clone onto Loki's duplicates; pairs with Loki, the Deceiver.",
+  "sources": [
+   "https://scryfall.com/card/msc/279/spark-double"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Stilt-Man, Towering Terror",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "61",
+   "artist": "Zoltan Boros",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Rogue Villain",
+  "mechanical_role": "theft",
+  "reference": {
+   "kind": "character",
+   "subject": "Stilt-Man, Daredevil/Spider-Man villain",
+   "source": "name + type line + reach"
+  },
+  "connection_via": [
+   "name",
+   "type_line"
+  ],
+  "labels": [
+   "story_character",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "steals noncreature permanents on Villain hits",
+  "better_alternative": null,
+  "notes": "Joke-tier villain; reach = tall. Steals Equipment/artifacts, which also bites the Avengers and Wakanda decks [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/msc/61/stilt-man-towering-terror"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Sulfur Falls",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "269",
+   "artist": "Piotr Dura",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "character",
+   "subject": "Kang the Conqueror",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "dual",
+  "better_alternative": null,
+  "notes": "Shared printing with Avengers and Fantastic Four decks.",
+  "sources": [
+   "https://scryfall.com/card/msc/269/sulfur-falls"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Sunken Hollow",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "271",
+   "artist": "Pavel Kolomeyets",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land — Island Swamp",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Moloids of Subterranea",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "dual",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/271/sunken-hollow"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Superior Foes of Spider-Man",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "167",
+   "artist": "Ben Harvey",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Human Rogue Villain",
+  "mechanical_role": "card advantage",
+  "reference": {
+   "kind": "joke",
+   "subject": "Boomerang's second-rate Sinister Six",
+   "source": "name + flavor text"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "impulse draw on 4+ MV spells",
+  "better_alternative": "Doctor Doom (MSH main-set version: makes two Doombot Robot Villain tokens, per release notes) would put Doom's signature minions in Doom's own deck",
+  "notes": "SPM reprint; joke flavor text. Second-most-cut card per EDHREC data (community).",
+  "sources": [
+   "https://scryfall.com/card/msc/167/superior-foes-of-spider-man"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Swiftfoot Boots",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "216",
+   "artist": "Immanuela Crovius",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact — Equipment",
+  "mechanical_role": "protection",
+  "reference": {
+   "kind": "character",
+   "subject": "Speed Demon",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "haste + hexproof",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/216/swiftfoot-boots"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Syphon Mind",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "159",
+   "artist": "Néstor Ossandón Leal",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "card draw / discard",
+  "reference": {
+   "kind": "character",
+   "subject": "Ultron brain-wave transfer",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "multiplayer draw",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/159/syphon-mind"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Talisman of Dominance",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "219",
+   "artist": "Pavel Kolomeyets",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "character",
+   "subject": "Ultron's endless backups",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana rock",
+  "better_alternative": null,
+  "notes": "Explains Ultron's recurrence as lore on a mana rock.",
+  "sources": [
+   "https://scryfall.com/card/msc/219/talisman-of-dominance"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Talisman of Indulgence",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "220",
+   "artist": "Ioannis Fiore",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "object",
+   "subject": "the Zodiac Key",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana rock",
+  "better_alternative": null,
+  "notes": "Small iconic object assigned to a small artifact.",
+  "sources": [
+   "https://scryfall.com/card/msc/220/talisman-of-indulgence"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Terminate",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "189",
+   "artist": "Lordigan",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "removal",
+  "reference": {
+   "kind": "character",
+   "subject": "unattributed villain one-liner",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "speculative",
+  "why_useful": "cheap removal",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/189/terminate"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Terramorphic Expanse",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "273",
+   "artist": "Arthur Yuan",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "location",
+   "subject": "the Negative Zone (Mister Fantastic)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "potential_mismatch"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "fetch basic",
+  "better_alternative": null,
+  "notes": "Shared printing with Fantastic Four and Wakanda decks.",
+  "sources": [
+   "https://scryfall.com/card/msc/273/terramorphic-expanse"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "The Frightful Four",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "44",
+   "artist": "Björn Barends",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Legendary Creature — Villain",
+  "mechanical_role": "punisher (noncreature spells)",
+  "reference": {
+   "kind": "character",
+   "subject": "The Frightful Four, the Fantastic Four's evil counterpart",
+   "source": "name + art (Medusa, the Wizard, Sandman and Trapster attacking) + flavor text (the Wizard to Reed) + rules"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "opponents lose life equal to the MV of their first noncreature spell each turn",
+  "better_alternative": null,
+  "notes": "Holt: 'a villain of the Fantastic Four that punishes them for playing non-creature spells' [VERIFIED: https://butwhytho.net/2026/06/marvel-commander-deck-magic-the-gathering/]. The Fantastic Four precon is a noncreature-spell deck, so this card is a matchup hoser by design.",
+  "sources": [
+   "https://scryfall.com/card/msc/44/the-frightful-four",
+   "https://butwhytho.net/2026/06/marvel-commander-deck-magic-the-gathering/",
+   "https://monstervine.com/2026/06/magic-the-gathering-marvel-interview/"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "The Squadron Sinister",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "96",
+   "artist": "Javier Charro",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Villain",
+  "mechanical_role": "anthem / finisher",
+  "reference": {
+   "kind": "character",
+   "subject": "The Squadron Sinister, villain team",
+   "source": "name + rules (flying/haste anthem for Villains)"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "story_character",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "+2/+2 flying haste for all Villains; mayhem",
+  "better_alternative": null,
+  "notes": "Team card as a lord: the team makes everyone else super.",
+  "sources": [
+   "https://scryfall.com/card/msc/96/the-squadron-sinister"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Titan of Littjara",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "280",
+   "artist": "Néstor Ossandón Leal",
+   "flavor_name": "Lady Loki's Manifestation",
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Illusion",
+  "mechanical_role": "card draw (Changeling-ish)",
+  "reference": {
+   "kind": "character",
+   "subject": "Lady Loki's illusory manifestation",
+   "source": "flavor name 'Lady Loki's Manifestation'"
+  },
+  "connection_via": [
+   "flavor_name"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "becomes a Villain, draws per Villain",
+  "better_alternative": null,
+  "notes": "Flavor name ties a Kaldheim shapeshifter to Loki's illusions.",
+  "sources": [
+   "https://scryfall.com/card/msc/280/titan-of-littjara"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Titania, Proud Pummeler",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "62",
+   "artist": "Filipe Pagliuso",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Villain",
+  "mechanical_role": "combat anthem (melee)",
+  "reference": {
+   "kind": "character",
+   "subject": "Titania, She-Hulk's rival",
+   "source": "name + flavor text"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text"
+  ],
+  "labels": [
+   "story_character"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "first strike and team-wide melee",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/62/titania-proud-pummeler"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Tombstone, Career Criminal",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "160",
+   "artist": "Bartek Fedyczak",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Villain",
+  "mechanical_role": "recursion / cost reducer",
+  "reference": {
+   "kind": "character",
+   "subject": "Tombstone, crime boss",
+   "source": "name + flavor text"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text"
+  ],
+  "labels": [
+   "story_character",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "returns a Villain and discounts Villains",
+  "better_alternative": null,
+  "notes": "SPM reprint.",
+  "sources": [
+   "https://scryfall.com/card/msc/160/tombstone-career-criminal"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Toxic Deluge",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "161",
+   "artist": "Anthony Devine",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "board wipe",
+  "reference": {
+   "kind": "relationship",
+   "subject": "Radioactive Man and Zemo's Masters of Evil",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "flexible wipe",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/161/toxic-deluge"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Tri-Sentinel, Act of Vengeance",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "115",
+   "artist": "Nathaniel Himawan",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Artifact Creature — Robot Villain",
+  "mechanical_role": "removal / threat",
+  "reference": {
+   "kind": "event",
+   "subject": "Acts of Vengeance crossover's Tri-Sentinel",
+   "source": "name (subtitle 'Act of Vengeance')"
+  },
+  "connection_via": [
+   "name",
+   "type_line"
+  ],
+  "labels": [
+   "story_character"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "per-opponent 3 damage ETB, unearth",
+  "better_alternative": null,
+  "notes": "Acts of Vengeance was a villain-swap crossover; the subtitle is the reference.",
+  "sources": [
+   "https://scryfall.com/card/msc/115/tri-sentinel-act-of-vengeance"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Typhoid Mary, Fractured",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "99",
+   "artist": "Javier Charro",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Mutant Villain",
+  "mechanical_role": "value (modal attack trigger)",
+  "reference": {
+   "kind": "character",
+   "subject": "Typhoid Mary's split personalities",
+   "source": "name + mode names (Mary / Typhoid Mary / Bloody Mary)"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "Treasure, draw or drain each attack",
+  "better_alternative": null,
+  "notes": "Random modes = uncontrolled personalities; discarding (conniving) lets you choose = control.",
+  "sources": [
+   "https://scryfall.com/card/msc/99/typhoid-mary-fractured"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Ultron, Unlimited",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "100",
+   "artist": "Nathaniel Himawan",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Artifact Creature — Robot Villain",
+  "mechanical_role": "connive engine / tokens",
+  "reference": {
+   "kind": "character",
+   "subject": "Ultron and his robot army",
+   "source": "name + type line (Robot Villain) + token rules"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "rules_text"
+  ],
+  "labels": [
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "connives on attack; pay 1 per connive for Robot Villain tokens",
+  "better_alternative": null,
+  "notes": "'Unlimited' = self-replication. The deck's only robot army comes from Ultron, not Doombots.",
+  "sources": [
+   "https://scryfall.com/card/msc/100/ultron-unlimited"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Vandalblast",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "168",
+   "artist": "Javier Charro",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "artifact removal",
+  "reference": {
+   "kind": "character",
+   "subject": "Molecule Man disarming visitors",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "artifact sweeper",
+  "better_alternative": null,
+  "notes": "Also a matchup answer to Wakanda's artifacts [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/msc/168/vandalblast"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Villainous Hideout",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSH",
+   "number": "276",
+   "artist": "Paulius Daščioras",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "utility land (Villain mana + connive)",
+  "reference": {
+   "kind": "location",
+   "subject": "a villain lair",
+   "source": "name + Villain-only mana + connive"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "Villain fixing and late connive sink",
+  "better_alternative": null,
+  "notes": "Main-set land (MSH #276); Hero mirror is Avengers Tower.",
+  "sources": [
+   "https://scryfall.com/card/msh/276/villainous-hideout"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Doom Prevails",
+  "deck_id": "DoomPrevails_MSC",
+  "card": "Withering Torment",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "162",
+   "artist": "John Tyler Christopher",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "removal",
+  "reference": {
+   "kind": "relationship",
+   "subject": "Doom's threat to Reed about Hell",
+   "source": "flavor text (Doom to Richards)"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "creature/enchantment removal",
+  "better_alternative": null,
+  "notes": "Doom's mother's soul was in Mephisto's Hell [Wikipedia].",
+  "sources": [
+   "https://scryfall.com/card/msc/162/withering-torment",
+   "https://en.wikipedia.org/wiki/Doctor_Doom"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "T'Challa, the Black Panther",
+  "commander": true,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "7",
+   "artist": "Eli Minaya",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Legendary Creature — Human Noble Hero",
+  "mechanical_role": "commander (Vibranium maker / big-artifact payoff)",
+  "reference": {
+   "kind": "character",
+   "subject": "T'Challa, king of Wakanda and the Black Panther",
+   "source": "name + type line (Noble Hero) + Vibranium token + art (Black Panther suit crackling with purple energy, a spear-carrying warrior behind)"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "artwork",
+   "rules_text",
+   "gameplay"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "makes an indestructible artifact-only mana token on ETB/attack; grows +2 counters per 4+ MV artifact",
+  "better_alternative": null,
+  "notes": "Kingdom's wealth (vibranium) is produced by the king's own actions; the restricted mana makes Wakanda's resource only usable for technology [INFERRED]. Official: 'royal-allied, diplomatic approach' [VERIFIED: https://magic.wizards.com/en/news/announcements/marvel-super-heroes-commander-decklists].",
+  "sources": [
+   "https://scryfall.com/card/msc/7/tchalla-the-black-panther",
+   "https://magic.wizards.com/en/news/announcements/marvel-super-heroes-commander-decklists",
+   "https://magic.wizards.com/en/news/feature/marvel-super-heroes-release-notes"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Ancestral Communion",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "64",
+   "artist": "Nereida",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "recursion",
+  "reference": {
+   "kind": "relationship",
+   "subject": "T'Chaka's spirit counselling his son",
+   "source": "name + flavor text + copy-if-commander rules"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "returns a permanent card; twice with commander out",
+  "better_alternative": null,
+  "notes": "Ancestral plane = graveyard recursion, doubled when the king is present.",
+  "sources": [
+   "https://scryfall.com/card/msc/64/ancestral-communion"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Arcane Signet",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "194",
+   "artist": "Rafater",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "object",
+   "subject": "T'Challa's royal ring",
+   "source": "flavor text (T'Challa)"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "top_down"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "staple mana rock",
+  "better_alternative": null,
+  "notes": "Per-deck printing; a 'signet' becomes the royal signet ring.",
+  "sources": [
+   "https://scryfall.com/card/msc/194/arcane-signet"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Bast, Panther Goddess",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "75",
+   "artist": "Leesha Hannigan",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Cat God",
+  "mechanical_role": "threat / pump",
+  "reference": {
+   "kind": "character",
+   "subject": "Bast, the Panther Goddess of Wakanda",
+   "source": "name + type line (Cat God) + flavor text + 'worthy' condition"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "indestructible blessing that pumps an attacker by your creature count",
+  "better_alternative": null,
+  "notes": "Can't act until you control three creatures = the goddess must find you worthy.",
+  "sources": [
+   "https://scryfall.com/card/msc/75/bast-panther-goddess",
+   "https://en.wikipedia.org/wiki/Wakanda"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Beast Within",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "169",
+   "artist": "Thomas Chamberlain-Keen",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "removal",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "raw vibranium's mutagenic hazard",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "answers anything",
+  "better_alternative": null,
+  "notes": "Flavor text explains the Beast token as vibranium mutation.",
+  "sources": [
+   "https://scryfall.com/card/msc/169/beast-within"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Birds of Paradise",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "170",
+   "artist": "Kevin Sidharta",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Bird",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Wakandan crane migration omen",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "1-drop ramp",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/170/birds-of-paradise"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Bountiful Promenade",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "226",
+   "artist": "Bastien Grivet",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "character",
+   "subject": "Shuri on Wakanda's legacy",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "dual",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/226/bountiful-promenade"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Canopy Vista",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "227",
+   "artist": "Anthony Devine",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land — Forest Plains",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "location",
+   "subject": "Wakandan sunsets (T'Challa)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "dual",
+  "better_alternative": null,
+  "notes": "Shared printing with the Fantastic Four deck.",
+  "sources": [
+   "https://scryfall.com/card/msc/227/canopy-vista"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Command Tower",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "236",
+   "artist": "Rockey Chen",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "location",
+   "subject": "the Royal Palace of Wakanda",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "top_down"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "fixing",
+  "better_alternative": null,
+  "notes": "Per-deck printing.",
+  "sources": [
+   "https://scryfall.com/card/msc/236/command-tower"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Conduit of Worlds",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "171",
+   "artist": "Le Vuong",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "recursion",
+  "reference": {
+   "kind": "location",
+   "subject": "Necropolis, the City of the Dead",
+   "source": "flavor text (Bast)"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "replay lands/permanents from graveyard",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/171/conduit-of-worlds"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Coveted Jewel",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "196",
+   "artist": "Eric Wilkerson",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp / card draw (politics)",
+  "reference": {
+   "kind": "object",
+   "subject": "a golden panther-head relic (museum heist)",
+   "source": "art (golden panther-head mask in a laser-guarded display case)"
+  },
+  "connection_via": [
+   "artwork",
+   "rules_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "big mana + draw that opponents can steal by attacking",
+  "better_alternative": null,
+  "notes": "No flavor text; the stealable-treasure rules and museum-case art suggest a heist of Wakandan artifacts [INFERRED; recalls the MCU museum scene, not confirmed].",
+  "sources": [
+   "https://scryfall.com/card/msc/196/coveted-jewel"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Dispatch",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "130",
+   "artist": "Aaron J. Riley",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "removal",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Wakanda's hidden borders",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "1-mana exile with metalcraft",
+  "better_alternative": null,
+  "notes": "Metalcraft fits Vibranium tokens.",
+  "sources": [
+   "https://scryfall.com/card/msc/130/dispatch"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Divine Visitation",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "131",
+   "artist": "Flavio Greco Paglia",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "token upgrade",
+  "reference": {
+   "kind": "joke",
+   "subject": "Midnight Angels (Ayo)",
+   "source": "flavor text attributed to the leader of the Midnight Angels"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "turns Soldier tokens into 4/4 flying Angels",
+  "better_alternative": null,
+  "notes": "Pun: Dora Milaje Soldier tokens become 'Angels' = the Midnight Angels. Community guide calls it low-synergy for the token count [community].",
+  "sources": [
+   "https://scryfall.com/card/msc/131/divine-visitation"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Dora Milaje Elite",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "12",
+   "artist": "Mateus Manhanini",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Human Warrior",
+  "mechanical_role": "ramp (catch-up) / protection",
+  "reference": {
+   "kind": "character",
+   "subject": "the Dora Milaje, the royal bodyguard",
+   "source": "name + rules (sacrifice to protect legendaries)"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "first striker that can die so legendary permanents survive",
+  "better_alternative": null,
+  "notes": "Bodyguard role encoded as a sacrifice protecting legendary (royal) permanents.",
+  "sources": [
+   "https://scryfall.com/card/msc/12/dora-milaje-elite",
+   "https://en.wikipedia.org/wiki/Wakanda"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Everett K. Ross, Hapless Attaché",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "13",
+   "artist": "Alexander Mokhov",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Advisor",
+  "mechanical_role": "commander support / card draw",
+  "reference": {
+   "kind": "character",
+   "subject": "Everett K. Ross, U.S. liaison and comic foil",
+   "source": "name + flavor text joke + rules (buffs commander creatures)"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "+1/+1 and lifelink for commanders; draws when opponents attack wide",
+  "better_alternative": null,
+  "notes": "Escort duty = buffs the royal commander; slapstick flavor text is a joke card.",
+  "sources": [
+   "https://scryfall.com/card/msc/13/everett-k-ross-hapless-attach%C3%A9"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Evolving Wilds",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "240",
+   "artist": "Rytis Sabaliauskas",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "location",
+   "subject": "the Savage Land (High Evolutionary)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "fetch",
+  "better_alternative": null,
+  "notes": "Shared printing with the Fantastic Four deck; not a Wakanda reference.",
+  "sources": [
+   "https://scryfall.com/card/msc/240/evolving-wilds"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Fight for the Throne",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "65",
+   "artist": "Le Vuong",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "removal (fight) / monarch",
+  "reference": {
+   "kind": "event",
+   "subject": "ritual combat for the Wakandan throne at Warrior Falls",
+   "source": "name + flavor text + fight + monarch rules"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "fight removal that crowns you monarch",
+  "better_alternative": null,
+  "notes": "Challenge combat = fight; winning = monarch. Killmonger's comics ritual combat with T'Challa [Wikipedia].",
+  "sources": [
+   "https://scryfall.com/card/msc/65/fight-for-the-throne",
+   "https://en.wikipedia.org/wiki/Erik_Killmonger"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Fleecemane Lion",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "282",
+   "artist": "Thomas Chamberlain-Keen",
+   "flavor_name": "Wakandan War Panther",
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Cat",
+  "mechanical_role": "threat",
+  "reference": {
+   "kind": "character",
+   "subject": "Wakandan war panther",
+   "source": "flavor name 'Wakandan War Panther'"
+  },
+  "connection_via": [
+   "flavor_name"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "efficient 2-drop that turns hexproof/indestructible",
+  "better_alternative": null,
+  "notes": "No flavor text; Cat type already fits.",
+  "sources": [
+   "https://scryfall.com/card/msc/282/fleecemane-lion"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Fortified Village",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "245",
+   "artist": "Pablo Mendoza",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "location",
+   "subject": "Wakandan villages (Ramonda)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "dual",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/245/fortified-village"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Generous Gift",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "133",
+   "artist": "David Álvarez",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "removal",
+  "reference": {
+   "kind": "joke",
+   "subject": "Everett Ross bewildered by a gift",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "answers anything",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/133/generous-gift"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Gilded Lotus",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "199",
+   "artist": "Domenico Cava",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "vibranium-organic jungle tech",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "5-MV artifact that grows T'Challa",
+  "better_alternative": null,
+  "notes": "MV 4+ artifacts double as commander payoffs.",
+  "sources": [
+   "https://scryfall.com/card/msc/199/gilded-lotus"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Greater Good",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "174",
+   "artist": "Eli Minaya",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "card draw / sac outlet",
+  "reference": {
+   "kind": "tone",
+   "subject": "the Panther mantle passed through sacrifice",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "converts big creatures to cards",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/174/greater-good"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Hammer of Nazahn",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "286",
+   "artist": "Kevin Sidharta",
+   "flavor_name": "Black Panther's Claws",
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Artifact — Equipment",
+  "mechanical_role": "equipment (protection)",
+  "reference": {
+   "kind": "object",
+   "subject": "the Black Panther's claws",
+   "source": "flavor name 'Black Panther's Claws' + flavor text"
+  },
+  "connection_via": [
+   "flavor_name",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "auto-equips and grants indestructible",
+  "better_alternative": null,
+  "notes": "Iconic gear via flavor name.",
+  "sources": [
+   "https://scryfall.com/card/msc/286/hammer-of-nazahn"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Harmonize",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "175",
+   "artist": "Aniekan Udofia",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "card draw",
+  "reference": {
+   "kind": "tone",
+   "subject": "a blessing to rest after battle",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "draw three",
+  "better_alternative": null,
+  "notes": "Speaker unattributed.",
+  "sources": [
+   "https://scryfall.com/card/msc/175/harmonize"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Hatut Zeraze Strike Force",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "15",
+   "artist": "Toni Infante",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Human Spy Warrior",
+  "mechanical_role": "artifact/enchantment removal",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Hatut Zeraze (War Dogs), Wakanda's covert operatives",
+   "source": "name + flavor text"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text"
+  ],
+  "labels": [
+   "story_character"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "ETB removal, copied per commander recast",
+  "better_alternative": null,
+  "notes": "Spies as removal-on-a-body.",
+  "sources": [
+   "https://scryfall.com/card/msc/15/hatut-zeraze-strike-force",
+   "https://en.wikipedia.org/wiki/Wakanda"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Heart-Shaped Herb",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "105",
+   "artist": "Andreia Ugrai",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "protection / blink / monarch",
+  "reference": {
+   "kind": "object",
+   "subject": "the heart-shaped herb of the Black Panther ritual",
+   "source": "name + art (hands cradling a glowing purple heart-shaped leaf) + rules (sacrifice and return stronger, become monarch)"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "damage prevention; resurrect a creature with three counters and take the crown",
+  "better_alternative": null,
+  "notes": "Ritual death and return with power, then kingship: the ascension ritual as a card.",
+  "sources": [
+   "https://scryfall.com/card/msc/105/heart-shaped-herb",
+   "https://en.wikipedia.org/wiki/Wakanda",
+   "https://en.wikipedia.org/wiki/Erik_Killmonger"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Helm of the Host",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "200",
+   "artist": "Eli Minaya",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Artifact — Equipment",
+  "mechanical_role": "copy engine",
+  "reference": {
+   "kind": "event",
+   "subject": "T'Challa summons the Panthers of the past",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "token copies each combat",
+  "better_alternative": null,
+  "notes": "Copies of legends = the ancestral line of Panthers.",
+  "sources": [
+   "https://scryfall.com/card/msc/200/helm-of-the-host"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Ingenious Smith",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "135",
+   "artist": "Michael Machira",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Creature — Human Artificer",
+  "mechanical_role": "artifact tutor",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Wakandan engineer",
+   "source": "art (engineer in Wakandan-patterned clothing handling a drone in a lab)"
+  },
+  "connection_via": [
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "finds artifacts, grows",
+  "better_alternative": null,
+  "notes": "No flavor text; new art carries the flavor.",
+  "sources": [
+   "https://scryfall.com/card/msc/135/ingenious-smith"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Kimoyo Beads",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "109",
+   "artist": "Wero Gallo",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "card draw / tokens / lifegain",
+  "reference": {
+   "kind": "object",
+   "subject": "Kimoyo beads (Wakandan comm/med tech)",
+   "source": "name + mode names (AV Bead, Communication Bead, Prime Bead)"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "one mode per end step, resets when blinked",
+  "better_alternative": null,
+  "notes": "Each bead function is a mode: communication calls in Soldiers, Prime Bead heals.",
+  "sources": [
+   "https://scryfall.com/card/msc/109/kimoyo-beads"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "King Solomon's Frogs",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "20",
+   "artist": "Michele Giorgi",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Legendary Artifact",
+  "mechanical_role": "removal (exile per opponent) / monarch",
+  "reference": {
+   "kind": "object",
+   "subject": "King Solomon's Frogs, Kirby-era time/space artifacts",
+   "source": "name + art (two golden frogs held in gloved hands) + rules (exile permanents away)"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "flash exile one 3+ MV permanent per opponent, they draw",
+  "better_alternative": null,
+  "notes": "Deep cut from Jack Kirby's 1977 Black Panther run; the frogs send things through time/space, which reads as symmetrical exile [community: https://marvel.fandom.com/wiki/King_Solomon%27s_Frogs].",
+  "sources": [
+   "https://scryfall.com/card/msc/20/king-solomons-frogs",
+   "https://marvel.fandom.com/wiki/King_Solomon%27s_Frogs"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Loyal Guardian",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "176",
+   "artist": "Kevin Sidharta",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Rhino",
+  "mechanical_role": "anthem (lieutenant)",
+  "reference": {
+   "kind": "character",
+   "subject": "Wakandan war rhino",
+   "source": "flavor text (T'Challa) + Rhino type"
+  },
+  "connection_via": [
+   "flavor_text",
+   "type_line"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "counters on the team each combat",
+  "better_alternative": null,
+  "notes": "Rhino pairs with W'Kabi's Rhino tokens.",
+  "sources": [
+   "https://scryfall.com/card/msc/176/loyal-guardian"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Loyal Retainers",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "136",
+   "artist": "Tyler Walpole",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Human Advisor",
+  "mechanical_role": "reanimation (legendary)",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "priests who prepare the heart-shaped herb",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "returns a dead legend",
+  "better_alternative": null,
+  "notes": "Reanimating a king via the herb ritual.",
+  "sources": [
+   "https://scryfall.com/card/msc/136/loyal-retainers"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "M'Baku, Jabari Chieftain",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "67",
+   "artist": "Lee Woo-chul",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Noble Warrior",
+  "mechanical_role": "monarch politics / combat",
+  "reference": {
+   "kind": "relationship",
+   "subject": "M'Baku, Jabari challenger to the throne",
+   "source": "name + rules (hands the crown to an opponent, then attacks them)"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "type_line"
+  ],
+  "labels": [
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "keeps a monarch in play and rewards attacking it",
+  "better_alternative": null,
+  "notes": "Rival-turned-ally: he crowns someone so the tribe can challenge them. Community guide flags it as low-value in the list.",
+  "sources": [
+   "https://scryfall.com/card/msc/67/mbaku-jabari-chieftain"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Martial Coup",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "138",
+   "artist": "Andreas Zafiratos",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "board wipe / tokens",
+  "reference": {
+   "kind": "relationship",
+   "subject": "T'Challa ordering war on Namor",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "tokens + wipe",
+  "better_alternative": null,
+  "notes": "Cross-product feud: Namor appears in Doom and Fantastic Four decks too.",
+  "sources": [
+   "https://scryfall.com/card/msc/138/martial-coup"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Metalwork Colossus",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "204",
+   "artist": "Josu Hernaiz",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact Creature — Construct",
+  "mechanical_role": "threat (cost reduction)",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Wakanda's advanced defenses",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "near-free big body in a heavy-artifact deck",
+  "better_alternative": "Panther Robot (in deck) already fills the role on-theme",
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/204/metalwork-colossus"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Meteor Golem",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "205",
+   "artist": "Domenico Cava",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact Creature — Golem",
+  "mechanical_role": "removal on a body",
+  "reference": {
+   "kind": "object",
+   "subject": "T'Challa's vibranium Hulkbuster",
+   "source": "flavor text (T'Challa to Hulk)"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "answers any nonland permanent; 7-MV artifact grows T'Challa",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/205/meteor-golem"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Midnight Angel Armor",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "22",
+   "artist": "Mateus Manhanini",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact — Equipment",
+  "mechanical_role": "equipment / token",
+  "reference": {
+   "kind": "object",
+   "subject": "Midnight Angel armor (Aneka and Ayo)",
+   "source": "name + flavor text"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "makes and suits up a flying 4/4 Soldier",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/22/midnight-angel-armor"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Mind's Eye",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "288",
+   "artist": "Michele Giorgi",
+   "flavor_name": "Panther Idol",
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "card draw",
+  "reference": {
+   "kind": "object",
+   "subject": "an ancient panther idol",
+   "source": "flavor name 'Panther Idol' + flavor text (Shuri)"
+  },
+  "connection_via": [
+   "flavor_name",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "symmetrical-draw engine",
+  "better_alternative": null,
+  "notes": "Idol 'watches over' = draws when others draw.",
+  "sources": [
+   "https://scryfall.com/card/msc/288/minds-eye"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "N'Yami-Class Mother Ship",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "110",
+   "artist": "Kevin Sidharta",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact — Vehicle",
+  "mechanical_role": "threat (Vehicle) / card advantage",
+  "reference": {
+   "kind": "object",
+   "subject": "Wakandan mothership",
+   "source": "name"
+  },
+  "connection_via": [
+   "name"
+  ],
+  "labels": [
+   "top_down"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "evasive Vehicle that cheats permanents in",
+  "better_alternative": null,
+  "notes": "No flavor text; art not checked.",
+  "sources": [
+   "https://scryfall.com/card/msc/110/nyami-class-mother-ship"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Nakia, Wakandan Operative",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "69",
+   "artist": "Mateus Manhanini",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Warrior Hero",
+  "mechanical_role": "monarch / counters",
+  "reference": {
+   "kind": "character",
+   "subject": "Nakia, Wakandan spy",
+   "source": "name + type line"
+  },
+  "connection_via": [
+   "name",
+   "type_line"
+  ],
+  "labels": [
+   "story_character"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "crowns you when your commander enters; counter dispenser",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/69/nakia-wakandan-operative"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Nature's Lore",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "177",
+   "artist": "Mateus Manhanini",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "character",
+   "subject": "Queen Mother Ramonda on tradition",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "land ramp",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/177/natures-lore"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Okoye, Mighty and Adored",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "89",
+   "artist": "Aniekan Udofia",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Warrior Hero",
+  "mechanical_role": "monarch / combat",
+  "reference": {
+   "kind": "character",
+   "subject": "Okoye, general of the Dora Milaje",
+   "source": "name + flavor text + rules (punishes whoever holds the crown)"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "crowns you; double strike against a usurping monarch",
+  "better_alternative": null,
+  "notes": "Protector of the throne: defends the crown by attacking the monarch.",
+  "sources": [
+   "https://scryfall.com/card/msc/89/okoye-mighty-and-adored"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Overwhelming Stampede",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "178",
+   "artist": "Daniel Landerman",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "finisher",
+  "reference": {
+   "kind": "tone",
+   "subject": "Wakanda's army behind the Panther",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "team overrun keyed to T'Challa's size",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/178/overwhelming-stampede"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Palace Jailer",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "140",
+   "artist": "Bastien L. Deharme",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Human Soldier",
+  "mechanical_role": "removal / monarch",
+  "reference": {
+   "kind": "location",
+   "subject": "the royal palace's jail",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "exile + monarch",
+  "better_alternative": null,
+  "notes": "Monarch reprints are chosen because the throne is a mechanic in this deck [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/msc/140/palace-jailer"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Panther Habit",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "112",
+   "artist": "Smirtouille",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact — Equipment",
+  "mechanical_role": "equipment (damage to counters)",
+  "reference": {
+   "kind": "object",
+   "subject": "the Black Panther suit",
+   "source": "name + flavor text + rules (absorbs damage as counters)"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "prevents damage and converts it to +1/+1 counters",
+  "better_alternative": null,
+  "notes": "Vibranium's energy absorption as damage-to-counters; matches the commander art's charged suit [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/msc/112/panther-habit"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Panther Robot",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "113",
+   "artist": "Andreia Ugrai",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact Creature — Cat Robot",
+  "mechanical_role": "threat (affinity)",
+  "reference": {
+   "kind": "object",
+   "subject": "the Prowlers, Wakanda's robotic panthers",
+   "source": "name + flavor text"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text",
+   "type_line"
+  ],
+  "labels": [
+   "top_down"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "cheap 10-MV trampler in an artifact deck",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/113/panther-robot"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Queen Mother Ramonda",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "23",
+   "artist": "Michael Machira",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Noble",
+  "mechanical_role": "monarch / protection",
+  "reference": {
+   "kind": "character",
+   "subject": "Ramonda, Queen Mother",
+   "source": "name + flavor text + rules (small creatures can't attack you while monarch)"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "crowns you and shields the crown",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/23/queen-mother-ramonda"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Razorverge Thicket",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "259",
+   "artist": "Pablo Mendoza",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Wakanda's concealment from outsiders",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "dual",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/259/razorverge-thicket"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Royal Talon Fighter Jet",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "24",
+   "artist": "Sean Vo",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact — Vehicle",
+  "mechanical_role": "token maker (Vehicle)",
+  "reference": {
+   "kind": "object",
+   "subject": "the Royal Talon Fighter",
+   "source": "name"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "X-scaled flier that drops Soldier tokens",
+  "better_alternative": null,
+  "notes": "Community guide calls it the key token payoff.",
+  "sources": [
+   "https://scryfall.com/card/msc/24/royal-talon-fighter-jet"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Scattered Groves",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "262",
+   "artist": "Josu Hernaiz",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land — Forest Plains",
+  "mechanical_role": "land (cycling)",
+  "reference": {
+   "kind": "character",
+   "subject": "T'Chaka at the United Nations",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "dual",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/262/scattered-groves"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Scavenger Grounds",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "263",
+   "artist": "Bastien Grivet",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land — Desert",
+  "mechanical_role": "utility land",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "battle remnants",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "graveyard hate",
+  "better_alternative": null,
+  "notes": "Shared generic printing.",
+  "sources": [
+   "https://scryfall.com/card/msc/263/scavenger-grounds"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Scourglass",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "276",
+   "artist": "Toni Infante",
+   "flavor_name": "Orbital Vibranium Bomb",
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "board wipe (artifacts survive)",
+  "reference": {
+   "kind": "object",
+   "subject": "Orbital Vibranium Bomb",
+   "source": "flavor name + flavor text (T'Challa on Wakanda in orbit)"
+  },
+  "connection_via": [
+   "flavor_name",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "one-sided wipe for an artifact deck",
+  "better_alternative": null,
+  "notes": "Wipe that spares artifacts = Wakandan tech survives what it unleashes.",
+  "sources": [
+   "https://scryfall.com/card/msc/276/scourglass"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Shuri's Fabricator",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "114",
+   "artist": "L.A. Draws",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp / artifact recursion",
+  "reference": {
+   "kind": "object",
+   "subject": "Shuri's lab (fabricating the Panther suit)",
+   "source": "name + art (holographic lab with a Black Panther suit on display, a woman watching)"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "two Vibranium tokens; rebuilds artifacts with finality",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/114/shuris-fabricator"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Shuri, the Black Panther",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "95",
+   "artist": "L.A. Draws",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Noble Hero",
+  "mechanical_role": "alternate face commander",
+  "reference": {
+   "kind": "character",
+   "subject": "Shuri as Black Panther",
+   "source": "name + flavor text + rules (artifact thresholds)"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "story_character",
+   "top_down"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "lifelink attacker that draws and pumps with artifacts",
+  "better_alternative": null,
+  "notes": "Official alternate face commander for 'a more aggressive playstyle' [VERIFIED: https://magic.wizards.com/en/news/announcements/marvel-super-heroes-commander-decklists].",
+  "sources": [
+   "https://scryfall.com/card/msc/95/shuri-the-black-panther",
+   "https://magic.wizards.com/en/news/announcements/marvel-super-heroes-commander-decklists"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Sol Ring",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "214",
+   "artist": "Randy Gallegos",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "character",
+   "subject": "T'Chaka on the Panther mantle",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "staple",
+  "better_alternative": null,
+  "notes": "Per-deck printing.",
+  "sources": [
+   "https://scryfall.com/card/msc/214/sol-ring"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Solemn Simulacrum",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "215",
+   "artist": "Flavio Greco Paglia",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Artifact Creature — Golem",
+  "mechanical_role": "ramp / card",
+  "reference": {
+   "kind": "none",
+   "subject": "unidentified red horned jungle figure",
+   "source": "art only (no flavor text)"
+  },
+  "connection_via": [
+   "artwork"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "speculative",
+  "why_useful": "ramp + card on a 4-MV artifact that grows T'Challa",
+  "better_alternative": null,
+  "notes": "Figure not identified by any source we found.",
+  "sources": [
+   "https://scryfall.com/card/msc/215/solemn-simulacrum"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Storm, Queen of Wakanda",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "97",
+   "artist": "Pauline Voss",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Mutant Noble Hero",
+  "mechanical_role": "evasion granter / anti-flyer",
+  "reference": {
+   "kind": "relationship",
+   "subject": "Storm as T'Challa's queen",
+   "source": "name + type line (Mutant Noble Hero)"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "rules_text"
+  ],
+  "labels": [
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "gives flight to an attacker; punishes flyers attacking you",
+  "better_alternative": null,
+  "notes": "The marriage storyline puts an X-Men icon into the Wakanda deck; weather control = flying-related rules.",
+  "sources": [
+   "https://scryfall.com/card/msc/97/storm-queen-of-wakanda"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Sungrass Prairie",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "270",
+   "artist": "Pablo Mendoza",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "relationship",
+   "subject": "T'Chaka teaching young T'Challa",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "filter land",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/270/sungrass-prairie"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Sunpetal Grove",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "272",
+   "artist": "Rafater",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "location",
+   "subject": "Birnin Zana (Ramonda)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "dual",
+  "better_alternative": null,
+  "notes": "Shared printing with the Fantastic Four deck.",
+  "sources": [
+   "https://scryfall.com/card/msc/272/sunpetal-grove"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Sword of the Animist",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "289",
+   "artist": "Domenico Cava",
+   "flavor_name": "Skybreaker, Sword of Bashenga",
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Artifact — Equipment",
+  "mechanical_role": "equipment / ramp",
+  "reference": {
+   "kind": "object",
+   "subject": "Skybreaker, Sword of Bashenga",
+   "source": "flavor name + flavor text (Bashenga, first king, forged it from the fallen rock)"
+  },
+  "connection_via": [
+   "flavor_name",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "ramp on attack",
+  "better_alternative": null,
+  "notes": "Land-fetching sword forged from the vibranium meteor ties to Wakanda's land wealth.",
+  "sources": [
+   "https://scryfall.com/card/msc/289/sword-of-the-animist"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "T'Chaka, Venerable King",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "98",
+   "artist": "L.A. Draws",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Noble Hero",
+  "mechanical_role": "card selection / monarch",
+  "reference": {
+   "kind": "character",
+   "subject": "King T'Chaka, T'Challa's father",
+   "source": "name + flavor text + rules (exile from graveyard for monarch)"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "digs for artifacts/lands; later crowns you from the graveyard",
+  "better_alternative": null,
+  "notes": "Dead king still confers the crown from beyond (ancestral plane).",
+  "sources": [
+   "https://scryfall.com/card/msc/98/tchaka-venerable-king"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Terramorphic Expanse",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "273",
+   "artist": "Arthur Yuan",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "location",
+   "subject": "the Negative Zone (Mister Fantastic)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "fetch",
+  "better_alternative": null,
+  "notes": "Shared printing; Fantastic Four flavor in the Wakanda deck.",
+  "sources": [
+   "https://scryfall.com/card/msc/273/terramorphic-expanse"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "The Great Mound",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "120",
+   "artist": "Pablo Mendoza",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Land",
+  "mechanical_role": "utility land (Vibranium maker)",
+  "reference": {
+   "kind": "location",
+   "subject": "the Great Mound / Mena Ngai vibranium meteor site",
+   "source": "name + flavor text + art (giant tree-covered rock with structures, a Wakandan aircraft flying past)"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text",
+   "artwork",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "colorless land that mints Vibranium and draws late",
+  "better_alternative": null,
+  "notes": "Mena Ngai is the vibranium meteorite [Wikipedia].",
+  "sources": [
+   "https://scryfall.com/card/msc/120/the-great-mound",
+   "https://en.wikipedia.org/wiki/Wakanda"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "The Spear of Bashenga",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "25",
+   "artist": "Michael Machira",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Artifact — Equipment",
+  "mechanical_role": "equipment / removal / monarch",
+  "reference": {
+   "kind": "object",
+   "subject": "the Spear of Bashenga",
+   "source": "name + rules (crowns you, punishes the monarch)"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "+2/+2 vigilance, destroys tapped permanents of the monarch",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/25/the-spear-of-bashenga"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Thran Dynamo",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "290",
+   "artist": "Tyler Walpole",
+   "flavor_name": "Vibranium Dynamo",
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "object",
+   "subject": "Vibranium Dynamo, Birnin Zana's reactor",
+   "source": "flavor name + flavor text"
+  },
+  "connection_via": [
+   "flavor_name",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "3 colorless; MV 4 trigger for T'Challa",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/290/thran-dynamo"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Throne of the High City",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "274",
+   "artist": "Pablo Mendoza",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land (monarch)",
+  "reference": {
+   "kind": "location",
+   "subject": "the Wakandan throne",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "late monarch",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/274/throne-of-the-high-city"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Trading Post",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "224",
+   "artist": "L.A. Draws",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "utility engine",
+  "reference": {
+   "kind": "location",
+   "subject": "a Wakandan marketplace",
+   "source": "art (busy market street with Wakandan textiles and goats)"
+  },
+  "connection_via": [
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "artifact recursion and draw",
+  "better_alternative": null,
+  "notes": "No flavor text; art carries it; Goat tokens match the market scene.",
+  "sources": [
+   "https://scryfall.com/card/msc/224/trading-post"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Valorous Stance",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "145",
+   "artist": "Tyler Walpole",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "removal / protection",
+  "reference": {
+   "kind": "object",
+   "subject": "vibranium absorbing and reflecting",
+   "source": "flavor text (T'Challa)"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "modal protection or removal",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/145/valorous-stance"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Vanquish the Horde",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "146",
+   "artist": "Nereida",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "board wipe",
+  "reference": {
+   "kind": "relationship",
+   "subject": "Shuri warning Doom off Wakanda (Doomwar)",
+   "source": "flavor text (Shuri to Doom)"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "top_down"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "cheap wipe",
+  "better_alternative": null,
+  "notes": "Cross-deck story: speaks directly to the Doom Prevails commander. Doom invaded Wakanda in Doomwar (2010) [Wikipedia].",
+  "sources": [
+   "https://scryfall.com/card/msc/146/vanquish-the-horde",
+   "https://en.wikipedia.org/wiki/Doctor_Doom"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Vibranium Mining Mech",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "117",
+   "artist": "Ivan Dedov",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Artifact — Vehicle",
+  "mechanical_role": "ramp (Vehicle)",
+  "reference": {
+   "kind": "object",
+   "subject": "vibranium mining machinery",
+   "source": "name + art (a purple-lit mech drilling glowing blue ore in a cavern)"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "makes Vibranium on ETB/attack",
+  "better_alternative": null,
+  "notes": "Mining literally produces the vibranium resource.",
+  "sources": [
+   "https://scryfall.com/card/msc/117/vibranium-mining-mech"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Vibranium Strike Gauntlets",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "118",
+   "artist": "Camille Alquier",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact — Equipment",
+  "mechanical_role": "equipment / card draw",
+  "reference": {
+   "kind": "object",
+   "subject": "vibranium gauntlets (Shuri-style tech)",
+   "source": "name"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "flash +3/+0 trample and draw on hits",
+  "better_alternative": null,
+  "notes": "No flavor text; art not checked.",
+  "sources": [
+   "https://scryfall.com/card/msc/118/vibranium-strike-gauntlets"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "W'Kabi, Shield of the Nation",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "70",
+   "artist": "Ovidio Cartagena",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Warrior Hero",
+  "mechanical_role": "token maker (Rhinos)",
+  "reference": {
+   "kind": "character",
+   "subject": "W'Kabi and his war rhinos",
+   "source": "name + flavor text + Rhino tokens"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "4/4 trample Rhino whenever the commander attacks with a big artifact out",
+  "better_alternative": null,
+  "notes": "Rhinos are an MCU-associated image [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/msc/70/wkabi-shield-of-the-nation"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Wakanda Forever!",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "71",
+   "artist": "Eli Minaya",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "card advantage / cheat",
+  "reference": {
+   "kind": "tone",
+   "subject": "Wakanda's rallying cry",
+   "source": "name + art (T'Challa, Shuri and Okoye-like warriors before a tower with panther statues) + flavor text"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "puts a permanent onto the battlefield with an indestructible counter, plus a card",
+  "better_alternative": null,
+  "notes": "Indestructible counter = 'together, we are unbreakable'. Figures not officially identified; descriptions are visual.",
+  "sources": [
+   "https://scryfall.com/card/msc/71/wakanda-forever!"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Whispersilk Cloak",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "MSC",
+   "number": "225",
+   "artist": "Josu Hernaiz",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact — Equipment",
+  "mechanical_role": "protection / evasion",
+  "reference": {
+   "kind": "tone",
+   "subject": "the panther stalking unseen",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "potential_mismatch"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "unblockable for a Voltron commander",
+  "better_alternative": "Swiftfoot Boots (protection without shroud) would not block T'Challa's own equips",
+  "notes": "Shroud stops the deck's own equipment and counters from targeting; community guide suggests cutting it.",
+  "sources": [
+   "https://scryfall.com/card/msc/225/whispersilk-cloak"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering | Marvel Super Heroes Commander",
+  "set_code": "MSC",
+  "deck": "Wakanda Forever",
+  "deck_id": "WakandaForever_MSC",
+  "card": "Zuri, Warrior of Wakanda",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "MSC",
+   "number": "72",
+   "artist": "Andreas Zafiratos",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Warrior Hero",
+  "mechanical_role": "anthem (counters)",
+  "reference": {
+   "kind": "character",
+   "subject": "Zuri, veteran mentor",
+   "source": "name + flavor text"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text"
+  ],
+  "labels": [
+   "story_character"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "team counters per big artifact",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/msc/72/zuri-warrior-of-wakanda"
+  ]
+ }
+]

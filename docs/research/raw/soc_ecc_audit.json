@@ -1,0 +1,5376 @@
+[
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Quintorius, History Chaser",
+  "commander": true,
+  "new_in_product": true,
+  "printing": {
+   "set": "SOC",
+   "number": "7",
+   "artist": "Darren Tan",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Legendary Planeswalker — Quintorius",
+  "mechanical_role": "commander/engine",
+  "reference": {
+   "kind": "character",
+   "subject": "Quintorius, Lorehold student now a planeswalker researching lost civilizations",
+   "source": "card name/type line + official legend profile"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "rules_text",
+   "artwork",
+   "gameplay"
+  ],
+  "labels": [
+   "story_character",
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "token engine on any card leaving the graveyard; +1 loots to fuel it",
+  "better_alternative": null,
+  "notes": "Returning STX student aged up and printed as a planeswalker because the story made him one. His static is the exact trigger of his 2021 uncommon Quintorius, Field Historian (3/2 R/W Spirit when cards leave your graveyard), promoted to the commander slot. Art (checked): elephant in goggles and field gear with scrolls and glowing magic.",
+  "sources": [
+   "https://scryfall.com/card/soc/7/quintorius-history-chaser",
+   "https://magic.wizards.com/en/news/magic-story/the-legends-of-secrets-of-strixhaven",
+   "https://scryfall.com/card/stx/220/quintorius-field-historian"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Advanced Reconstruction",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "SOC",
+   "number": "30",
+   "artist": "Randy Gallegos",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Enchantment — Class",
+  "mechanical_role": "card advantage/engine",
+  "reference": {
+   "kind": "joke",
+   "subject": "a Lorehold course (Class card type as a literal school class)",
+   "source": "card name + Class type"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "impulse-casts from graveyard each turn, then burns on graveyard exits and discounts non-hand casting",
+  "better_alternative": null,
+  "notes": "Classes were cut from the main set; two survived into the Commander decks (Advanced Reconstruction here, Intermediate Chirography in Silverquill). Course-like names turn the Class subtype into a school pun; 'reconstruction' doubles as restoring relics from the graveyard.",
+  "sources": [
+   "https://scryfall.com/card/soc/30/advanced-reconstruction",
+   "https://magic.wizards.com/en/news/making-magic/schools-in-session-part-2"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Angel of Indemnity",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "133",
+   "artist": "Denman Rooke",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Angel Warrior",
+  "mechanical_role": "reanimation",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "ETB returns a permanent; encore exiles itself from the graveyard (triggers Quintorius)",
+  "better_alternative": "Osgir, the Reconstructor",
+  "notes": "OTC card with no Strixhaven link; picked for graveyard-leave synergy. Osgir is a STX Lorehold giant that copies artifacts out of the graveyard. [art first printed in OTC; flavor text first printed in None]",
+  "sources": [
+   "https://scryfall.com/card/soc/133/angel-of-indemnity"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Anger",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "235",
+   "artist": "Svetlin Velinov",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Incarnation",
+  "mechanical_role": "haste enabler",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "flavor text quotes Koth (Mirrodin)"
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "grants haste from the graveyard",
+  "better_alternative": null,
+  "notes": "Original Judgment-era Incarnation with an off-plane Koth quote; only a mechanical fit (graveyard value). [art first printed in DDI; flavor text first printed in DDI]",
+  "sources": [
+   "https://scryfall.com/card/soc/235/anger"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Ao, the Dawn Sky",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "135",
+   "artist": "Chris Rahn",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Dragon Spirit",
+  "mechanical_role": "value creature",
+  "reference": {
+   "kind": "none",
+   "subject": "Kamigawa dragon spirit",
+   "source": null
+  },
+  "connection_via": [
+   "type_line"
+  ],
+  "labels": [
+   "thematic_glue",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "death trigger value on a Spirit body",
+  "better_alternative": "Velomachus Lorehold",
+  "notes": "Spirit typal glue pulls in Kamigawa's kami. Velomachus Lorehold (the Lorehold founder dragon, profiled in the official legends article) is absent even though the other four SOC decks each include their college's elder dragon. [art first printed in NEO; flavor text first printed in None]",
+  "sources": [
+   "https://scryfall.com/card/soc/135/ao-the-dawn-sky",
+   "https://magic.wizards.com/en/news/magic-story/the-legends-of-secrets-of-strixhaven"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Arcane Signet",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "127",
+   "artist": "Joe Slucher",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Strixhaven class ring and university motto",
+   "source": "new art + new flavor text written for SOC"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana rock",
+  "better_alternative": null,
+  "notes": "Staple reskinned for the product: new SOC art and new flavor text about the graduate's class ring. Shared across all five SOC decks. [art first printed in SOC; flavor text first printed in SOC]",
+  "sources": [
+   "https://scryfall.com/card/soc/127/arcane-signet"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Archaeomancer's Map",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "136",
+   "artist": "Ovidio Cartagena",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "land ramp",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "archaeomancy (Lorehold's discipline)",
+   "source": "card name (C21 Lorehold card)"
+  },
+  "connection_via": [
+   "name"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "fetches Plains, catches up on lands",
+  "better_alternative": null,
+  "notes": "Reprint from the 2021 Strixhaven Commander decks; the name names Lorehold's school of magic. [art first printed in C21; flavor text first printed in None]",
+  "sources": [
+   "https://scryfall.com/card/soc/136/archaeomancers-map",
+   "https://magic.wizards.com/en/news/making-magic/secrets-of-strixhaven-vision-design-handoff-part-1"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Atsushi, the Blazing Sky",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "236",
+   "artist": "Victor Adame Minguez",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Dragon Spirit",
+  "mechanical_role": "value creature",
+  "reference": {
+   "kind": "none",
+   "subject": "Kamigawa dragon spirit",
+   "source": null
+  },
+  "connection_via": [
+   "type_line"
+  ],
+  "labels": [
+   "thematic_glue",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "death trigger: impulse draw or Treasures",
+  "better_alternative": null,
+  "notes": "Spirit typal glue from Kamigawa; no Arcavios connection. [art first printed in NEO; flavor text first printed in None]",
+  "sources": [
+   "https://scryfall.com/card/soc/236/atsushi-the-blazing-sky"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Augusta, Order Returned",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "SOC",
+   "number": "11",
+   "artist": "Bryan Sola",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Legendary Creature — Spirit Advisor",
+  "mechanical_role": "attacker/graveyard exile",
+  "reference": {
+   "kind": "character",
+   "subject": "Augusta, Lorehold's dean of order, back as a spirit after dying in the Phyrexian invasion",
+   "source": "card name/type line + flavor text + official legend profile"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "flavor_text",
+   "artwork",
+   "rules_text"
+  ],
+  "labels": [
+   "story_character",
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "symmetric graveyard exile on attack grows an attacker and triggers leave-graveyard payoffs",
+  "better_alternative": null,
+  "notes": "STX printed Augusta as a Human Cleric (MDFC with Plargg). Now a Spirit Advisor, matching her story. The flavor line (she won't leave students without a guide) matches the legend profile, which says she is training a successor. Exiling from every graveyard reads as order imposed on everyone. Art (checked): a translucent figure with a book and glowing cracks.",
+  "sources": [
+   "https://scryfall.com/card/soc/11/augusta-order-returned",
+   "https://magic.wizards.com/en/news/magic-story/the-legends-of-secrets-of-strixhaven",
+   "https://scryfall.com/card/stx/155/plargg-dean-of-chaos-augusta-dean-of-order"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Balefire Liege",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "295",
+   "artist": "Ralph Horsley",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Spirit Horror",
+  "mechanical_role": "anthem/burn",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "Shadowmoor card"
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "R/W anthem and cast triggers",
+  "better_alternative": "Lorehold Command",
+  "notes": "Spirit Horror from Eventide. It fits by color pair, not by Lorehold flavor. [art first printed in EVE; flavor text first printed in None]",
+  "sources": [
+   "https://scryfall.com/card/soc/295/balefire-liege"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Bitterthorn, Nissa's Animus",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "343",
+   "artist": "Titus Lunter",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Artifact — Equipment",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "none",
+   "subject": "Phyrexian equipment",
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "none",
+  "confidence": "inferred",
+  "why_useful": "ramp in R/W",
+  "better_alternative": null,
+  "notes": "Phyrexian living-weapon flavor sits oddly in a deck about honoring the past, but the color pair has little ramp. Third-party coverage calls it ramp for this color pair. [art first printed in MOC; flavor text first printed in None]",
+  "sources": [
+   "https://scryfall.com/card/soc/343/bitterthorn-nissas-animus",
+   "https://www.coolstuffinc.com/a/paigesmith-seo-04022026-the-five-secrets-of-strixhaven-commander-decks-are-finally-unveiled"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Ceaseless Conflict",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "SOC",
+   "number": "12",
+   "artist": "Liiga Smilshkalne",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "board wipe",
+  "reference": {
+   "kind": "event",
+   "subject": "the Blood Age's endless war; Plargg, dean of chaos",
+   "source": "flavor text + rules + art"
+  },
+  "connection_via": [
+   "rules_text",
+   "flavor_text",
+   "artwork",
+   "name"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor",
+   "story_character"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "wrath that leaves you a Spirit for each nontoken creature you lost",
+  "better_alternative": null,
+  "notes": "The dead keep fighting as Spirits, which matches the Fields of Strife flavor (spirits trapped in their last battle). Quote from Plargg, Lorehold's dean of chaos, paired with Augusta (order) in the same deck. Art (checked): two glowing spirit warriors locked in combat.",
+  "sources": [
+   "https://scryfall.com/card/soc/12/ceaseless-conflict"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Claim Jumper",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "140",
+   "artist": "Gaboleps",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Rabbit Mercenary",
+  "mechanical_role": "land ramp",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "Plains ramp",
+  "better_alternative": null,
+  "notes": "OTJ rabbit; 'claim jumping' is at best a loose dig-site echo. [art first printed in OTJ; flavor text first printed in None]",
+  "sources": [
+   "https://scryfall.com/card/soc/140/claim-jumper"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Command Tower",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "129",
+   "artist": "Constantin Marin",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "knowledge shared",
+   "source": "new flavor text over reused art"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "fixing",
+  "better_alternative": null,
+  "notes": "SOC flavor on existing art. [art first printed in PMEI; flavor text first printed in SOC]",
+  "sources": [
+   "https://scryfall.com/card/soc/129/command-tower"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Conspiracy Theorist",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "240",
+   "artist": "Svetlin Velinov",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Human Shaman",
+  "mechanical_role": "discard/cast from graveyard",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Lorehold student archetype (STX card)",
+   "source": "original STX art"
+  },
+  "connection_via": [
+   "artwork",
+   "set_or_frame"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "rummage on attack and cast discarded cards",
+  "better_alternative": null,
+  "notes": "STX reprint (Strixhaven art), on-plane. [art first printed in PSTX; flavor text first printed in None]",
+  "sources": [
+   "https://scryfall.com/card/soc/240/conspiracy-theorist"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Containment Construct",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "344",
+   "artist": "Julian Kok Joon Wen",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact Creature — Construct",
+  "mechanical_role": "discard payoff",
+  "reference": {
+   "kind": "none",
+   "subject": "Neon Dynasty construct",
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "play discarded cards",
+  "better_alternative": null,
+  "notes": "NEO card; off-plane flavor text. [art first printed in NEO; flavor text first printed in NEO]",
+  "sources": [
+   "https://scryfall.com/card/soc/344/containment-construct"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Currency Converter",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "345",
+   "artist": "Sean Murray",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "loot/token engine",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "rummage; exile then return to graveyard for tokens",
+  "better_alternative": null,
+  "notes": "Pure engine piece; third-party coverage highlights it for synergy only. [art first printed in NCC; flavor text first printed in None]",
+  "sources": [
+   "https://scryfall.com/card/soc/345/currency-converter"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Drumbellower",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "143",
+   "artist": "Lie Setiawan",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Spirit",
+  "mechanical_role": "untapper",
+  "reference": {
+   "kind": "joke",
+   "subject": "noisy kami (Neon Dynasty)",
+   "source": "flavor text joke"
+  },
+  "connection_via": [
+   "flavor_text",
+   "type_line"
+  ],
+  "labels": [
+   "thematic_glue",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "untaps your team on others' turns",
+  "better_alternative": null,
+  "notes": "A Spirit by type only. Its flavor joke is about Kamigawa. [art first printed in NEC; flavor text first printed in NEC]",
+  "sources": [
+   "https://scryfall.com/card/soc/143/drumbellower"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Emeria, the Sky Ruin",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "368",
+   "artist": "Jaime Jones",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "location",
+   "subject": "a ruin (Zendikar)",
+   "source": "name"
+  },
+  "connection_via": [
+   "name"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "late-game reanimation",
+  "better_alternative": null,
+  "notes": "'Ruin' suits archaeology; off-plane. [art first printed in ZEN; flavor text first printed in None]",
+  "sources": [
+   "https://scryfall.com/card/soc/368/emeria-the-sky-ruin"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Excava, the Risen Past",
+  "commander": true,
+  "new_in_product": true,
+  "printing": {
+   "set": "SOC",
+   "number": "2",
+   "artist": "Ilse Gort",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Legendary Creature — Spirit Horse",
+  "mechanical_role": "secondary commander/reanimator",
+  "reference": {
+   "kind": "character",
+   "subject": "Excava, animated war-horse statue from the Blood Age, died at the Fields of Strife",
+   "source": "card name + official legend profile + art"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "artwork",
+   "rules_text"
+  ],
+  "labels": [
+   "story_character",
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "each attack returns a cheap permanent as a 1/1 flying Spirit with a finality counter",
+  "better_alternative": null,
+  "notes": "New character. A statue that became a spirit returns other relics as spirits, and the finality counter makes the return a single visit. Art (checked): a dark stone horse cracked with lightning over a battlefield of red spectral warriors.",
+  "sources": [
+   "https://scryfall.com/card/soc/2/excava-the-risen-past",
+   "https://magic.wizards.com/en/news/magic-story/the-legends-of-secrets-of-strixhaven",
+   "https://magic.wizards.com/en/news/announcements/secrets-of-strixhaven-commander-decklists"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Fabled Passage",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "130",
+   "artist": "Marina Ortega Lorente",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "location",
+   "subject": "Torches of Enlightenment welcoming new students",
+   "source": "new art + new flavor text"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "fixing",
+  "better_alternative": null,
+  "notes": "Shared across SOC. [art first printed in SOC; flavor text first printed in SOC]",
+  "sources": [
+   "https://scryfall.com/card/soc/130/fabled-passage"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Faithless Looting",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "244",
+   "artist": "Gabor Szikszai",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "discard/flashback",
+  "reference": {
+   "kind": "ability",
+   "subject": "flashback, Lorehold's mechanic in SOS",
+   "source": "mechanic"
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "thematic_glue",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "loots and flashes back (leaves graveyard)",
+  "better_alternative": null,
+  "notes": "Off-plane Innistrad flavor text. It is linked by flashback, which SOS made a R/W mechanic. [art first printed in DKA; flavor text first printed in DKA]",
+  "sources": [
+   "https://scryfall.com/card/soc/244/faithless-looting",
+   "https://magic.wizards.com/en/news/making-magic/schools-in-session-part-2"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Fateful Tempest",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "SOC",
+   "number": "31",
+   "artist": "Jabari Weathers",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "burn/card advantage",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "past vs present",
+   "source": "rules text vote names"
+  },
+  "connection_via": [
+   "rules_text",
+   "name"
+  ],
+  "labels": [
+   "mechanical_metaphor",
+   "top_down"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "council's dilemma: mill for damage or exile to play",
+  "better_alternative": null,
+  "notes": "The ballot literally offers past or present, which puts Lorehold's study of history into the vote.",
+  "sources": [
+   "https://scryfall.com/card/soc/31/fateful-tempest"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Fellwar Stone",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "347",
+   "artist": "John Avon",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "mana rock",
+  "better_alternative": null,
+  "notes": "Old art and flavor. [art first printed in 9ED; flavor text first printed in 9ED]",
+  "sources": [
+   "https://scryfall.com/card/soc/347/fellwar-stone"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Fields of Strife",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "SOS",
+   "number": "255",
+   "artist": "Josu Solano",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "location",
+   "subject": "Fields of Strife, Blood Age battlefield where spirits keep fighting",
+   "source": "SOS flavor text + legend profiles"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text"
+  ],
+  "labels": [
+   "top_down"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "dual land with surveil",
+  "better_alternative": null,
+  "notes": "The place where Quintorius guides students and where Excava died.",
+  "sources": [
+   "https://scryfall.com/card/sos/255/fields-of-strife",
+   "https://magic.wizards.com/en/news/magic-story/the-legends-of-secrets-of-strixhaven"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Furycalm Snarl",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "375",
+   "artist": "Sam Burley",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "STX Lorehold snarl",
+   "source": "STX art and flavor"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "dual land",
+  "better_alternative": null,
+  "notes": "[art first printed in PSTX; flavor text first printed in PSTX]",
+  "sources": [
+   "https://scryfall.com/card/soc/375/furycalm-snarl"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Guardian Scalelord",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "149",
+   "artist": "Victor Adame Minguez",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Dragon",
+  "mechanical_role": "reanimation",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "attack-trigger reanimation",
+  "better_alternative": "Reconstruct History",
+  "notes": "MOC card. Reconstruct History is a STX Lorehold spell that returns several permanents from the graveyard. [art first printed in MOC; flavor text first printed in None]",
+  "sources": [
+   "https://scryfall.com/card/soc/149/guardian-scalelord"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Guardian of Faith",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "148",
+   "artist": "Brian Valeza",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Spirit Knight",
+  "mechanical_role": "protection",
+  "reference": {
+   "kind": "none",
+   "subject": "Spirit Knight",
+   "source": null
+  },
+  "connection_via": [
+   "type_line"
+  ],
+  "labels": [
+   "thematic_glue",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "flash phase-out protection on a Spirit",
+  "better_alternative": null,
+  "notes": "AFR card. Spirit typal glue only. [art first printed in AFR; flavor text first printed in None]",
+  "sources": [
+   "https://scryfall.com/card/soc/148/guardian-of-faith"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Hofri Ghostforge",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "314",
+   "artist": "Daarken",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Dwarf Cleric",
+  "mechanical_role": "spirit lord/death value",
+  "reference": {
+   "kind": "character",
+   "subject": "Hofri, Lorehold dwarf who forges ghosts (STX legend)",
+   "source": "original STX card, name"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "set_or_frame"
+  ],
+  "labels": [
+   "story_character",
+   "flavorful_reprint",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "Spirit anthem; dead creatures return as Spirit copies",
+  "better_alternative": null,
+  "notes": "STX legend whose text turns the dead into Spirits; it fits the deck by both flavor and mechanics. [art first printed in PSTX; flavor text first printed in None]",
+  "sources": [
+   "https://scryfall.com/card/soc/314/hofri-ghostforge"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Kami of Ancient Law",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "150",
+   "artist": "Mark Tedin",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Spirit",
+  "mechanical_role": "enchantment removal",
+  "reference": {
+   "kind": "none",
+   "subject": "Kamigawa kami",
+   "source": null
+  },
+  "connection_via": [
+   "type_line"
+  ],
+  "labels": [
+   "thematic_glue",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "sac to destroy an enchantment",
+  "better_alternative": null,
+  "notes": "Spirit by type; Lord Konda quote is off-plane. [art first printed in CHK; flavor text first printed in CHK]",
+  "sources": [
+   "https://scryfall.com/card/soc/150/kami-of-ancient-law"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Karmic Guide",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "151",
+   "artist": "Allen Williams",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Angel Spirit",
+  "mechanical_role": "reanimation",
+  "reference": {
+   "kind": "none",
+   "subject": "Angel Spirit",
+   "source": null
+  },
+  "connection_via": [
+   "type_line",
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "ETB reanimation on a Spirit",
+  "better_alternative": null,
+  "notes": "Generic R/W reanimation staple. [art first printed in J12; flavor text first printed in None]",
+  "sources": [
+   "https://scryfall.com/card/soc/151/karmic-guide"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Kirol, History Buff // Pack a Punch",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "SOS",
+   "number": "198",
+   "artist": "Bryan Sola",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Vampire Cleric // Sorcery",
+  "mechanical_role": "prepared engine",
+  "reference": {
+   "kind": "character",
+   "subject": "Kirol, the returning Lorehold vampire student",
+   "source": "SOS main-set card + legend profile"
+  },
+  "connection_via": [
+   "name",
+   "type_line"
+  ],
+  "labels": [
+   "story_character"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "becomes prepared whenever cards leave your graveyard",
+  "better_alternative": null,
+  "notes": "The SOS uncommon student, aged up from STX's Kirol, Attentive First-Year. Shipped as an SOS printing inside the deck. The legend profile describes the ruin-exploring history buff.",
+  "sources": [
+   "https://scryfall.com/card/sos/198/kirol-history-buff-pack-a-punch",
+   "https://magic.wizards.com/en/news/magic-story/the-legends-of-secrets-of-strixhaven"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Laelia, the Blade Reforged",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "246",
+   "artist": "Wisnu Tan",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Spirit Warrior",
+  "mechanical_role": "attacker/exile payoff",
+  "reference": {
+   "kind": "none",
+   "subject": "Kaldheim-style spirit warrior (C21 card)",
+   "source": "C21 Lorehold deck reprint"
+  },
+  "connection_via": [
+   "type_line",
+   "name"
+  ],
+  "labels": [
+   "thematic_glue",
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "grows when cards are exiled from library/graveyard",
+  "better_alternative": null,
+  "notes": "First printed in the 2021 Strixhaven Commander product. A reforged blade fits relic restoration. [art first printed in C21; flavor text first printed in None]",
+  "sources": [
+   "https://scryfall.com/card/soc/246/laelia-the-blade-reforged"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Lorehold Archivist // Restore Relic",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "SOC",
+   "number": "49",
+   "artist": "Matheus Graef",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Creature — Dwarf Artificer // Sorcery",
+  "mechanical_role": "prepared reanimation/copy",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Lorehold artificer restoring statues",
+   "source": "name + art + prepared spell"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "prepared spell copies an artifact/creature card from the graveyard",
+  "better_alternative": null,
+  "notes": "Art (checked): a dwarf artificer laying her hand on a giant bronze statue with glowing restoration lines. 'Restore Relic' turns archaeology into a graveyard copy effect.",
+  "sources": [
+   "https://scryfall.com/card/soc/49/lorehold-archivist-restore-relic"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Lorehold Campus",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "384",
+   "artist": "Titus Lunter",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "location",
+   "subject": "Lorehold campus",
+   "source": "STX card"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "dual land with scry",
+  "better_alternative": null,
+  "notes": "[art first printed in STX; flavor text first printed in STX]",
+  "sources": [
+   "https://scryfall.com/card/soc/384/lorehold-campus"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Lorehold Charm",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "SOS",
+   "number": "200",
+   "artist": "Ksenia Kim",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "flexible interaction",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Lorehold college charm (SOS main set)",
+   "source": "college name"
+  },
+  "connection_via": [
+   "name"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "modal: artifact edict, small reanimation, pump",
+  "better_alternative": null,
+  "notes": "Main-set college card shipped in the deck.",
+  "sources": [
+   "https://scryfall.com/card/sos/200/lorehold-charm"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Millikin",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "351",
+   "artist": "Alex Horley-Orlandelli",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact Creature — Construct",
+  "mechanical_role": "mana/mill",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "sneezing-toy joke flavor"
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "self-mill mana",
+  "better_alternative": null,
+  "notes": "Odyssey toymaker joke; no Arcavios link. [art first printed in ODY; flavor text first printed in ODY]",
+  "sources": [
+   "https://scryfall.com/card/soc/351/millikin"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Mind Stone",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "352",
+   "artist": "Camille Alquier",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "archaeology of a vanished people (Ixalan)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "mana rock/cantrip",
+  "better_alternative": null,
+  "notes": "The LCC printing's flavor (studying remnants of the Fourth People) suits archaeomancy even though it is off-plane. Likely a printing chosen for flavor; not confirmed. [art first printed in LCC; flavor text first printed in LCC]",
+  "sources": [
+   "https://scryfall.com/card/soc/352/mind-stone"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Monologue Tax",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "157",
+   "artist": "Justine Cruz",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "character",
+   "subject": "Yold, professor of cryptorelicology",
+   "source": "flavor text (C21 printing)"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "Treasures off opponents' second spells",
+  "better_alternative": null,
+  "notes": "Reprint whose flavor quotes a Lorehold-sounding professor from the 2021 Strixhaven Commander product. [art first printed in C21; flavor text first printed in C21]",
+  "sources": [
+   "https://scryfall.com/card/soc/157/monologue-tax"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Moonshaker Cavalry",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "110",
+   "artist": "Diana Franco",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Creature — Spirit Knight",
+  "mechanical_role": "finisher",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "spirit cavalry of the Blood Age",
+   "source": "new art + new flavor text for SOC"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text",
+   "type_line"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "top_down"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "mass flying/pump finisher on a Spirit Knight",
+  "better_alternative": null,
+  "notes": "One of three reprints third-party coverage singles out as new-art reprints. New flavor: warriors who knew only conflict in life and death. Art (checked): ghostly armored riders charging. [art first printed in SOC; flavor text first printed in SOC]",
+  "sources": [
+   "https://scryfall.com/card/soc/110/moonshaker-cavalry",
+   "https://www.coolstuffinc.com/a/paigesmith-seo-04022026-the-five-secrets-of-strixhaven-commander-decks-are-finally-unveiled"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Naktamun Lorespinner // Wheel of Fortune",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "SOC",
+   "number": "33",
+   "artist": "Ekaterina Burmak",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Jackal Wizard // Sorcery",
+  "mechanical_role": "wheel",
+  "reference": {
+   "kind": "joke",
+   "subject": "visiting Amonkhet scholar whose prepared spell is the classic Wheel of Fortune",
+   "source": "name + prepared-spell card"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "prepared Wheel of Fortune refills hands and fills graveyards",
+  "better_alternative": null,
+  "notes": "The prepared spells borrow iconic old spell names (Braingeyser, Channel, Replenish and Exsanguinate in the other decks), echoing the Mystical Archive. A Naktamun jackal on Arcavios fits the Omenpath-era setting.",
+  "sources": [
+   "https://scryfall.com/card/soc/33/naktamun-lorespinner-wheel-of-fortune",
+   "https://magic.wizards.com/en/news/making-magic/secrets-of-strixhaven-vision-design-handoff-part-1"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Patchwork Banner",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "353",
+   "artist": "Sarah Finnigan",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp/anthem",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "Bloomburrow flavor"
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "inferred",
+  "why_useful": "name Spirit for +1/+1 and mana",
+  "better_alternative": null,
+  "notes": "Bloomburrow flavor text. [art first printed in BLB; flavor text first printed in BLB]",
+  "sources": [
+   "https://scryfall.com/card/soc/353/patchwork-banner"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Path to Exile",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "159",
+   "artist": "Todd Lockwood",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "removal",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "1-mana removal",
+  "better_alternative": null,
+  "notes": "Staple. [art first printed in CON; flavor text first printed in None]",
+  "sources": [
+   "https://scryfall.com/card/soc/159/path-to-exile"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Perpetual Timepiece",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "354",
+   "artist": "Cliff Childs",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "self-mill/recursion",
+  "reference": {
+   "kind": "ability",
+   "subject": "time and memory",
+   "source": "name"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "mills two; shuffles cards out of the graveyard (triggers leave)",
+  "better_alternative": null,
+  "notes": "Its time-themed name loosely suits a history college. [art first printed in KLD; flavor text first printed in KLD]",
+  "sources": [
+   "https://scryfall.com/card/soc/354/perpetual-timepiece"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Primary Research",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "SOS",
+   "number": "26",
+   "artist": "Michal Ivan",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "reanimation/draw",
+  "reference": {
+   "kind": "joke",
+   "subject": "primary research (source study pun)",
+   "source": "name + flavor text (SOS)"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "returns a 3-drop and draws if a card left your graveyard",
+  "better_alternative": null,
+  "notes": "SOS main-set card in the deck; academic pun plus field-trip flavor.",
+  "sources": [
+   "https://scryfall.com/card/sos/26/primary-research"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Quintorius, Field Historian",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "326",
+   "artist": "Bryan Sola",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Elephant Cleric",
+  "mechanical_role": "spirit engine",
+  "reference": {
+   "kind": "character",
+   "subject": "Quintorius as a 2021 student",
+   "source": "original STX card"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "flavor_text",
+   "set_or_frame"
+  ],
+  "labels": [
+   "story_character",
+   "flavorful_reprint"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "duplicate of the commander's token trigger",
+  "better_alternative": null,
+  "notes": "Same character at an earlier age; gives the deck redundancy of its core trigger. [art first printed in STX; flavor text first printed in STX]",
+  "sources": [
+   "https://scryfall.com/card/soc/326/quintorius-field-historian"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Quintorius, Loremaster",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "327",
+   "artist": "Lie Setiawan",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Elephant Cleric",
+  "mechanical_role": "value engine",
+  "reference": {
+   "kind": "character",
+   "subject": "Quintorius during the Phyrexian invasion (MOM)",
+   "source": "card name"
+  },
+  "connection_via": [
+   "name"
+  ],
+  "labels": [
+   "story_character",
+   "flavorful_reprint"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "exiles noncreature cards for Spirits and recasts them",
+  "better_alternative": null,
+  "notes": "With History Chaser and Field Historian, three printings show one character across three story eras. [art first printed in MOM; flavor text first printed in None]",
+  "sources": [
+   "https://scryfall.com/card/soc/327/quintorius-loremaster"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Relic Retriever",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "SOC",
+   "number": "35",
+   "artist": "Aldo Domínguez",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Spirit Monkey",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "small spirit statues used in Lorehold fieldwork",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text",
+   "type_line",
+   "name"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "Treasure each end step a card left your graveyard",
+  "better_alternative": null,
+  "notes": "Flavor about students in the field fits the SOS creative north star (a field trip gone wrong).",
+  "sources": [
+   "https://scryfall.com/card/soc/35/relic-retriever",
+   "https://magic.wizards.com/en/news/making-magic/secrets-of-strixhaven-vision-design-handoff-part-1"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Remorseful Cleric",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "164",
+   "artist": "Grzegorz Rutkowski",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Spirit Cleric",
+  "mechanical_role": "graveyard hate",
+  "reference": {
+   "kind": "none",
+   "subject": "Spirit Cleric",
+   "source": null
+  },
+  "connection_via": [
+   "type_line"
+  ],
+  "labels": [
+   "thematic_glue",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "exiles a graveyard (can be your own for triggers)",
+  "better_alternative": null,
+  "notes": "M19 card; Spirit typal glue. [art first printed in M19; flavor text first printed in M19]",
+  "sources": [
+   "https://scryfall.com/card/soc/164/remorseful-cleric"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Rip Apart",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "328",
+   "artist": "Anna Podedworna",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "removal",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Lorehold spell (STX)",
+   "source": "original STX card"
+  },
+  "connection_via": [
+   "flavor_text",
+   "set_or_frame"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "flexible removal",
+  "better_alternative": null,
+  "notes": "On-plane reprint. [art first printed in STX; flavor text first printed in STX]",
+  "sources": [
+   "https://scryfall.com/card/soc/328/rip-apart"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Secret Rendezvous",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "166",
+   "artist": "Manuel Castañón",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "card draw",
+  "reference": {
+   "kind": "relationship",
+   "subject": "cross-college friendships",
+   "source": "flavor text (STX)"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "symmetrical draw 3",
+  "better_alternative": null,
+  "notes": "Strixhaven art and rivalry flavor. Flavor text shows a BLC origin in Scryfall, but the art is STX. [art first printed in STX; flavor text first printed in BLC]",
+  "sources": [
+   "https://scryfall.com/card/soc/166/secret-rendezvous"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Seize the Spoils",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOS",
+   "number": "129",
+   "artist": "Josiah \"Jo\" Cameron",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "rummage/treasure",
+  "reference": {
+   "kind": "event",
+   "subject": "Summitfest arts festival",
+   "source": "new art + new flavor text (SOS printing)"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "discard outlet + draw",
+  "better_alternative": null,
+  "notes": "Reskinned for SOS, but the flavor is a Prismari festival. On-plane, off-college. [art first printed in SOS; flavor text first printed in SOS]",
+  "sources": [
+   "https://scryfall.com/card/sos/129/seize-the-spoils"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Selfless Spirit",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "167",
+   "artist": "Seb McKinnon",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Spirit Cleric",
+  "mechanical_role": "protection",
+  "reference": {
+   "kind": "none",
+   "subject": "Spirit Cleric",
+   "source": null
+  },
+  "connection_via": [
+   "type_line"
+  ],
+  "labels": [
+   "thematic_glue",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "sac for indestructible",
+  "better_alternative": null,
+  "notes": "Innistrad spirit. [art first printed in EMN; flavor text first printed in EMN]",
+  "sources": [
+   "https://scryfall.com/card/soc/167/selfless-spirit"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Serra Paragon",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "169",
+   "artist": "Heonhwa",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Angel",
+  "mechanical_role": "graveyard casting",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "replay a permanent from the graveyard each turn",
+  "better_alternative": null,
+  "notes": "Generic W graveyard value. Spirit Summoning (STX Lorehold Lesson) makes the deck's exact 3/2 R/W Spirit. [art first printed in DMU; flavor text first printed in None]",
+  "sources": [
+   "https://scryfall.com/card/soc/169/serra-paragon"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Sevinne's Reclamation",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "170",
+   "artist": "Zoltan Boros",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "reanimation",
+  "reference": {
+   "kind": "ability",
+   "subject": "flashback",
+   "source": "mechanic"
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler",
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "returns cheap permanents; flashback",
+  "better_alternative": null,
+  "notes": "Flashback links to SOS Lorehold mechanically. [art first printed in C19; flavor text first printed in None]",
+  "sources": [
+   "https://scryfall.com/card/soc/170/sevinnes-reclamation",
+   "https://magic.wizards.com/en/news/making-magic/schools-in-session-part-2"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Skyclave Apparition",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "173",
+   "artist": "Donato Giancola",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Kor Spirit",
+  "mechanical_role": "removal",
+  "reference": {
+   "kind": "none",
+   "subject": "Kor Spirit",
+   "source": null
+  },
+  "connection_via": [
+   "type_line"
+  ],
+  "labels": [
+   "thematic_glue",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "removal on a Spirit",
+  "better_alternative": null,
+  "notes": "Zendikar spirit; strong removal that is also a Spirit. [art first printed in PZNR; flavor text first printed in None]",
+  "sources": [
+   "https://scryfall.com/card/soc/173/skyclave-apparition"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Sol Ring",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "128",
+   "artist": "Jorge Jacinto",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "star arches over Arcavios; Jadzi, Oracle of Arcavios",
+   "source": "new art + new flavor text for SOC"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "ramp",
+  "better_alternative": null,
+  "notes": "Reskinned staple shared across SOC. [art first printed in SOC; flavor text first printed in SOC]",
+  "sources": [
+   "https://scryfall.com/card/soc/128/sol-ring"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Spirit of Resilience",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "SOC",
+   "number": "37",
+   "artist": "David Álvarez",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Creature — Spirit Warrior",
+  "mechanical_role": "growth/copy",
+  "reference": {
+   "kind": "tone",
+   "subject": "rebuilding after the Phyrexian invasion",
+   "source": "flavor text + art"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork",
+   "type_line"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "grows and copies cards that leave your graveyard",
+  "better_alternative": null,
+  "notes": "Flavor about rebuilding from broken pieces fits the post-invasion tone. The quoted speaker (Kequia Akosa) is not identified in sources we read [UNRESOLVED]. Art (checked): a cracked, glowing spirit warrior.",
+  "sources": [
+   "https://scryfall.com/card/soc/37/spirit-of-resilience"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Squee, Goblin Nabob",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "254",
+   "artist": "Greg Staples",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Goblin",
+  "mechanical_role": "recursion",
+  "reference": {
+   "kind": "joke",
+   "subject": "Squee who keeps coming back",
+   "source": "flavor text joke"
+  },
+  "connection_via": [
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "mechanical_metaphor",
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "returns to hand each upkeep, so each return triggers leave-graveyard",
+  "better_alternative": null,
+  "notes": "The 'impossible to get rid of' joke makes a repeatable trigger. Off-plane but a fun recurring-history figure. [art first printed in 10E; flavor text first printed in 10E]",
+  "sources": [
+   "https://scryfall.com/card/soc/254/squee-goblin-nabob"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Staff of the Storyteller",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "111",
+   "artist": "Lorenzo Mastroianni",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "card draw",
+  "reference": {
+   "kind": "ability",
+   "subject": "storytelling/history",
+   "source": "name + story counters + new art"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "Spirit token and draw off token creation",
+  "better_alternative": null,
+  "notes": "New-art reprint per third-party coverage. Story counters suit a history-chasing deck. [art first printed in SOC; flavor text first printed in None]",
+  "sources": [
+   "https://scryfall.com/card/soc/111/staff-of-the-storyteller",
+   "https://www.coolstuffinc.com/a/paigesmith-seo-04022026-the-five-secrets-of-strixhaven-commander-decks-are-finally-unveiled"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Study Hall",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "407",
+   "artist": "Andreas Rocha",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Strixhaven study hall (C21)",
+   "source": "name"
+  },
+  "connection_via": [
+   "name",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "fixing",
+  "better_alternative": null,
+  "notes": "[art first printed in C21; flavor text first printed in None]",
+  "sources": [
+   "https://scryfall.com/card/soc/407/study-hall"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Sun Titan",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "178",
+   "artist": "Todd Lockwood",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Giant",
+  "mechanical_role": "reanimation",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "recurring reanimation",
+  "better_alternative": null,
+  "notes": "Generic W graveyard staple. [art first printed in M11; flavor text first printed in PM11]",
+  "sources": [
+   "https://scryfall.com/card/soc/178/sun-titan"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Swords to Plowshares",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "179",
+   "artist": "Jesper Ejsing",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "removal",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "removal",
+  "better_alternative": null,
+  "notes": "Staple; VOC art. [art first printed in VOC; flavor text first printed in VOC]",
+  "sources": [
+   "https://scryfall.com/card/soc/179/swords-to-plowshares"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Terramorphic Expanse",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOS",
+   "number": "265",
+   "artist": "Leon Tukker",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "location",
+   "subject": "Arcavios snarl where elder dragons were born",
+   "source": "new art + new flavor (SOS printing)"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "fixing",
+  "better_alternative": null,
+  "notes": "[art first printed in SOS; flavor text first printed in SOS]",
+  "sources": [
+   "https://scryfall.com/card/sos/265/terramorphic-expanse"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Teshar, Ancestor's Apostle",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "180",
+   "artist": "Even Amundsen",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Bird Cleric",
+  "mechanical_role": "reanimation",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "ancestor worship",
+   "source": "name/flavor"
+  },
+  "connection_via": [
+   "name"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "historic-cast reanimation",
+  "better_alternative": null,
+  "notes": "Historic (artifacts/legendaries) is a mild archaeology echo. [art first printed in DOM; flavor text first printed in DOM]",
+  "sources": [
+   "https://scryfall.com/card/soc/180/teshar-ancestors-apostle"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Tocasia's Welcome",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "181",
+   "artist": "Johan Grenier",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "card draw",
+  "reference": {
+   "kind": "character",
+   "subject": "Tocasia, archaeologist mentor of Urza and Mishra",
+   "source": "card name + flavor text"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "draws off small creatures",
+  "better_alternative": null,
+  "notes": "A dig-site mentor caring for a student parallels Augusta and Quintorius as guides. Possibly coincidental. [art first printed in BRO; flavor text first printed in BRO]",
+  "sources": [
+   "https://scryfall.com/card/soc/181/tocasias-welcome"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Tragic Arrogance",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "182",
+   "artist": "Winona Nelson",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "board wipe",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "selective wipe",
+  "better_alternative": null,
+  "notes": "Theros flavor. [art first printed in ORI; flavor text first printed in ORI]",
+  "sources": [
+   "https://scryfall.com/card/soc/182/tragic-arrogance"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Turbulent Steppe",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "SOC",
+   "number": "58",
+   "artist": "Sergey Glushakov",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land — Mountain Plains",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "character",
+   "subject": "Velomachus Lorehold (founder dragon)",
+   "source": "flavor text quote"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "top_down"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "dual land",
+  "better_alternative": null,
+  "notes": "New land; the quote puts the absent founder dragon into the deck.",
+  "sources": [
+   "https://scryfall.com/card/soc/58/turbulent-steppe",
+   "https://magic.wizards.com/en/news/magic-story/the-legends-of-secrets-of-strixhaven"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Vanguard of the Restless",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "SOC",
+   "number": "16",
+   "artist": "Néstor Ossandón Leal",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Spirit Knight",
+  "mechanical_role": "spirit anthem/recursion",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "restless dead",
+   "source": "name + type"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "rules_text"
+  ],
+  "labels": [
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "Spirit anthem scaling with commander casts; returns itself",
+  "better_alternative": null,
+  "notes": "New card. It returns whenever another Spirit arrives.",
+  "sources": [
+   "https://scryfall.com/card/soc/16/vanguard-of-the-restless"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Venerable Warsinger",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "336",
+   "artist": "Jokubas Uogintas",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Spirit Cleric",
+  "mechanical_role": "reanimation",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Lorehold war spirit (STX)",
+   "source": "original STX card"
+  },
+  "connection_via": [
+   "type_line",
+   "set_or_frame"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "combat-damage reanimation",
+  "better_alternative": null,
+  "notes": "On-plane Spirit Cleric. [art first printed in PSTX; flavor text first printed in None]",
+  "sources": [
+   "https://scryfall.com/card/soc/336/venerable-warsinger"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "Wave of Reckoning",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "112",
+   "artist": "Cristi Balanescu",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "board wipe",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "the Dragonsguard of Arcavios",
+   "source": "new art + new flavor text for SOC"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "wipe",
+  "better_alternative": null,
+  "notes": "New SOC art and Arcavios flavor (art checked: creatures burning in golden light). [art first printed in SOC; flavor text first printed in SOC]",
+  "sources": [
+   "https://scryfall.com/card/soc/112/wave-of-reckoning"
+  ]
+ },
+ {
+  "product": "Secrets of Strixhaven Commander",
+  "set_code": "SOC",
+  "deck": "Lorehold Spirit",
+  "deck_id": "LoreholdSpirit_SOC",
+  "card": "White Orchid Phantom",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "SOC",
+   "number": "184",
+   "artist": "Zoltan Boros",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Spirit Knight",
+  "mechanical_role": "land removal",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "oath-bound knight serving beyond death",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text",
+   "type_line"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "Spirit Knight with first strike",
+  "better_alternative": null,
+  "notes": "MH3 flavor about service beyond death suits the deck's restless warriors. [art first printed in MH3; flavor text first printed in MH3]",
+  "sources": [
+   "https://scryfall.com/card/soc/184/white-orchid-phantom"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Auntie Ool, Cursewretch",
+  "commander": true,
+  "new_in_product": true,
+  "printing": {
+   "set": "ECC",
+   "number": "2",
+   "artist": "Daniel Zrom",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Legendary Creature — Goblin Warlock",
+  "mechanical_role": "commander/engine",
+  "reference": {
+   "kind": "character",
+   "subject": "Auntie Ool, Shadowmoor boggart who curses people for the smallest slights",
+   "source": "card name + official legend profile + deck blurb"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "rules_text",
+   "artwork",
+   "gameplay"
+  ],
+  "labels": [
+   "story_character",
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "draws when your creatures get -1/-1 counters; drains when opponents' do",
+  "better_alternative": null,
+  "notes": "New character. Ward-Blight 2 means even targeting her costs the offender a curse, which mirrors the legend profile's 'potent curses for small transgressions.' Her symmetric trigger rewards both cursing yourself and cursing others. Art (checked): a hag-like boggart wrapped in twigs and smoke.",
+  "sources": [
+   "https://scryfall.com/card/ecc/2/auntie-ool-cursewretch",
+   "https://magic.wizards.com/en/news/magic-story/the-legends-of-lorwyn-eclipsed",
+   "https://magic.wizards.com/en/news/announcements/lorwyn-eclipsed-commander-decklists"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Aberrant Return",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "ECC",
+   "number": "7",
+   "artist": "Aaron Miller",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "mass reanimation",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Shadowmoor's volatile wild magic",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "reanimates up to three from any graveyard with an extra -1/-1 counter",
+  "better_alternative": null,
+  "notes": "Returning things a bit wrong (with -1/-1 counters) suits the persist tradition and the 'wild magic' flavor.",
+  "sources": [
+   "https://scryfall.com/card/ecc/7/aberrant-return"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Arcane Signet",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "56",
+   "artist": "Alessandra Pisano",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Isilu, Shadowmoor's moon worldsoul",
+   "source": "new art + new flavor text"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "top_down"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "mana rock",
+  "better_alternative": null,
+  "notes": "The official decklist calls it 'Shadowmoor Arcane Signet'. Dance of the Elements carries a mirrored Lorwyn version naming Eirdu (sun). Isilu is profiled in the legends article. [art first printed in ECC; flavor text first printed in ECC]",
+  "sources": [
+   "https://scryfall.com/card/ecc/56/arcane-signet",
+   "https://magic.wizards.com/en/news/announcements/lorwyn-eclipsed-commander-decklists",
+   "https://magic.wizards.com/en/news/magic-story/the-legends-of-lorwyn-eclipsed"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Archfiend of Ifnir",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "70",
+   "artist": "Seb McKinnon",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Demon",
+  "mechanical_role": "sweeper engine",
+  "reference": {
+   "kind": "none",
+   "subject": "Amonkhet demon",
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "cycling/discard puts -1/-1 counters on opposing creatures",
+  "better_alternative": null,
+  "notes": "An Amonkhet -1/-1 card pulled in by mechanic. [art first printed in AKH; flavor text first printed in None]",
+  "sources": [
+   "https://scryfall.com/card/ecc/70/archfiend-of-ifnir"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Assassin's Trophy",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "119",
+   "artist": "Dmitry Burmak",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "removal",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "MKM flavor text"
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "flexible removal",
+  "better_alternative": null,
+  "notes": "[art first printed in MKM; flavor text first printed in MKM]",
+  "sources": [
+   "https://scryfall.com/card/ecc/119/assassins-trophy"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Binding the Old Gods",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "120",
+   "artist": "Victor Adame Minguez",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Enchantment — Saga",
+  "mechanical_role": "removal/ramp",
+  "reference": {
+   "kind": "none",
+   "subject": "Kaldheim saga",
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "removal + Forest ramp",
+  "better_alternative": null,
+  "notes": "[art first printed in KHM; flavor text first printed in None]",
+  "sources": [
+   "https://scryfall.com/card/ecc/120/binding-the-old-gods"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Black Sun's Zenith",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "71",
+   "artist": "Daniel Ljunggren",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "sweeper",
+  "reference": {
+   "kind": "none",
+   "subject": "Phyrexian Mirrodin",
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "-1/-1 counter sweeper",
+  "better_alternative": null,
+  "notes": "Its Geth/Phyrexian flavor clashes with Shadowmoor fairy-tale horror. Kept for the -1/-1 counter sweep. [art first printed in MBS; flavor text first printed in MBS]",
+  "sources": [
+   "https://scryfall.com/card/ecc/71/black-suns-zenith"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Blowfly Infestation",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "46",
+   "artist": "Caio Monteiro",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "counter spreader",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Shadowmoor rot",
+   "source": "new art + new flavor text on a Shadowmoor original"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "chains -1/-1 counters on death",
+  "better_alternative": null,
+  "notes": "A Shadowmoor card re-illustrated for the return. [art first printed in ECC; flavor text first printed in ECC]",
+  "sources": [
+   "https://scryfall.com/card/ecc/46/blowfly-infestation"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Burning Curiosity",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "ECL",
+   "number": "129",
+   "artist": "Jim Pavelec",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "card advantage",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "cinders (Shadowmoor flamekin)",
+   "source": "ECL main-set card"
+  },
+  "connection_via": [
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "impulse draw with optional blight",
+  "better_alternative": null,
+  "notes": "Main-set blight card in the deck.",
+  "sources": [
+   "https://scryfall.com/card/ecl/129/burning-curiosity"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Carnifex Demon",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "72",
+   "artist": "Aleksi Briclot",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Phyrexian Demon",
+  "mechanical_role": "sweeper",
+  "reference": {
+   "kind": "none",
+   "subject": "Phyrexian demon",
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "repeatable -1/-1 sweep",
+  "better_alternative": null,
+  "notes": "Phyrexian 'contagion' flavor; a generic -1/-1 counter fallback. [art first printed in SOM; flavor text first printed in SOM]",
+  "sources": [
+   "https://scryfall.com/card/ecc/72/carnifex-demon"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Cathartic Pyre",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "90",
+   "artist": "Ryan Yee",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "removal/rummage",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "flexible burn",
+  "better_alternative": null,
+  "notes": "[art first printed in MID; flavor text first printed in MID]",
+  "sources": [
+   "https://scryfall.com/card/ecc/90/cathartic-pyre"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Cathartic Reunion",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "91",
+   "artist": "Jakub Kasper",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "card draw",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "discard to draw (Archfiend synergy)",
+  "better_alternative": null,
+  "notes": "[art first printed in IKO; flavor text first printed in IKO]",
+  "sources": [
+   "https://scryfall.com/card/ecc/91/cathartic-reunion"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Chain Reaction",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "92",
+   "artist": "Trevor Claxton",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "sweeper",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "damage sweeper",
+  "better_alternative": null,
+  "notes": "[art first printed in WWK; flavor text first printed in WWK]",
+  "sources": [
+   "https://scryfall.com/card/ecc/92/chain-reaction"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Channeler Initiate",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "101",
+   "artist": "Yongjae Choi",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Human Druid",
+  "mechanical_role": "ramp/self-blight",
+  "reference": {
+   "kind": "ability",
+   "subject": "self-inflicted -1/-1 counters",
+   "source": "mechanic"
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "mechanical_metaphor",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "puts -1/-1 counters on your own creature (blight before blight) and ramps",
+  "better_alternative": null,
+  "notes": "An Amonkhet card that already blighted itself; triggers Auntie Ool. [art first printed in AKH; flavor text first printed in None]",
+  "sources": [
+   "https://scryfall.com/card/ecc/101/channeler-initiate"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Chimil, the Inner Sun",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "137",
+   "artist": "Adam Paquette",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Artifact",
+  "mechanical_role": "value",
+  "reference": {
+   "kind": "none",
+   "subject": "Ixalan artifact",
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "inferred",
+  "why_useful": "free spells each end step",
+  "better_alternative": null,
+  "notes": "Generic value. [art first printed in LCI; flavor text first printed in None]",
+  "sources": [
+   "https://scryfall.com/card/ecc/137/chimil-the-inner-sun"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Command Tower",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "60",
+   "artist": "Randy Gallegos",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "location",
+   "subject": "Rotbog warren's boggart tower",
+   "source": "new art + new flavor text"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "top_down"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "fixing",
+  "better_alternative": null,
+  "notes": "Official list labels it 'Shadowmoor Command Tower.' Art (checked): a ramshackle tower in a swamp under an eclipsed sun. [art first printed in ECC; flavor text first printed in ECC]",
+  "sources": [
+   "https://scryfall.com/card/ecc/60/command-tower",
+   "https://magic.wizards.com/en/news/announcements/lorwyn-eclipsed-commander-decklists"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Commander's Sphere",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "139",
+   "artist": "Ryan Alexander Lee",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "mana rock",
+  "better_alternative": null,
+  "notes": "[art first printed in C14; flavor text first printed in C14]",
+  "sources": [
+   "https://scryfall.com/card/ecc/139/commanders-sphere"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Contagion Clasp",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "140",
+   "artist": "Anthony Palumbo",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "counter placer/proliferate",
+  "reference": {
+   "kind": "none",
+   "subject": "Phyrexian artifact",
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "-1/-1 counter + proliferate",
+  "better_alternative": null,
+  "notes": "[art first printed in DDF; flavor text first printed in None]",
+  "sources": [
+   "https://scryfall.com/card/ecc/140/contagion-clasp"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Devoted Druid",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "104",
+   "artist": "Kimonas Theodossiou",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Elf Druid",
+  "mechanical_role": "ramp/self-blight",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Shadowmoor elf druid",
+   "source": "SHM card, SHM flavor text"
+  },
+  "connection_via": [
+   "rules_text",
+   "set_or_frame"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "self -1/-1 counters to untap",
+  "better_alternative": null,
+  "notes": "An original Shadowmoor card whose cost is self-cursing. [art first printed in UMA; flavor text first printed in SHM]",
+  "sources": [
+   "https://scryfall.com/card/ecc/104/devoted-druid"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Dread Tiller",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "ECC",
+   "number": "20",
+   "artist": "Steven Belledin",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Artifact Creature — Scarecrow",
+  "mechanical_role": "ramp/removal",
+  "reference": {
+   "kind": "object",
+   "subject": "a scarecrow built from blighted wood",
+   "source": "flavor text (kithkin wickersmith) + art"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork",
+   "type_line",
+   "name"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "-1/-1 counter on ETB; puts lands into play when cursed creatures die",
+  "better_alternative": null,
+  "notes": "A cursed farm tool: the tiller turns death into tilled land. Art (checked): a spidery scarecrow with a rake over a dark field.",
+  "sources": [
+   "https://scryfall.com/card/ecc/20/dread-tiller"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Dusk Urchins",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "73",
+   "artist": "Darrell Riche",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Ouphe",
+  "mechanical_role": "card draw",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Shadowmoor ouphes",
+   "source": "SHM original"
+  },
+  "connection_via": [
+   "rules_text",
+   "flavor_text",
+   "set_or_frame"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "grows counters on itself, draws on death",
+  "better_alternative": null,
+  "notes": "[art first printed in SHM; flavor text first printed in SHM]",
+  "sources": [
+   "https://scryfall.com/card/ecc/73/dusk-urchins"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Eventide's Shadow",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "ECC",
+   "number": "8",
+   "artist": "Jabari Weathers",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "card draw",
+  "reference": {
+   "kind": "character",
+   "subject": "Ajani's experience of the aurora",
+   "source": "flavor text + name"
+  },
+  "connection_via": [
+   "flavor_text",
+   "name"
+  ],
+  "labels": [
+   "story_character",
+   "top_down"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "removes counters to draw",
+  "better_alternative": null,
+  "notes": "Name echoes the Eventide set. The flavor connects to Ajani's role in the story.",
+  "sources": [
+   "https://scryfall.com/card/ecc/8/eventides-shadow"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Everlasting Torment",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "121",
+   "artist": "Richard Kane Ferguson",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "wither enabler",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Shadowmoor's endless night",
+   "source": "SHM original"
+  },
+  "connection_via": [
+   "rules_text",
+   "flavor_text",
+   "set_or_frame"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "all damage becomes -1/-1 counters",
+  "better_alternative": null,
+  "notes": "Turns every damage source into a curse. [art first printed in SHM; flavor text first printed in SHM]",
+  "sources": [
+   "https://scryfall.com/card/ecc/121/everlasting-torment"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Evolution Sage",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "105",
+   "artist": "Simon Dominic",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Elf Druid",
+  "mechanical_role": "proliferate",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "WAR flavor"
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "landfall proliferate",
+  "better_alternative": null,
+  "notes": "[art first printed in WAR; flavor text first printed in WAR]",
+  "sources": [
+   "https://scryfall.com/card/ecc/105/evolution-sage"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Evolving Wilds",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECL",
+   "number": "264",
+   "artist": "Alayna Danner",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "event",
+   "subject": "Strixhaven students lost on a field trip (Tam)",
+   "source": "new art + new flavor (ECL printing)"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "fixing",
+  "better_alternative": null,
+  "notes": "Cross-product link: a Strixhaven first-year's quote in a Lorwyn product, consistent with SOS's Omenpath field-trip premise. [art first printed in ECL; flavor text first printed in ECL]",
+  "sources": [
+   "https://scryfall.com/card/ecl/264/evolving-wilds",
+   "https://magic.wizards.com/en/news/making-magic/secrets-of-strixhaven-vision-design-handoff-part-1"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Ferrafor, Young Yew",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "ECC",
+   "number": "16",
+   "artist": "Jesper Ejsing",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Legendary Creature — Treefolk Druid",
+  "mechanical_role": "counter doubler/tokens",
+  "reference": {
+   "kind": "character",
+   "subject": "Ferrafor, last yew treefolk, cruel and hex-wielding in Shadowmoor",
+   "source": "card name + legend profile + art"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "artwork",
+   "rules_text"
+  ],
+  "labels": [
+   "story_character",
+   "top_down"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "doubles counters; makes Saprolings per counters",
+  "better_alternative": null,
+  "notes": "New character. Saplings from a revived sapling cutting fits her origin. Art (checked): a snarling yew treefolk with small green creatures.",
+  "sources": [
+   "https://scryfall.com/card/ecc/16/ferrafor-young-yew",
+   "https://magic.wizards.com/en/news/magic-story/the-legends-of-lorwyn-eclipsed"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Festering Thicket",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "61",
+   "artist": "Zoltan Boros",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land — Swamp Forest",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "tone",
+   "subject": "decay",
+   "source": "new art + new flavor text"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "dual cycler",
+  "better_alternative": null,
+  "notes": "[art first printed in ECC; flavor text first printed in ECC]",
+  "sources": [
+   "https://scryfall.com/card/ecc/61/festering-thicket"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Fire Covenant",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "54",
+   "artist": "Jeff Miracola",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "removal",
+  "reference": {
+   "kind": "tone",
+   "subject": "shared doom",
+   "source": "new art + new flavor text"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "divided removal",
+  "better_alternative": null,
+  "notes": "Reskinned for ECC. [art first printed in ECC; flavor text first printed in ECC]",
+  "sources": [
+   "https://scryfall.com/card/ecc/54/fire-covenant"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Flourishing Defenses",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "107",
+   "artist": "Dan Murayama Scott",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "token maker",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Shadowmoor elf safewrights",
+   "source": "SHM original"
+  },
+  "connection_via": [
+   "rules_text",
+   "flavor_text",
+   "set_or_frame"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "Elf Warrior per -1/-1 counter",
+  "better_alternative": null,
+  "notes": "[art first printed in SHM; flavor text first printed in SHM]",
+  "sources": [
+   "https://scryfall.com/card/ecc/107/flourishing-defenses"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Glissa Sunslayer",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "122",
+   "artist": "Krharts",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Phyrexian Zombie Elf",
+  "mechanical_role": "value/removal",
+  "reference": {
+   "kind": "none",
+   "subject": "Phyrexian Glissa",
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "removes counters, draws",
+  "better_alternative": null,
+  "notes": "Phyrexian legend in a fairy-tale deck. [art first printed in ONE; flavor text first printed in None]",
+  "sources": [
+   "https://scryfall.com/card/ecc/122/glissa-sunslayer"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Grave Titan",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "74",
+   "artist": "Nils Hamm",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Giant",
+  "mechanical_role": "threat",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "big threat",
+  "better_alternative": null,
+  "notes": "[art first printed in M11; flavor text first printed in M11]",
+  "sources": [
+   "https://scryfall.com/card/ecc/74/grave-titan"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Grave Venerations",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "ECC",
+   "number": "9",
+   "artist": "Omar Rayyan",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "monarch/recursion",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "monarch, drain on deaths",
+  "better_alternative": null,
+  "notes": "New card with little visible Lorwyn hook (no flavor text).",
+  "sources": [
+   "https://scryfall.com/card/ecc/9/grave-venerations"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Grim Poppet",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "142",
+   "artist": "Kev Walker",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact Creature — Scarecrow",
+  "mechanical_role": "counter mover",
+  "reference": {
+   "kind": "object",
+   "subject": "Shadowmoor scarecrow",
+   "source": "SHM original"
+  },
+  "connection_via": [
+   "rules_text",
+   "type_line",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "moves its -1/-1 counters onto targets",
+  "better_alternative": null,
+  "notes": "Scarecrow type links to The Reaper. [art first printed in SHM; flavor text first printed in SHM]",
+  "sources": [
+   "https://scryfall.com/card/ecc/142/grim-poppet"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Hapatra, Vizier of Poisons",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "123",
+   "artist": "Tyler Jacobson",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Cleric",
+  "mechanical_role": "token engine",
+  "reference": {
+   "kind": "none",
+   "subject": "Amonkhet vizier",
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "Snakes per -1/-1 counter placement",
+  "better_alternative": null,
+  "notes": "Amonkhet -1/-1 legacy card. [art first printed in AKH; flavor text first printed in AKH]",
+  "sources": [
+   "https://scryfall.com/card/ecc/123/hapatra-vizier-of-poisons"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Harmonize",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "111",
+   "artist": "Dan Murayama Scott",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "card draw",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "draw 3",
+  "better_alternative": null,
+  "notes": "[art first printed in C20; flavor text first printed in C20]",
+  "sources": [
+   "https://scryfall.com/card/ecc/111/harmonize"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Hoarder's Greed",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "47",
+   "artist": "Mariah Tekulve",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "card draw",
+  "reference": {
+   "kind": "joke",
+   "subject": "springjacks (Lorwyn goats)",
+   "source": "new art + new flavor text"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "draw with clash",
+  "better_alternative": null,
+  "notes": "The new flavor joke about a springjack ties to the deck's Goat. [art first printed in ECC; flavor text first printed in ECC]",
+  "sources": [
+   "https://scryfall.com/card/ecc/47/hoarders-greed",
+   "https://magic.wizards.com/en/news/making-magic/then-and-now-part-2"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Ignoble Hierarch",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "52",
+   "artist": "Victor Adame Minguez",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Goblin Shaman",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "boggart ordering a 'toadlet'",
+   "source": "new art + new flavor text"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text",
+   "type_line"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "3-color mana dork",
+  "better_alternative": null,
+  "notes": "A Goblin Shaman re-skinned as a boggart for this return. [art first printed in ECC; flavor text first printed in ECC]",
+  "sources": [
+   "https://scryfall.com/card/ecc/52/ignoble-hierarch"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Incremental Blight",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "76",
+   "artist": "Chuck Lukacs",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "removal",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Shadowmoor's crops of rot",
+   "source": "SHM original"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "1/2/3 -1/-1 counters",
+  "better_alternative": null,
+  "notes": "Its name predates the blight keyword it now supports. [art first printed in SHM; flavor text first printed in SHM]",
+  "sources": [
+   "https://scryfall.com/card/ecc/76/incremental-blight"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Infernal Grasp",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "77",
+   "artist": "Naomi Baker",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "removal",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "removal",
+  "better_alternative": null,
+  "notes": "[art first printed in MID; flavor text first printed in MID]",
+  "sources": [
+   "https://scryfall.com/card/ecc/77/infernal-grasp"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Kulrath Knight",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "126",
+   "artist": "Daarken",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Elemental Knight",
+  "mechanical_role": "lockdown",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Shadowmoor cinder knights",
+   "source": "SHM original"
+  },
+  "connection_via": [
+   "rules_text",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "creatures with counters can't attack or block",
+  "better_alternative": null,
+  "notes": "[art first printed in SHM; flavor text first printed in SHM]",
+  "sources": [
+   "https://scryfall.com/card/ecc/126/kulrath-knight"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Lasting Tarfire",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "ECL",
+   "number": "149",
+   "artist": "Jorge Jacinto",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "burn",
+  "reference": {
+   "kind": "object",
+   "subject": "tarfire (Lorwyn goblin spell)",
+   "source": "name callback + ECL main set"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text"
+  ],
+  "labels": [
+   "top_down"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "2 damage per opponent at end step if you placed a counter",
+  "better_alternative": null,
+  "notes": "Tarfire was a Lorwyn Goblin kindred spell; the name calls back.",
+  "sources": [
+   "https://scryfall.com/card/ecl/149/lasting-tarfire"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Liliana, Death Wielder",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "78",
+   "artist": "Clint Cearley",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Planeswalker — Liliana",
+  "mechanical_role": "removal",
+  "reference": {
+   "kind": "none",
+   "subject": "Amonkhet Liliana",
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "-1/-1 counters and kills creatures with them",
+  "better_alternative": null,
+  "notes": "[art first printed in AKH; flavor text first printed in None]",
+  "sources": [
+   "https://scryfall.com/card/ecc/78/liliana-death-wielder"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Massacre Girl, Known Killer",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "79",
+   "artist": "Billy Christian",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Assassin",
+  "mechanical_role": "wither enabler",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "MKM"
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "gives your team wither",
+  "better_alternative": null,
+  "notes": "Mechanically ideal, flavor off-plane. [art first printed in MKM; flavor text first printed in MKM]",
+  "sources": [
+   "https://scryfall.com/card/ecc/79/massacre-girl-known-killer"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Midnight Banshee",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "80",
+   "artist": "Daarken",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Spirit",
+  "mechanical_role": "sweeper",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Shadowmoor banshee",
+   "source": "SHM original"
+  },
+  "connection_via": [
+   "rules_text",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "upkeep -1/-1 on nonblack",
+  "better_alternative": null,
+  "notes": "[art first printed in SHM; flavor text first printed in SHM]",
+  "sources": [
+   "https://scryfall.com/card/ecc/80/midnight-banshee"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Necroskitter",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "48",
+   "artist": "Thomas M. Baxa",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Elemental",
+  "mechanical_role": "theft",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Shadowmoor wither elemental",
+   "source": "new art + new flavor (Eventide original)"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "steals opposing creatures that die with -1/-1 counters",
+  "better_alternative": null,
+  "notes": "Eventide card reillustrated. [art first printed in ECC; flavor text first printed in ECC]",
+  "sources": [
+   "https://scryfall.com/card/ecc/48/necroskitter"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Night's Whisper",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "81",
+   "artist": "John Severin Brassell",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "card draw",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "Vraska quote"
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "draw 2",
+  "better_alternative": null,
+  "notes": "[art first printed in DDM; flavor text first printed in DDM]",
+  "sources": [
+   "https://scryfall.com/card/ecc/81/nights-whisper"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Oft-Nabbed Goat",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "ECC",
+   "number": "11",
+   "artist": "Mariah Tekulve",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Creature — Goat",
+  "mechanical_role": "political card draw",
+  "reference": {
+   "kind": "joke",
+   "subject": "the goat everyone keeps stealing (Goatnapper legacy)",
+   "source": "designer account + type line"
+  },
+  "connection_via": [
+   "type_line",
+   "name",
+   "rules_text",
+   "artwork"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor",
+   "story_character"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "opponents steal it to draw; it accrues -1/-1 counters and punishes on death",
+  "better_alternative": null,
+  "notes": "Rosewater: it began as an exploration of -1/-1 counters, not a callback, and Goat was chosen because Lorwyn made Goats the stolen creature type. Art (checked): a spiky goat with a leash and collar.",
+  "sources": [
+   "https://scryfall.com/card/ecc/11/oft-nabbed-goat",
+   "https://magic.wizards.com/en/news/making-magic/then-and-now-part-2"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Painful Truths",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "82",
+   "artist": "Winona Nelson",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "card draw",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "draw",
+  "better_alternative": null,
+  "notes": "[art first printed in BFZ; flavor text first printed in BFZ]",
+  "sources": [
+   "https://scryfall.com/card/ecc/82/painful-truths"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Persist",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "83",
+   "artist": "Milivoj Ćeran",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "reanimation",
+  "reference": {
+   "kind": "ability",
+   "subject": "persist, Shadowmoor's keyword",
+   "source": "name"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "reanimate with a -1/-1 counter",
+  "better_alternative": null,
+  "notes": "MH2 card named for a Shadowmoor mechanic. Its flavor mentions Mistmeadow. [art first printed in PMH2; flavor text first printed in PMH2]",
+  "sources": [
+   "https://scryfall.com/card/ecc/83/persist"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Puca's Covenant",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "ECC",
+   "number": "18",
+   "artist": "Daria Aksenova",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "recursion",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "pucas, Shadowmoor tricksters",
+   "source": "card name"
+  },
+  "connection_via": [
+   "name"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "returns permanents when countered creatures die",
+  "better_alternative": null,
+  "notes": "",
+  "sources": [
+   "https://scryfall.com/card/ecc/18/pucas-covenant"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Puppeteer Clique",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "84",
+   "artist": "Daren Bader",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Faerie Wizard",
+  "mechanical_role": "theft/reanimation",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Shadowmoor faeries",
+   "source": "SHM original, persist"
+  },
+  "connection_via": [
+   "rules_text",
+   "type_line"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "reanimates opponents' creatures; persist",
+  "better_alternative": null,
+  "notes": "[art first printed in SHM; flavor text first printed in None]",
+  "sources": [
+   "https://scryfall.com/card/ecc/84/puppeteer-clique"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Putrefy",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "131",
+   "artist": "Igor Kieryluk",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "removal",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "removal",
+  "better_alternative": null,
+  "notes": "[art first printed in DGM; flavor text first printed in DGM]",
+  "sources": [
+   "https://scryfall.com/card/ecc/131/putrefy"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Sinister Gnarlbark",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "ECC",
+   "number": "12",
+   "artist": "Olivier Bernard",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Treefolk Warlock",
+  "mechanical_role": "card draw",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "malevolent Shadowmoor treefolk",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text",
+   "type_line"
+  ],
+  "labels": [
+   "top_down"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "draw + blight 1 each end step",
+  "better_alternative": null,
+  "notes": "",
+  "sources": [
+   "https://scryfall.com/card/ecc/12/sinister-gnarlbark"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Skinrender",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "86",
+   "artist": "David Rapoza",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Phyrexian Zombie",
+  "mechanical_role": "removal",
+  "reference": {
+   "kind": "none",
+   "subject": "Phyrexian",
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "three -1/-1 counters on ETB",
+  "better_alternative": null,
+  "notes": "Elesh Norn flavor in a Shadowmoor deck. [art first printed in SOM; flavor text first printed in SOM]",
+  "sources": [
+   "https://scryfall.com/card/ecc/86/skinrender"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Sol Ring",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "58",
+   "artist": "Daria Aksenova",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Isilu verse of Shadowmoor",
+   "source": "new art + new flavor text"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "top_down"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "ramp",
+  "better_alternative": null,
+  "notes": "Mirrored Lorwyn verse appears on the Sol Ring in Dance of the Elements. [art first printed in ECC; flavor text first printed in ECC]",
+  "sources": [
+   "https://scryfall.com/card/ecc/58/sol-ring"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Soul Snuffers",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "87",
+   "artist": "Izzy",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Elemental Shaman",
+  "mechanical_role": "sweeper",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "fallen flamekin who snuff lights",
+   "source": "Eventide original"
+  },
+  "connection_via": [
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "-1/-1 on each creature",
+  "better_alternative": null,
+  "notes": "[art first printed in EVE; flavor text first printed in EVE]",
+  "sources": [
+   "https://scryfall.com/card/ecc/87/soul-snuffers"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Terminate",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "134",
+   "artist": "Wayne Reynolds",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "removal",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "removal",
+  "better_alternative": null,
+  "notes": "[art first printed in ARB; flavor text first printed in ARB]",
+  "sources": [
+   "https://scryfall.com/card/ecc/134/terminate"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "The Reaper, King No More",
+  "commander": true,
+  "new_in_product": true,
+  "printing": {
+   "set": "ECC",
+   "number": "4",
+   "artist": "Zack Stella",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Legendary Artifact Creature — Scarecrow",
+  "mechanical_role": "secondary commander/theft",
+  "reference": {
+   "kind": "character",
+   "subject": "the Reaper King, deposed after the planes merged",
+   "source": "card name + mana cost callback + legend profile"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "rules_text",
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "story_character",
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "curses two creatures on ETB, steals cursed creatures that die",
+  "better_alternative": null,
+  "notes": "SHM's Reaper King cost {2/W}{2/U}{2/B}{2/R}{2/G}. The new card keeps only {2/B}{2/R}{2/G}, so the lost colors stand in for a lost realm [INFERRED]. The legend profile says it lost territory and spreads blight to win it back, which matches stealing creatures. Art (checked): a towering scarecrow with a sickle.",
+  "sources": [
+   "https://scryfall.com/card/ecc/4/the-reaper-king-no-more",
+   "https://magic.wizards.com/en/news/magic-story/the-legends-of-lorwyn-eclipsed",
+   "https://scryfall.com/card/shm/260/reaper-king"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "The Scorpion God",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "133",
+   "artist": "Lius Lasahido",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — God",
+  "mechanical_role": "draw/removal",
+  "reference": {
+   "kind": "none",
+   "subject": "Amonkhet God",
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "draws on cursed deaths, places counters",
+  "better_alternative": null,
+  "notes": "[art first printed in HOU; flavor text first printed in None]",
+  "sources": [
+   "https://scryfall.com/card/ecc/133/the-scorpion-god"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Tree of Perdition",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "49",
+   "artist": "Iris Compiet",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Plant",
+  "mechanical_role": "drain/combo",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "cursed treefolk whispers",
+   "source": "new art + new flavor text"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "life-swap with toughness",
+  "better_alternative": null,
+  "notes": "Reskinned Innistrad card. [art first printed in ECC; flavor text first printed in ECC]",
+  "sources": [
+   "https://scryfall.com/card/ecc/49/tree-of-perdition"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Vernal Fen",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "63",
+   "artist": "Adam Paquette",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land — Swamp Forest",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "location",
+   "subject": "Shadowmoor wilds",
+   "source": "new art + new flavor text"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "dual",
+  "better_alternative": null,
+  "notes": "Its flavor mirrors Sodden Verdure's Lorwyn line in Dance of the Elements. [art first printed in ECC; flavor text first printed in ECC]",
+  "sources": [
+   "https://scryfall.com/card/ecc/63/vernal-fen"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Village Pillagers",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "ECC",
+   "number": "14",
+   "artist": "Paolo Parente",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Goblin Warrior",
+  "mechanical_role": "sweeper/treasure",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "boggart raiders",
+   "source": "type line + name"
+  },
+  "connection_via": [
+   "type_line",
+   "name"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "ETB ping with wither; Treasure on cursed deaths",
+  "better_alternative": null,
+  "notes": "",
+  "sources": [
+   "https://scryfall.com/card/ecc/14/village-pillagers"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Vraska, Betrayal's Sting",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "88",
+   "artist": "Chase Stone",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Planeswalker — Vraska",
+  "mechanical_role": "proliferate/draw",
+  "reference": {
+   "kind": "none",
+   "subject": "compleated Vraska",
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "proliferate",
+  "better_alternative": null,
+  "notes": "Compleated (Phyrexian) planeswalker in a fairy-tale deck. [art first printed in ONE; flavor text first printed in None]",
+  "sources": [
+   "https://scryfall.com/card/ecc/88/vraska-betrayals-sting"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Wickerbough Elder",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "ECC",
+   "number": "118",
+   "artist": "Jesper Ejsing",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Treefolk Shaman",
+  "mechanical_role": "removal",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Shadowmoor treefolk who hate scarecrows",
+   "source": "SHM original"
+  },
+  "connection_via": [
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "removes its own -1/-1 counter to destroy artifact/enchantment",
+  "better_alternative": null,
+  "notes": "Its flavor mocks living scarecrows, which makes an in-joke opposite The Reaper. [art first printed in EVE; flavor text first printed in EVE]",
+  "sources": [
+   "https://scryfall.com/card/ecc/118/wickerbough-elder"
+  ]
+ },
+ {
+  "product": "Lorwyn Eclipsed Commander",
+  "set_code": "ECC",
+  "deck": "Blight Curse",
+  "deck_id": "BlightCurse_ECC",
+  "card": "Wickersmith's Tools",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "ECC",
+   "number": "21",
+   "artist": "Paolo Parente",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp/scarecrow maker",
+  "reference": {
+   "kind": "object",
+   "subject": "the wickersmith's craft (kithkin scarecrow builders)",
+   "source": "name + art"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "charges on -1/-1 counters, cashes in for Scarecrows",
+  "better_alternative": null,
+  "notes": "Art (checked): a workshop bench with carving tools. Echoes Dread Tiller's wickersmith quote.",
+  "sources": [
+   "https://scryfall.com/card/ecc/21/wickersmiths-tools"
+  ]
+ }
+]

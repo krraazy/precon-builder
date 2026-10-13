@@ -1,0 +1,5356 @@
+[
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Eshki, Temur's Roar",
+  "commander": true,
+  "new_in_product": true,
+  "printing": {
+   "set": "TDC",
+   "number": "3",
+   "artist": "Billy Christian",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Legendary Creature — Human Warrior",
+  "mechanical_role": "commander / card-draw + reach engine on big creature casts",
+  "reference": {
+   "kind": "character",
+   "subject": "Eshki Dragonclaw, khan (Dragonclaw) of the Temur",
+   "source": "card name, art (clan warriors rallying behind her), Legends of TDM entry"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "type_line",
+   "gameplay"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "grows and draws off every creature spell; 6+ power casts become repeatable burn",
+  "better_alternative": null,
+  "notes": "Rewards creature power, not Dragons: the Temur 'big creatures' identity (power thresholds 4/6) [INFERRED echo of KTK ferocious; harmonize grew out of a power-checking 'fierce' prototype per MM2]. Art shows her with clan warriors, no dragon, so the leader reads as clan-first while the 99 is dragon-first. Lore: a hunter forced to serve Atarka's brood who later turned Atarka's forces against the dragonlord (Legends of TDM).",
+  "sources": [
+   "https://scryfall.com/card/tdc/3/eshki-temurs-roar",
+   "https://magic.wizards.com/en/news/feature/the-legends-of-tarkir-dragonstorm",
+   "https://magic.wizards.com/en/news/making-magic/a-dragonstorm-is-brewing-part-2",
+   "https://magic.wizards.com/en/news/announcements/tarkir-dragonstorm-commander-decklists"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Arcane Signet",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "105",
+   "artist": "Racrufi",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "mana rock",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "restoring the lost Jeskai archives",
+   "source": "new TDC art + flavor text (#105, shared by all five TDC decks)"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "fixing ramp",
+  "better_alternative": null,
+  "notes": "Product-level flavor: the single TDC Signet printing talks about the Jeskai, so the Temur deck carries another clan's story on a staple.",
+  "sources": [
+   "https://scryfall.com/card/tdc/105/arcane-signet",
+   "https://mtg.wiki/page/Tarkir:_Dragonstorm/Commander"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Atarka, World Render",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "281",
+   "artist": "Karl Kopinski",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Dragon",
+  "mechanical_role": "Dragon anthem (double strike)",
+  "reference": {
+   "kind": "character",
+   "subject": "Atarka, former dragonlord of the Temur lands",
+   "source": "name + flavor text quoting Yasova Dragonclaw (old Temur khan)"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "story_character",
+   "potential_mismatch"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "big evasive Dragon finisher",
+  "better_alternative": null,
+  "notes": "Nostalgia pick from Fate Reforged. Tension: Eshki's Legends bio has her turning Atarka's forces against the dragonlord, yet Atarka fights in her deck [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tdc/281/atarka-world-render",
+   "https://magic.wizards.com/en/news/feature/the-legends-of-tarkir-dragonstorm"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Atsushi, the Blazing Sky",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "204",
+   "artist": "Victor Adame Minguez",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Dragon Spirit",
+  "mechanical_role": "Dragon with death value (treasure/impulse)",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "Kamigawa legend; type line Dragon Spirit"
+  },
+  "connection_via": [
+   "type_line"
+  ],
+  "labels": [
+   "functional_filler",
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "Dragon with death value (treasure/impulse)",
+  "better_alternative": null,
+  "notes": "'Dragon Spirit' type loosely echoes TDM Spirit Dragons [INFERRED]; other-plane legend.",
+  "sources": [
+   "https://scryfall.com/card/tdc/204/atsushi-the-blazing-sky"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Beast Within",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "249",
+   "artist": "Jesper Ejsing",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "flexible removal",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "other-plane flavor text"
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "inferred",
+  "why_useful": "answers any permanent",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/tdc/249/beast-within"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Become the Avalanche",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TDC",
+   "number": "43",
+   "artist": "Slawomir Maniak",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "finisher / mass pump + draw",
+  "reference": {
+   "kind": "tone",
+   "subject": "Temur riders on animal mounts charging through snow wrapped in spirit magic",
+   "source": "art (checked) + flavor text quoting Eshki Dragonclaw"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "flavor_text",
+   "gameplay"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "draws per 4+ power creature, then overrun scaled by hand size",
+  "better_alternative": null,
+  "notes": "One of the few cards in the deck that shows Temur animal companions (PG2: each Temur bonds with an animal companion, some serve as mounts). Name is a Temur/ice image; the effect is a mass-charge.",
+  "sources": [
+   "https://scryfall.com/card/tdc/43/become-the-avalanche",
+   "https://magic.wizards.com/en/news/feature/planeswalkers-guide-to-tarkir-dragonstorm-part-2"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Blasphemous Act",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "207",
+   "artist": "Justine Cruz",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "removal",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "inferred",
+  "why_useful": "red-legal answer",
+  "better_alternative": null,
+  "notes": "Blasphemous Act carries Bloomburrow flavor text.",
+  "sources": [
+   "https://scryfall.com/card/tdc/207/blasphemous-act"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Breaching Dragonstorm",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TDM",
+   "number": "101",
+   "artist": "Danny Schwartz",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "free spell; returns when a Dragon enters",
+  "reference": {
+   "kind": "event",
+   "subject": "dragonstorms",
+   "source": "main-set Dragonstorm cycle (MM1: Dragonstorm enchantments return to hand when a Dragon enters)"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "set_or_frame"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "re-buyable cascade-like free spell",
+  "better_alternative": null,
+  "notes": "Printed with the TDM main-set code in this deck (mtg.wiki). Set-level storm event, not clan-specific.",
+  "sources": [
+   "https://scryfall.com/card/tdm/101/breaching-dragonstorm",
+   "https://magic.wizards.com/en/news/making-magic/a-dragonstorm-is-brewing-part-1",
+   "https://mtg.wiki/page/Tarkir:_Dragonstorm/Commander"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Broodcaller Scourge",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TDC",
+   "number": "44",
+   "artist": "Loïc Canavaggia",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Creature — Dragon",
+  "mechanical_role": "Dragon payoff / cheat permanents from hand",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "dragon hierarchy: young dragons fear an elder",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text",
+   "type_line"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "Dragon combat damage puts permanents from hand onto battlefield",
+  "better_alternative": null,
+  "notes": "Dragon-world flavor; no Temur-specific hook.",
+  "sources": [
+   "https://scryfall.com/card/tdc/44/broodcaller-scourge"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Chaos Warp",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "208",
+   "artist": "Trevor Claxton",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "removal",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "inferred",
+  "why_useful": "red-legal answer",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/tdc/208/chaos-warp"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Command Tower",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "107",
+   "artist": "Marina Ortega Lorente",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "location",
+   "subject": "Abzan fortresses as havens from dragonstorms",
+   "source": "new TDC art + flavor text (#107, shared across all five decks)"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "potential_mismatch"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "fixing",
+  "better_alternative": null,
+  "notes": "Abzan flavor in the Temur deck.",
+  "sources": [
+   "https://scryfall.com/card/tdc/107/command-tower",
+   "https://mtg.wiki/page/Tarkir:_Dragonstorm/Commander"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Deceptive Frostkite",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TDC",
+   "number": "19",
+   "artist": "Josu Solano",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Creature — Dragon",
+  "mechanical_role": "clone (power 4+ only) that becomes a Dragon",
+  "reference": {
+   "kind": "joke",
+   "subject": "a tiny frost dragon projecting an illusion of a huge one",
+   "source": "flavor text (last words of a Temur scout) + art (checked: small dragon casting an icy giant-dragon illusion)"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "2-mana clone of your best big creature",
+  "better_alternative": null,
+  "notes": "The joke, the art and the copy effect line up: a small dragon pretending to be big. Names a Temur scout, so it is clan-located.",
+  "sources": [
+   "https://scryfall.com/card/tdc/19/deceptive-frostkite"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Draconic Lore",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "151",
+   "artist": "Tom Babbey",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "card draw discounted by Dragons",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "a wyrmling studying carvings",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "draw three",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/tdc/151/draconic-lore"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Dragon Tempest",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "94",
+   "artist": "Camille Alquier",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "Dragon payoff: haste + burn",
+  "reference": {
+   "kind": "event",
+   "subject": "a dragonstorm",
+   "source": "new TDC art (#94; checked: dragons fighting inside a red-violet lightning storm)"
+  },
+  "connection_via": [
+   "artwork",
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "haste for flyers and burn per Dragon",
+  "better_alternative": null,
+  "notes": "Originally a Dragons of Tarkir card; re-illustrated as a dragonstorm. No flavor text.",
+  "sources": [
+   "https://scryfall.com/card/tdc/94/dragon-tempest",
+   "https://mtg.wiki/page/Tarkir:_Dragonstorm/Commander"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Dragon's Hoard",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "317",
+   "artist": "Adam Paquette",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "mana rock + draw per Dragon",
+  "reference": {
+   "kind": "object",
+   "subject": "dragon treasure",
+   "source": "card name"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "ramp and card flow",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/tdc/317/dragons-hoard"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Dragonlord Atarka",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "285",
+   "artist": "Karl Kopinski",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Elder Dragon",
+  "mechanical_role": "removal on a Dragon body",
+  "reference": {
+   "kind": "character",
+   "subject": "Atarka, dragonlord",
+   "source": "name (Dragons of Tarkir original)"
+  },
+  "connection_via": [
+   "name",
+   "type_line"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "story_character",
+   "potential_mismatch"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "5 damage split on ETB + big flyer",
+  "better_alternative": null,
+  "notes": "Same timeline tension as Atarka, World Render.",
+  "sources": [
+   "https://scryfall.com/card/tdc/285/dragonlord-atarka",
+   "https://magic.wizards.com/en/news/feature/the-legends-of-tarkir-dragonstorm"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Dragonlord's Servant",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "210",
+   "artist": "Steve Prescott",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Goblin Shaman",
+  "mechanical_role": "Dragon cost reducer",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "goblins serving Atarka's brood",
+   "source": "flavor text (Atarka serving-goblins)"
+  },
+  "connection_via": [
+   "flavor_text",
+   "name"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "ramp toward Dragons",
+  "better_alternative": null,
+  "notes": "Dragonlord-era servitude, which the reformed Temur rejected [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tdc/210/dragonlords-servant"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Dragonmaster Outcast",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "211",
+   "artist": "Raymond Swanland",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Human Shaman",
+  "mechanical_role": "late-game Dragon token generator",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "generic dragon-loyalist flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "thematic_glue",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "makes a 5/5 Dragon each upkeep at 6 lands",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/tdc/211/dragonmaster-outcast"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Elemental Bond",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "254",
+   "artist": "David Gaillet",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "draw on power 3+ ETB",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "Zendikar flavor text (Nissa)"
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "card draw for big creatures",
+  "better_alternative": null,
+  "notes": "Flavor quote is about Zendikar.",
+  "sources": [
+   "https://scryfall.com/card/tdc/254/elemental-bond"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Encroaching Dragonstorm",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TDM",
+   "number": "142",
+   "artist": "Marco Gorlei",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "ramp (two basics); returns when a Dragon enters",
+  "reference": {
+   "kind": "event",
+   "subject": "dragonstorms",
+   "source": "main-set Dragonstorm cycle"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "set_or_frame"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "repeatable ramp in a Dragon deck",
+  "better_alternative": null,
+  "notes": "TDM main-set printing.",
+  "sources": [
+   "https://scryfall.com/card/tdm/142/encroaching-dragonstorm",
+   "https://magic.wizards.com/en/news/making-magic/a-dragonstorm-is-brewing-part-1",
+   "https://mtg.wiki/page/Tarkir:_Dragonstorm/Commander"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Evolving Wilds",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDM",
+   "number": "255",
+   "artist": "Leon Tukker",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "event",
+   "subject": "dragonstorm chasers",
+   "source": "TDM main-set printing with flavor text"
+  },
+  "connection_via": [
+   "flavor_text",
+   "set_or_frame"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "fixing",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/tdm/255/evolving-wilds",
+   "https://mtg.wiki/page/Tarkir:_Dragonstorm/Commander"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Farseek",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "255",
+   "artist": "Martina Pilcerova",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "inferred",
+  "why_useful": "ramp toward 5-7 drop Dragons",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/tdc/255/farseek"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Fellwar Stone",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "318",
+   "artist": "John Avon",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "inferred",
+  "why_useful": "ramp toward 5-7 drop Dragons",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/tdc/318/fellwar-stone"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Frontier Bivouac",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDM",
+   "number": "256",
+   "artist": "Andrea Piparo",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "location",
+   "subject": "Temur hunters resting by a fire",
+   "source": "TDM main-set printing with Temur flavor text"
+  },
+  "connection_via": [
+   "flavor_text",
+   "name",
+   "set_or_frame"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "tri-land",
+  "better_alternative": null,
+  "notes": "One of the deck's few Temur-specific texts.",
+  "sources": [
+   "https://scryfall.com/card/tdm/256/frontier-bivouac",
+   "https://mtg.wiki/page/Tarkir:_Dragonstorm/Commander"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Frontier Siege",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "256",
+   "artist": "James Ryman",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "ramp or flyer-fight removal",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Khans vs Dragons timelines",
+   "source": "modal text 'Khans or Dragons' (Fate Reforged)"
+  },
+  "connection_via": [
+   "rules_text",
+   "name"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "ramp or repeatable fight for flyers",
+  "better_alternative": null,
+  "notes": "Tarkir-origin card whose modes name the plane's two eras.",
+  "sources": [
+   "https://scryfall.com/card/tdc/256/frontier-siege"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Gadrak, the Crown-Scourge",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "214",
+   "artist": "Daarken",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Dragon",
+  "mechanical_role": "cheap Dragon + treasure",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "type line"
+  },
+  "connection_via": [
+   "type_line"
+  ],
+  "labels": [
+   "functional_filler",
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "cheap Dragon + treasure",
+  "better_alternative": null,
+  "notes": "Dragon type line only; counts for Ureni, Dragonstorms, Broodcaller and Parapet triggers",
+  "sources": [
+   "https://scryfall.com/card/tdc/214/gadrak-the-crown-scourge"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Glorybringer",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "215",
+   "artist": "Sam Burley",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Dragon",
+  "mechanical_role": "Dragon with repeatable removal",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "flavor text refers to another plane's gods (Hazoret / Keranos)"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "Dragon with repeatable removal",
+  "better_alternative": null,
+  "notes": "Reprint flavor text from Amonkhet/Theros travels into a Tarkir product unchanged.",
+  "sources": [
+   "https://scryfall.com/card/tdc/215/glorybringer"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Hammerhead Tyrant",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TDC",
+   "number": "21",
+   "artist": "Xavier Ribeiro",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Dragon",
+  "mechanical_role": "Dragon with repeatable bounce",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "a dragon tyrant without subjects",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text",
+   "type_line"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "bounces an opponent permanent per spell cast",
+  "better_alternative": null,
+  "notes": "Flavor plausibly nods to the end of dragonlord rule (dragons no longer rule clans) [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tdc/21/hammerhead-tyrant"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Harbinger of the Hunt",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "291",
+   "artist": "Aaron Miller",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Dragon",
+  "mechanical_role": "Dragon with board-damage abilities",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Atarka's dragons and their hunger",
+   "source": "flavor text (an Atarka dragon)"
+  },
+  "connection_via": [
+   "flavor_text",
+   "type_line"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "repeatable sweeper on a flyer",
+  "better_alternative": null,
+  "notes": "Tarkir-origin reprint; Atarka-brood flavor rather than reformed-clan flavor.",
+  "sources": [
+   "https://scryfall.com/card/tdc/291/harbinger-of-the-hunt"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Haven of the Spirit Dragon",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "370",
+   "artist": "Raymond Swanland",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / Dragon recursion",
+  "reference": {
+   "kind": "location",
+   "subject": "a haven tied to the Spirit Dragon",
+   "source": "Dragons of Tarkir original; name"
+  },
+  "connection_via": [
+   "name"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "returns Dragons from graveyard",
+  "better_alternative": null,
+  "notes": "The name now doubles as a nod to the TDM Spirit Dragons [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tdc/370/haven-of-the-spirit-dragon"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Hellkite Courser",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "218",
+   "artist": "Caio Monteiro",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Dragon",
+  "mechanical_role": "Dragon that cheats the commander in",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "type line"
+  },
+  "connection_via": [
+   "type_line"
+  ],
+  "labels": [
+   "functional_filler",
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "Dragon that cheats the commander in",
+  "better_alternative": null,
+  "notes": "Dragon type line only; counts for Ureni, Dragonstorms, Broodcaller and Parapet triggers",
+  "sources": [
+   "https://scryfall.com/card/tdc/218/hellkite-courser"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Keiga, the Tide Star",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "156",
+   "artist": "Ittoku",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Dragon Spirit",
+  "mechanical_role": "Dragon with death-steal",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "Kamigawa legend; type line Dragon Spirit"
+  },
+  "connection_via": [
+   "type_line"
+  ],
+  "labels": [
+   "functional_filler",
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "Dragon with death-steal",
+  "better_alternative": null,
+  "notes": "'Dragon Spirit' type loosely echoes TDM Spirit Dragons [INFERRED]; other-plane legend.",
+  "sources": [
+   "https://scryfall.com/card/tdc/156/keiga-the-tide-star"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Kodama's Reach",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "261",
+   "artist": "John Avon",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery — Arcane",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "inferred",
+  "why_useful": "ramp toward 5-7 drop Dragons",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/tdc/261/kodamas-reach"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Lathliss, Dragon Queen",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "219",
+   "artist": "Alex Konstad",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Dragon",
+  "mechanical_role": "Dragon token engine",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "type line"
+  },
+  "connection_via": [
+   "type_line"
+  ],
+  "labels": [
+   "functional_filler",
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "Dragon token engine",
+  "better_alternative": null,
+  "notes": "Dragon type line only; counts for Ureni, Dragonstorms, Broodcaller and Parapet triggers",
+  "sources": [
+   "https://scryfall.com/card/tdc/219/lathliss-dragon-queen"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Leyline Tyrant",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "221",
+   "artist": "Chase Stone",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Dragon",
+  "mechanical_role": "Dragon with red-mana storage",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "type line"
+  },
+  "connection_via": [
+   "type_line"
+  ],
+  "labels": [
+   "functional_filler",
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "Dragon with red-mana storage",
+  "better_alternative": null,
+  "notes": "Dragon type line only; counts for Ureni, Dragonstorms, Broodcaller and Parapet triggers",
+  "sources": [
+   "https://scryfall.com/card/tdc/221/leyline-tyrant"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Migration Path",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "262",
+   "artist": "Grzegorz Rutkowski",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "inferred",
+  "why_useful": "ramp toward 5-7 drop Dragons",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/tdc/262/migration-path"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Nesting Dragon",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "225",
+   "artist": "Jehan Choo",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Dragon",
+  "mechanical_role": "landfall Dragon egg maker",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "type line"
+  },
+  "connection_via": [
+   "type_line"
+  ],
+  "labels": [
+   "functional_filler",
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "landfall Dragon egg maker",
+  "better_alternative": null,
+  "notes": "Dragon type line only; counts for Ureni, Dragonstorms, Broodcaller and Parapet triggers",
+  "sources": [
+   "https://scryfall.com/card/tdc/225/nesting-dragon"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Nogi, Draco-Zealot",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "226",
+   "artist": "Dmitry Burmak",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Kobold Shaman",
+  "mechanical_role": "Dragon cost reducer",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "Dominaria kobold"
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "inferred",
+  "why_useful": "cost reduction for Dragons",
+  "better_alternative": null,
+  "notes": "Other-plane character with a Dragon-worship flavor text.",
+  "sources": [
+   "https://scryfall.com/card/tdc/226/nogi-draco-zealot"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Opportunistic Dragon",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "228",
+   "artist": "Chris Rahn",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Dragon",
+  "mechanical_role": "Dragon with steal effect",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "type line"
+  },
+  "connection_via": [
+   "type_line"
+  ],
+  "labels": [
+   "functional_filler",
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "Dragon with steal effect",
+  "better_alternative": null,
+  "notes": "Dragon type line only; counts for Ureni, Dragonstorms, Broodcaller and Parapet triggers",
+  "sources": [
+   "https://scryfall.com/card/tdc/228/opportunistic-dragon"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Parapet Thrasher",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TDC",
+   "number": "36",
+   "artist": "Cristi Balanescu",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Dragon",
+  "mechanical_role": "Dragon payoff: artifact removal / burn / impulse",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "no flavor text; name only"
+  },
+  "connection_via": [
+   "type_line"
+  ],
+  "labels": [
+   "functional_filler",
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "modal value whenever Dragons connect",
+  "better_alternative": null,
+  "notes": "A 'parapet' suggests fortifications rather than Temur mountains; the card is mechanical Dragon support.",
+  "sources": [
+   "https://scryfall.com/card/tdc/36/parapet-thrasher"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Rapacious Dragon",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "229",
+   "artist": "Johan Grenier",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Dragon",
+  "mechanical_role": "Dragon + 2 Treasure",
+  "reference": {
+   "kind": "joke",
+   "subject": "a thief's last words before a dragon",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text",
+   "type_line"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "ramp on a body",
+  "better_alternative": null,
+  "notes": "Generic dragon humor; not Tarkir.",
+  "sources": [
+   "https://scryfall.com/card/tdc/229/rapacious-dragon"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Rapid Hybridization",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "162",
+   "artist": "Mike Bierek",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "creature removal",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "inferred",
+  "why_useful": "1-mana removal",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/tdc/162/rapid-hybridization"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Reality Shift",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "163",
+   "artist": "Howard Lyon",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "creature exile",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "Fate Reforged origin only"
+  },
+  "connection_via": [
+   "set_or_frame"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "inferred",
+  "why_useful": "cheap instant removal",
+  "better_alternative": null,
+  "notes": "Tarkir-origin but nothing Temur about it.",
+  "sources": [
+   "https://scryfall.com/card/tdc/163/reality-shift"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Reflections of Littjara",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "164",
+   "artist": "Aaron Miller",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "copy Dragon spells",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "Kaldheim enchantment"
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "inferred",
+  "why_useful": "doubles Dragon casts",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/tdc/164/reflections-of-littjara"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Sarkhan, Soul Aflame",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "301",
+   "artist": "Eric Wilkerson",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Shaman",
+  "mechanical_role": "Dragon cost reducer that copies Dragons",
+  "reference": {
+   "kind": "character",
+   "subject": "Sarkhan Vol, Tarkir's dragon-obsessed native",
+   "source": "card name"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "ramp + becomes a copy of each Dragon",
+  "better_alternative": null,
+  "notes": "Sarkhan becoming a dragon matches his story arc; not a Temur figure in TDM.",
+  "sources": [
+   "https://scryfall.com/card/tdc/301/sarkhan-soul-aflame"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Scourge of the Throne",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "230",
+   "artist": "Michael Komarck",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Dragon",
+  "mechanical_role": "extra-combat Dragon",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "type line"
+  },
+  "connection_via": [
+   "type_line"
+  ],
+  "labels": [
+   "functional_filler",
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "extra-combat Dragon",
+  "better_alternative": null,
+  "notes": "Dragon type line only; counts for Ureni, Dragonstorms, Broodcaller and Parapet triggers",
+  "sources": [
+   "https://scryfall.com/card/tdc/230/scourge-of-the-throne"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Selvala's Stampede",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "269",
+   "artist": "Svetlin Velinov",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "creature cheat",
+  "reference": {
+   "kind": "tone",
+   "subject": "stampede of wild beasts",
+   "source": "card name"
+  },
+  "connection_via": [
+   "name"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "puts creatures into play",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/tdc/269/selvalas-stampede"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Skarrgan Hellkite",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "233",
+   "artist": "Svetlin Velinov",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Dragon",
+  "mechanical_role": "Dragon with pings",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "type line"
+  },
+  "connection_via": [
+   "type_line"
+  ],
+  "labels": [
+   "functional_filler",
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "Dragon with pings",
+  "better_alternative": null,
+  "notes": "Dragon type line only; counts for Ureni, Dragonstorms, Broodcaller and Parapet triggers",
+  "sources": [
+   "https://scryfall.com/card/tdc/233/skarrgan-hellkite"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Sol Ring",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "106",
+   "artist": "Leon Tukker",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "mana rock",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Mardu lightning fences against dragonstorms",
+   "source": "new TDC art + flavor text (#106, shared by all five TDC decks)"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "ramp",
+  "better_alternative": null,
+  "notes": "Mardu flavor in a Temur deck; contrast DRC, which printed a separate plane-specific Sol Ring per deck.",
+  "sources": [
+   "https://scryfall.com/card/tdc/106/sol-ring",
+   "https://mtg.wiki/page/Tarkir:_Dragonstorm/Commander"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Spit Flame",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "234",
+   "artist": "Chris Rahn",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "removal that recurs on Dragon ETB",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "rules text Dragon hook"
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "recurring 4 damage",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/tdc/234/spit-flame"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Steel Hellkite",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "327",
+   "artist": "James Paick",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact Creature — Dragon",
+  "mechanical_role": "colorless Dragon with board wipe",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "type line"
+  },
+  "connection_via": [
+   "type_line"
+  ],
+  "labels": [
+   "functional_filler",
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "colorless Dragon with board wipe",
+  "better_alternative": null,
+  "notes": "Dragon type line only; counts for Ureni, Dragonstorms, Broodcaller and Parapet triggers",
+  "sources": [
+   "https://scryfall.com/card/tdc/327/steel-hellkite"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Storm's Wrath",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "236",
+   "artist": "Yeong-Hao Han",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "sweeper",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "flavor text refers to another plane's gods (Hazoret / Keranos)"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "sweeper",
+  "better_alternative": null,
+  "notes": "Reprint flavor text from Amonkhet/Theros travels into a Tarkir product unchanged.",
+  "sources": [
+   "https://scryfall.com/card/tdc/236/storms-wrath"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Stormbreath Dragon",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "237",
+   "artist": "Slawomir Maniak",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Dragon",
+  "mechanical_role": "hasty Dragon with reach",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "type line"
+  },
+  "connection_via": [
+   "type_line"
+  ],
+  "labels": [
+   "functional_filler",
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "hasty Dragon with reach",
+  "better_alternative": null,
+  "notes": "Dragon type line only; counts for Ureni, Dragonstorms, Broodcaller and Parapet triggers",
+  "sources": [
+   "https://scryfall.com/card/tdc/237/stormbreath-dragon"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Stormshriek Feral // Flush Out",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TDM",
+   "number": "124",
+   "artist": "Joshua Raphael",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Dragon // Sorcery — Omen",
+  "mechanical_role": "hasty Dragon / rummage Omen",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "storm-born dragons",
+   "source": "name; main-set omen frame"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "set_or_frame"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "flexible Dragon or card filtering",
+  "better_alternative": null,
+  "notes": "TDM main-set printing; omen is a main-set mechanic.",
+  "sources": [
+   "https://scryfall.com/card/tdm/124/stormshriek-feral-flush-out",
+   "https://mtg.wiki/page/Tarkir:_Dragonstorm/Commander"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Talisman of Creativity",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "330",
+   "artist": "Lindsey Look",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "inferred",
+  "why_useful": "ramp toward 5-7 drop Dragons",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/tdc/330/talisman-of-creativity"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Talisman of Impulse",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "332",
+   "artist": "Mike Dringenberg",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "inferred",
+  "why_useful": "ramp toward 5-7 drop Dragons",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/tdc/332/talisman-of-impulse"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Taurean Mauler",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "238",
+   "artist": "Dominick Domingo",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Shapeshifter",
+  "mechanical_role": "changeling threat",
+  "reference": {
+   "kind": "tone",
+   "subject": "elemental fury (waterfall, avalanche, gale)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "grows, counts as a Dragon",
+  "better_alternative": "Surrak, the Hunt Caller (DTK): a Temur character (the khan Eshki defeated, per Legends of TDM) that grants haste to big creatures; loses the changeling-Dragon count",
+  "notes": "Flavor text reads like a Temur elemental image though it is an old Morningtide card [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/tdc/238/taurean-mauler"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Temple of the Dragon Queen",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "104",
+   "artist": "Alexandr Leskinen",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "location",
+   "subject": "a snow-buried temple built into dragon bones",
+   "source": "new TDC art (#104; checked)"
+  },
+  "connection_via": [
+   "artwork",
+   "name"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "fixing that reveals Dragons",
+  "better_alternative": null,
+  "notes": "Snowy mountain setting fits Temur country (PG2) [INFERRED]; no flavor text names it.",
+  "sources": [
+   "https://scryfall.com/card/tdc/104/temple-of-the-dragon-queen",
+   "https://mtg.wiki/page/Tarkir:_Dragonstorm/Commander",
+   "https://magic.wizards.com/en/news/feature/planeswalkers-guide-to-tarkir-dragonstorm-part-2"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Temur Ascendancy",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "305",
+   "artist": "Jaime Jones",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "haste + card draw on power 4+ ETB",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "the Temur clan",
+   "source": "card name (Khans of Tarkir clan card)"
+  },
+  "connection_via": [
+   "name"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "haste for big creatures and draw on 4+ power",
+  "better_alternative": null,
+  "notes": "Clan-named card whose 4+ power threshold matches Eshki's.",
+  "sources": [
+   "https://scryfall.com/card/tdc/305/temur-ascendancy"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Territorial Hellkite",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "240",
+   "artist": "Jonas De Ro",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Dragon",
+  "mechanical_role": "forced-attack Dragon",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "type line"
+  },
+  "connection_via": [
+   "type_line"
+  ],
+  "labels": [
+   "functional_filler",
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "forced-attack Dragon",
+  "better_alternative": null,
+  "notes": "Dragon type line only; counts for Ureni, Dragonstorms, Broodcaller and Parapet triggers",
+  "sources": [
+   "https://scryfall.com/card/tdc/240/territorial-hellkite"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Thunderbreak Regent",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "241",
+   "artist": "Ryan Pancoast",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Dragon",
+  "mechanical_role": "Dragon; punishes targeting",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Tarkir dragons",
+   "source": "Dragons of Tarkir original; generic dragon flavor text"
+  },
+  "connection_via": [
+   "type_line",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "4-mana Dragon with protection-tax",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/tdc/241/thunderbreak-regent"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Thundermane Dragon",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TDC",
+   "number": "38",
+   "artist": "Slawomir Maniak",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Creature — Dragon",
+  "mechanical_role": "card advantage: cast big creatures off the top",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "dragonstorm-born dragon",
+   "source": "art (checked: lightning-breathing red dragon in a storm vortex full of dragons)"
+  },
+  "connection_via": [
+   "artwork",
+   "type_line"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "turns the top of library into extra hand for power 4+ creatures, with haste",
+  "better_alternative": null,
+  "notes": "Mechanic is clan-neutral; flavor carried by the art.",
+  "sources": [
+   "https://scryfall.com/card/tdc/38/thundermane-dragon"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Ureni of the Unwritten",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TDC",
+   "number": "9",
+   "artist": "Valera Lutfullina",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Legendary Creature — Spirit Dragon",
+  "mechanical_role": "alt commander / Dragon cheat from library",
+  "reference": {
+   "kind": "character",
+   "subject": "Ureni, the Temur Spirit Dragon",
+   "source": "card name; Legends of TDM (entry titled Ureni, the Song Unending); art: green-teal spirit dragon above mountains with other dragons in the sky"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "type_line",
+   "gameplay"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "each ETB/attack digs 8 cards for a free Dragon",
+  "better_alternative": null,
+  "notes": "PG2 says Temur whisperers predict dragonstorms so the clan can reach new wild dragons first and bring them in; Ureni pulling Dragons into play reads as that summoning [INFERRED mapping]. Card epithet ('of the Unwritten') differs from the Legends article epithet ('the Song Unending').",
+  "sources": [
+   "https://scryfall.com/card/tdc/9/ureni-of-the-unwritten",
+   "https://magic.wizards.com/en/news/feature/the-legends-of-tarkir-dragonstorm",
+   "https://magic.wizards.com/en/news/feature/planeswalkers-guide-to-tarkir-dragonstorm-part-2",
+   "https://magic.wizards.com/en/news/announcements/tarkir-dragonstorm-commander-decklists"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Vengeful Ancestor",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "242",
+   "artist": "Mark Zug",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Spirit Dragon",
+  "mechanical_role": "goad Dragon",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "type line Spirit Dragon"
+  },
+  "connection_via": [
+   "type_line"
+  ],
+  "labels": [
+   "functional_filler",
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "goads and pings",
+  "better_alternative": null,
+  "notes": "Shares the 'Spirit Dragon' subtype with the TDM spirit dragons.",
+  "sources": [
+   "https://scryfall.com/card/tdc/242/vengeful-ancestor"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Verix Bladewing",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "TDC",
+   "number": "243",
+   "artist": "XiaoDi Jin",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Dragon",
+  "mechanical_role": "Dragon that makes Karox token",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "type line"
+  },
+  "connection_via": [
+   "type_line"
+  ],
+  "labels": [
+   "functional_filler",
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "Dragon that makes Karox token",
+  "better_alternative": null,
+  "notes": "Dragon type line only; counts for Ureni, Dragonstorms, Broodcaller and Parapet triggers",
+  "sources": [
+   "https://scryfall.com/card/tdc/243/verix-bladewing"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Whirlwing Stormbrood // Dynamic Soar",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TDM",
+   "number": "234",
+   "artist": "Fajareka Setiawan",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Dragon // Sorcery — Omen",
+  "mechanical_role": "flash enabler Dragon / counters Omen",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "storm-born dragons",
+   "source": "name; main-set omen frame"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "set_or_frame"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "lets Dragons be cast at instant speed",
+  "better_alternative": null,
+  "notes": "TDM main-set printing.",
+  "sources": [
+   "https://scryfall.com/card/tdm/234/whirlwing-stormbrood-dynamic-soar",
+   "https://mtg.wiki/page/Tarkir:_Dragonstorm/Commander"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Will of the Temur",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TDC",
+   "number": "24",
+   "artist": "Irina Nordsol",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "flex sorcery: clone-as-Dragon / draw",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Temur clan gathered beneath a spirit dragon",
+   "source": "art (checked: snow-bound clan of mixed peoples and mounts under a spectral dragon); Wills-of-the-Clans cycle"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "rules_text",
+   "set_or_frame"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "copies any permanent as a 4/4 flying Dragon, or draws a large hand",
+  "better_alternative": null,
+  "notes": "Mode 1 makes anything a Dragon: the clan absorbing dragons into its ranks [INFERRED]. Cycle template (choose both if you control a commander) is a product-wide frame shared by all five decks (mtg.wiki cycle table).",
+  "sources": [
+   "https://scryfall.com/card/tdc/24/will-of-the-temur",
+   "https://mtg.wiki/page/Tarkir:_Dragonstorm/Commander",
+   "https://magic.wizards.com/en/news/feature/planeswalkers-guide-to-tarkir-dragonstorm-part-2"
+  ]
+ },
+ {
+  "product": "Tarkir: Dragonstorm Commander",
+  "set_code": "TDC",
+  "deck": "Temur Roar",
+  "deck_id": "TemurRoar_TDC",
+  "card": "Zenith Festival",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "TDC",
+   "number": "41",
+   "artist": "Ben Wootten",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "card advantage (impulse X) with graveyard recast",
+  "reference": {
+   "kind": "event",
+   "subject": "Temur ceremony with dancers and spectral animal spirits",
+   "source": "art (checked) + harmonize keyword"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "big impulse draw that can be recast via harmonize by tapping a big creature",
+  "better_alternative": null,
+  "notes": "The only card in the deck using harmonize, the main set's Temur mechanic (MM2). Art fits PG2's whisperer ceremonies of song, dance and fire calling spirits [INFERRED match].",
+  "sources": [
+   "https://scryfall.com/card/tdc/41/zenith-festival",
+   "https://magic.wizards.com/en/news/making-magic/a-dragonstorm-is-brewing-part-2",
+   "https://magic.wizards.com/en/news/feature/planeswalkers-guide-to-tarkir-dragonstorm-part-2"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Saheeli, Radiant Creator",
+  "commander": true,
+  "new_in_product": true,
+  "printing": {
+   "set": "DRC",
+   "number": "3",
+   "artist": "Ernanda Souza",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Legendary Creature — Human Artificer",
+  "mechanical_role": "commander / energy engine + temporary 5/5 copies",
+  "reference": {
+   "kind": "character",
+   "subject": "Saheeli Rai, Kaladeshi artificer",
+   "source": "name; art (checked: Saheeli amid filigree ribbons and flower petals)"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "type_line",
+   "gameplay"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "energy from artifact/Artificer casts; pays 3 energy to copy any permanent as a hasty 5/5",
+  "better_alternative": null,
+  "notes": "Copying your own creations matches her identity as a duplicating artificer (her War of the Spark card in the same deck also copies). Not named in the Aetherdrift story pages I loaded (PGA1/PGA2/Legends): the deck uses a plane-native character rather than a racer.",
+  "sources": [
+   "https://scryfall.com/card/drc/3/saheeli-radiant-creator",
+   "https://magic.wizards.com/en/news/announcements/aetherdrift-commander-decklists",
+   "https://magic.wizards.com/en/news/feature/planeswalkers-guide-to-aetherdrift-part-1",
+   "https://magic.wizards.com/en/news/feature/the-legends-of-aetherdrift"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Academy Ruins",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "58",
+   "artist": "Josu Solano",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Land",
+  "mechanical_role": "land / artifact recursion",
+  "reference": {
+   "kind": "character",
+   "subject": "Saheeli Rai",
+   "source": "new DRC art + flavor text quoting Saheeli (#58)"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "story_character"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "recurs artifacts",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/drc/58/academy-ruins",
+   "https://mtg.wiki/page/Aetherdrift/Commander"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Adaptive Omnitool",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "DRC",
+   "number": "16",
+   "artist": "Adrián Rodríguez Pérez",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact — Equipment",
+  "mechanical_role": "artifact-count Equipment + artifact tutor",
+  "reference": {
+   "kind": "object",
+   "subject": "inventor's tool",
+   "source": "card name"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "thematic_glue",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "card selection toward artifacts",
+  "better_alternative": null,
+  "notes": "Generic artifact payoff; no energy text.",
+  "sources": [
+   "https://scryfall.com/card/drc/16/adaptive-omnitool"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Aether Hub",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "145",
+   "artist": "Sam Burley",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / energy",
+  "reference": {
+   "kind": "location",
+   "subject": "Ghirapur's aether infrastructure",
+   "source": "Kaladesh original; flavor text"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "energy fixing land",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/drc/145/aether-hub"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Aetherflux Conduit",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "DRC",
+   "number": "17",
+   "artist": "Michael Phillippi",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "energy engine + Omniscience-style payoff",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "aether flowing freely after Kaladesh became Avishkar",
+   "source": "flavor text + art (checked: filigree towers channeling a swirl of aether)"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "energy equal to mana spent; 50 energy draws 7 and casts free",
+  "better_alternative": null,
+  "notes": "Name echoes Kaladesh's Aetherflux Reservoir [INFERRED]. Flavor matches the official post-revolution framing (PGA2: aether distribution was restricted under the Consulates and targeted by the revolution).",
+  "sources": [
+   "https://scryfall.com/card/drc/17/aetherflux-conduit",
+   "https://magic.wizards.com/en/news/feature/planeswalkers-guide-to-aetherdrift-part-2",
+   "https://magic.wizards.com/en/story/avishkar-plane"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Aetheric Amplifier",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "DRC",
+   "number": "18",
+   "artist": "Victor Sales",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "mana rock + counter doubler",
+  "reference": {
+   "kind": "object",
+   "subject": "aether technology",
+   "source": "card name"
+  },
+  "connection_via": [
+   "name"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "fixing; doubles energy",
+  "better_alternative": null,
+  "notes": "No flavor text; doubling energy is the deck reason to play it.",
+  "sources": [
+   "https://scryfall.com/card/drc/18/aetheric-amplifier"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Aethersquall Ancient",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "68",
+   "artist": "Sam Burley",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Leviathan",
+  "mechanical_role": "energy mass-bounce flyer",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Kaladesh/Avishkar aether culture",
+   "source": "original Kaladesh-block card; art and (where present) flavor text reused from that printing"
+  },
+  "connection_via": [
+   "set_or_frame",
+   "name",
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "energy mass-bounce flyer",
+  "better_alternative": null,
+  "notes": "Home-plane reprint: energy is how Kaladesh rules express aether, so mechanics and fiction already agree.",
+  "sources": [
+   "https://scryfall.com/card/drc/68/aethersquall-ancient"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Aethertide Whale",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "69",
+   "artist": "Steven Belledin",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Whale",
+  "mechanical_role": "energy flyer",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Kaladesh/Avishkar aether culture",
+   "source": "original Kaladesh-block card; art and (where present) flavor text reused from that printing"
+  },
+  "connection_via": [
+   "set_or_frame",
+   "name",
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "energy flyer",
+  "better_alternative": null,
+  "notes": "Home-plane reprint: energy is how Kaladesh rules express aether, so mechanics and fiction already agree.",
+  "sources": [
+   "https://scryfall.com/card/drc/69/aethertide-whale"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Aetherwind Basker",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "107",
+   "artist": "Svetlin Velinov",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Lizard",
+  "mechanical_role": "energy-scaling trampler",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Kaladesh/Avishkar aether culture",
+   "source": "original Kaladesh-block card; art and (where present) flavor text reused from that printing"
+  },
+  "connection_via": [
+   "set_or_frame",
+   "name",
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "energy-scaling trampler",
+  "better_alternative": null,
+  "notes": "Home-plane reprint: energy is how Kaladesh rules express aether, so mechanics and fiction already agree.",
+  "sources": [
+   "https://scryfall.com/card/drc/107/aetherwind-basker"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Aetherworks Marvel",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "123",
+   "artist": "James Paick",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Artifact",
+  "mechanical_role": "energy card-advantage engine",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Kaladesh/Avishkar aether culture",
+   "source": "original Kaladesh-block card; art and (where present) flavor text reused from that printing"
+  },
+  "connection_via": [
+   "set_or_frame",
+   "name",
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "energy card-advantage engine",
+  "better_alternative": null,
+  "notes": "Home-plane reprint: energy is how Kaladesh rules express aether, so mechanics and fiction already agree.",
+  "sources": [
+   "https://scryfall.com/card/drc/123/aetherworks-marvel"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Arcane Denial",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "70",
+   "artist": "Xi Zhang",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "counterspell",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "inferred",
+  "why_useful": "counterspell",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/drc/70/arcane-denial"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Arcane Signet",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "52",
+   "artist": "Ernanda Souza",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "mana rock",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Avishkar's joyful, cooperative innovation",
+   "source": "new DRC art + flavor text (#52, specific to this deck)"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "fixing",
+  "better_alternative": null,
+  "notes": "Each DRC deck got its own Signet/Sol Ring/Command Tower printing (Eternal Might uses #51/#56/#59 with Amonkhet text).",
+  "sources": [
+   "https://scryfall.com/card/drc/52/arcane-signet",
+   "https://mtg.wiki/page/Aetherdrift/Commander"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Architect of the Untamed",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "108",
+   "artist": "Sara Winters",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Elf Artificer Druid",
+  "mechanical_role": "landfall energy into 6/6 Beasts",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Kaladesh/Avishkar aether culture",
+   "source": "original Kaladesh-block card; art and (where present) flavor text reused from that printing"
+  },
+  "connection_via": [
+   "set_or_frame",
+   "name",
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "landfall energy into 6/6 Beasts",
+  "better_alternative": null,
+  "notes": "Home-plane reprint: energy is how Kaladesh rules express aether, so mechanics and fiction already agree.",
+  "sources": [
+   "https://scryfall.com/card/drc/108/architect-of-the-untamed"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Attune with Aether",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "109",
+   "artist": "Wesley Burt",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "ramp + energy",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Kaladesh/Avishkar aether culture",
+   "source": "original Kaladesh-block card; art and (where present) flavor text reused from that printing"
+  },
+  "connection_via": [
+   "set_or_frame",
+   "name",
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "ramp + energy",
+  "better_alternative": null,
+  "notes": "Home-plane reprint: energy is how Kaladesh rules express aether, so mechanics and fiction already agree.",
+  "sources": [
+   "https://scryfall.com/card/drc/109/attune-with-aether"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Bespoke Battlewagon",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "71",
+   "artist": "Zoltan Boros",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact — Vehicle",
+  "mechanical_role": "energy Vehicle",
+  "reference": {
+   "kind": "object",
+   "subject": "a custom vehicle",
+   "source": "name; Modern Horizons 3 energy card"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "energy + utility; a Vehicle in a racing product",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/drc/71/bespoke-battlewagon"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Blasphemous Act",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "101",
+   "artist": "Daarken",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "sweeper",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "Innistrad flavor text (Thalia)"
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "board reset",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/drc/101/blasphemous-act"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Bootleggers' Stash",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "110",
+   "artist": "Anastasia Ovchinnikova",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "treasure ramp",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "New Capenna flavor text"
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "ramp",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/drc/110/bootleggers-stash"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Chain Reaction",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "47",
+   "artist": "Maxime Minard",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "sweeper",
+  "reference": {
+   "kind": "character",
+   "subject": "Tailpipe, a Goblin Rocketeers racer",
+   "source": "new DRC art + flavor text (#47)"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "scaling board wipe",
+  "better_alternative": null,
+  "notes": "Race hook carried by a reprint: Goblin Rocketeers is a named Grand Prix team (Legends of Aetherdrift).",
+  "sources": [
+   "https://scryfall.com/card/drc/47/chain-reaction",
+   "https://mtg.wiki/page/Aetherdrift/Commander",
+   "https://magic.wizards.com/en/news/feature/the-legends-of-aetherdrift"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Chaos Warp",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "48",
+   "artist": "Mathias Kollros",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Instant",
+  "mechanical_role": "flexible removal",
+  "reference": {
+   "kind": "event",
+   "subject": "race-team sabotage tech",
+   "source": "new DRC art (#48; checked: scientist and catfolk caught in a pink energy field in a lab) + flavor text about rival teams"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "answers any permanent",
+  "better_alternative": null,
+  "notes": "Second race reference on a reprint.",
+  "sources": [
+   "https://scryfall.com/card/drc/48/chaos-warp",
+   "https://mtg.wiki/page/Aetherdrift/Commander"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Chromatic Lantern",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "53",
+   "artist": "Julie Dillon",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "mana rock / fixing",
+  "reference": {
+   "kind": "event",
+   "subject": "the Omenpaths widening inventors' horizons",
+   "source": "new DRC art + flavor text (#53)"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "fixing",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/drc/53/chromatic-lantern",
+   "https://mtg.wiki/page/Aetherdrift/Commander"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Combustible Gearhulk",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "102",
+   "artist": "Daarken",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact Creature — Construct",
+  "mechanical_role": "card draw / damage on a body",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Kaladesh/Avishkar aether culture",
+   "source": "original Kaladesh-block card; art and (where present) flavor text reused from that printing"
+  },
+  "connection_via": [
+   "set_or_frame",
+   "name",
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "card draw / damage on a body",
+  "better_alternative": null,
+  "notes": "Home-plane reprint: energy is how Kaladesh rules express aether, so mechanics and fiction already agree.",
+  "sources": [
+   "https://scryfall.com/card/drc/102/combustible-gearhulk"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Command Tower",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "60",
+   "artist": "Alayna Danner",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "character",
+   "subject": "Gonti, Kaladeshi aetherborn lord",
+   "source": "new DRC art + flavor text quoting Gonti (#60)"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "story_character"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "fixing",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/drc/60/command-tower",
+   "https://mtg.wiki/page/Aetherdrift/Commander"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Commander's Sphere",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "125",
+   "artist": "Ryan Alexander Lee",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "mana rock",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "inferred",
+  "why_useful": "mana rock",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/drc/125/commanders-sphere"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Confiscation Coup",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "73",
+   "artist": "Joseph Meehan",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "energy-fueled steal",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Kaladesh/Avishkar aether culture",
+   "source": "original Kaladesh-block card; art and (where present) flavor text reused from that printing"
+  },
+  "connection_via": [
+   "set_or_frame",
+   "name",
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "energy-fueled steal",
+  "better_alternative": null,
+  "notes": "Home-plane reprint: energy is how Kaladesh rules express aether, so mechanics and fiction already agree.",
+  "sources": [
+   "https://scryfall.com/card/drc/73/confiscation-coup"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Conjurer's Closet",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "126",
+   "artist": "Jason Felix",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "blink",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "Innistrad flavor text"
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "re-triggers ETB",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/drc/126/conjurers-closet"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Cultivator's Caravan",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "127",
+   "artist": "Mark Zug",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact — Vehicle",
+  "mechanical_role": "mana rock / Vehicle",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Kaladesh/Avishkar aether culture",
+   "source": "original Kaladesh-block card; art and (where present) flavor text reused from that printing"
+  },
+  "connection_via": [
+   "set_or_frame",
+   "name",
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "mana rock / Vehicle",
+  "better_alternative": null,
+  "notes": "Home-plane reprint: energy is how Kaladesh rules express aether, so mechanics and fiction already agree.",
+  "sources": [
+   "https://scryfall.com/card/drc/127/cultivators-caravan"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Decoction Module",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "128",
+   "artist": "Aaron Miller",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "energy per creature ETB",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Kaladesh/Avishkar aether culture",
+   "source": "original Kaladesh-block card; art and (where present) flavor text reused from that printing"
+  },
+  "connection_via": [
+   "set_or_frame",
+   "name",
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "energy per creature ETB",
+  "better_alternative": null,
+  "notes": "Home-plane reprint: energy is how Kaladesh rules express aether, so mechanics and fiction already agree.",
+  "sources": [
+   "https://scryfall.com/card/drc/128/decoction-module"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Disallow",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "74",
+   "artist": "Min Yum",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "counterspell",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Kaladesh/Avishkar aether culture",
+   "source": "original Kaladesh-block card; art and (where present) flavor text reused from that printing"
+  },
+  "connection_via": [
+   "set_or_frame",
+   "name",
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "counterspell",
+  "better_alternative": null,
+  "notes": "Home-plane reprint: energy is how Kaladesh rules express aether, so mechanics and fiction already agree. Flavor text quotes Baral (Consulate).",
+  "sources": [
+   "https://scryfall.com/card/drc/74/disallow"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Druid of Purification",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "49",
+   "artist": "Volkan Baǵa",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Human Druid",
+  "mechanical_role": "artifact/enchantment removal on a body",
+  "reference": {
+   "kind": "tone",
+   "subject": "green resistance to runaway invention",
+   "source": "new DRC art + flavor text (#49)"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "political artifact removal",
+  "better_alternative": null,
+  "notes": "Gives the deck's green half an in-world voice against invention, a nature-vs-artifice tension.",
+  "sources": [
+   "https://scryfall.com/card/drc/49/druid-of-purification",
+   "https://mtg.wiki/page/Aetherdrift/Commander"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Duplicant",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "54",
+   "artist": "Hardy Fowler",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact Creature — Shapeshifter",
+  "mechanical_role": "creature removal on a body",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "new DRC art (#54), no flavor text"
+  },
+  "connection_via": [
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "exile + artifact creature",
+  "better_alternative": null,
+  "notes": "Art not checked.",
+  "sources": [
+   "https://scryfall.com/card/drc/54/duplicant",
+   "https://mtg.wiki/page/Aetherdrift/Commander"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Elder Gargaroth",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "111",
+   "artist": "Nicholas Gregory",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Beast",
+  "mechanical_role": "big green threat",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "inferred",
+  "why_useful": "value threat",
+  "better_alternative": "Bristling Hydra (KLD): a green Kaladesh energy creature that makes and spends energy, so it serves both the plane and the deck's resource; smaller and less card advantage",
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/drc/111/elder-gargaroth"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Era of Innovation",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "75",
+   "artist": "Jason Rainville",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "energy from artifacts/Artificers",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Kaladesh/Avishkar aether culture",
+   "source": "original Kaladesh-block card; art and (where present) flavor text reused from that printing"
+  },
+  "connection_via": [
+   "set_or_frame",
+   "name",
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "energy from artifacts/Artificers",
+  "better_alternative": null,
+  "notes": "Home-plane reprint: energy is how Kaladesh rules express aether, so mechanics and fiction already agree.",
+  "sources": [
+   "https://scryfall.com/card/drc/75/era-of-innovation"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Explosive Vegetation",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "112",
+   "artist": "John Avon",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "inferred",
+  "why_useful": "ramp",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/drc/112/explosive-vegetation"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Glimmer of Genius",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "78",
+   "artist": "Tommy Arnold",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "card draw + energy",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Kaladesh/Avishkar aether culture",
+   "source": "original Kaladesh-block card; art and (where present) flavor text reused from that printing"
+  },
+  "connection_via": [
+   "set_or_frame",
+   "name",
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "card draw + energy",
+  "better_alternative": null,
+  "notes": "Home-plane reprint: energy is how Kaladesh rules express aether, so mechanics and fiction already agree.",
+  "sources": [
+   "https://scryfall.com/card/drc/78/glimmer-of-genius"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Lightning Greaves",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "55",
+   "artist": "Brigitte Roka & Clifton Stommel",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact — Equipment",
+  "mechanical_role": "haste/shroud equipment",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "post-Consulate Ghirapur street artists",
+   "source": "new DRC art + flavor text (#55)"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "protects/hastes the commander",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/drc/55/lightning-greaves",
+   "https://mtg.wiki/page/Aetherdrift/Commander"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Lightning Runner",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "103",
+   "artist": "Raymond Swanland",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Human Warrior",
+  "mechanical_role": "energy-fueled extra combat",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Kaladesh/Avishkar aether culture",
+   "source": "original Kaladesh-block card; art and (where present) flavor text reused from that printing"
+  },
+  "connection_via": [
+   "set_or_frame",
+   "name",
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "energy-fueled extra combat",
+  "better_alternative": null,
+  "notes": "Home-plane reprint: energy is how Kaladesh rules express aether, so mechanics and fiction already agree. 'Catch me if you can' flavor reads as a racer line in an Aetherdrift product [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/drc/103/lightning-runner"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Loyal Apprentice",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "104",
+   "artist": "Joe Slucher",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Human Artificer",
+  "mechanical_role": "Thopter maker",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "type line Artificer"
+  },
+  "connection_via": [
+   "type_line"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "cheap Artificer; Thopters",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/drc/104/loyal-apprentice"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Midnight Clock",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "79",
+   "artist": "Alexander Forssberg",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "mana / refill",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "inferred",
+  "why_useful": "mana / refill",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/drc/79/midnight-clock"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Nissa, Worldsoul Speaker",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "DRC",
+   "number": "13",
+   "artist": "Magali Villeneuve",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Elf Druid",
+  "mechanical_role": "landfall energy; pay 8 energy instead of mana",
+  "reference": {
+   "kind": "character",
+   "subject": "Nissa Revane, living on Avishkar with Chandra",
+   "source": "name + flavor text ('Chandra is my home')"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "energy from lands; free permanents",
+  "better_alternative": null,
+  "notes": "Lands-to-energy is Nissa's land magic routed through aether. Flavor ties to the set story where Chandra races partly for Nissa (Legends of Aetherdrift).",
+  "sources": [
+   "https://scryfall.com/card/drc/13/nissa-worldsoul-speaker",
+   "https://magic.wizards.com/en/news/feature/the-legends-of-aetherdrift"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "One with the Machine",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "80",
+   "artist": "Chase Stone",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "card draw by artifact MV",
+  "reference": {
+   "kind": "character",
+   "subject": "Tezzeret and the Planar Bridge",
+   "source": "flavor text (Tezzeret's Planar Bridge quote)"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "big draw off a large artifact",
+  "better_alternative": null,
+  "notes": "Kaladesh-adjacent villain flavor, not Avishkar today.",
+  "sources": [
+   "https://scryfall.com/card/drc/80/one-with-the-machine"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Ornithopter of Paradise",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "133",
+   "artist": "Raoul Vitale",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact Creature — Thopter",
+  "mechanical_role": "mana dork thopter",
+  "reference": {
+   "kind": "tone",
+   "subject": "inventors who never stop creating",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text",
+   "type_line"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "fixing on an artifact body",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/drc/133/ornithopter-of-paradise"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Panharmonicon",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "135",
+   "artist": "Volkan Baǵa",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "ETB doubler",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Kaladesh/Avishkar aether culture",
+   "source": "original Kaladesh-block card; art and (where present) flavor text reused from that printing"
+  },
+  "connection_via": [
+   "set_or_frame",
+   "name",
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "ETB doubler",
+  "better_alternative": null,
+  "notes": "Home-plane reprint: energy is how Kaladesh rules express aether, so mechanics and fiction already agree.",
+  "sources": [
+   "https://scryfall.com/card/drc/135/panharmonicon"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Peema Aether-Seer",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "113",
+   "artist": "Howard Lyon",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Elf Druid",
+  "mechanical_role": "energy from greatest power",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Kaladesh/Avishkar aether culture",
+   "source": "original Kaladesh-block card; art and (where present) flavor text reused from that printing"
+  },
+  "connection_via": [
+   "set_or_frame",
+   "name",
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "energy from greatest power",
+  "better_alternative": null,
+  "notes": "Home-plane reprint: energy is how Kaladesh rules express aether, so mechanics and fiction already agree.",
+  "sources": [
+   "https://scryfall.com/card/drc/113/peema-aether-seer"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Peema Trailblazer",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "DRC",
+   "number": "14",
+   "artist": "Michele Giorgi",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Creature — Elephant Warrior",
+  "mechanical_role": "energy from combat; exhaust payoff",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Avishkar's aether-infused wilds",
+   "source": "name prefix shared with Kaladesh 'Peema' cards; exhaust (Aetherdrift main-set keyword); art (checked: elephant-headed warrior with aether-lit shield in a forest)"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "rules_text",
+   "set_or_frame"
+  ],
+  "labels": [
+   "top_down",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "energy + one-shot draw burst",
+  "better_alternative": null,
+  "notes": "Only new card here that uses an Aetherdrift main-set mechanic (exhaust).",
+  "sources": [
+   "https://scryfall.com/card/drc/14/peema-trailblazer"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Pia Nalaar, Chief Mechanic",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "DRC",
+   "number": "2",
+   "artist": "Bram Sels",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Legendary Creature — Human Artificer",
+  "mechanical_role": "alt commander / energy from artifact combat; makes Vehicle tokens",
+  "reference": {
+   "kind": "character",
+   "subject": "Pia Nalaar, Chief Engineer of the Aether Rangers race team",
+   "source": "name/title; PGA1 names Pia as Aether Rangers Chief Engineer; Nalaar Aetherjet token; art (checked: goggles, tuning an aether engine)"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "rules_text",
+   "gameplay"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "turns energy into flying X/X Vehicles at end step",
+  "better_alternative": null,
+  "notes": "The one card where the Aetherdrift race enters the deck: a race-team mechanic building named vehicles. Card title 'Chief Mechanic' vs article title 'Chief Engineer'.",
+  "sources": [
+   "https://scryfall.com/card/drc/2/pia-nalaar-chief-mechanic",
+   "https://magic.wizards.com/en/news/feature/planeswalkers-guide-to-aetherdrift-part-1",
+   "https://magic.wizards.com/en/news/announcements/aetherdrift-commander-decklists"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Pia and Kiran Nalaar",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "105",
+   "artist": "Eric Deschamps",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Artificer",
+  "mechanical_role": "Thopter maker + sac outlet",
+  "reference": {
+   "kind": "relationship",
+   "subject": "Pia and her late husband Kiran (Chandra's parents)",
+   "source": "card name (Magic Origins Kaladesh card)"
+  },
+  "connection_via": [
+   "name",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "story_character"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "two Thopters + artifact sac outlet",
+  "better_alternative": null,
+  "notes": "Pairs with Pia, Chief Mechanic: the deck shows Pia across time.",
+  "sources": [
+   "https://scryfall.com/card/drc/105/pia-and-kiran-nalaar"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Rampaging Aetherhood",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "DRC",
+   "number": "15",
+   "artist": "Ron Spencer",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Creature — Snake Hydra",
+  "mechanical_role": "self-growing energy threat",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "aether-fed wildlife",
+   "source": "name pun (aether + cobra hood); art (checked: many-headed cobra hydra)"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "type_line"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "energy every upkeep, grows itself",
+  "better_alternative": null,
+  "notes": "Continues Kaladesh's aether-creature lineage (Aetherwind Basker, Aethersquall Ancient) [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/drc/15/rampaging-aetherhood"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Reality Shift",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "39",
+   "artist": "Villarrte",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "creature exile",
+  "reference": {
+   "kind": "tone",
+   "subject": "embracing the unpredictable",
+   "source": "new DRC art + flavor text (#39)"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "cheap removal",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/drc/39/reality-shift",
+   "https://mtg.wiki/page/Aetherdrift/Commander"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Reckless Fireweaver",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "106",
+   "artist": "Deruchenko Alexander",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Human Artificer",
+  "mechanical_role": "ping per artifact ETB",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Kaladesh/Avishkar aether culture",
+   "source": "original Kaladesh-block card; art and (where present) flavor text reused from that printing"
+  },
+  "connection_via": [
+   "set_or_frame",
+   "name",
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "ping per artifact ETB",
+  "better_alternative": null,
+  "notes": "Home-plane reprint: energy is how Kaladesh rules express aether, so mechanics and fiction already agree.",
+  "sources": [
+   "https://scryfall.com/card/drc/106/reckless-fireweaver"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Retrofitter Foundry",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "136",
+   "artist": "Dmitry Burmak",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "artifact token engine",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "thematic_glue",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "mana sink making Servos/Thopters/Constructs",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/drc/136/retrofitter-foundry"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Rogue Refiner",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "118",
+   "artist": "Victor Adame Minguez",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Human Rogue",
+  "mechanical_role": "cantrip + energy",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Kaladesh/Avishkar aether culture",
+   "source": "original Kaladesh-block card; art and (where present) flavor text reused from that printing"
+  },
+  "connection_via": [
+   "set_or_frame",
+   "name",
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "cantrip + energy",
+  "better_alternative": null,
+  "notes": "Home-plane reprint: energy is how Kaladesh rules express aether, so mechanics and fiction already agree.",
+  "sources": [
+   "https://scryfall.com/card/drc/118/rogue-refiner"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Saheeli, Sublime Artificer",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "119",
+   "artist": "Wesley Burt",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Planeswalker — Saheeli",
+  "mechanical_role": "Servo maker; copy effect",
+  "reference": {
+   "kind": "character",
+   "subject": "Saheeli Rai",
+   "source": "card name"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "token engine; copies match the commander's copy theme",
+  "better_alternative": null,
+  "notes": "Second Saheeli card; same copying identity as the commander.",
+  "sources": [
+   "https://scryfall.com/card/drc/119/saheeli-sublime-artificer"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Sai, Master Thopterist",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "82",
+   "artist": "Adam Paquette",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Artificer",
+  "mechanical_role": "Thopter maker + draw",
+  "reference": {
+   "kind": "character",
+   "subject": "Sai, Kaladeshi thopter artificer",
+   "source": "name + flavor text on artistry vs industry"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "story_character"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "artifact token engine",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/drc/82/sai-master-thopterist"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Servant of the Conduit",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "114",
+   "artist": "Magali Villeneuve",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Elf Druid",
+  "mechanical_role": "mana dork + energy",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Kaladesh/Avishkar aether culture",
+   "source": "original Kaladesh-block card; art and (where present) flavor text reused from that printing"
+  },
+  "connection_via": [
+   "set_or_frame",
+   "name",
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "mana dork + energy",
+  "better_alternative": null,
+  "notes": "Home-plane reprint: energy is how Kaladesh rules express aether, so mechanics and fiction already agree.",
+  "sources": [
+   "https://scryfall.com/card/drc/114/servant-of-the-conduit"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Sol Ring",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "57",
+   "artist": "Piotr Dura",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "mana rock",
+  "reference": {
+   "kind": "relationship",
+   "subject": "Rashmi building a device for Nissa to test foreign suns through Omenpaths",
+   "source": "new DRC art + flavor text (#57) quoting Rashmi, aether-seer"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "ramp",
+  "better_alternative": null,
+  "notes": "Ties two named characters (Rashmi, Nissa) and the Omenpaths into a staple.",
+  "sources": [
+   "https://scryfall.com/card/drc/57/sol-ring",
+   "https://mtg.wiki/page/Aetherdrift/Commander"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Solar Transformer",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "137",
+   "artist": "Mike Bierek",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "energy mana rock",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "Modern Horizons 3 energy card"
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "ramp + energy",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/drc/137/solar-transformer"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Solemn Simulacrum",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "138",
+   "artist": "Dan Murayama Scott",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact Creature — Golem",
+  "mechanical_role": "ramp on an artifact body",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "inferred",
+  "why_useful": "ramp on an artifact body",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/drc/138/solemn-simulacrum"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Soul-Guide Lantern",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "139",
+   "artist": "Cliff Childs",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "graveyard hate / cantrip artifact",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "inferred",
+  "why_useful": "graveyard hate / cantrip artifact",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/drc/139/soul-guide-lantern"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Spire of Industry",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "172",
+   "artist": "John Avon",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land",
+  "reference": {
+   "kind": "location",
+   "subject": "Ghirapur industry seen as prosperity or oppression",
+   "source": "Aether Revolt original; flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "fixing",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/drc/172/spire-of-industry"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Stridehangar Automaton",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "DRC",
+   "number": "19",
+   "artist": "Aaron J. Riley",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact Creature — Construct",
+  "mechanical_role": "Thopter anthem + extra artifact tokens",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Avishkar opening to the Multiverse",
+   "source": "flavor text quoting Pia Nalaar"
+  },
+  "connection_via": [
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "extra Thopters for artifact synergies",
+  "better_alternative": null,
+  "notes": "Flavor matches PGA2: the Avishkar Assembly seeks influence across the Multiverse.",
+  "sources": [
+   "https://scryfall.com/card/drc/19/stridehangar-automaton",
+   "https://magic.wizards.com/en/news/feature/planeswalkers-guide-to-aetherdrift-part-2"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Talisman of Curiosity",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "140",
+   "artist": "Lindsey Look",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "mana rock",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": "flavor text quotes Tamiyo"
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "ramp",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/drc/140/talisman-of-curiosity"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Territorial Aetherkite",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "DRC",
+   "number": "12",
+   "artist": "Lars Grant-West",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Cat Dragon",
+  "mechanical_role": "energy sweeper on a hasty flyer",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "aether-charged wildlife",
+   "source": "card name"
+  },
+  "connection_via": [
+   "name",
+   "type_line"
+  ],
+  "labels": [
+   "thematic_glue"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "one-sided-ish sweeper",
+  "better_alternative": null,
+  "notes": "Cat Dragon with no flavor text; aether in the name is the main link.",
+  "sources": [
+   "https://scryfall.com/card/drc/12/territorial-aetherkite"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Thopter Spy Network",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "83",
+   "artist": "Jung Park",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "Thopter maker + draw",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Kaladesh thopters",
+   "source": "Magic Origins card set on Kaladesh"
+  },
+  "connection_via": [
+   "name",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "repeatable tokens + draw",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/drc/83/thopter-spy-network"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Triplicate Titan",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "143",
+   "artist": "Andrew Mar",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Artifact Creature — Golem",
+  "mechanical_role": "artifact top-end",
+  "reference": {
+   "kind": "none",
+   "subject": null,
+   "source": null
+  },
+  "connection_via": [
+   "rules_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "big artifact for Saheeli copies",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/drc/143/triplicate-titan"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Whirler Rogue",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "85",
+   "artist": "Winona Nelson",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Human Rogue Artificer",
+  "mechanical_role": "Thopter maker + unblockable",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Kaladesh thopter-rogues",
+   "source": "Magic Origins Kaladesh card"
+  },
+  "connection_via": [
+   "name",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "two Thopters + evasion",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/drc/85/whirler-rogue"
+  ]
+ },
+ {
+  "product": "Aetherdrift Commander",
+  "set_code": "DRC",
+  "deck": "Living Energy",
+  "deck_id": "LivingEnergy_DRC",
+  "card": "Whirler Virtuoso",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "DRC",
+   "number": "122",
+   "artist": "Lake Hurwitz",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Vedalken Artificer",
+  "mechanical_role": "energy into Thopters",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Kaladesh/Avishkar aether culture",
+   "source": "original Kaladesh-block card; art and (where present) flavor text reused from that printing"
+  },
+  "connection_via": [
+   "set_or_frame",
+   "name",
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "energy into Thopters",
+  "better_alternative": null,
+  "notes": "Home-plane reprint: energy is how Kaladesh rules express aether, so mechanics and fiction already agree.",
+  "sources": [
+   "https://scryfall.com/card/drc/122/whirler-virtuoso"
+  ]
+ }
+]

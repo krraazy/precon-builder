@@ -1,0 +1,7239 @@
+[
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Cloud, Ex-SOLDIER",
+  "commander": true,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "2",
+   "artist": "Justyna Dura",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Soldier Mercenary",
+  "mechanical_role": "commander; Equipment payoff, card draw, Treasure ramp",
+  "reference": {
+   "kind": "character",
+   "subject": "Cloud Strife, ex-SOLDIER mercenary",
+   "source": "name + type line (Soldier Mercenary) + rules"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "rules_text",
+   "gameplay"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "haste + free attach on entry + draw per equipped attacker",
+  "better_alternative": null,
+  "notes": "Holt: Cloud was the easy face pick; Equipment chosen because of the party's iconic weapons [VERIFIED]. Mercenary type + Treasure at power 7 reads as getting paid [INFERRED]; the 7 threshold is the deck-wide FFVII number [VERIFIED Holt].",
+  "sources": [
+   "https://scryfall.com/card/fic/2/cloud-ex-soldier",
+   "https://magic.wizards.com/en/news/feature/crafting-commander-decks-for-final-fantasy"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Aerith, Last Ancient",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "76",
+   "artist": "Marta Nael",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Cleric Druid",
+  "mechanical_role": "lifegain-gated creature recursion",
+  "reference": {
+   "kind": "character",
+   "subject": "Aerith Gainsborough, last of the Cetra",
+   "source": "name + ability word Raise + flavor quote"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "flavor_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "recurs creatures every end step in a lifelink deck",
+  "better_alternative": null,
+  "notes": "Named in Holt's article as a party-member legend. 'Raise' is the series' revive spell; the 7-life upgrade to battlefield ties to the deck's 7 motif [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/76/aerith-last-ancient",
+   "https://magic.wizards.com/en/news/feature/crafting-commander-decks-for-final-fantasy"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Arcane Signet",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "333",
+   "artist": "Randy Gallegos",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "mana rock",
+  "reference": {
+   "kind": "object",
+   "subject": "Ancients' knowledge sealed in materia (Sephiroth quote)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "fixing in a 3-color deck",
+  "better_alternative": null,
+  "notes": "One of three staples printed separately per deck (LB #333, CB #334, RT #332, SS #335) so each gets its own game's quote and art [VERIFIED printing data].",
+  "sources": [
+   "https://scryfall.com/card/fic/333/arcane-signet"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Armory Automaton",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "336",
+   "artist": "Gas1",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Artifact Creature — Construct",
+  "mechanical_role": "Equipment carrier",
+  "reference": {
+   "kind": "object",
+   "subject": "Shinra 'sweeper' security robot",
+   "source": "flavor text (Jessie) + art (bipedal mech)"
+  },
+  "connection_via": [
+   "flavor_text",
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "collects all Equipment on one body",
+  "better_alternative": null,
+  "notes": "Art checked: armored bipedal robot in an industrial setting; flavor text names sweepers.",
+  "sources": [
+   "https://scryfall.com/card/fic/336/armory-automaton"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Ash Barrens",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "374",
+   "artist": "Sam Burley",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "legend of Odin and a magus",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote is from FFVI, not FFVII; this land's single FIC printing is shared across decks.",
+  "sources": [
+   "https://scryfall.com/card/fic/374/ash-barrens"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Austere Command",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "231",
+   "artist": "Dan Watson",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "modal board wipe",
+  "reference": {
+   "kind": "location",
+   "subject": "Shinra executive boardroom",
+   "source": "art"
+  },
+  "connection_via": [
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "flexible sweeper that can spare artifacts",
+  "better_alternative": null,
+  "notes": "Art checked: suited executives around a raised desk under city lights; reads as Shinra leadership issuing a 'command' [INFERRED]. No flavor text.",
+  "sources": [
+   "https://scryfall.com/card/fic/231/austere-command"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Avalanche of Sector 7",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "53",
+   "artist": "Arif Wijaya",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Rebel",
+  "mechanical_role": "hate piece / evasive beater",
+  "reference": {
+   "kind": "character",
+   "subject": "Avalanche eco-terrorist cell (Sector 7)",
+   "source": "name + rules"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "gameplay"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "punishes artifact-heavy opponents",
+  "better_alternative": null,
+  "notes": "Grows with opponents' artifacts and pings them for using artifacts: Avalanche fighting Shinra's mako machinery [INFERRED]. 'Sector 7' also carries the 7.",
+  "sources": [
+   "https://scryfall.com/card/fic/53/avalanche-of-sector-7"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Barret Wallace",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIN",
+   "number": "129",
+   "artist": "Patrik Hell",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Rebel",
+  "mechanical_role": "combat damage per equipped creature",
+  "reference": {
+   "kind": "character",
+   "subject": "Barret Wallace, Avalanche leader with a gun-arm",
+   "source": "name + flavor quote (planet crying)"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "extra reach damage in an Equipment deck",
+  "better_alternative": null,
+  "notes": "Printed in the FIN main set (#129) but packed in this deck; MTGJSON lists it as new in product. Official decklist page includes it [VERIFIED].",
+  "sources": [
+   "https://scryfall.com/card/fin/129/barret-wallace",
+   "https://magic.wizards.com/en/news/announcements/final-fantasy-commander-decklists"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Barret, Avalanche Leader",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "79",
+   "artist": "Jana Schirmer & Matthias Verhasselt",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Rebel",
+  "mechanical_role": "token maker + auto-equip",
+  "reference": {
+   "kind": "character",
+   "subject": "Barret recruiting Avalanche rebels",
+   "source": "name + 'Avalanche!' ability word"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "gameplay"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor",
+   "thematic_glue"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "every Equipment brings a body; free attach each combat",
+  "better_alternative": null,
+  "notes": "Second Barret card: leader of a cell, so equipment arrival recruits Rebels [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/79/barret-avalanche-leader"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Bastion Protector",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "233",
+   "artist": "Ignatius Budi",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Human Soldier",
+  "mechanical_role": "commander protection",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Shinra security squad orders",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "keeps Cloud alive and big",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/233/bastion-protector"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Battlefield Forge",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "375",
+   "artist": "Marc Simonetti",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Rufus Shinra",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFVII.",
+  "sources": [
+   "https://scryfall.com/card/fic/375/battlefield-forge"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Behemoth Sledge",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "320",
+   "artist": "Nakamura8",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Artifact — Equipment",
+  "mechanical_role": "Equipment: trample, lifelink",
+  "reference": {
+   "kind": "object",
+   "subject": "Cloud's Nail Bat",
+   "source": "art + flavor text"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "lifelink fuels Aerith's Raise",
+  "better_alternative": null,
+  "notes": "Art checked: Cloud swinging a spiked bat; flavor describes a reinforced baseball bat (the FFVII Nail Bat) [INFERRED identity of weapon, lore].",
+  "sources": [
+   "https://scryfall.com/card/fic/320/behemoth-sledge"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Bonders' Enclave",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "376",
+   "artist": "Nurikabe",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Chocobo Bill",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFVII.",
+  "sources": [
+   "https://scryfall.com/card/fic/376/bonders-enclave"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Bronze Guardian",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "234",
+   "artist": "Hokuyuu",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Artifact Creature — Golem",
+  "mechanical_role": "artifact-count beater, ward for artifacts",
+  "reference": {
+   "kind": "object",
+   "subject": "Shinra war machine (specific boss unresolved)",
+   "source": "art"
+  },
+  "connection_via": [
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "speculative",
+  "why_useful": "protects Equipment with ward",
+  "better_alternative": null,
+  "notes": "Art checked: orange robot with spiked-ball arms. Which FFVII machine it is: [UNRESOLVED].",
+  "sources": [
+   "https://scryfall.com/card/fic/234/bronze-guardian"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Brushland",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "377",
+   "artist": "Randy Gallegos",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Calm Lands (Maechen)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote is from FFX, not FFVII; this land's single FIC printing is shared across decks. Card frame shows the 'FFX' game tag (image checked).",
+  "sources": [
+   "https://scryfall.com/card/fic/377/brushland"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Bugenhagen, Wise Elder",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "66",
+   "artist": "Racrufi",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Shaman",
+  "mechanical_role": "mana dork + power-7 draw",
+  "reference": {
+   "kind": "character",
+   "subject": "Bugenhagen, Cosmo Canyon elder",
+   "source": "name + flavor quote"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "fixing and card flow",
+  "better_alternative": null,
+  "notes": "Rules are a generic sage/dork; the planet-focused voice lives in the quote.",
+  "sources": [
+   "https://scryfall.com/card/fic/66/bugenhagen-wise-elder"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Cait Sith, Fortune Teller",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "54",
+   "artist": "Kevin Sidharta",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Artifact Creature — Cat Moogle",
+  "mechanical_role": "impulse draw + combat pump",
+  "reference": {
+   "kind": "character",
+   "subject": "Cait Sith, Gold Saucer fortune teller; Slots limit break",
+   "source": "name + ability word Lucky Slots + flavor"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "flavor_text",
+   "gameplay"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "card advantage every combat",
+  "better_alternative": null,
+  "notes": "Random top-card reward mirrors the Slots-style limit and fortune telling [INFERRED; limit name from community lore].",
+  "sources": [
+   "https://scryfall.com/card/fic/54/cait-sith-fortune-teller"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Canopy Vista",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "378",
+   "artist": "Salvatorre Zee Yazzie",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land — Forest Plains",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Mideel",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFVII.",
+  "sources": [
+   "https://scryfall.com/card/fic/378/canopy-vista"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Champion's Helm",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "337",
+   "artist": "Russell Dongjun Lu",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Artifact — Equipment",
+  "mechanical_role": "Equipment: hexproof for legends",
+  "reference": {
+   "kind": "object",
+   "subject": "Shinra trooper helmet",
+   "source": "art"
+  },
+  "connection_via": [
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "protects legendary party members",
+  "better_alternative": null,
+  "notes": "Art checked: figure in an armored helmet with glowing goggle lenses; Shinra-trooper styling [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/337/champions-helm"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Chaos Warp",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "291",
+   "artist": "John Tedrick",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "universal removal",
+  "reference": {
+   "kind": "ability",
+   "subject": "Vincent's Chaos transformation",
+   "source": "flavor text (Vincent) + name pun"
+  },
+  "connection_via": [
+   "flavor_text",
+   "name"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "red answer to any permanent",
+  "better_alternative": null,
+  "notes": "Name echoes Vincent's Chaos (also the ability word on Vincent, Vengeful Atoner) [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/291/chaos-warp"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Cid, Freeflier Pilot",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "13",
+   "artist": "Billy Christian",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Warrior Pilot",
+  "mechanical_role": "Equipment/Vehicle cost reducer + recursion",
+  "reference": {
+   "kind": "character",
+   "subject": "Cid Highwind, pilot and spear-fighter",
+   "source": "name + type (Pilot) + Jump ability word + flavor"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "rules_text",
+   "flavor_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "cheapens and recurs Equipment",
+  "better_alternative": null,
+  "notes": "Jump = flying on your turn (Cid's jump-attack limit style) [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/13/cid-freeflier-pilot"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Cinder Glade",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "380",
+   "artist": "Jonas De Ro",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land — Mountain Forest",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Wutai (Yuffie)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFVII.",
+  "sources": [
+   "https://scryfall.com/card/fic/380/cinder-glade"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Clever Concealment",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "236",
+   "artist": "Andreia Ugrai",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Instant",
+  "mechanical_role": "protection (phase out)",
+  "reference": {
+   "kind": "event",
+   "subject": "Cloud disguised in a dress at Wall Market",
+   "source": "designer article + art"
+  },
+  "connection_via": [
+   "artwork",
+   "rules_text",
+   "gameplay"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "dodges a wipe",
+  "better_alternative": null,
+  "notes": "Holt: the obvious card for the dress scene once found; playtesters asked for that scene [VERIFIED]. Art checked: Tifa, Aerith and Cloud in formal dresses. Phasing out = hiding in disguise [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/236/clever-concealment",
+   "https://magic.wizards.com/en/news/feature/crafting-commander-decks-for-final-fantasy",
+   "https://gameswithjames.substack.com/p/magic-designers-on-final-fantasy"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Clifftop Retreat",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "381",
+   "artist": "Eddie Mendoza",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Sephiroth's reactor mission",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFVII.",
+  "sources": [
+   "https://scryfall.com/card/fic/381/clifftop-retreat"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Cloud's Limit Break",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "14",
+   "artist": "Billy Christian",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Instant",
+  "mechanical_role": "tiered removal",
+  "reference": {
+   "kind": "ability",
+   "subject": "Cloud's limit breaks Cross-Slash, Blade Beam, Omnislash",
+   "source": "name + tier names"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "kills tapped attackers; scales to a one-sided wipe",
+  "better_alternative": null,
+  "notes": "Holt says limit breaks were explored as a deck theme and cut [VERIFIED]; this card keeps the fantasy as a single tiered spell whose tiers are limit levels [INFERRED]. Art checked: Cloud mid-leap with afterimages.",
+  "sources": [
+   "https://scryfall.com/card/fic/14/clouds-limit-break",
+   "https://magic.wizards.com/en/news/feature/crafting-commander-decks-for-final-fantasy",
+   "https://cavesofnarshe.com/ff7/limits.php"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Colossus Hammer",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "338",
+   "artist": "Kevin Sidharta",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Artifact — Equipment",
+  "mechanical_role": "Equipment: +10/+10",
+  "reference": {
+   "kind": "character",
+   "subject": "Cait Sith and moogle with a giant hammer",
+   "source": "art + flavor"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "pushes any creature past power 7",
+  "better_alternative": null,
+  "notes": "Art checked: Cait Sith riding his moogle under a huge hammer.",
+  "sources": [
+   "https://scryfall.com/card/fic/338/colossus-hammer"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Command Tower",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "485",
+   "artist": "Eduardo Francisco",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Midgar mako (Shinra guide)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Per-deck printing (#485) with this deck's game quote [VERIFIED printing data].",
+  "sources": [
+   "https://scryfall.com/card/fic/485/command-tower"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Conformer Shuriken",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "98",
+   "artist": "Nakamura8",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Artifact — Equipment",
+  "mechanical_role": "Equipment: tap + counters",
+  "reference": {
+   "kind": "object",
+   "subject": "Yuffie's ultimate weapon, the Conformer",
+   "source": "name + rules"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "tapper that sets up Cloud's Limit Break",
+  "better_alternative": null,
+  "notes": "Counters equal to the power gap echo the Conformer scaling with the enemy's level [INFERRED; community lore, exact formula not confirmed]. Holt: each weapon gets a card [VERIFIED].",
+  "sources": [
+   "https://scryfall.com/card/fic/98/conformer-shuriken",
+   "https://magic.wizards.com/en/news/feature/crafting-commander-decks-for-final-fantasy"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Conqueror's Flail",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "340",
+   "artist": "Russell Dongjun Lu",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Artifact — Equipment",
+  "mechanical_role": "Equipment: anti-spell on your turn",
+  "reference": {
+   "kind": "character",
+   "subject": "Reno of the Turks",
+   "source": "art"
+  },
+  "connection_via": [
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "protects alpha strikes",
+  "better_alternative": null,
+  "notes": "Art checked: red-haired man in a suit holding a crackling rod (Reno) [INFERRED identity].",
+  "sources": [
+   "https://scryfall.com/card/fic/340/conquerors-flail"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Cultivate",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "300",
+   "artist": "Tran Nguyen",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "land ramp",
+  "reference": {
+   "kind": "location",
+   "subject": "flowers growing in Midgar's church",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "ramp",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/300/cultivate"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Darksteel Plate",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "342",
+   "artist": "Russell Dongjun Lu",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Artifact — Equipment",
+  "mechanical_role": "Equipment: indestructible",
+  "reference": {
+   "kind": "character",
+   "subject": "Cloud in a Shinra infantry uniform",
+   "source": "art + flavor text"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "protects the key carrier",
+  "better_alternative": null,
+  "notes": "Art checked: blond youth in Shinra infantry armor; quote about pride in the uniform [INFERRED Cloud].",
+  "sources": [
+   "https://scryfall.com/card/fic/342/darksteel-plate"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Decimate",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "323",
+   "artist": "Nurikabe",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "multi-type removal",
+  "reference": {
+   "kind": "character",
+   "subject": "President Shinra on sacrifice for progress",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "four-for-one removal",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/323/decimate"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Dispatch",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "241",
+   "artist": "Fajareka Setiawan",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "cheap removal (metalcraft)",
+  "reference": {
+   "kind": "event",
+   "subject": "Midgar escape (chopper and bikes)",
+   "source": "flavor text (Barret)"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "one-mana exile with artifacts",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/241/dispatch"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Elena, Turk Recruit",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "18",
+   "artist": "Magali Villeneuve",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Assassin",
+  "mechanical_role": "historic recursion, grows",
+  "reference": {
+   "kind": "character",
+   "subject": "Elena, rookie Turk",
+   "source": "name + flavor"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "returns Equipment/legends",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/18/elena-turk-recruit"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Evolving Wilds",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "389",
+   "artist": "Jeremy Paillotin",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Operation Mi'ihen (Seymour)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote is from FFX, not FFVII; this land's single FIC printing is shared across decks.",
+  "sources": [
+   "https://scryfall.com/card/fic/389/evolving-wilds"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Exotic Orchard",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "390",
+   "artist": "David Frasheski",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Guadosalam (Tromell)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote is from FFX, not FFVII; this land's single FIC printing is shared across decks.",
+  "sources": [
+   "https://scryfall.com/card/fic/390/exotic-orchard"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Explorer's Scope",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "344",
+   "artist": "Racrufi",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Artifact — Equipment",
+  "mechanical_role": "Equipment: land ramp",
+  "reference": {
+   "kind": "object",
+   "subject": "flight goggles reflecting a propeller plane",
+   "source": "art"
+  },
+  "connection_via": [
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "ramp on attack",
+  "better_alternative": null,
+  "notes": "Art checked: goggles in grass with a propeller aircraft reflected (Cid's plane) [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/344/explorers-scope"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Fire-Lit Thicket",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "392",
+   "artist": "Jonas De Ro",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Wall Market",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFVII.",
+  "sources": [
+   "https://scryfall.com/card/fic/392/fire-lit-thicket"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Fortified Village",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "396",
+   "artist": "Wei Guan",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Fort Condor",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFVII.",
+  "sources": [
+   "https://scryfall.com/card/fic/396/fortified-village"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Furious Rise",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "294",
+   "artist": "Fajareka Setiawan",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "impulse draw at power 4+",
+  "reference": {
+   "kind": "character",
+   "subject": "Scarlet and her mech",
+   "source": "art + flavor"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "card flow for big creatures",
+  "better_alternative": null,
+  "notes": "Art checked: blonde woman in red dress beside a giant red mech; quote boasts of 'my proud creation' [INFERRED Scarlet].",
+  "sources": [
+   "https://scryfall.com/card/fic/294/furious-rise"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Furycalm Snarl",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "397",
+   "artist": "Erikas Perl",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Cid driving a train (Red XIII)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFVII.",
+  "sources": [
+   "https://scryfall.com/card/fic/397/furycalm-snarl"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Game Trail",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "398",
+   "artist": "Jonas De Ro",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Gold Saucer",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFVII.",
+  "sources": [
+   "https://scryfall.com/card/fic/398/game-trail"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Harmonize",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "308",
+   "artist": "Magali Villeneuve",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "draw three",
+  "reference": {
+   "kind": "character",
+   "subject": "Cloud on Aerith and Meteor",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "card draw",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/308/harmonize"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Heidegger, Shinra Executive",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "21",
+   "artist": "Danciao",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Soldier",
+  "mechanical_role": "Soldier tokens + pump",
+  "reference": {
+   "kind": "character",
+   "subject": "Heidegger, Shinra head of security",
+   "source": "name"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "catch-up tokens",
+  "better_alternative": null,
+  "notes": "Raises troops when behind on board = commanding Shinra's army [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/21/heidegger-shinra-executive"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Helitrooper",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "22",
+   "artist": "HAIKEI",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Creature — Human Soldier",
+  "mechanical_role": "evasive Equipment carrier",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Shinra helicopter troopers",
+   "source": "name"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "cheap equip target that grants flying",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/22/helitrooper"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Hellkite Tyrant",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "295",
+   "artist": "John Tedrick",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Creature — Dragon",
+  "mechanical_role": "artifact theft / alt-win",
+  "reference": {
+   "kind": "character",
+   "subject": "red dragon in the Temple of the Ancients",
+   "source": "art"
+  },
+  "connection_via": [
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "steals opposing artifacts",
+  "better_alternative": null,
+  "notes": "Art checked: red dragon in an ornate temple hall [INFERRED Temple of the Ancients' Red Dragon].",
+  "sources": [
+   "https://scryfall.com/card/fic/295/hellkite-tyrant"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Hero's Blade",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "345",
+   "artist": "Russell Dongjun Lu",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Artifact — Equipment",
+  "mechanical_role": "Equipment: auto-attach to legends",
+  "reference": {
+   "kind": "object",
+   "subject": "the Buster Sword",
+   "source": "art + designer article"
+  },
+  "connection_via": [
+   "artwork",
+   "rules_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "free equip to each legendary",
+  "better_alternative": null,
+  "notes": "Named by Holt among the weapon cards [VERIFIED]. Art checked: Cloud holding the Buster Sword. Jumping to the newest legend echoes the sword passing from Zack to Cloud [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/345/heros-blade",
+   "https://magic.wizards.com/en/news/feature/crafting-commander-decks-for-final-fantasy"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Hero's Heirloom",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "346",
+   "artist": "Stella Spente",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Artifact — Equipment",
+  "mechanical_role": "Equipment: trample/haste for legends",
+  "reference": {
+   "kind": "character",
+   "subject": "Red XIII",
+   "source": "art"
+  },
+  "connection_via": [
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "haste for new legends",
+  "better_alternative": null,
+  "notes": "Art checked: Red XIII close-up with feather ornament. 'Heirloom' may nod to his father Seto's legacy [UNRESOLVED].",
+  "sources": [
+   "https://scryfall.com/card/fic/346/heros-heirloom"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Inspiring Statuary",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "347",
+   "artist": "Andreia Ugrai",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "improvise mana",
+  "reference": {
+   "kind": "object",
+   "subject": "a vain statue (Barret quote)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "artifacts pay for spells",
+  "better_alternative": null,
+  "notes": "Which statue is meant is [UNRESOLVED].",
+  "sources": [
+   "https://scryfall.com/card/fic/347/inspiring-statuary"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Jungle Shrine",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "406",
+   "artist": "Eddie Mendoza",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Temple of the Ancients (Aerith)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFVII.",
+  "sources": [
+   "https://scryfall.com/card/fic/406/jungle-shrine"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Lifestream's Blessing",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "67",
+   "artist": "Kotakan",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "foretell draw + lifegain",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "the Lifestream",
+   "source": "name"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "big draw scaled by power",
+  "better_alternative": null,
+  "notes": "Holt rejected a Lifestream landfall theme as too ambiguous [VERIFIED]; the Lifestream survives as a card name [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/67/lifestreams-blessing",
+   "https://magic.wizards.com/en/news/feature/crafting-commander-decks-for-final-fantasy"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Lightning Greaves",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "349",
+   "artist": "Luisa J. Preissler",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact — Equipment",
+  "mechanical_role": "Equipment: haste/shroud",
+  "reference": {
+   "kind": "character",
+   "subject": "Tifa",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "free haste/protection",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/349/lightning-greaves"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Mask of Memory",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "350",
+   "artist": "Allen Morris",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Artifact — Equipment",
+  "mechanical_role": "Equipment: loot",
+  "reference": {
+   "kind": "none",
+   "subject": "masked figure (unidentified)",
+   "source": "art"
+  },
+  "connection_via": [
+   "artwork"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "speculative",
+  "why_useful": "card filtering on hit",
+  "better_alternative": null,
+  "notes": "Art checked: silver masked face with tendrils. FFVII referent [UNRESOLVED].",
+  "sources": [
+   "https://scryfall.com/card/fic/350/mask-of-memory"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Mossfire Valley",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "407",
+   "artist": "Eddie Mendoza",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Cid's rocket",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFVII.",
+  "sources": [
+   "https://scryfall.com/card/fic/407/mossfire-valley"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Nature's Lore",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "311",
+   "artist": "Ashley Mackenzie",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "land ramp",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Bugenhagen on the Lifestream",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "ramp",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/311/natures-lore"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Path of Ancestry",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "411",
+   "artist": "Gal Or",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "none",
+   "subject": "no flavor text",
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "FIC printing has new art but no flavor text; no story reference found.",
+  "sources": [
+   "https://scryfall.com/card/fic/411/path-of-ancestry"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Professional Face-Breaker",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "296",
+   "artist": "Hendry Iwanaga",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Creature — Human Warrior",
+  "mechanical_role": "Treasure + impulse draw",
+  "reference": {
+   "kind": "none",
+   "subject": "brawler with a wrench (unidentified)",
+   "source": "art"
+  },
+  "connection_via": [
+   "artwork"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "speculative",
+  "why_useful": "rewards connecting",
+  "better_alternative": null,
+  "notes": "Art checked: masked heavyset brawler holding a wrench. FFVII referent [UNRESOLVED].",
+  "sources": [
+   "https://scryfall.com/card/fic/296/professional-face-breaker"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Professor Hojo",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "69",
+   "artist": "Danciao",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Scientist",
+  "mechanical_role": "cost reduction + draw on targeting",
+  "reference": {
+   "kind": "character",
+   "subject": "Professor Hojo, Shinra scientist",
+   "source": "name + rules"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "gameplay"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "cheap equips draw cards",
+  "better_alternative": null,
+  "notes": "Rewards using abilities on your own creatures = experimenting on specimens [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/69/professor-hojo"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Puresteel Paladin",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "250",
+   "artist": "Ignatius Budi",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Creature — Human Knight",
+  "mechanical_role": "Equipment draw, free equip",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Shinra infantryman",
+   "source": "art"
+  },
+  "connection_via": [
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "Equipment engine",
+  "better_alternative": null,
+  "notes": "Art checked: blue-uniformed helmeted soldier with sword in industrial wreckage.",
+  "sources": [
+   "https://scryfall.com/card/fic/250/puresteel-paladin"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Radiant Grove",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "414",
+   "artist": "Fariba Khamseh",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land — Forest Plains",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Farplane (Rikku)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote is from FFX, not FFVII; this land's single FIC printing is shared across decks.",
+  "sources": [
+   "https://scryfall.com/card/fic/414/radiant-grove"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Rampant Growth",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "313",
+   "artist": "Erikas Perl",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "land ramp",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Bugenhagen on the planet's will",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "ramp",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/313/rampant-growth"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Red XIII, Proud Warrior",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "91",
+   "artist": "Anna Podedworna",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Beast Warrior",
+  "mechanical_role": "vigilance/trample anthem + Equipment recursion",
+  "reference": {
+   "kind": "character",
+   "subject": "Red XIII (Nanaki); Cosmo Memory limit break",
+   "source": "name + ability word"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "recursion and evasion for suited-up creatures",
+  "better_alternative": null,
+  "notes": "Cosmo Memory is his level-4 limit break [community]; the rules effect is not a fiery attack, so the link is by name only [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/91/red-xiii-proud-warrior",
+   "https://www.thegamer.com/limit-breaks-in-final-fantasy-vii-ranked/"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Rootbound Crag",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "416",
+   "artist": "Kevin Glint",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Cloud on Sephiroth",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFVII.",
+  "sources": [
+   "https://scryfall.com/card/fic/416/rootbound-crag"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Rugged Prairie",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "417",
+   "artist": "Pablo Mendoza",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Corel",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFVII.",
+  "sources": [
+   "https://scryfall.com/card/fic/417/rugged-prairie"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "SOLDIER Military Program",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "25",
+   "artist": "Yoshio Sugiura",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "Soldier tokens / counters",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Shinra's SOLDIER program",
+   "source": "name"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "steady bodies to wear Equipment",
+  "better_alternative": null,
+  "notes": "Commander clause ('if you control a commander') ties to Cloud as ex-SOLDIER [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/25/soldier-military-program"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Sacred Peaks",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "418",
+   "artist": "Josu Solano",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land — Mountain Plains",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Warring Triad (Gestahl)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote is from FFVI, not FFVII; this land's single FIC printing is shared across decks.",
+  "sources": [
+   "https://scryfall.com/card/fic/418/sacred-peaks"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Scavenger Grounds",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "419",
+   "artist": "Salvatorre Zee Yazzie",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land — Desert",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "The Burn",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote is from FFXIV, not FFVII; this land's single FIC printing is shared across decks.",
+  "sources": [
+   "https://scryfall.com/card/fic/419/scavenger-grounds"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Secret Rendezvous",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "253",
+   "artist": "Yuu Fujiki",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "symmetrical draw",
+  "reference": {
+   "kind": "event",
+   "subject": "the Gold Saucer date (Tifa version)",
+   "source": "designer article + Collecting article"
+  },
+  "connection_via": [
+   "artwork",
+   "rules_text",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "card draw",
+  "better_alternative": null,
+  "notes": "Holt: one copy represents the date; Zakeel proposed non-Tifa versions (Yuffie, Aerith, Barret) for Collector Boosters [VERIFIED]. Two players drawing together = a date [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/253/secret-rendezvous",
+   "https://magic.wizards.com/en/news/feature/crafting-commander-decks-for-final-fantasy",
+   "https://magic.wizards.com/en/news/feature/collecting-final-fantasy"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Sephiroth, Fallen Hero",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "92",
+   "artist": "Ittoku",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Avatar Soldier",
+  "mechanical_role": "modified creatures become 7/5; self-recursion",
+  "reference": {
+   "kind": "character",
+   "subject": "Sephiroth, Jenova cells, the Reunion",
+   "source": "name + ability words"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "type_line"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "turns any modified creature into a 7-power threat",
+  "better_alternative": null,
+  "notes": "Sephiroth's inclusion was debated because the deck has no black; he became red-white to show hero turned villain [VERIFIED G]. Avatar type and Reunion recursion read as his return [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/92/sephiroth-fallen-hero",
+   "https://gameswithjames.substack.com/p/magic-designers-on-final-fantasy"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Skullclamp",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "355",
+   "artist": "Josephine Chang",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact — Equipment",
+  "mechanical_role": "Equipment: draw on death",
+  "reference": {
+   "kind": "character",
+   "subject": "Sephiroth on the Jenova Project",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "draw engine with Soldier tokens",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/355/skullclamp"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Slayers' Stronghold",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "424",
+   "artist": "Randy Gallegos",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Avalanche reactor bombing",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFVII.",
+  "sources": [
+   "https://scryfall.com/card/fic/424/slayers-stronghold"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Sol Ring",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "357",
+   "artist": "Kevin Glint",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "mana rock",
+  "reference": {
+   "kind": "object",
+   "subject": "naturally formed materia (Sephiroth)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "ramp",
+  "better_alternative": null,
+  "notes": "Per-deck printing (#357) [VERIFIED].",
+  "sources": [
+   "https://scryfall.com/card/fic/357/sol-ring"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Spire of Industry",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "426",
+   "artist": "Le Vuong",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Shinra building (Barret)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFVII.",
+  "sources": [
+   "https://scryfall.com/card/fic/426/spire-of-industry"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Summon: Kujata",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "61",
+   "artist": "Alexandre Honoré",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Enchantment Creature — Saga Ox",
+  "mechanical_role": "Saga: removal, evasion, burn",
+  "reference": {
+   "kind": "character",
+   "subject": "Kujata summon (Tetra-Disaster)",
+   "source": "name + chapter names"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "type_line"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "two-for-one removal then reach",
+  "better_alternative": null,
+  "notes": "Chapters run Lightning, Ice, Fire, the same order Tetra-Disaster's elements cycle [community source]. Summons as Saga creatures is a set-wide rule [VERIFIED mechanics article].",
+  "sources": [
+   "https://scryfall.com/card/fic/61/summon:-kujata",
+   "https://www.thegamer.com/final-fantasy-7-best-summons-list/",
+   "https://magic.wizards.com/en/news/feature/final-fantasy-mechanics"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Summoning Materia",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "72",
+   "artist": "Ryu Fujinaka",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Artifact — Equipment",
+  "mechanical_role": "Equipment: cast creatures from library top, mana",
+  "reference": {
+   "kind": "object",
+   "subject": "summon materia (Bahamut)",
+   "source": "name + art"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "card advantage + ramp",
+  "better_alternative": null,
+  "notes": "Materia slots into weapons, so it is Equipment that lets you call creatures [INFERRED]. Art checked: Bahamut behind a glowing red orb.",
+  "sources": [
+   "https://scryfall.com/card/fic/72/summoning-materia"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Sungrass Prairie",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "428",
+   "artist": "Leon Tukker",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Chocobo Bill",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFVII.",
+  "sources": [
+   "https://scryfall.com/card/fic/428/sungrass-prairie"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Sunpetal Grove",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "432",
+   "artist": "Vaigintas Pakenis",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Yuna",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote is from FFX, not FFVII; this land's single FIC printing is shared across decks.",
+  "sources": [
+   "https://scryfall.com/card/fic/432/sunpetal-grove"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Sunscorched Divide",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "433",
+   "artist": "Pablo Mendoza",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "imperial soldiers storming a castle",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote is from FFVI?, not FFVII; this land's single FIC printing is shared across decks. Game attribution [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/433/sunscorched-divide"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Sword of the Animist",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "362",
+   "artist": "Leonardo Santanna",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Legendary Artifact — Equipment",
+  "mechanical_role": "Equipment: land ramp",
+  "reference": {
+   "kind": "character",
+   "subject": "Aerith in her flower church",
+   "source": "art + flavor"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "ramp on attack",
+  "better_alternative": null,
+  "notes": "Art checked: braided woman in pink holding a bladed staff amid flowers; flavor about not ruining the flowers [INFERRED Aerith].",
+  "sources": [
+   "https://scryfall.com/card/fic/362/sword-of-the-animist"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Tifa, Martial Artist",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "6",
+   "artist": "Yumi Yaoshida",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Monk",
+  "mechanical_role": "second commander; extra combats at power 7",
+  "reference": {
+   "kind": "character",
+   "subject": "Tifa Lockhart",
+   "source": "name + type (Monk)"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "untap + extra combat",
+  "better_alternative": null,
+  "notes": "Listed as the deck's second commander [VERIFIED decklist]. Chained combats evoke her chained limit-break combos [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/6/tifa-martial-artist",
+   "https://magic.wizards.com/en/news/announcements/final-fantasy-commander-decklists"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Trailblazer's Boots",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "370",
+   "artist": "Racrufi",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact — Equipment",
+  "mechanical_role": "Equipment: evasion",
+  "reference": {
+   "kind": "character",
+   "subject": "Vincent quote",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "unblockable vs nonbasics",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/370/trailblazers-boots"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Ultimate Magic: Holy",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "32",
+   "artist": "Ashley Mackenzie",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "foretell protection",
+  "reference": {
+   "kind": "event",
+   "subject": "Holy, Aerith's prayer against Meteor",
+   "source": "name + foretell"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "gameplay"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "protects the board through a wipe",
+  "better_alternative": null,
+  "notes": "Foretell = a spell prepared earlier and released later, like Aerith's prayer [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/32/ultimate-magic:-holy"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Ultimate Magic: Meteor",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "62",
+   "artist": "Ashley Mackenzie",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "foretell 7-damage sweeper",
+  "reference": {
+   "kind": "event",
+   "subject": "Meteor summoned by Sephiroth",
+   "source": "name + foretell + 7 damage"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "gameplay"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "board wipe that your 7-power creatures survive if pumped",
+  "better_alternative": null,
+  "notes": "Called down early, lands later = foretell [INFERRED]; 7 damage carries the VII number.",
+  "sources": [
+   "https://scryfall.com/card/fic/62/ultimate-magic:-meteor"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Unfinished Business",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "259",
+   "artist": "Ramza Psyru",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "reanimate creature + Equipment",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "the Turks' threat",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "returns a creature already geared",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/259/unfinished-business"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Vandalblast",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "298",
+   "artist": "Hendry Iwanaga",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "artifact removal",
+  "reference": {
+   "kind": "none",
+   "subject": "unattributed line about danger on the job",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "artifact removal",
+  "better_alternative": null,
+  "notes": "Speaker [UNRESOLVED].",
+  "sources": [
+   "https://scryfall.com/card/fic/298/vandalblast"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Vanquish the Horde",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "260",
+   "artist": "Hokuyuu",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "board wipe",
+  "reference": {
+   "kind": "event",
+   "subject": "energy blast heading for Midgar (Shinra operator)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "wipe",
+  "better_alternative": null,
+  "notes": "Likely a Weapon attack on Midgar [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/260/vanquish-the-horde"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Vincent, Vengeful Atoner",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "64",
+   "artist": "Lius Lasahido",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Assassin",
+  "mechanical_role": "menace, grows, spreads damage at power 7",
+  "reference": {
+   "kind": "character",
+   "subject": "Vincent Valentine; Chaos limit break",
+   "source": "name + ability word Chaos"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "multiplayer damage",
+  "better_alternative": null,
+  "notes": "Named in Holt's article [VERIFIED]. Chaos turns on at power 7, his transformed state [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/64/vincent-vengeful-atoner",
+   "https://magic.wizards.com/en/news/feature/crafting-commander-decks-for-final-fantasy"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Wooded Ridgeline",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "441",
+   "artist": "Hristo D. Chukov",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land — Mountain Forest",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Cloud and Aerith",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFVII.",
+  "sources": [
+   "https://scryfall.com/card/fic/441/wooded-ridgeline"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Wrecking Ball Arm",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "100",
+   "artist": "Norikatsu Miyoshi",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Legendary Artifact — Equipment",
+  "mechanical_role": "Equipment: base 7/7",
+  "reference": {
+   "kind": "object",
+   "subject": "Barret's gun-arm variant with a wrecking ball",
+   "source": "name + art + flavor"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "makes any carrier power 7",
+  "better_alternative": null,
+  "notes": "Art checked: Barret swinging a spiked ball mounted on his arm. 7/7 is the VII number [INFERRED]. Decklist page calls it 'Wrecking Ball' [VERIFIED].",
+  "sources": [
+   "https://scryfall.com/card/fic/100/wrecking-ball-arm",
+   "https://magic.wizards.com/en/news/announcements/final-fantasy-commander-decklists"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Yuffie, Materia Hunter",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "65",
+   "artist": "Touge369",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Ninja",
+  "mechanical_role": "ninjutsu theft of noncreature artifact",
+  "reference": {
+   "kind": "character",
+   "subject": "Yuffie Kisaragi, materia thief",
+   "source": "name + rules"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "steals a rock or Equipment",
+  "better_alternative": null,
+  "notes": "Stealing an artifact = her materia theft [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/65/yuffie-materia-hunter"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Limit Break (FINAL FANTASY VII)",
+  "deck_id": "LimitBreakFinalFantasyVii_FIC",
+  "card": "Zack Fair",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIN",
+   "number": "45",
+   "artist": "Yoshio Sugiura",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Soldier",
+  "mechanical_role": "sacrifice to protect and pass counters/Equipment",
+  "reference": {
+   "kind": "relationship",
+   "subject": "Zack's death passing his sword and legacy to Cloud",
+   "source": "name + rules"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "gameplay"
+  ],
+  "labels": [
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "saves a key creature from removal",
+  "better_alternative": null,
+  "notes": "FIN main-set card (#45) packed in this deck. Passing counters and the attached Equipment on death mirrors the Buster Sword handoff [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fin/45/zack-fair"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Tidus, Yuna's Guardian",
+  "commander": true,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "5",
+   "artist": "Nijihayashi",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Warrior",
+  "mechanical_role": "commander; moves counters, draw + proliferate",
+  "reference": {
+   "kind": "character",
+   "subject": "Tidus, blitzball star; Cheer skill",
+   "source": "name + ability word Cheer"
+  },
+  "connection_via": [
+   "name",
+   "rules_text",
+   "gameplay"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "spreads counters, draws, proliferates",
+  "better_alternative": null,
+  "notes": "Holt: counters theme was set early with Tidus as face [VERIFIED]. Cheer stacks party buffs in FFX, so proliferate fits [INFERRED; community lore]. Moving a counter can also move lore counters to keep Summons around [VERIFIED Holt].",
+  "sources": [
+   "https://scryfall.com/card/fic/5/tidus-yunas-guardian",
+   "https://magic.wizards.com/en/news/feature/crafting-commander-decks-for-final-fantasy"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Altered Ego",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "317",
+   "artist": "Sansyu",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Creature — Shapeshifter",
+  "mechanical_role": "clone with counters",
+  "reference": {
+   "kind": "none",
+   "subject": "horned fire beast (possibly an aeon)",
+   "source": "art"
+  },
+  "connection_via": [
+   "artwork"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "speculative",
+  "why_useful": "copies best creature with counters",
+  "better_alternative": null,
+  "notes": "Art checked: horned beast wreathed in fire. Identity (an Ifrit-like aeon?) [UNRESOLVED].",
+  "sources": [
+   "https://scryfall.com/card/fic/317/altered-ego"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "An Offer You Can't Refuse",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "267",
+   "artist": "Josu Hernaiz",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "counterspell",
+  "reference": {
+   "kind": "event",
+   "subject": "Tidus put to work by the Al Bhed",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "cheap interaction",
+  "better_alternative": null,
+  "notes": "Scene identification [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/267/an-offer-you-cant-refuse"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Arcane Signet",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "334",
+   "artist": "Russell Dongjun Lu",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "mana rock",
+  "reference": {
+   "kind": "character",
+   "subject": "Tidus introducing himself as a blitzball star",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "fixing",
+  "better_alternative": null,
+  "notes": "Per-deck printing (#334) [VERIFIED].",
+  "sources": [
+   "https://scryfall.com/card/fic/334/arcane-signet"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Ash Barrens",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "374",
+   "artist": "Sam Burley",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "legend of Odin and a magus",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote is from FFVI, not FFX; this land's single FIC printing is shared across decks.",
+  "sources": [
+   "https://scryfall.com/card/fic/374/ash-barrens"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Auron, Venerated Guardian",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "10",
+   "artist": "Colin Boyer",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Spirit Samurai",
+  "mechanical_role": "grows and exiles on attack",
+  "reference": {
+   "kind": "character",
+   "subject": "Auron, unsent guardian; Shooting Star technique",
+   "source": "name + type (Spirit) + ability word"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "repeatable removal",
+  "better_alternative": null,
+  "notes": "Spirit type reflects Auron being unsent (dead) [INFERRED]; Shooting Star is one of his Bushido overdrives [community].",
+  "sources": [
+   "https://scryfall.com/card/fic/10/auron-venerated-guardian",
+   "https://eip.gg/ffx-x2/guides/overdrives/"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Bane of Progress",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "299",
+   "artist": "Douzen",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Elemental",
+  "mechanical_role": "artifact/enchantment wipe",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Sin returning for its spawn; Sin vs machina",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text",
+   "name"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "mass answer",
+  "better_alternative": null,
+  "notes": "Destroying artifacts echoes Sin punishing machina use [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/299/bane-of-progress"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Blitzball Stadium",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "34",
+   "artist": "Piotr Dura",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "support X + unblockable draw",
+  "reference": {
+   "kind": "location",
+   "subject": "blitzball sphere pool (Luca)",
+   "source": "designer article + name + art"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "spreads counters and draws per counter kind",
+  "better_alternative": null,
+  "notes": "Holt: included because blitzball was coworkers' first association with FFX [VERIFIED]. Art checked: water sphere in a balloon-filled stadium. 'Go for the Goal!' = unblockable shot.",
+  "sources": [
+   "https://scryfall.com/card/fic/34/blitzball-stadium",
+   "https://magic.wizards.com/en/news/feature/crafting-commander-decks-for-final-fantasy"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Bred for the Hunt",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "321",
+   "artist": "Susumu Kuroi",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "draw on counters damage",
+  "reference": {
+   "kind": "relationship",
+   "subject": "Biran Ronso taunting Kimahri over his horn",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "draw engine",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/321/bred-for-the-hunt"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Brushland",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "377",
+   "artist": "Randy Gallegos",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Calm Lands (Maechen)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFX. Card frame shows the 'FFX' game tag (image checked).",
+  "sources": [
+   "https://scryfall.com/card/fic/377/brushland"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Canopy Vista",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "378",
+   "artist": "Salvatorre Zee Yazzie",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land — Forest Plains",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Mideel",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote is from FFVII, not FFX; this land's single FIC printing is shared across decks.",
+  "sources": [
+   "https://scryfall.com/card/fic/378/canopy-vista"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Chasm Skulker",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "262",
+   "artist": "Nottsuo",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Creature — Squid Horror",
+  "mechanical_role": "grows on draw, tokens on death",
+  "reference": {
+   "kind": "none",
+   "subject": "sea monster battle (unidentified)",
+   "source": "art"
+  },
+  "connection_via": [
+   "artwork"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "speculative",
+  "why_useful": "counter growth",
+  "better_alternative": null,
+  "notes": "Art checked: huge armored sea creature against a smaller winged creature [UNRESOLVED].",
+  "sources": [
+   "https://scryfall.com/card/fic/262/chasm-skulker"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Chocobo Knights",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "12",
+   "artist": "Néstor Ossandón Leal",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Human Knight",
+  "mechanical_role": "double strike for countered creatures",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Chocobo Knights of Operation Mi'ihen",
+   "source": "name + flavor"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text"
+  ],
+  "labels": [
+   "top_down",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "doubles counter damage",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/12/chocobo-knights"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Collective Effort",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "237",
+   "artist": "YASUNARI HIRASAKA",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "modal removal + team counters",
+  "reference": {
+   "kind": "event",
+   "subject": "party sliding down cables to rescue Yuna in Bevelle",
+   "source": "art"
+  },
+  "connection_via": [
+   "artwork",
+   "rules_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "removal + counters",
+  "better_alternative": null,
+  "notes": "Art checked: Tidus, Rikku and Kimahri riding cables under an airship [INFERRED Bevelle wedding rescue]. Escalate by tapping your team = collective effort.",
+  "sources": [
+   "https://scryfall.com/card/fic/237/collective-effort"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Command Tower",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "486",
+   "artist": "Jonas De Ro",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Zanarkand at night (Tidus)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Per-deck printing (#486) with this deck's game quote [VERIFIED printing data].",
+  "sources": [
+   "https://scryfall.com/card/fic/486/command-tower"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Damning Verdict",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "239",
+   "artist": "Shiren",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "one-sided-ish wipe (no counters)",
+  "reference": {
+   "kind": "event",
+   "subject": "Yevon's trial of 'traitors'",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "wipe that spares your countered creatures",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/239/damning-verdict"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Destroy Evil",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "240",
+   "artist": "ikeda_cpt",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "removal",
+  "reference": {
+   "kind": "event",
+   "subject": "Yuna sending Seymour",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "removal",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/240/destroy-evil"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Duskshell Crawler",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "301",
+   "artist": "HAISIRO",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Insect",
+  "mechanical_role": "counters + trample",
+  "reference": {
+   "kind": "relationship",
+   "subject": "Tidus/Auron banter about a tough fiend",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "trample for countered creatures",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/301/duskshell-crawler"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Endless Detour",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "324",
+   "artist": "Yoichi Ito",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Instant",
+  "mechanical_role": "flexible removal",
+  "reference": {
+   "kind": "event",
+   "subject": "Rikku afraid of lightning on the Thunder Plains",
+   "source": "designer article + art + flavor"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text",
+   "name"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "answers anything",
+  "better_alternative": null,
+  "notes": "Listed by Holt among favorite story-moment reprints [VERIFIED]. Art checked: Rikku at a window facing a lightning-struck tower. 'Detour' = her pleas to stop [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/324/endless-detour",
+   "https://magic.wizards.com/en/news/feature/crafting-commander-decks-for-final-fantasy"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Everflowing Chalice",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "343",
+   "artist": "Makoto Shiki",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "mana rock",
+  "reference": {
+   "kind": "location",
+   "subject": "temple pedestal (Cloister of Trials?)",
+   "source": "art"
+  },
+  "connection_via": [
+   "artwork"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "speculative",
+  "why_useful": "ramp; counters for proliferate",
+  "better_alternative": null,
+  "notes": "Art checked: glowing pedestal in a temple chamber [UNRESOLVED location].",
+  "sources": [
+   "https://scryfall.com/card/fic/343/everflowing-chalice"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Evolving Wilds",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "389",
+   "artist": "Jeremy Paillotin",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Operation Mi'ihen (Seymour)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFX.",
+  "sources": [
+   "https://scryfall.com/card/fic/389/evolving-wilds"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Exotic Orchard",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "390",
+   "artist": "David Frasheski",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Guadosalam (Tromell)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFX.",
+  "sources": [
+   "https://scryfall.com/card/fic/390/exotic-orchard"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Farewell",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "242",
+   "artist": "Yumi Yaoshida",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "modal exile wipe",
+  "reference": {
+   "kind": "event",
+   "subject": "FFX ending, Tidus's farewell to Yuna",
+   "source": "designer article + art + flavor"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text",
+   "name"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "reset button",
+  "better_alternative": null,
+  "notes": "Listed by Holt [VERIFIED]. Art checked: Tidus embracing Yuna from behind on an airship deck at sunset.",
+  "sources": [
+   "https://scryfall.com/card/fic/242/farewell",
+   "https://magic.wizards.com/en/news/feature/crafting-commander-decks-for-final-fantasy"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Farseek",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "302",
+   "artist": "Takayuki Futami",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "character",
+   "subject": "Maechen, scholar of Spira",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "ramp",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/302/farseek"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Fathom Mage",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "325",
+   "artist": "Justyna Dura",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Creature — Human Wizard",
+  "mechanical_role": "draw on counters",
+  "reference": {
+   "kind": "none",
+   "subject": "blue-robed mage (unidentified)",
+   "source": "art"
+  },
+  "connection_via": [
+   "artwork"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "speculative",
+  "why_useful": "counter draw engine",
+  "better_alternative": null,
+  "notes": "Art checked: young woman in blue robes casting [UNRESOLVED].",
+  "sources": [
+   "https://scryfall.com/card/fic/325/fathom-mage"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Fight Rigging",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "303",
+   "artist": "YASUNARI HIRASAKA",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "counters + free card at power 7",
+  "reference": {
+   "kind": "event",
+   "subject": "a blitzball match",
+   "source": "art"
+  },
+  "connection_via": [
+   "artwork",
+   "name"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "counters every combat",
+  "better_alternative": null,
+  "notes": "Art checked: Wakka diving for a blitzball with two figures behind, one in Al Bhed goggles. 'Rigging' may nod to the Al Bhed kidnapping Yuna to sway the tournament [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/303/fight-rigging"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Flooded Grove",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "393",
+   "artist": "Aldo Domínguez",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "sphere water (Auron)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFX.",
+  "sources": [
+   "https://scryfall.com/card/fic/393/flooded-grove"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Forge of Heroes",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "395",
+   "artist": "Makoto Shiki",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "none",
+   "subject": "no flavor text",
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "FIC printing has new art but no flavor text; no story reference found.",
+  "sources": [
+   "https://scryfall.com/card/fic/395/forge-of-heroes"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Forgotten Ancient",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "304",
+   "artist": "Esuthio",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Elemental",
+  "mechanical_role": "grows, moves counters",
+  "reference": {
+   "kind": "character",
+   "subject": "Auron telling the unsent to rest",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "counter distribution",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/304/forgotten-ancient"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Fortified Village",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "396",
+   "artist": "Wei Guan",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Fort Condor",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote is from FFVII, not FFX; this land's single FIC printing is shared across decks.",
+  "sources": [
+   "https://scryfall.com/card/fic/396/fortified-village"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Gatta and Luzzu",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "19",
+   "artist": "Takeuchi Moto",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Soldier",
+  "mechanical_role": "flash protection into counters",
+  "reference": {
+   "kind": "character",
+   "subject": "Gatta and Luzzu, Crusaders",
+   "source": "name"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "combat trick",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/19/gatta-and-luzzu"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Generous Patron",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "305",
+   "artist": "Shiren",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Elf Advisor",
+  "mechanical_role": "support + draw",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "blitzball announcer and crowd",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "counters and draw",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/305/generous-patron"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Glacial Fortress",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "400",
+   "artist": "Wei Guan",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Ishgard and Shiva",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote is from FFXIV, not FFX; this land's single FIC printing is shared across decks.",
+  "sources": [
+   "https://scryfall.com/card/fic/400/glacial-fortress"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Grateful Apparition",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "244",
+   "artist": "Umiu Geso",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Creature — Spirit",
+  "mechanical_role": "evasive proliferate",
+  "reference": {
+   "kind": "character",
+   "subject": "a fayth child (dream of Zanarkand)",
+   "source": "art"
+  },
+  "connection_via": [
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "proliferate on hit",
+  "better_alternative": null,
+  "notes": "Art checked: hooded child among spectral lights before a glowing city [INFERRED fayth].",
+  "sources": [
+   "https://scryfall.com/card/fic/244/grateful-apparition"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Gyre Sage",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "306",
+   "artist": "Touge369",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Creature — Elf Druid",
+  "mechanical_role": "counter-scaling mana dork",
+  "reference": {
+   "kind": "none",
+   "subject": "robed figure amid lights (possibly Guado)",
+   "source": "art"
+  },
+  "connection_via": [
+   "artwork"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "speculative",
+  "why_useful": "ramp",
+  "better_alternative": null,
+  "notes": "Art checked [UNRESOLVED identity].",
+  "sources": [
+   "https://scryfall.com/card/fic/306/gyre-sage"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Hardened Scales",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "307",
+   "artist": "Takayama Toshiaki",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "counter doubler",
+  "reference": {
+   "kind": "character",
+   "subject": "Jecht becoming Sin",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "counter amplification",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/307/hardened-scales"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Hinterland Harbor",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "403",
+   "artist": "Rytis Sabaliauskas",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Moonflow (Lulu)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFX.",
+  "sources": [
+   "https://scryfall.com/card/fic/403/hinterland-harbor"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Idyllic Beachfront",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "404",
+   "artist": "David Astruga",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land — Plains Island",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Besaid (Wakka)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFX.",
+  "sources": [
+   "https://scryfall.com/card/fic/404/idyllic-beachfront"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Incubation Druid",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "309",
+   "artist": "IWAO",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Creature — Elf Druid",
+  "mechanical_role": "mana dork",
+  "reference": {
+   "kind": "none",
+   "subject": "alchemist with potions (possibly Guado)",
+   "source": "art"
+  },
+  "connection_via": [
+   "artwork"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "speculative",
+  "why_useful": "ramp",
+  "better_alternative": null,
+  "notes": "Art checked [UNRESOLVED identity].",
+  "sources": [
+   "https://scryfall.com/card/fic/309/incubation-druid"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Inexorable Tide",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "265",
+   "artist": "Takashi Kojo",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "proliferate on cast",
+  "reference": {
+   "kind": "event",
+   "subject": "Sin's attack on Zanarkand",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text",
+   "name"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "proliferate engine",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/265/inexorable-tide"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Inspiring Call",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "310",
+   "artist": "Francesca Resta",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Instant",
+  "mechanical_role": "draw + indestructible",
+  "reference": {
+   "kind": "event",
+   "subject": "the laughing scene",
+   "source": "designer interview + art"
+  },
+  "connection_via": [
+   "artwork",
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "draw and protect",
+  "better_alternative": null,
+  "notes": "Holt cites the laughing scene; one of his favorites [VERIFIED H, G]. Art checked: Tidus and Yuna laughing.",
+  "sources": [
+   "https://scryfall.com/card/fic/310/inspiring-call",
+   "https://magic.wizards.com/en/news/feature/crafting-commander-decks-for-final-fantasy",
+   "https://gameswithjames.substack.com/p/magic-designers-on-final-fantasy"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Kimahri, Valiant Guardian",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "85",
+   "artist": "Christian Angel",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Cat Warrior",
+  "mechanical_role": "becomes copy of tapped enemy",
+  "reference": {
+   "kind": "character",
+   "subject": "Kimahri Ronso; Ronso Rage",
+   "source": "name + ability word"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "tapper + clone",
+  "better_alternative": null,
+  "notes": "Ronso Rage skills are learned from enemies via Lancet, so copying an enemy fits [community].",
+  "sources": [
+   "https://scryfall.com/card/fic/85/kimahri-valiant-guardian",
+   "https://eip.gg/ffx-x2/guides/overdrives/"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Lord Jyscal Guado",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "23",
+   "artist": "Takeuchi Moto",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Spirit Cleric",
+  "mechanical_role": "investigate when you add counters",
+  "reference": {
+   "kind": "character",
+   "subject": "Jyscal Guado, unsent father of Seymour",
+   "source": "name + type (Spirit) + flavor"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "card flow",
+  "better_alternative": null,
+  "notes": "Clues = the hidden truth he left about Seymour [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/23/lord-jyscal-guado"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Lulu, Stern Guardian",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "38",
+   "artist": "Arou",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Wizard",
+  "mechanical_role": "stun counters + proliferate",
+  "reference": {
+   "kind": "character",
+   "subject": "Lulu, black mage guardian",
+   "source": "name + flavor"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "defense + proliferate",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/38/lulu-stern-guardian"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Luminous Broodmoth",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "246",
+   "artist": "Kazto Furuya",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Insect",
+  "mechanical_role": "death protection",
+  "reference": {
+   "kind": "worldbuilding",
+   "subject": "Auron's advice; returning dead",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "resilience",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/246/luminous-broodmoth"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Maester Seymour",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "68",
+   "artist": "Norikatsu Miyoshi",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Elf Cleric",
+  "mechanical_role": "big counter distribution + monstrosity",
+  "reference": {
+   "kind": "character",
+   "subject": "Seymour Guado",
+   "source": "name"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "explosive counters",
+  "better_alternative": null,
+  "notes": "Monstrosity echoes his repeated monstrous forms [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/68/maester-seymour"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Nesting Grounds",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "408",
+   "artist": "Craig Elliott",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "butterfly leading to secrets (Macalania?)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFX?. Game attribution [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/408/nesting-grounds"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "O'aka, Traveling Merchant",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "39",
+   "artist": "Fang Xinyu",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Citizen",
+  "mechanical_role": "remove counter: draw",
+  "reference": {
+   "kind": "character",
+   "subject": "O'aka, merchant short on gil",
+   "source": "name + flavor"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "turns counters into cards",
+  "better_alternative": null,
+  "notes": "Trading counters for cards = buying from O'aka [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/39/oaka-traveling-merchant"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Overflowing Basin",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "410",
+   "artist": "Alexandre Honoré",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "pyreflies (Yuna)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFX.",
+  "sources": [
+   "https://scryfall.com/card/fic/410/overflowing-basin"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Path of Ancestry",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "411",
+   "artist": "Gal Or",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "none",
+   "subject": "no flavor text",
+   "source": null
+  },
+  "connection_via": [],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "none",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "FIC printing has new art but no flavor text; no story reference found.",
+  "sources": [
+   "https://scryfall.com/card/fic/411/path-of-ancestry"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Path of Discovery",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "312",
+   "artist": "Salvatorre Zee Yazzie",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "explore engine",
+  "reference": {
+   "kind": "location",
+   "subject": "ruins on grassy plains",
+   "source": "art"
+  },
+  "connection_via": [
+   "artwork",
+   "name"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "counters or lands",
+  "better_alternative": null,
+  "notes": "Art checked: ruined arches over rolling plains; a pilgrimage road [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/312/path-of-discovery"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Path to Exile",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "248",
+   "artist": "Yumi Yaoshida",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "removal",
+  "reference": {
+   "kind": "event",
+   "subject": "Auron's opening line to Tidus",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "premium removal",
+  "better_alternative": null,
+  "notes": "Tidus is the exile taken to Spira [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/248/path-to-exile"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Port Town",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "412",
+   "artist": "Enora Mercier",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Luca blitzball opening ceremony",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFX.",
+  "sources": [
+   "https://scryfall.com/card/fic/412/port-town"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Prairie Stream",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "413",
+   "artist": "Alayna Danner",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land — Plains Island",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Eureka Hydatos",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote is from FFXIV, not FFX; this land's single FIC printing is shared across decks.",
+  "sources": [
+   "https://scryfall.com/card/fic/413/prairie-stream"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Promise of Loyalty",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "249",
+   "artist": "KOHEI YAMADA",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "wipe with vow counters",
+  "reference": {
+   "kind": "event",
+   "subject": "Tidus's 'listen to my story' narration",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "wipe that uses counters",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/249/promise-of-loyalty"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Protection Magic",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "24",
+   "artist": "Mikio Masuda",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "shield counters",
+  "reference": {
+   "kind": "ability",
+   "subject": "Protect spell",
+   "source": "name + flavor"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "protection",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/24/protection-magic"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Pull from Tomorrow",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "269",
+   "artist": "Areku Nishiki",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "draw X",
+  "reference": {
+   "kind": "event",
+   "subject": "Tidus unable to return to Zanarkand",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "draw",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/269/pull-from-tomorrow"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Radiant Grove",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "414",
+   "artist": "Fariba Khamseh",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land — Forest Plains",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Farplane (Rikku)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFX.",
+  "sources": [
+   "https://scryfall.com/card/fic/414/radiant-grove"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Rampant Rejuvenator",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "314",
+   "artist": "SENNSU",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Creature — Plant Hydra",
+  "mechanical_role": "ramp on death",
+  "reference": {
+   "kind": "character",
+   "subject": "an Ochu-like plant fiend",
+   "source": "art"
+  },
+  "connection_via": [
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "ramp + counters",
+  "better_alternative": null,
+  "notes": "Art checked: tentacled flower monster in a forest [INFERRED FFX fiend].",
+  "sources": [
+   "https://scryfall.com/card/fic/314/rampant-rejuvenator"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Resourceful Defense",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "251",
+   "artist": "Shiyu",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "move counters",
+  "reference": {
+   "kind": "relationship",
+   "subject": "party argument (Wakka, Tidus, Kimahri, Lulu)",
+   "source": "art"
+  },
+  "connection_via": [
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "inferred",
+  "why_useful": "counter protection",
+  "better_alternative": null,
+  "notes": "Art checked: Wakka and Tidus face off with Kimahri and Lulu behind. Scene [UNRESOLVED].",
+  "sources": [
+   "https://scryfall.com/card/fic/251/resourceful-defense"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Rikku, Resourceful Guardian",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "41",
+   "artist": "Yoichi Ito",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Artificer",
+  "mechanical_role": "evasion + steal counters",
+  "reference": {
+   "kind": "character",
+   "subject": "Rikku, Al Bhed thief",
+   "source": "name + ability word Steal + type"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "rules_text",
+   "flavor_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "evasion + counter theft",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/41/rikku-resourceful-guardian"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Scholar of New Horizons",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "252",
+   "artist": "Allen Morris",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Creature — Human Scout",
+  "mechanical_role": "land tutor via counters",
+  "reference": {
+   "kind": "character",
+   "subject": "Al Bhed-goggled merchant with a map",
+   "source": "art"
+  },
+  "connection_via": [
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "speculative",
+  "why_useful": "ramp",
+  "better_alternative": null,
+  "notes": "Art checked [UNRESOLVED identity].",
+  "sources": [
+   "https://scryfall.com/card/fic/252/scholar-of-new-horizons"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Seaside Citadel",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "420",
+   "artist": "Hristo D. Chukov",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Bevelle (Yuna)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFX.",
+  "sources": [
+   "https://scryfall.com/card/fic/420/seaside-citadel"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Shelinda, Yevon Acolyte",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "94",
+   "artist": "Shiren",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Cleric",
+  "mechanical_role": "counters on ETB",
+  "reference": {
+   "kind": "character",
+   "subject": "Shelinda",
+   "source": "name + flavor"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "counters",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/94/shelinda-yevon-acolyte"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Sin, Unending Cataclysm",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "95",
+   "artist": "Aldo Domínguez",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Leviathan Avatar",
+  "mechanical_role": "absorbs counters, returns to library",
+  "reference": {
+   "kind": "character",
+   "subject": "Sin",
+   "source": "name + type + rules"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "rules_text",
+   "gameplay"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "finisher",
+  "better_alternative": null,
+  "notes": "Shuffling back into the library on death = Sin always returning [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/95/sin-unending-cataclysm"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Skycloud Expanse",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "423",
+   "artist": "David Frasheski",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "the Diadem",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote is from FFXIV, not FFX; this land's single FIC printing is shared across decks.",
+  "sources": [
+   "https://scryfall.com/card/fic/423/skycloud-expanse"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Sol Ring",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "358",
+   "artist": "Grace Zhu",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Artifact",
+  "mechanical_role": "mana rock",
+  "reference": {
+   "kind": "character",
+   "subject": "Rikku on memories",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "ramp",
+  "better_alternative": null,
+  "notes": "Per-deck printing (#358) [VERIFIED].",
+  "sources": [
+   "https://scryfall.com/card/fic/358/sol-ring"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Sphere Grid",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "70",
+   "artist": "KOHEI YAMADA",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": true
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "counters on damage, anthem",
+  "reference": {
+   "kind": "ability",
+   "subject": "the Sphere Grid leveling system",
+   "source": "designer article + name + art"
+  },
+  "connection_via": [
+   "name",
+   "artwork",
+   "rules_text",
+   "flavor_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "counters + reach/trample",
+  "better_alternative": null,
+  "notes": "Holt designed it top-down to make leveling physical [VERIFIED]. Art checked: node network.",
+  "sources": [
+   "https://scryfall.com/card/fic/70/sphere-grid",
+   "https://magic.wizards.com/en/news/feature/crafting-commander-decks-for-final-fantasy"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Summon: Ixion",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "27",
+   "artist": "Ben Wootten",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Enchantment Creature — Saga Unicorn",
+  "mechanical_role": "Saga: exile, counters, life",
+  "reference": {
+   "kind": "character",
+   "subject": "Ixion; Aerospark",
+   "source": "name"
+  },
+  "connection_via": [
+   "name",
+   "type_line",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "removal + counters",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/27/summon:-ixion"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Summon: Magus Sisters",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "71",
+   "artist": "Rui Maruyama",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Enchantment Creature — Saga Faerie",
+  "mechanical_role": "Saga: random mode each chapter",
+  "reference": {
+   "kind": "character",
+   "subject": "Magus Sisters",
+   "source": "designer article + mode names"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "value every chapter",
+  "better_alternative": null,
+  "notes": "Named by Holt [VERIFIED]. Random modes match Yuna only suggesting commands to the sisters [community source].",
+  "sources": [
+   "https://scryfall.com/card/fic/71/summon:-magus-sisters",
+   "https://magic.wizards.com/en/news/feature/crafting-commander-decks-for-final-fantasy",
+   "https://www.gamerguides.com/final-fantasy-x-hd/guide/aeons/overview/magus-sisters"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Summon: Valefor",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "42",
+   "artist": "SENNSU",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Enchantment Creature — Saga Drake",
+  "mechanical_role": "Saga: bounce + stun counters",
+  "reference": {
+   "kind": "character",
+   "subject": "Valefor; Sonic Wings",
+   "source": "designer article + chapter name"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "tempo",
+  "better_alternative": null,
+  "notes": "Named by Holt [VERIFIED]. Stun counters stand in for Sonic Wings' turn delay [community source].",
+  "sources": [
+   "https://scryfall.com/card/fic/42/summon:-valefor",
+   "https://magic.wizards.com/en/news/feature/crafting-commander-decks-for-final-fantasy",
+   "https://jegged.com/Games/Final-Fantasy-X/Aeons/Valefor.html"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Summon: Yojimbo",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "28",
+   "artist": "Benjamin Ee",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Enchantment Creature — Saga Samurai",
+  "mechanical_role": "Saga: removal, tax, Treasure",
+  "reference": {
+   "kind": "character",
+   "subject": "Yojimbo, aeon for hire",
+   "source": "name + rules"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "removal + protection",
+  "better_alternative": null,
+  "notes": "Attack tax and Treasure = paying the mercenary aeon [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/28/summon:-yojimbo"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Summoner's Sending",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "29",
+   "artist": "Yumi Yaoshida",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "graveyard hate into Spirits",
+  "reference": {
+   "kind": "event",
+   "subject": "the summoner's sending",
+   "source": "name + flavor"
+  },
+  "connection_via": [
+   "name",
+   "flavor_text",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "value + hate",
+  "better_alternative": null,
+  "notes": "Holt names Yuna's sending as a memorable moment [VERIFIED G].",
+  "sources": [
+   "https://scryfall.com/card/fic/29/summoners-sending",
+   "https://gameswithjames.substack.com/p/magic-designers-on-final-fantasy"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Sungrass Prairie",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "428",
+   "artist": "Leon Tukker",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Chocobo Bill",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "functional_filler",
+   "potential_mismatch"
+  ],
+  "strength": "weak",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote is from FFVII, not FFX; this land's single FIC printing is shared across decks.",
+  "sources": [
+   "https://scryfall.com/card/fic/428/sungrass-prairie"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Sunpetal Grove",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "432",
+   "artist": "Vaigintas Pakenis",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Yuna",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFX.",
+  "sources": [
+   "https://scryfall.com/card/fic/432/sunpetal-grove"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Sunscorch Regent",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "255",
+   "artist": "Enora Mercier",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Creature — Dragon",
+  "mechanical_role": "grows on opponents' spells",
+  "reference": {
+   "kind": "character",
+   "subject": "Evrae, guardian wyrm of Bevelle",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "thematic_glue"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "counters + life",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/255/sunscorch-regent"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Tangled Islet",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "434",
+   "artist": "Andrew Theophilopoulos",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land — Forest Island",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Kilika forest",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFX.",
+  "sources": [
+   "https://scryfall.com/card/fic/434/tangled-islet"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Temple of Enlightenment",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "435",
+   "artist": "Sam Burley",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "route to Macalania (Lulu)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFX.",
+  "sources": [
+   "https://scryfall.com/card/fic/435/temple-of-enlightenment"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Temple of Mystery",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "436",
+   "artist": "Sam Burley",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Remiem Temple",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFX.",
+  "sources": [
+   "https://scryfall.com/card/fic/436/temple-of-mystery"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Temple of Plenty",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "437",
+   "artist": "Racrufi",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Kilika Temple",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFX.",
+  "sources": [
+   "https://scryfall.com/card/fic/437/temple-of-plenty"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Temple of the False God",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "438",
+   "artist": "Craig Elliott",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Lady Yunalesca",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFX.",
+  "sources": [
+   "https://scryfall.com/card/fic/438/temple-of-the-false-god"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Three Visits",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "315",
+   "artist": "Areku Nishiki",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "ramp",
+  "reference": {
+   "kind": "character",
+   "subject": "Yuna's resolve",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "ramp",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/315/three-visits"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Tireless Tracker",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "316",
+   "artist": "Rui Maruyama",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Creature — Human Scout",
+  "mechanical_role": "clue engine, grows",
+  "reference": {
+   "kind": "none",
+   "subject": "green-clad figure on temple stairs with party behind",
+   "source": "art"
+  },
+  "connection_via": [
+   "artwork"
+  ],
+  "labels": [
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "speculative",
+  "why_useful": "card advantage",
+  "better_alternative": null,
+  "notes": "Art checked [UNRESOLVED identity].",
+  "sources": [
+   "https://scryfall.com/card/fic/316/tireless-tracker"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Together Forever",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "257",
+   "artist": "Yuu Fujiki",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Enchantment",
+  "mechanical_role": "support + recursion",
+  "reference": {
+   "kind": "event",
+   "subject": "the Macalania spring kiss",
+   "source": "designer article + art"
+  },
+  "connection_via": [
+   "artwork",
+   "name"
+  ],
+  "labels": [
+   "flavorful_reprint"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "protects countered creatures",
+  "better_alternative": null,
+  "notes": "Listed by Holt as a favorite [VERIFIED]. Art checked: Tidus and Yuna kissing underwater.",
+  "sources": [
+   "https://scryfall.com/card/fic/257/together-forever",
+   "https://magic.wizards.com/en/news/feature/crafting-commander-decks-for-final-fantasy"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Tromell, Seymour's Butler",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "73",
+   "artist": "Kotetsu Kinoshita",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Elf Advisor",
+  "mechanical_role": "counters on ETB + proliferate",
+  "reference": {
+   "kind": "character",
+   "subject": "Tromell Guado",
+   "source": "name"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "counters",
+  "better_alternative": null,
+  "notes": null,
+  "sources": [
+   "https://scryfall.com/card/fic/73/tromell-seymours-butler"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Vineglimmer Snarl",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "440",
+   "artist": "Mauricio Calle",
+   "flavor_name": null,
+   "flavor_text_present": true,
+   "art_checked": false
+  },
+  "type_line": "Land",
+  "mechanical_role": "land / mana",
+  "reference": {
+   "kind": "location",
+   "subject": "Anima (Seymour's mother)",
+   "source": "flavor text"
+  },
+  "connection_via": [
+   "flavor_text"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "moderate",
+  "confidence": "verified",
+  "why_useful": "mana base",
+  "better_alternative": null,
+  "notes": "Quote from FFX.",
+  "sources": [
+   "https://scryfall.com/card/fic/440/vineglimmer-snarl"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Wakka, Devoted Guardian",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "97",
+   "artist": "Kieran Yanner",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Warrior",
+  "mechanical_role": "artifact destruction + team counters",
+  "reference": {
+   "kind": "character",
+   "subject": "Wakka, Besaid Aurochs captain",
+   "source": "name + ability word Blitzball Captain"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "removal + anthem",
+  "better_alternative": null,
+  "notes": "Smashing artifacts may nod to his distrust of machina [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/97/wakka-devoted-guardian"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Walking Ballista",
+  "commander": false,
+  "new_in_product": false,
+  "printing": {
+   "set": "FIC",
+   "number": "371",
+   "artist": "Hokuyuu",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": true
+  },
+  "type_line": "Artifact Creature — Construct",
+  "mechanical_role": "counter sink / removal",
+  "reference": {
+   "kind": "object",
+   "subject": "machina gun platform",
+   "source": "art"
+  },
+  "connection_via": [
+   "artwork"
+  ],
+  "labels": [
+   "flavorful_reprint",
+   "functional_filler"
+  ],
+  "strength": "weak",
+  "confidence": "inferred",
+  "why_useful": "mana sink + pings",
+  "better_alternative": null,
+  "notes": "Art checked: walking turret firing blitzball-like shots [INFERRED machina].",
+  "sources": [
+   "https://scryfall.com/card/fic/371/walking-ballista"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Yuna's Decision",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "74",
+   "artist": "Yuu Fujiki",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Sorcery",
+  "mechanical_role": "modal: sac-for-value or regrowth",
+  "reference": {
+   "kind": "event",
+   "subject": "Yuna's choice at Zanarkand",
+   "source": "name + mode names"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "flexible value",
+  "better_alternative": null,
+  "notes": "Modes 'Continue the Pilgrimage' / 'Find Another Way' [VERIFIED card text].",
+  "sources": [
+   "https://scryfall.com/card/fic/74/yunas-decision"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Yuna's Whistle",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "75",
+   "artist": "Norikatsu Miyoshi",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Instant",
+  "mechanical_role": "creature tutor + counters",
+  "reference": {
+   "kind": "relationship",
+   "subject": "Tidus and Yuna's whistle promise",
+   "source": "name"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "inferred",
+  "why_useful": "finds a creature",
+  "better_alternative": null,
+  "notes": "Whistling to call him back = reveal until a creature [INFERRED].",
+  "sources": [
+   "https://scryfall.com/card/fic/75/yunas-whistle"
+  ]
+ },
+ {
+  "product": "Magic: The Gathering—FINAL FANTASY Commander",
+  "set_code": "FIC",
+  "deck": "Counter Blitz (FINAL FANTASY X)",
+  "deck_id": "CounterBlitzFinalFantasyX_FIC",
+  "card": "Yuna, Grand Summoner",
+  "commander": false,
+  "new_in_product": true,
+  "printing": {
+   "set": "FIC",
+   "number": "8",
+   "artist": "Kevin Glint",
+   "flavor_name": null,
+   "flavor_text_present": false,
+   "art_checked": false
+  },
+  "type_line": "Legendary Creature — Human Cleric",
+  "mechanical_role": "mana + counters on next creature",
+  "reference": {
+   "kind": "character",
+   "subject": "Yuna; Grand Summon overdrive",
+   "source": "name + ability word"
+  },
+  "connection_via": [
+   "name",
+   "rules_text"
+  ],
+  "labels": [
+   "top_down",
+   "story_character",
+   "mechanical_metaphor"
+  ],
+  "strength": "strong",
+  "confidence": "verified",
+  "why_useful": "ramp + counters",
+  "better_alternative": null,
+  "notes": "Grand Summon calls an aeon with a full Overdrive gauge, matching 'enters with counters' [community].",
+  "sources": [
+   "https://scryfall.com/card/fic/8/yuna-grand-summoner",
+   "https://eip.gg/ffx-x2/guides/overdrives/",
+   "https://magic.wizards.com/en/news/announcements/final-fantasy-commander-decklists"
+  ]
+ }
+]
