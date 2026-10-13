@@ -194,8 +194,8 @@ class ArtIndex:
             con.close()
 
     def precon_arts(self, commander_names):
-        """{oracle_id: {illustration_id: precon name}} for every precon led by one of these commanders,
-        plus the set codes the commander itself was printed in for those precons."""
+        """{oracle_id: {illustration_id: {precon, set_code, collector_number}}} for every precon led by one of these
+        commanders, plus the set codes the commander itself was printed in for those precons."""
         out, home = {}, set()
         if not self.available():
             return out, home
@@ -205,7 +205,9 @@ class ArtIndex:
                 cmdrs = json.loads(r["commanders"] or "[]")
                 if not any(n in cmdrs for n in commander_names):
                     continue
-                out.setdefault(r["oracle_id"], {})[r["illustration_id"]] = r["precon"]
+                out.setdefault(r["oracle_id"], {})[r["illustration_id"]] = {
+                    "precon": r["precon"], "set_code": (r["set_code"] or "").upper(),
+                    "collector_number": r["collector_number"]}
                 if r["board"] == "commander" and r["set_code"]:
                     home.add(r["set_code"].upper())
         finally:
@@ -276,7 +278,7 @@ def score(p, ctx, oracle_id=None, card_name=None):
     precon = ctx["precon"].get(oracle_id or p.get("oracle_id")) or {}
     if p["illustration_id"] in precon:
         s += w["precon"]
-        why.append("The art WotC printed in %s" % precon[p["illustration_id"]])
+        why.append("The art WotC printed in %s" % precon[p["illustration_id"]]["precon"])
     grab_bag = p.get("set_type") in GRAB_BAG_SET_TYPES
     if not grab_bag and p["set_code"] in ctx["home_sets"]:
         s += w["same_set"]
@@ -315,7 +317,13 @@ def rank(printings, ctx, oracle_id=None, card_name=None):
     scored = []
     for p in printings:
         sc, why = score(p, ctx, oracle_id, card_name)
-        scored.append(dict(p, score=round(sc, 2), reasons=why or ["Newest high-quality printing"]))
+        p = dict(p, score=round(sc, 2), reasons=why or ["Newest high-quality printing"])
+        pp = (ctx["precon"].get(oracle_id or p.get("oracle_id")) or {}).get(p["illustration_id"])
+        if pp and pp["set_code"] and pp["collector_number"]:
+            # Same art, but name the precon's own printing (Sol Ring ZNC 120, not the From the Vault foil that
+            # Scryfall's unique-artwork file happens to list), so an import gets the printing the deck shipped with.
+            p.update(set_code=pp["set_code"], collector_number=pp["collector_number"], set_name=pp["precon"])
+        scored.append(p)
     scored.sort(key=lambda p: p["scryfall_id"])
     scored.sort(key=lambda p: p.get("released_at") or "", reverse=True)
     scored.sort(key=lambda p: -p["score"])  # stable: equal scores stay newest first

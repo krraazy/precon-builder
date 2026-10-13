@@ -104,6 +104,16 @@ class BestFit(ArtFixture):
         self.assertEqual(arts["Sol Ring"]["illustration_id"], "sol-fic")
         self.assertIn("The art WotC printed in Counter Blitz (FINAL FANTASY X)", arts["Sol Ring"]["reasons"])
 
+    def test_precon_art_exports_the_precons_own_printing(self):
+        """Same illustration as a collector's printing: the decklist should name the precon's printing."""
+        self.precon_rows[1] = self.precon_rows[1][:5] + ("sol-c21", "ZNC", "120")
+        self.add_precon()
+        arts = art.pick_deck(self.index, self.info, self.deck(self.sol))
+        sol = arts["Sol Ring"]
+        self.assertEqual((sol["illustration_id"], sol["set_code"], sol["collector_number"]), ("sol-c21", "ZNC", "120"))
+        line = builder.to_text({"info": self.info, "deck": [{"qty": 1, "name": "Sol Ring"}]}, arts).split("\n")[1]
+        self.assertEqual(line, "1 Sol Ring (ZNC) 120")
+
     def test_commanders_set_beats_a_newer_printing(self):
         arts = art.pick_deck(self.index, self.info, self.deck(self.sol))
         self.assertEqual(arts["Sol Ring"]["illustration_id"], "sol-fic")
