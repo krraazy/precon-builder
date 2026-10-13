@@ -66,9 +66,9 @@ removal, wipes and protection never move.
 **Claude as designer** (optional) runs after the build: it names the deck, writes a primer (how to play, key
 interactions, upgrade path), makes its own engine and spice swaps within the same budget, and writes a reason for
 every card. Code checks every swap before it touches the deck (real card, legal, color identity, bracket rules,
-price cap, singleton) and shows anything it rejected. The prompt is about 7.5k tokens and the answer about 4k plus Claude's
-thinking, so a run should cost roughly $0.10–0.40 and take a minute or two (an estimate until the first real run;
-the app shows the real time, tokens and cost after each run). Identical requests are cached.
+price cap, singleton) and shows anything it rejected. First real run (Anowon, Creative, 2026-10-13): 112 s and $0.30 (13.1k
+tokens in, 12.4k out including thinking), 10 swaps, none rejected. The app shows the real time, tokens and cost after
+each run. Identical requests are cached.
 
 Setup:
 ```bash

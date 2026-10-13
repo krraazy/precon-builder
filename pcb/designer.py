@@ -191,8 +191,11 @@ def build_prompt(cdb, state, taste_summary=""):
                     "allowed" if rules["two_card_combos"] else "banned"))
     lines.append("Price cap: %s per card." % ("$%.0f" % state["max_price"] if state.get("max_price") else "none"))
     name, n_engine, n_spice = creative.LEVELS[level]
-    lines.append("Creativity: %s. Up to %d changes (roughly %d engine, %d spice)." % (name, budget_for(level),
-                                                                                       n_engine, n_spice))
+    have = sum(1 for d in deck if d.get("tag") in ("engine", "spice"))
+    lines.append("Creativity: %s. The deck may hold at most %d engine/spice cards in total (roughly %d engine, %d spice) "
+                 "and has %d now. Cutting an engine or spice card swaps one for another; cutting a proven card adds "
+                 "one, so it only works while there is room. Up to %d changes."
+                 % (name, budget_for(level), n_engine, n_spice, have, budget_for(level)))
     s = eng.get("summary") or {}
     lines.append("\n# The builder's rules-text read of the engine (improve on it)")
     lines.append("Trigger: %s. Scales with: %s. Payoff: %s." % (s.get("trigger") or "?", s.get("scaling") or "?",
@@ -368,6 +371,12 @@ def apply_design(cdb, state, result):
         cut_name = cut["name"] if cut else cut_name
         if cut_name not in cut_ok or cut_name not in {d["name"] for d in deck}:
             rejected.append(dict(ch, reason="%s isn't a theme slot that can be cut" % cut_name))
+            continue
+        creative_now = sum(1 for d in deck if d.get("tag") in ("engine", "spice"))
+        cut_tag = next(d.get("tag", "proven") for d in deck if d["name"] == cut_name)
+        if cut_tag not in ("engine", "spice") and creative_now >= budget:
+            rejected.append(dict(ch, reason="the deck already has %d engine/spice cards, the limit at this level; "
+                                            "cutting a proven card would add one more" % budget))
             continue
         card = _lookup(cdb, add_name)
         reason = why_not(cdb, card, info, bracket, state.get("max_price"), deck)

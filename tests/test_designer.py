@@ -81,9 +81,28 @@ class ApplyDesign(unittest.TestCase):
         changes = [change(c, a) for c, a in zip(self.cut, adds)]
         self.assertGreater(len(changes), budget)
         deck, applied, rejected = self.apply(changes)
-        self.assertEqual(len(applied), budget)
-        self.assertTrue(any("budget" in r["reason"] for r in rejected))
+        self.assertLessEqual(len(applied), budget)
+        self.assertLessEqual(sum(1 for d in deck if d["tag"] in ("engine", "spice")), budget)
+        self.assertTrue(any("budget" in r["reason"] or "limit at this level" in r["reason"] for r in rejected))
         self.assertEqual(sum(d["qty"] for d in deck), 99)
+
+    def test_total_creative_slots_stay_within_the_level(self):
+        """Cutting proven cards may not push engine+spice past the level's total (bug seen in the first real run)."""
+        budget = designer.budget_for(2)
+        creative_now = sum(1 for d in self.state["deck"] if d["tag"] in ("engine", "spice"))
+        proven_cuts = [n for n in self.cut if next(d for d in self.state["deck"] if d["name"] == n)["tag"] == "proven"]
+        picks_cuts = [n for n in self.cut if n not in proven_cuts]
+        adds = [a for a in ["Quietus Spike", "Inkfathom Infiltrator", "Nightveil Sprite", "Mindleech Ghoul",
+                            "Mist-Cloaked Herald", "Brineborn Cutthroat", "Moon-Circuit Hacker", "Thieving Amalgam"]
+                if a not in {d["name"] for d in self.state["deck"]}]
+        changes = [change(c, a) for c, a in zip(proven_cuts[:3] + picks_cuts[:3], adds)]
+        deck, applied, rejected = self.apply(changes)
+        total = sum(1 for d in deck if d["tag"] in ("engine", "spice"))
+        self.assertLessEqual(total, budget)
+        self.assertEqual(total, max(creative_now, min(budget, creative_now + 3)))
+        if creative_now >= budget:
+            self.assertTrue(any("limit at this level" in r["reason"] for r in rejected))
+            self.assertEqual(len(applied), len(picks_cuts[:3]))
 
     def test_notes_replace_reasons_but_not_on_basics(self):
         target = self.state["deck"][0]["name"]
@@ -102,7 +121,7 @@ class PromptAndCall(unittest.TestCase):
         self.assertIn("[cuttable]", prompt)
         self.assertIn("# Shortlist", prompt)
         self.assertIn("Likes equipment.", prompt)
-        self.assertIn("Up to 12 changes", prompt)
+        self.assertIn("at most 12 engine/spice cards", prompt)
         for name in designer.cuttable(helpers.cdb(), state["deck"]):
             self.assertIn(name, prompt)
 
