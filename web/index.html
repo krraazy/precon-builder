@@ -67,15 +67,26 @@
           <div class="oracle" id="cmdrText"></div>
           <div class="edh" id="edhStats"></div>
 
+          <div id="themeOpts">
           <h3>Theme</h3>
           <p class="hint">Precons commit to a single archetype the commander pays off. EDHREC themes are what players
             actually build; text themes come from the card itself.</p>
           <div class="themes" id="themes"></div>
+          </div>
 
           <h3>Power level · Commander Bracket</h3>
           <div class="brackets" id="brackets"></div>
           <p class="hint" id="bracketHint"></p>
 
+          <h3>Mode</h3>
+          <div class="levels modes" id="modes"></div>
+          <p class="hint" id="modeHint"></p>
+          <div id="designOpts" hidden>
+            <h3>What draws you to this commander? <small class="hint">(optional)</small></h3>
+            <div class="levels" id="signals"></div>
+            <input id="signalTheme" type="text" placeholder="e.g. a hungry cat eating the whole world" hidden>
+          </div>
+          <div id="preconOpts">
           <h3>Creativity</h3>
           <p class="hint">Proven cards come from EDHREC and WotC's reprint habits. <b class="t-engine">Engine</b> cards
             fit the commander's rules text, however popular they are. <b class="t-spice">Spice</b> cards are hidden
@@ -88,6 +99,7 @@
               reason for every card. Runs after the build: a minute or two, well under $1 a deck (the exact cost is shown).</span>
           </label>
           <p class="hint" id="designerOff" hidden></p>
+          </div>
 
           <h3>Budget</h3>
           <div class="budget">

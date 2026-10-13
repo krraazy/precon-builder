@@ -326,3 +326,15 @@ main { max-width: 1280px; margin: 0 auto; padding: 32px; }
   .swap-head { flex-direction: column; }
   .swap-head img { width: 140px; }
 }
+
+.levels.modes { grid-template-columns: repeat(2, 1fr); }
+#signals { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.level:disabled { opacity: .45; cursor: not-allowed; }
+#signalTheme { margin-top: 8px; width: 100%; }
+.mtrd { display: inline-block; margin-left: 6px; padding: 0 5px; border: 1px solid var(--gold); border-radius: 4px; font-size: 10px; color: var(--gold); }
+.claim { display: inline-block; margin-left: 4px; padding: 0 5px; border: 1px solid var(--muted); border-radius: 4px; font-size: 10px; color: var(--muted); }
+.claim.card-data { border-color: var(--engine); color: var(--engine); }
+.claim.model-recall { border-color: var(--spice); color: var(--spice); }
+.concept .warn { color: var(--spice); }
+.concept .chosen h4 { color: var(--gold); }
+@media (max-width: 640px) { .levels.modes { grid-template-columns: 1fr; } }

@@ -20,6 +20,22 @@ const LEVELS = [
   { n: 2, name: "Creative", desc: "7 engine + 5 spice cards: still precon power, with real surprises." },
   { n: 3, name: "Wild brew", desc: "10 engine + 8 spice cards. The skeleton holds; the theme slots go off-script." },
 ];
+const MODES = [
+  { id: "precon", name: "Precon", small: "instant", desc: "Build it the way Wizards would ship it: EDHREC staples and reprint habits, then optional creative swaps." },
+  { id: "design", name: "Design from the commander", small: "Claude · 3–4 min", desc: "Claude reads the commander first (rules text, art, story), then finds, scores and compares cards for its identity on a proven skeleton. Roughly $1 a deck (the exact cost is shown); rebuilding the same deck is free." },
+];
+const SIGNALS = [
+  { id: "none", name: "Nothing in particular" }, { id: "ability", name: "Its ability" },
+  { id: "art", name: "Its art or vibe" }, { id: "lore", name: "Its character or lore" }, { id: "theme", name: "A theme…" },
+];
+const DESIGN_STAGES = [
+  ["identity", "Reading the commander: rules text, art and story"],
+  ["discovery", "Finding candidates through six pipelines"],
+  ["scoring", "Scoring candidates on mechanics, theme, role and distinctiveness"],
+  ["assembly", "Assembling the draft on the precon skeleton"],
+  ["curation", "Comparing cards for each job and writing the reasons"],
+];
+const CLAIM_LABELS = { "card-data": "on the card", "model-recall": "from memory, unverified", interpretation: "interpretation" };
 const SECTIONS = [
   ["ramp", "Ramp"], ["draw", "Card Draw"], ["removal", "Removal & Interaction"], ["wipe", "Board Wipes"],
   ["protection", "Protection"], ["tutor", "Tutors"], ["synergy", "Theme & Synergy"], ["land", "Lands"],
@@ -27,6 +43,7 @@ const SECTIONS = [
 const BRACKET_COLORS = { 1: "#6f8f6a", 2: "#c9a45c", 3: "#d98b4a", 4: "#c95a4a", 5: "#8c4ab0" };
 
 const state = { commander: null, partner: null, info: null, theme: null, bracket: 2, creativity: 2, maxPrice: 25, build: null, swapped: new Set(),
+  mode: "precon", signal: "none", signalTheme: "",
   designer: { available: false, reason: "" }, useDesigner: true, designing: false, designError: null, arts: { indexed: false } };
 
 // ------------------------------------------------------------------ helpers
@@ -173,6 +190,24 @@ function renderStep2() {
   $("#designerOff").hidden = state.designer.available || !state.designer.reason;
   $("#designerOff").textContent = "Claude as designer is off. " + (state.designer.reason || "");
   $("#useDesigner").checked = state.useDesigner;
+  if (!state.designer.available) state.mode = "precon";
+  $("#modes").innerHTML = MODES.map((m) => `
+    <button type="button" class="level ${m.id === state.mode ? "sel" : ""}" data-id="${m.id}" ${m.id === "design" && !state.designer.available ? "disabled" : ""}>
+      <b>${esc(m.name)}</b><small>${esc(m.small)}</small>
+    </button>`).join("");
+  $("#modes").querySelectorAll(".level").forEach((b) => (b.onclick = () => { state.mode = b.dataset.id; renderStep2(); }));
+  const design = state.mode === "design";
+  $("#modeHint").textContent = MODES.find((m) => m.id === state.mode).desc +
+    (state.designer.available ? "" : " Design mode is off: " + (state.designer.reason || "Claude isn't set up."));
+  $("#designOpts").hidden = !design;
+  $("#preconOpts").hidden = design;
+  $("#themeOpts").hidden = design;
+  $("#signals").innerHTML = SIGNALS.map((s) => `
+    <button type="button" class="level ${s.id === state.signal ? "sel" : ""}" data-id="${s.id}"><b>${esc(s.name)}</b></button>`).join("");
+  $("#signals").querySelectorAll(".level").forEach((b) => (b.onclick = () => { state.signal = b.dataset.id; renderStep2(); }));
+  $("#signalTheme").hidden = state.signal !== "theme";
+  $("#signalTheme").value = state.signalTheme;
+  $("#buildBtn").textContent = design ? "Design my deck" : "Build my precon";
   renderPrice();
 }
 
@@ -183,10 +218,12 @@ function renderPrice() {
 }
 $("#price").oninput = renderPrice;
 $("#useDesigner").onchange = (e) => (state.useDesigner = e.target.checked);
+$("#signalTheme").oninput = (e) => (state.signalTheme = e.target.value);
 $("#buildBtn").onclick = build;
 
 // ------------------------------------------------------------------ step 3: build
 async function build() {
+  if (state.mode === "design") return buildDesign();
   showLoading([
     "Laying out the skeleton from 75 modern precons",
     "Scoring candidates (EDHREC, WotC reprint habits, synergy)",
@@ -234,9 +271,41 @@ async function runDesigner() {
   }
 }
 
+async function buildDesign() {
+  const theme = state.signalTheme.trim();
+  const signal = state.signal === "theme" ? (theme ? "theme:" + theme : "none") : state.signal;
+  showStages(DESIGN_STAGES.map(([, label]) => label));
+  try {
+    const start = await api("/api/build", { mode: "design", commander: state.commander, partner: state.partner,
+      bracket: state.bracket, max_price: state.maxPrice, signal });
+    const res = await pollDesign(start.build_id);
+    state.build = res;
+    state.swapped = new Set();
+    state.designing = false;
+    state.designError = null;
+    renderStep3();
+    goto(3);
+    const r = res.design_mode.report;
+    toast(`Designed “${(res.design_mode.concept || {}).name || res.info.names[0]}” · ${r.cost_usd ? "$" + r.cost_usd.toFixed(2) : "from cache, no charge"}`);
+  } catch (e) {
+    toast(e.message, true);
+  } finally { hideLoading(); }
+}
+
+async function pollDesign(buildId) {
+  for (;;) {
+    await new Promise((r) => setTimeout(r, 2000));
+    const p = await api("/api/progress?build_id=" + encodeURIComponent(buildId));
+    if (p.stage === "done") return p.build;
+    if (p.stage === "error") throw new Error(p.error || "Design failed");
+    markStage(DESIGN_STAGES.findIndex(([id]) => id === p.stage), p.message);
+  }
+}
+
 function renderConcept() {
   const el = $("#concept"), b = state.build, d = b && b.design;
   clearInterval(renderConcept._t);
+  if (state.build && state.build.mode === "design") return renderDesignPanel();
   el.className = "concept";
   if (state.designing) {
     el.hidden = false;
@@ -275,6 +344,54 @@ function renderConcept() {
       ${d.rejected.map((r) => `<li class="rej">Rejected <b>${esc(r.add)}</b>: ${esc(r.reason)}</li>`).join("")}
     </ul></details>
     <p class="meta">${esc(d.model)} · ${d.cached ? "from cache, no charge" : `${d.seconds}s · $${d.cost_usd.toFixed(2)}`} · ${((u.input_tokens || 0) / 1000).toFixed(1)}k tokens in, ${((u.output_tokens || 0) / 1000).toFixed(1)}k out</p>`;
+}
+
+const claimLi = (c) => c && c.claim ? `<li>${esc(c.claim)} <span class="claim ${esc(c.label)}">${esc(CLAIM_LABELS[c.label] || c.label)}</span></li>` : "";
+
+function renderDesignPanel() {
+  const el = $("#concept"), b = state.build, dm = b.design_mode, id = dm.identity, br = id.brief, c = dm.concept || {}, rep = dm.report;
+  el.hidden = false;
+  el.className = "concept design";
+  const dirName = { A: "A · Proven engine", B: "B · Thematic", C: "C · Hybrid" };
+  const dir = (k) => `<div class="${k === "C" ? "chosen" : ""}"><h4>${dirName[k]}${k === "C" ? ` <small>(${esc(id.directions.chosen)})</small>` : ""}</h4><p>${esc(id.directions[k].summary)}</p></div>`;
+  el.innerHTML = `
+    <p class="eyebrow">Design mode · built from the commander outward</p>
+    <h3>${esc(c.name || b.info.names[0])}</h3>
+    ${dm.curated ? "" : `<p class="warn">Curation didn't run, so this is the code-built draft with the scorer's reasons.</p>`}
+    <p class="pitch">${esc(c.design_identity || br.interpretation.claim)}</p>
+    <div class="concept-grid">
+      <div><h4>Core loop</h4><p>${esc(c.core_loop || br.resource_loop)}</p>${c.win_plan ? `<p>${esc(c.win_plan)}</p>` : ""}</div>
+      <div><h4>Identity</h4><p>${esc(br.mechanical_thesis)}</p><ul>${br.tone.map(claimLi).join("")}${br.lore.map(claimLi).join("")}${claimLi(br.interpretation)}</ul></div>
+      <div><h4>Risks</h4><ul>${br.risks.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    </div>
+    <details><summary>Directions considered (chose ${esc(id.directions.chosen)})</summary>
+      <div class="concept-grid">${["A", "B", "C"].map(dir).join("")}</div><p>${esc(id.directions.why)}</p></details>
+    ${dm.signature.length ? `<details open><summary>Signature choices (${dm.signature.length})</summary><ul>${dm.signature.map((s) =>
+      `<li><b>${esc(s.name)}</b> · ${esc(s.role)}: ${esc(s.concept_link)}${s.over ? ` <i>Chosen over ${esc(s.over)}.</i>` : ""}</li>`).join("")}</ul></details>` : ""}
+    ${dm.selections.length ? `<details><summary>Choices by job (${dm.selections.length})</summary><table class="compare sel">
+      <tr><th>Job</th><th>Strongest</th><th>Most thematic</th><th>Balanced</th><th>Chosen</th></tr>
+      ${dm.selections.map((s) => `<tr><td>${esc(s.job)}<br><small>${esc(s.function)}</small></td><td>${esc(s.strongest)}</td><td>${esc(s.most_thematic)}</td><td>${esc(s.balanced)}</td>
+        <td><b>${esc(s.chosen)}</b><br><small>${esc(s.why)} ${esc(s.tradeoff)}</small></td></tr>`).join("")}</table></details>` : ""}
+    ${dm.alternatives.length ? `<details><summary>Alternatives worth considering</summary><ul>${dm.alternatives.map((a) =>
+      `<li><b>${esc(a.name)}</b> <span class="claim">${esc(a.kind.replace("_", " "))}</span> instead of ${esc(a.instead_of)}: ${esc(a.tradeoff)}</li>`).join("")}</ul></details>` : ""}
+    <details><summary>Validation &amp; confidence</summary><ul>
+      <li>${rep.total} cards${rep.issues.length ? ": " + esc(rep.issues.join("; ")) : `, legal at bracket ${b.bracket}`}</li>
+      <li>Roles: ${rep.roles.map((r) => `${esc(r.role)} ${r.have}/${r.target}`).join(" · ")}</li>
+      <li>Jobs: ${rep.jobs.map((j) => `${esc(j.name)} ${j.have} (target ${j.min}–${j.max})`).join(" · ")}</li>
+      <li>Combo check: ${esc(rep.combo_check)}</li>
+      <li>${rep.recall_claims} of ${rep.claims} identity claims come from Claude's memory and aren't verified.</li>
+      ${rep.edhrec_date ? `<li>EDHREC data fetched ${esc(rep.edhrec_date)}.</li>` : ""}
+      ${rep.limitations.map((l) => `<li class="rej">${esc(l)}</li>`).join("")}
+      ${dm.rejected.map((r) => `<li class="rej">Rejected ${esc(r.add || "")}${r.cut ? ` for ${esc(r.cut)}` : ""}: ${esc(r.reason)}</li>`).join("")}
+      <li><i>${esc(rep.note)}</i></li></ul></details>
+    <p class="meta">${Object.entries(rep.calls).map(([k, v]) => `${esc(k)} ${v.cached ? "cached" : `$${v.cost_usd.toFixed(2)} · ${v.seconds}s`}`).join(" · ")}</p>`;
+}
+
+function designChip(e) {
+  const [m, t, r, d] = e.mtrd || [];
+  const tip = `Mechanics ${m}/5 · Theme ${t}/5 · Role ${r}/5 · Distinctive ${d}/5` +
+    (e.jobs.length ? `\nJobs: ${e.jobs.join(", ")}` : "") + (e.found_by.length ? `\nFound by: ${e.found_by.join(", ")}` : "");
+  return `<span class="mtrd" title="${esc(tip)}">${Math.round(e.total)}</span>`;
 }
 
 function renderStep3() {
@@ -330,7 +447,7 @@ function renderStep3() {
     return `<div class="section"><h4>${title}<span>${n}</span></h4>${rows.map((e) => `
       <div class="row ${e.tag} ${state.swapped.has(e.name) ? "swapped" : ""}" data-name="${esc(e.name)}" data-img="${esc(img(e.image))}" title="Click to swap">
         <span class="qty">${e.qty}</span>
-        <span class="name">${esc(e.name)}${tagChip(e.tag)}${e.game_changer ? '<span class="gc">GC</span>' : ""}${artBits(e.name, e.art)}${["engine", "spice"].includes(e.tag) ? voteButtons(e) : ""}</span>
+        <span class="name">${esc(e.name)}${tagChip(e.tag)}${e.total != null ? designChip(e) : ""}${e.game_changer ? '<span class="gc">GC</span>' : ""}${artBits(e.name, e.art)}${["engine", "spice", "design"].includes(e.tag) ? voteButtons(e) : ""}</span>
         ${mana(e.mana_cost)}
         ${e.qty === 1 ? `<span class="why">${e.label && e.slot === "synergy" ? `<span class="lbl">${esc(e.label)}</span>` : ""}${esc(e.why)}${e.replaced && e.tag !== "proven" ? ` <i>(instead of ${esc(e.replaced)})</i>` : ""}</span>` : ""}
       </div>`).join("")}</div>`;
@@ -426,7 +543,7 @@ async function openSwap(name) {
         <img src="${esc(img(entry.image))}" alt="">
         <div><p class="eyebrow">Swap a card · ${esc(data.slot)} slot</p><h3>${esc(name)}</h3>
           <p class="why">Why it's here: ${esc(entry.why)}</p>
-          <p class="hint">WotC leads iterate on lists. Pick a replacement below, ranked by the same scoring the builder uses.</p>
+          <p class="hint">${state.build.mode === "design" ? "Unplayed candidates that do the same job, best design score first." : "WotC leads iterate on lists. Pick a replacement below, ranked by the same scoring the builder uses."}</p>
           <button type="button" class="ghost small" id="toArt">🎨 Change this card's art instead</button></div>
       </div>
       ${data.alternatives.length ? `<div class="alts">${data.alternatives.map((a, i) => `
@@ -567,6 +684,17 @@ function showLoading(steps) {
   };
   clearTimeout(showLoading._t);
   tick();
+}
+function showStages(steps) {
+  clearTimeout(showLoading._t);
+  $("#loadSteps").innerHTML = steps.map((s) => `<li>${esc(s)}</li>`).join("");
+  $("#loading").hidden = false;
+  markStage(0);
+}
+function markStage(i, message) {
+  const lis = [...$("#loadSteps").children];
+  lis.forEach((li, j) => { li.className = j < i ? "done" : j === i ? "on" : ""; });
+  if (message && lis[i]) lis[i].textContent = message;
 }
 function hideLoading() { clearTimeout(showLoading._t); $("#loading").hidden = true; }
 
