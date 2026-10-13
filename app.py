@@ -277,7 +277,7 @@ def _state(build_id):
 
 def api_status():
     ok, why = designer.available()
-    return {"designer": {"available": ok, "reason": why, "model": designer.MODEL},
+    return {"designer": {"available": ok, "reason": why, "model": designer.MODEL, "backend": claude.backend()},
             "arts": {"indexed": ARTS.available(), "count": ARTS.count()}}
 
 
@@ -319,7 +319,7 @@ def api_design(body):
         else:
             state["combos"] = combos
         state["design"] = {k: out[k] for k in ("concept", "engine", "applied", "rejected", "usage", "cost_usd",
-                                                "seconds", "cached", "model")}
+                                                "seconds", "cached", "model", "billing")}
         refresh_arts(state)
         prefetch_images(shown_images(state))
     return build_payload(body["build_id"], state)

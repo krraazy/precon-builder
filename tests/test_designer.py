@@ -126,10 +126,18 @@ class PromptAndCall(unittest.TestCase):
             self.assertIn(name, prompt)
 
     def test_unavailable_without_key(self):
-        with mock.patch.dict(os.environ, {}, clear=True):
+        with mock.patch.dict(os.environ, {"PCB_CLAUDE_BACKEND": "api"}, clear=True):
             ok, why = designer.available()
         self.assertFalse(ok)
         self.assertIn(".env", why)
+
+    def test_subscription_needs_no_key(self):
+        with mock.patch.dict(os.environ, {"PCB_CLAUDE_BACKEND": "subscription"}, clear=True), \
+                mock.patch("pcb.claude.cli_ready", return_value=(True, None)):
+            self.assertEqual(designer.available(), (True, None))
+        with mock.patch.dict(os.environ, {"PCB_CLAUDE_BACKEND": "subscription"}, clear=True), \
+                mock.patch("pcb.claude.cli_ready", return_value=(False, "not logged in")):
+            self.assertEqual(designer.available(), (False, "not logged in"))
 
     def test_load_env_does_not_override(self):
         with tempfile.NamedTemporaryFile("w", suffix=".env", delete=False) as f:
@@ -195,6 +203,11 @@ class CallClaude(unittest.TestCase):
         again = designer.call_claude("prompt A", FakeClient([]))  # served from disk, client unused
         self.assertTrue(again["cached"])
         self.assertEqual(again["result"], {"changes": []})
+
+    def test_design_reports_billing(self):
+        state = make_state()
+        client = FakeClient([block("text", json.dumps({"concept": {}, "engine": {}, "changes": [], "notes": []}))])
+        self.assertEqual(designer.design(helpers.cdb(), state, "", client)["billing"], "api")
 
     def test_corrupt_cache_is_a_miss(self):
         with open(designer._cache_path("prompt B"), "w") as f:

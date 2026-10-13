@@ -39,6 +39,8 @@ def load_env(path):
 
 def available():
     """(ok, reason) - whether the designer can run here."""
+    if claude.backend() == "subscription":
+        return claude.cli_ready()
     try:
         import anthropic  # noqa: F401
     except ImportError:
@@ -332,4 +334,5 @@ def design(cdb, state, taste_summary="", client=None):
     r = call["result"]
     return {"deck": deck, "concept": r.get("concept"), "engine": r.get("engine"), "applied": applied,
             "rejected": rejected, "usage": call["usage"], "cost_usd": call["cost_usd"],
-            "seconds": call.get("seconds"), "cached": call["cached"], "model": call.get("model", MODEL)}
+            "seconds": call.get("seconds"), "cached": call["cached"], "model": call.get("model", MODEL),
+            "billing": call.get("billing") or "api"}

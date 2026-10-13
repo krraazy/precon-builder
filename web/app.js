@@ -22,7 +22,7 @@ const LEVELS = [
 ];
 const MODES = [
   { id: "precon", name: "Precon", small: "instant", desc: "Build it the way Wizards would ship it: EDHREC staples and reprint habits, then optional creative swaps." },
-  { id: "design", name: "Design from the commander", small: "Claude · 3–4 min", desc: "Claude reads the commander first (rules text, art, story), then finds, scores and compares cards for its identity on a proven skeleton. Roughly $1 a deck (the exact cost is shown). Rebuilding with the same settings comes from cache for free, unless a swap or vote since then changed your taste profile." },
+  { id: "design", name: "Design from the commander", small: "Claude · 3–4 min", desc: "Claude reads the commander first (rules text, art, story), then finds, scores and compares cards for its identity on a proven skeleton." },
 ];
 const SIGNALS = [
   { id: "none", name: "Nothing in particular" }, { id: "ability", name: "Its ability" },
@@ -197,7 +197,11 @@ function renderStep2() {
     </button>`).join("");
   $("#modes").querySelectorAll(".level").forEach((b) => (b.onclick = () => { state.mode = b.dataset.id; renderStep2(); }));
   const design = state.mode === "design";
-  $("#modeHint").textContent = MODES.find((m) => m.id === state.mode).desc +
+  const billing = state.designer.backend === "subscription"
+    ? " Runs on your Claude plan (three Opus calls, counted toward its usage limits)."
+    : " Roughly $1 a deck on the API (the exact cost is shown).";
+  $("#modeHint").textContent = MODES.find((m) => m.id === state.mode).desc + (!design ? "" : billing +
+    " Rebuilding with the same settings comes from cache, unless a swap or vote since then changed your taste profile.") +
     (state.designer.available ? "" : " Design mode is off: " + (state.designer.reason || "Claude isn't set up."));
   $("#designOpts").hidden = !design;
   $("#preconOpts").hidden = design;
@@ -286,7 +290,8 @@ async function buildDesign() {
     renderStep3();
     goto(3);
     const r = res.design_mode.report;
-    toast(`Designed “${(res.design_mode.concept || {}).name || res.info.names[0]}” · ${r.cost_usd ? "$" + r.cost_usd.toFixed(2) : "from cache, no charge"}`);
+    const fresh = Object.values(r.calls).some((v) => !v.cached);
+    toast(`Designed “${(res.design_mode.concept || {}).name || res.info.names[0]}” · ${!fresh ? "from cache" : r.billing === "subscription" ? "on your Claude plan" : "$" + r.cost_usd.toFixed(2)}`);
   } catch (e) {
     toast(e.message, true);
   } finally { hideLoading(); }
@@ -343,7 +348,7 @@ function renderConcept() {
       ${d.applied.map((a) => `<li><b>${esc(a.add)}</b> ${tagChip(a.kind)} instead of ${esc(a.cut)}: ${esc(a.why)}</li>`).join("")}
       ${d.rejected.map((r) => `<li class="rej">Rejected <b>${esc(r.add)}</b>: ${esc(r.reason)}</li>`).join("")}
     </ul></details>
-    <p class="meta">${esc(d.model)} · ${d.cached ? "from cache, no charge" : `${d.seconds}s · $${d.cost_usd.toFixed(2)}`} · ${((u.input_tokens || 0) / 1000).toFixed(1)}k tokens in, ${((u.output_tokens || 0) / 1000).toFixed(1)}k out</p>`;
+    <p class="meta">${esc(d.model)} · ${d.cached ? "from cache, no charge" : `${d.seconds}s · ${d.billing === "subscription" ? "your Claude plan" : "$" + d.cost_usd.toFixed(2)}`} · ${((u.input_tokens || 0) / 1000).toFixed(1)}k tokens in, ${((u.output_tokens || 0) / 1000).toFixed(1)}k out</p>`;
 }
 
 const claimLi = (c) => c && c.claim ? `<li>${esc(c.claim)} <span class="claim ${esc(c.label)}">${esc(CLAIM_LABELS[c.label] || c.label)}</span></li>` : "";
@@ -384,7 +389,7 @@ function renderDesignPanel() {
       ${rep.limitations.map((l) => `<li class="rej">${esc(l)}</li>`).join("")}
       ${dm.rejected.map((r) => `<li class="rej">Rejected ${esc(r.add || "")}${r.cut ? ` for ${esc(r.cut)}` : ""}: ${esc(r.reason)}</li>`).join("")}
       <li><i>${esc(rep.note)}</i></li></ul></details>
-    <p class="meta">${Object.entries(rep.calls).map(([k, v]) => `${esc(k)} ${v.cached ? "cached" : `$${v.cost_usd.toFixed(2)} · ${v.seconds}s`}`).join(" · ")}</p>`;
+    <p class="meta">${Object.entries(rep.calls).map(([k, v]) => `${esc(k)} ${v.cached ? "cached" : `${v.billing === "subscription" ? "your Claude plan" : "$" + v.cost_usd.toFixed(2)} · ${v.seconds}s`}`).join(" · ")}</p>`;
 }
 
 function designChip(e) {

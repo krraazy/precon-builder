@@ -266,6 +266,16 @@ class Curation(unittest.TestCase):
         self.assertEqual(curate.report(helpers.cdb(), helpers.model(), self.info, self.skel, self.deck, 2,
                                        helpers.FAKE_IDENTITY, None, [], [], {})["combo_check"], "not run")
 
+    def test_report_names_the_billing(self, _):
+        sub = {"usage": {}, "cost_usd": 0.0, "seconds": 3.0, "cached": False, "model": "m", "billing": "subscription"}
+        rep = curate.report(helpers.cdb(), helpers.model(), self.info, self.skel, self.deck, 2,
+                            helpers.FAKE_IDENTITY, [], [], [], {"identity": sub, "scoring": dict(sub, cached=True)})
+        self.assertEqual(rep["billing"], "subscription")
+        self.assertEqual(rep["calls"]["identity"]["billing"], "subscription")
+        api = dict(sub, billing="api", cost_usd=0.3)
+        self.assertEqual(curate.report(helpers.cdb(), helpers.model(), self.info, self.skel, self.deck, 2,
+                                       helpers.FAKE_IDENTITY, [], [], [], {"identity": api})["billing"], "api")
+
     def test_prompt_marks_staples_and_lists_runners_up(self, _):
         p = curate.curate_prompt(helpers.cdb(), self.info, helpers.FAKE_IDENTITY, self.skel, self.deck, self.pool,
                                  2, 25.0)

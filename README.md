@@ -95,8 +95,13 @@ never as points. Code builds the deck on the proven precon skeleton (lands, ramp
 curates it: per-job comparisons, swaps that code checks (a ramp slot stays ramp), signature picks and alternatives. A
 confidence report says what was verified and what wasn't. It's theorycraft, not playtesting.
 
-One build is three Claude calls: about $1 and 3–4 minutes, cached by prompt. In the web app, pick **Design from the
-commander** on step 2.
+One build is three Claude calls (3–4 minutes), cached by prompt. In the web app, pick **Design from the commander**
+on step 2.
+
+**Which Claude account pays.** By default every Claude call (Design mode and the Precon designer) goes through the
+`claude` CLI you're logged into (Claude Code), so it runs on your Claude subscription and counts toward its usage
+limits. No API key needed. To use the API instead, put `PCB_CLAUDE_BACKEND=api` and `ANTHROPIC_API_KEY=...` in
+`.env`; then a Design build costs about $1 and the app shows the exact cost.
 ```bash
 .venv/bin/python precon.py "Ygra, Eater of All" --design --signal art   # terminal
 .venv/bin/python scripts/judge.py --yes                                # blind 8-commander panel vs Precon, cap $15

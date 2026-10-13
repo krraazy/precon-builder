@@ -445,7 +445,8 @@ def report(cdb, model, info, skel, deck, bracket, brief, combos, rejected, limit
             "combo_check": combo_check, "rejected": rejected, "limitations": limitations,
             "claims": len(claims), "recall_claims": sum(1 for c in claims if c.get("label") == "model-recall"),
             "edhrec_date": net.cached_at(edhrec.BASE + "commanders/%s.json" % info["slug"]),
-            "calls": {k: {"cost_usd": v["cost_usd"], "seconds": v.get("seconds"), "cached": v["cached"]}
-                      for k, v in calls.items()},
+            "calls": {k: {"cost_usd": v["cost_usd"], "seconds": v.get("seconds"), "cached": v["cached"],
+                          "billing": v.get("billing") or "api"} for k, v in calls.items()},
+            "billing": "subscription" if any(v.get("billing") == "subscription" for v in calls.values()) else "api",
             "cost_usd": round(sum(v["cost_usd"] for v in calls.values() if not v["cached"]), 4),
             "note": NOTE}

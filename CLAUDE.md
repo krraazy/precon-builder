@@ -38,7 +38,11 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   the rule-based pass may not. Results cached on disk by prompt hash (`data/cache/designer/`).
 - `pcb/taste.py`: `data/user/taste.jsonl` (gitignored) logs swaps and votes; affinity (x2.5) feeds engine/spice
   ranking; `summary()` goes into the designer prompt.
-- API key: `.env` at the repo root, `ANTHROPIC_API_KEY=...` (gitignored). Never ask the user to paste it into chat.
+- Claude backend (`pcb/claude.py`): **subscription by default** — the logged-in `claude` CLI in print mode
+  (`--json-schema`, stream-json in/out so the art image goes through), billed to the user's Claude plan, with
+  `ANTHROPIC_API_KEY` stripped from its env (otherwise the CLI bills the API). `PCB_CLAUDE_BACKEND=api` switches to the
+  SDK + `.env` key (`ANTHROPIC_API_KEY=...`, gitignored). Never ask the user to paste a key into chat. Both backends
+  share the prompt-hash cache. Personal use on this Mac only: don't deploy the app on the user's login.
 - `app.py` re-executes itself under `.venv/bin/python` when `.venv` exists (the SDK lives there; Homebrew Python is
   externally managed). Set `PCB_NO_VENV=1` to skip that.
 
@@ -57,10 +61,10 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   `discover.py` (6 pipelines, round-robin cap 220, provenance) -> `curate.py` (call 2: M/T/R/D scores, total =
   8 x (.40M+.35T+.15R+.10D), no popularity term; assembly on the precon skeleton + job balancing; call 3: per-job
   comparisons and swaps, validated with role floor; confidence report). `pcb/claude.py` is the shared call/cache.
-- Cache: `data/cache/design/` by prompt hash. About $1 and 3-4 min per new build. Web: background job +
+- Cache: `data/cache/design/` by prompt hash. 3-4 min per new build: three Opus calls on the Claude plan (or ~$1 on the API). Web: background job +
   `GET /api/progress`. CLI: `.venv/bin/python precon.py "<commander>" --design [--signal art]`.
 - Judge: `.venv/bin/python scripts/judge.py --yes` (8-commander blind panel vs Precon Level 2, cap $15, results in
-  `data/judge/`). Live builds and the judge cost money: ask first.
+  `data/judge/`). Live builds and the judge use the plan's Opus limits (or API money): ask first.
 
 ## Gate
 - `.venv/bin/python -m unittest discover -s tests -t .` (offline except the first EDHREC fetch, which is cached).

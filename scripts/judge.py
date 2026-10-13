@@ -98,10 +98,14 @@ def main():
     ap.add_argument("--only", action="append", help="judge just this commander (repeatable)")
     a = ap.parse_args()
     panel = a.only or PANEL
-    print("Panel: %d commanders, estimated $%.0f (cap $%.0f)." % (len(panel), EST_PER_COMMANDER * len(panel),
-                                                                 a.max_usd))
+    if claude.backend() == "subscription":
+        print("Panel: %d commanders on your Claude plan (about 25 Opus calls; counts toward its usage limits)."
+              % len(panel))
+    else:
+        print("Panel: %d commanders, estimated $%.0f (cap $%.0f)." % (len(panel), EST_PER_COMMANDER * len(panel),
+                                                                     a.max_usd))
     if not a.yes:
-        raise SystemExit("Re-run with --yes to spend that.")
+        raise SystemExit("Re-run with --yes to run it.")
     designer.load_env(os.path.join(net.ROOT, ".env"))
     ok, why = designer.available()
     if not ok:

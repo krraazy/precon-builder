@@ -1,18 +1,32 @@
 """One structured-output Claude call with an on-disk cache, shared by the designer and Design mode.
 
 call() sends a system prompt and user content (a string, or a list of content blocks such as an image plus text) to
-Opus with adaptive thinking and a JSON schema. It survives a server-side model fallback, caches the answer under a
-hash of everything that shapes it, and reports usage and cost. Failures raise ClaudeError with a message that is safe
-to show in the UI.
+Opus with a JSON schema, caches the answer under a hash of everything that shapes it, and reports usage and cost.
+Failures raise ClaudeError with a message that is safe to show in the UI.
+
+Two backends, same answers (so they share the cache):
+  subscription  the logged-in `claude` CLI (Claude Code) in print mode: billed to the user's Claude plan. Default
+                whenever the CLI is installed. ANTHROPIC_API_KEY is stripped from its environment, or the CLI would
+                bill the API instead.
+  api           the anthropic SDK with ANTHROPIC_API_KEY, adaptive thinking and server-side fallback.
+Set PCB_CLAUDE_BACKEND=api or =subscription to choose explicitly.
 """
 import hashlib
 import json
 import os
+import shutil
+import subprocess
+import tempfile
 import time
 
 MODEL = "claude-opus-5-5"
 EFFORT = "high"
 PRICE_PER_MTOK = {"input": 4.00, "output": 20.00, "cache_read": 0.20, "cache_write": 5.00}
+CLI = "claude"
+CLI_TIMEOUT = 900  # seconds per call
+API_ENV = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL")
+USAGE_KEYS = ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
+_ready = None  # a successful cli_ready() check, kept so page loads don't spawn the CLI every time
 
 
 class ClaudeError(Exception):
@@ -35,11 +49,114 @@ def cost_usd(usage):
 
 def call_meta(out):
     """The bookkeeping part of a call() result, for reports."""
-    return {k: out.get(k) for k in ("usage", "cost_usd", "seconds", "cached", "model")}
+    return {k: out.get(k) for k in ("usage", "cost_usd", "seconds", "cached", "model", "billing")}
 
 
-def call(system, schema, content, cache_dir, client=None, refusal_hint="", cutoff_hint=""):
-    """One structured-output call. Returns {"result", "usage", "cost_usd", "seconds", "cached", "model"}."""
+def backend():
+    """'subscription' (the logged-in claude CLI) or 'api'. PCB_CLAUDE_BACKEND wins; else the CLI if it's installed."""
+    choice = os.environ.get("PCB_CLAUDE_BACKEND", "").strip().lower()
+    if choice in ("api", "subscription"):
+        return choice
+    return "subscription" if shutil.which(CLI) else "api"
+
+
+def cli_env():
+    """The environment for the CLI, minus API credentials: with them set it would bill the API, not the plan."""
+    return {k: v for k, v in os.environ.items() if k not in API_ENV}
+
+
+def _run(args, stdin, env, timeout=CLI_TIMEOUT):
+    with tempfile.TemporaryDirectory() as cwd:  # a neutral folder: no project CLAUDE.md or settings leak in
+        p = subprocess.run(args, input=stdin, capture_output=True, text=True, env=env, cwd=cwd, timeout=timeout)
+    return p.returncode, p.stdout, p.stderr
+
+
+def cli_ready(runner=None):
+    """(ok, reason): is the claude CLI installed and logged in? A success is remembered for the process."""
+    global _ready
+    if runner is None and _ready:
+        return _ready
+    try:
+        code, out, err = (runner or (lambda a, s, e: _run(a, s, e, 30)))([CLI, "auth", "status"], "", cli_env())
+    except FileNotFoundError:
+        return False, "The claude CLI isn't installed. Install Claude Code, log in, then restart the app."
+    except (OSError, subprocess.SubprocessError) as e:
+        return False, "Couldn't check the claude CLI's login: %s" % e
+    try:
+        logged_in = json.loads(out).get("loggedIn")
+    except ValueError:
+        logged_in = False
+    if not logged_in:
+        return False, "The claude CLI isn't logged in: run `claude` in a terminal, log in, then restart the app."
+    if runner is None:
+        _ready = (True, None)
+    return True, None
+
+
+def cli_args(system, schema):
+    return [CLI, "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
+            "--json-schema", json.dumps(schema), "--model", MODEL, "--effort", EFFORT, "--tools", "",
+            "--no-session-persistence", "--setting-sources", "", "--strict-mcp-config", "--system-prompt", system]
+
+
+def _cli_failure(text):
+    low = (text or "").lower()
+    if "limit" in low and ("usage" in low or "reached" in low or "rate" in low):
+        return ClaudeError("Your Claude plan's usage limit is reached. Try again when it resets.")
+    if "/login" in low or "log in" in low or "not logged" in low or "invalid api key" in low or "authenticat" in low:
+        return ClaudeError("The claude CLI isn't logged in: run `claude` in a terminal, log in, then try again.")
+    return ClaudeError("Claude (via your subscription) failed: %s" % ((text or "no details").strip()[:300]))
+
+
+def _call_cli(system, schema, content, runner=None, refusal_hint="", cutoff_hint=""):
+    blocks = [{"type": "text", "text": content}] if isinstance(content, str) else content
+    stdin = json.dumps({"type": "user", "message": {"role": "user", "content": blocks}}) + "\n"
+    t0 = time.time()
+    try:
+        code, out, err = (runner or _run)(cli_args(system, schema), stdin, cli_env())
+    except FileNotFoundError:
+        raise ClaudeError("The claude CLI isn't installed. Install Claude Code and log in, or set "
+                          "PCB_CLAUDE_BACKEND=api with an API key.")
+    except subprocess.TimeoutExpired:
+        raise ClaudeError("Claude took longer than 15 minutes, so the call was stopped. Try again.")
+    result = None
+    for line in (out or "").splitlines():
+        try:
+            msg = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(msg, dict) and msg.get("type") == "result":
+            result = msg
+    if result is None:
+        raise _cli_failure(err or out or "the CLI exited with code %s" % code)
+    if result.get("is_error") or result.get("subtype") not in (None, "success"):
+        raise _cli_failure(result.get("result") or result.get("api_error_status") or result.get("subtype"))
+    answer = result.get("structured_output")
+    if answer is None:
+        if result.get("stop_reason") == "refusal":
+            raise ClaudeError(("Claude declined this request. " + refusal_hint).strip())
+        if result.get("stop_reason") == "max_tokens":
+            raise ClaudeError(("Claude's answer was cut off (too long). " + cutoff_hint).strip())
+        try:
+            answer = json.loads(result.get("result") or "")
+        except ValueError:
+            raise ClaudeError("Claude's answer wasn't valid JSON; try again.")
+    usage = {k: (result.get("usage") or {}).get(k, 0) or 0 for k in USAGE_KEYS}
+    return {"result": answer, "usage": usage, "cost_usd": 0.0, "list_usd": round(result.get("total_cost_usd") or 0, 4),
+            "billing": "subscription", "seconds": round(time.time() - t0, 1), "model": MODEL}
+
+
+def _save(path, cache_dir, out):
+    os.makedirs(cache_dir, exist_ok=True)
+    tmp = "%s.%d.tmp" % (path, os.getpid())
+    with open(tmp, "w") as f:
+        json.dump(out, f)
+    os.replace(tmp, path)  # atomic: a crash never leaves a half-written cache entry
+
+
+def call(system, schema, content, cache_dir, client=None, refusal_hint="", cutoff_hint="", runner=None):
+    """One structured-output call. Returns {"result", "usage", "cost_usd", "seconds", "cached", "model", "billing"}.
+    A client means the API; a runner (tests) or the subscription backend means the claude CLI."""
     path = cache_path(cache_dir, system, schema, content)
     if os.path.exists(path):
         try:
@@ -49,6 +166,11 @@ def call(system, schema, content, cache_dir, client=None, refusal_hint="", cutof
             return out
         except (OSError, ValueError):
             pass  # unreadable cache entry: treat as a miss and overwrite it
+    if client is None and (runner is not None or backend() == "subscription"):
+        out = _call_cli(system, schema, content, runner, refusal_hint, cutoff_hint)
+        _save(path, cache_dir, out)
+        out["cached"] = False
+        return out
     import anthropic
     client = client or anthropic.Anthropic(max_retries=2)
     t0 = time.time()
@@ -82,15 +204,10 @@ def call(system, schema, content, cache_dir, client=None, refusal_hint="", cutof
     if result is None:
         raise ClaudeError("Claude's answer wasn't valid JSON; try again.")
     u = msg.usage
-    usage = {k: getattr(u, k, 0) or 0 for k in ("input_tokens", "output_tokens", "cache_read_input_tokens",
-                                                 "cache_creation_input_tokens")}
+    usage = {k: getattr(u, k, 0) or 0 for k in USAGE_KEYS}
     out = {"result": result, "usage": usage, "cost_usd": cost_usd(usage), "seconds": round(time.time() - t0, 1),
-           "model": msg.model}
-    os.makedirs(cache_dir, exist_ok=True)
-    tmp = "%s.%d.tmp" % (path, os.getpid())
-    with open(tmp, "w") as f:
-        json.dump(out, f)
-    os.replace(tmp, path)  # atomic: a crash never leaves a half-written cache entry
+           "model": msg.model, "billing": "api"}
+    _save(path, cache_dir, out)
     out["cached"] = False
     return out
 

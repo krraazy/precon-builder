@@ -197,7 +197,8 @@ def design_cli(cdb, model, a):
     for line in rep["issues"] + rep["limitations"] + ["rejected %s: %s" % (r.get("add"), r["reason"])
                                                       for r in rep["rejected"]]:
         print("  ! " + line)
-    print("  Cost: $%.2f. %s" % (rep["cost_usd"], rep["note"]))
+    paid = "Billed to your Claude plan" if rep.get("billing") == "subscription" else "Cost: $%.2f" % rep["cost_usd"]
+    print("  %s. %s" % (paid, rep["note"]))
     print("\n" + builder.to_text(result))
 
 
