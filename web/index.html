@@ -82,6 +82,12 @@
             gems and flavor picks. Lands, ramp, draw and removal never change.</p>
           <div class="levels" id="levels"></div>
           <p class="hint" id="levelHint"></p>
+          <label class="designer-opt" id="designerOpt" hidden>
+            <input type="checkbox" id="useDesigner" checked>
+            <span><b>Claude as designer</b>: names the deck, adds its own engine and spice picks, and writes a
+              reason for every card. Runs after the build, usually 1–2 minutes and about $0.30 per deck.</span>
+          </label>
+          <p class="hint" id="designerOff" hidden></p>
 
           <h3>Budget</h3>
           <div class="budget">
@@ -100,6 +106,7 @@
     <!-- STEP 3 -->
     <section class="step" id="step3" hidden>
       <div class="deck-head" id="deckHead"></div>
+      <div class="concept" id="concept" hidden></div>
       <div class="deck-layout">
         <div class="decklist" id="decklist"></div>
         <aside class="sidebar">

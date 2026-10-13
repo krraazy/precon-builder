@@ -26,7 +26,8 @@ const SECTIONS = [
 ];
 const BRACKET_COLORS = { 1: "#6f8f6a", 2: "#c9a45c", 3: "#d98b4a", 4: "#c95a4a", 5: "#8c4ab0" };
 
-const state = { commander: null, partner: null, info: null, theme: null, bracket: 2, creativity: 2, maxPrice: 25, build: null, swapped: new Set() };
+const state = { commander: null, partner: null, info: null, theme: null, bracket: 2, creativity: 2, maxPrice: 25, build: null, swapped: new Set(),
+  designer: { available: false, reason: "" }, useDesigner: true, designing: false, designError: null };
 
 // ------------------------------------------------------------------ helpers
 async function api(path, body) {
@@ -168,6 +169,10 @@ function renderStep2() {
     </button>`).join("");
   $("#levels").querySelectorAll(".level").forEach((b) => (b.onclick = () => { state.creativity = +b.dataset.n; renderStep2(); }));
   $("#levelHint").textContent = LEVELS[state.creativity].desc;
+  $("#designerOpt").hidden = !state.designer.available;
+  $("#designerOff").hidden = state.designer.available || !state.designer.reason;
+  $("#designerOff").textContent = "Claude as designer is off. " + (state.designer.reason || "");
+  $("#useDesigner").checked = state.useDesigner;
   renderPrice();
 }
 
@@ -177,6 +182,7 @@ function renderPrice() {
   $("#priceLabel").textContent = v === 0 ? "No price cap" : `Skip cards over $${v}`;
 }
 $("#price").oninput = renderPrice;
+$("#useDesigner").onchange = (e) => (state.useDesigner = e.target.checked);
 $("#buildBtn").onclick = build;
 
 // ------------------------------------------------------------------ step 3: build
@@ -196,11 +202,79 @@ async function build() {
       bracket: state.bracket, max_price: state.maxPrice, creativity: state.creativity,
     });
     state.swapped = new Set();
+    state.designError = null;
+    state.designing = state.useDesigner && state.designer.available;
     renderStep3();
     goto(3);
   } catch (e) {
     toast(e.message, true);
+    return;
   } finally { hideLoading(); }
+  if (state.designing) runDesigner();
+}
+
+async function runDesigner() {
+  const buildId = state.build.build_id;
+  state.designing = true;
+  state.designError = null;
+  renderConcept();
+  try {
+    const res = await api("/api/design", { build_id: buildId });
+    if (state.build.build_id !== buildId) return;  // the player rebuilt meanwhile
+    state.build = res;
+    state.designing = false;
+    renderStep3();
+    const d = res.design;
+    toast(`Claude designed “${d.concept.name}”: ${d.applied.length} change${d.applied.length === 1 ? "" : "s"}`);
+  } catch (e) {
+    if (state.build.build_id !== buildId) return;
+    state.designing = false;
+    state.designError = e.message;
+    renderConcept();
+  }
+}
+
+function renderConcept() {
+  const el = $("#concept"), b = state.build, d = b && b.design;
+  clearInterval(renderConcept._t);
+  el.className = "concept";
+  if (state.designing) {
+    el.hidden = false;
+    el.classList.add("busy");
+    const t0 = Date.now();
+    const tick = () => {
+      el.innerHTML = `<div class="spinner"></div><div><b>Claude is designing this deck</b> · ${Math.round((Date.now() - t0) / 1000)}s<br>
+        Reading the engine, hunting for spice and writing a reason for every card. Usually 1–2 minutes. You can browse meanwhile; swaps unlock when it's done.</div>`;
+    };
+    tick();
+    renderConcept._t = setInterval(tick, 1000);
+    return;
+  }
+  if (state.designError) {
+    el.hidden = false;
+    el.classList.add("err");
+    el.innerHTML = `<b>Claude couldn't design this deck.</b> ${esc(state.designError)} The deck below is the builder's version and works as is.
+      <div><button class="ghost" id="retryDesign">Try again</button></div>`;
+    $("#retryDesign").onclick = runDesigner;
+    return;
+  }
+  if (!d) { el.hidden = true; return; }
+  const c = d.concept, u = d.usage || {};
+  el.hidden = false;
+  el.innerHTML = `
+    <p class="eyebrow">Designed by Claude</p>
+    <h3>${esc(c.name)}</h3>
+    <p class="pitch">${esc(c.pitch)}</p>
+    <div class="concept-grid">
+      <div><h4>How to play</h4><p>${esc(c.how_to_play)}</p></div>
+      <div><h4>Key interactions</h4><ul>${c.key_interactions.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      <div><h4>Upgrade path</h4><ul>${c.upgrade_path.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    </div>
+    <details><summary>Claude's changes: ${d.applied.length} made${d.rejected.length ? `, ${d.rejected.length} rejected by the rules check` : ""}</summary><ul>
+      ${d.applied.map((a) => `<li><b>${esc(a.add)}</b> ${tagChip(a.kind)} instead of ${esc(a.cut)}: ${esc(a.why)}</li>`).join("")}
+      ${d.rejected.map((r) => `<li class="rej">Rejected <b>${esc(r.add)}</b>: ${esc(r.reason)}</li>`).join("")}
+    </ul></details>
+    <p class="meta">${esc(d.model)} · ${d.cached ? "from cache, no charge" : `${d.seconds}s · $${d.cost_usd.toFixed(2)}`} · ${((u.input_tokens || 0) / 1000).toFixed(1)}k tokens in, ${((u.output_tokens || 0) / 1000).toFixed(1)}k out</p>`;
 }
 
 function renderStep3() {
@@ -264,8 +338,9 @@ function renderStep3() {
   bindPreview($("#decklist"));
   preload(b.deck.map((e) => img(e.image)));
 
+  renderConcept();
   // sidebar
-  renderEngine(b.engine);
+  renderEngine(b.engine, b.design && b.design.engine);
   $("#compare").innerHTML = `<tr><th>Metric</th><th>This deck</th><th>Precon</th><th></th></tr>` + rep.comparison.map((r) => `
     <tr><td>${esc(r.metric)}</td><td>${r.value}</td><td title="typical range ${r.precon_range[0]}–${r.precon_range[1]}">${r.precon_median}</td>
     <td class="flag ${r.flag}">${r.flag === "ok" ? "✓" : r.flag === "low" ? "↓ low" : "↑ high"}</td></tr>`).join("");
@@ -299,7 +374,12 @@ function tagChip(tag) {
   return { engine: '<span class="chip-tag engine">engine</span>', spice: '<span class="chip-tag spice">spice</span>', pick: '<span class="chip-tag pick">your pick</span>' }[tag] || "";
 }
 
-function renderEngine(eng) {
+const LEVER_LABELS = { enable: "Enable the trigger", grow: "Grow the number", cash_in: "Cash in the payoff",
+  second_axis: "Second way to win", legendary: "Legendary bonus", flavor: "Flavor" };
+
+function renderEngine(eng, claude) {
+  if (claude) eng = { summary: { trigger: claude.trigger, scaling: claude.scaling, payoff: claude.payoff },
+    levers: claude.levers.map((l) => ({ label: LEVER_LABELS[l.lever] || l.lever, idea: l.idea })), by: "Claude" };
   if (!eng) { $("#enginePanel").hidden = true; return; }
   const s = eng.summary || {};
   $("#enginePanel").hidden = false;
@@ -307,11 +387,12 @@ function renderEngine(eng) {
   $("#engine").innerHTML = (flow.length
     ? `<div class="engine-flow">${flow.map(([k, v]) => `<div><small>${k}</small>${esc(v)}</div>`).join("")}</div>`
     : `<p class="hint">The rules text doesn't describe a clear trigger → payoff loop, so engine picks lean on lift and flavor.</p>`) +
-    `<p class="hint">Levers the builder looks for:</p><ul class="levers">${(eng.levers || []).map((l) => `<li><b>${esc(l.label)}:</b> ${esc(l.idea)}</li>`).join("")}</ul>`;
+    `<p class="hint">${eng.by === "Claude" ? "Claude's levers for this deck:" : "Levers the builder looks for:"}</p><ul class="levers">${(eng.levers || []).map((l) => `<li><b>${esc(l.label)}:</b> ${esc(l.idea)}</li>`).join("")}</ul>`;
 }
 
 // ------------------------------------------------------------------ swaps
 async function openSwap(name) {
+  if (state.designing) return toast("Claude is still designing this deck; swap once it's done.");
   const entry = state.build.deck.find((e) => e.name === name);
   try {
     const data = await api("/api/alternatives", { build_id: state.build.build_id, name });
@@ -383,5 +464,6 @@ function showLoading(steps) {
 }
 function hideLoading() { clearTimeout(showLoading._t); $("#loading").hidden = true; }
 
+api("/api/status").then((s) => { state.designer = s.designer; }).catch(() => {});
 goto(1);
 $("#search").focus();

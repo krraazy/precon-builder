@@ -29,7 +29,9 @@ import uuid  # noqa: E402
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer  # noqa: E402
 from urllib.parse import parse_qs, urlparse  # noqa: E402
 
-from pcb import builder, creative, net, roles  # noqa: E402
+from pcb import builder, creative, designer, net, roles  # noqa: E402
+
+designer.load_env(os.path.join(ROOT, ".env"))  # ANTHROPIC_API_KEY for the Claude designer; never logged
 
 WEB = os.path.join(ROOT, "web")
 MIME = {".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "application/javascript",
@@ -158,7 +160,7 @@ def build_payload(build_id, state):
             "bracket": state["bracket"], "bracket_name": builder.BRACKET_NAMES[state["bracket"]],
             "skeleton": skel, "deck": [deck_entry(e) for e in state["deck"]],
             "report": report_payload(state), "pool_size": len(state["pool"]),
-            "engine": state["engine"], "creativity": state["creativity"],
+            "engine": state["engine"], "creativity": state["creativity"], "design": state.get("design"),
             "creativity_name": creative.LEVELS[state["creativity"]][0],
             "decklist": builder.to_text({"info": state["info"], "deck": state["deck"]})}
 
@@ -198,7 +200,7 @@ def api_build(body):
     deck, combos = builder.enforce_combos(CDB, MODEL, info, skel, deck, pool, bracket)
     deck, eng, combos = builder.add_creativity(CDB, info, deck, pool, bracket, level, combos)
     state = {"info": info, "skel": skel, "pool": pool, "deck": deck, "bracket": bracket, "theme": theme,
-             "combos": combos, "engine": eng, "creativity": level, "max_price": max_price}
+             "combos": combos, "engine": eng, "creativity": level, "max_price": max_price, "lock": threading.Lock()}
     build_id = uuid.uuid4().hex[:12]
     prefetch_images([image_for(e) for e in deck] + [info["card"].get("image")])
     with BUILDS_LOCK:
@@ -214,6 +216,43 @@ def _state(build_id):
     if not state:
         raise ValueError("That build expired — please build again.")
     return state
+
+
+def api_status():
+    ok, why = designer.available()
+    return {"designer": {"available": ok, "reason": why, "model": designer.MODEL}}
+
+
+def api_design(body):
+    """Second pass: Claude designs the built deck. Every change is validated; a banned combo reverts its pick."""
+    state = _state(body["build_id"])
+    ok, why = designer.available()
+    if not ok:
+        raise ValueError(why)
+    with state["lock"]:
+        if state.get("design"):
+            return build_payload(body["build_id"], state)
+        try:
+            out = designer.design(CDB, state)
+        except designer.DesignerError as e:
+            raise ValueError(str(e))
+        deck = out["deck"]
+        combos = builder.find_combos(state["info"], deck)
+        if combos is not None and not builder.BRACKET_RULES[state["bracket"]]["two_card_combos"]:
+            added = {a["add"] for a in out["applied"]}
+            bad = {n for c in combos if c["size"] <= 2 and c["infinite"] for n in c["cards"] if n in added}
+            if bad:
+                deck = creative.revert(deck, bad, state["pool"])
+                out["rejected"] += [{"add": n, "cut": "", "reason": "completes a 2-card infinite combo"} for n in bad]
+                out["applied"] = [a for a in out["applied"] if a["add"] not in bad]
+                combos = builder.find_combos(state["info"], deck) or combos
+        state["deck"] = deck
+        if combos is not None:
+            state["combos"] = combos
+        state["design"] = {k: out[k] for k in ("concept", "engine", "applied", "rejected", "usage", "cost_usd",
+                                                "seconds", "cached", "model")}
+        prefetch_images([image_for(e) for e in deck])
+    return build_payload(body["build_id"], state)
 
 
 def api_alternatives(body):
@@ -252,6 +291,15 @@ def _alt_reason(e, tag, info):
 
 def api_swap(body):
     state = _state(body["build_id"])
+    if not state["lock"].acquire(blocking=False):
+        raise ValueError("Claude is still designing this deck; swap once it's done.")
+    try:
+        return _swap(body, state)
+    finally:
+        state["lock"].release()
+
+
+def _swap(body, state):
     idx = next((i for i, e in enumerate(state["deck"]) if e["name"] == body["old"]), None)
     new = next((e for e in state["pool"] if e["name"] == body["new"]), None)
     if idx is None or new is None:
@@ -267,7 +315,7 @@ def api_swap(body):
     return build_payload(body["build_id"], state)
 
 
-ROUTES_POST = {"/api/analyze": api_analyze, "/api/build": api_build,
+ROUTES_POST = {"/api/analyze": api_analyze, "/api/build": api_build, "/api/design": api_design,
                "/api/alternatives": api_alternatives, "/api/swap": api_swap}
 
 
@@ -287,6 +335,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         url = urlparse(self.path)
+        if url.path == "/api/status":
+            return self._send(200, api_status())
         if url.path == "/api/search":
             return self._send(200, api_search(parse_qs(url.query).get("q", [""])[0]))
         if url.path == "/img":
