@@ -2,6 +2,7 @@
 import functools
 import json
 import os
+import re
 import types
 
 from pcb import builder
@@ -114,3 +115,19 @@ FAKE_IDENTITY = {
                  "filter": {"oracle": "draw a card", "type": "Rogue"}},
                 {"job": "", "pipeline": "flavor", "why": "thieves", "filter": {"name": "thief|burglar|ruin"}}],
 }
+
+
+JOB_RX = {"rogue_bodies": r"\bRogue\b", "evasion": r"can't be blocked|flying|menace|shadow|unblockable",
+          "mill_payoffs": r"\bmill"}
+
+
+def fake_scores(candidates):
+    """A deterministic scoring answer for every candidate; jobs come from simple regexes."""
+    out = []
+    for i, e in enumerate(candidates):
+        text = (e["card"].get("oracle_text") or "") + " " + (e["card"].get("type_line") or "")
+        jobs = [j for j, rx in JOB_RX.items() if re.search(rx, text, re.I)]
+        out.append({"name": e["name"], "M": 2 + min(len(jobs), 3), "T": 1 + i % 4,
+                    "R": 3 if e["primary"] != "synergy" else 2, "D": i % 3, "jobs": jobs, "evidence": ["rules"],
+                    "reason": "fake reason for %s" % e["name"]})
+    return {"scores": out}
