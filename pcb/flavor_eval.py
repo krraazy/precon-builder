@@ -202,9 +202,10 @@ def _matches(card, parts, cmc_max, printings):
 
 
 def grade_direction(cdb, info, queries, bracket=2, max_price=25.0, concept=None, edhrec_top=None, sample=8,
-                    printings=None):
+                    printings=None, front=30):
     """Measured pool depth for a direction BEFORE it is chosen (method CP3). queries: [{job, filter, ...}].
-    Returns per-job depth and sample, baggage share and distinct share (not in the EDHREC top list)."""
+    Returns per-job depth and sample, baggage share over the pool, and distinct share: of the `front` most-played
+    cards in the pool (the ones a builder reaches for first), how many are outside the EDHREC top list."""
     printings = printings or Printings()
     limitations = [] if printings.ok else ["data/arts.db missing: flavor filters and home setting are off"]
     jobs, everyone = {}, {}
@@ -233,10 +234,11 @@ def grade_direction(cdb, info, queries, bracket=2, max_price=25.0, concept=None,
     pool = list(everyone.values())
     bag = sum(1 for c in pool if concept and resonance(c, concept, printings=printings)["baggage"])
     top = set(edhrec_top or [])
-    distinct = sum(1 for c in pool if c["name"] not in top)
+    lead = sorted(pool, key=lambda c: c.get("edhrec_rank") or 99999)[:front]
+    distinct = sum(1 for c in lead if c["name"] not in top)
     return {"jobs": out, "pool_depth": len(pool),
             "baggage_share": round(bag / len(pool), 3) if pool and concept else 0.0,
-            "distinct_share": round(distinct / len(pool), 3) if pool else 0.0, "limitations": limitations}
+            "distinct_share": round(distinct / len(lead), 3) if lead else 0.0, "limitations": limitations}
 
 
 # ------------------------------------------------------------------------------------------ deck

@@ -94,13 +94,17 @@ class GradeDirection(unittest.TestCase):
             {"job": "evasive_rogues", "filter": {"type": "Rogue", "oracle": "can't be blocked|flying|menace"}},
             {"job": "bolts", "filter": {"name": "^Lightning Bolt$"}},       # red: outside Anowon's colors
             {"job": "broken", "filter": {"oracle": "(("}},
-        ], concept=REFORGED, edhrec_top=["Soaring Thought-Thief"])
+        ], concept=REFORGED)
         self.assertGreater(g["jobs"]["evasive_rogues"]["depth"], 10)
+        self.assertEqual(g["distinct_share"], 1.0)  # no EDHREC list given: nothing counts as a staple
         self.assertEqual(g["jobs"]["bolts"]["depth"], 0)
         self.assertEqual(g["jobs"]["broken"]["depth"], 0)
         self.assertTrue(any("broken" in x for x in g["limitations"]))
-        self.assertLess(g["distinct_share"], 1.0)
         self.assertGreaterEqual(g["pool_depth"], g["jobs"]["evasive_rogues"]["depth"])
+        front = g["jobs"]["evasive_rogues"]["sample"][0]  # the most-played match is always in the front 30
+        g2 = fe.grade_direction(cdb(), self.info, [{"job": "evasive_rogues", "filter": {
+            "type": "Rogue", "oracle": "can't be blocked|flying|menace"}}], edhrec_top=[front])
+        self.assertLess(g2["distinct_share"], 1.0)
 
     def test_no_valid_query(self):
         g = fe.grade_direction(cdb(), self.info, [{"job": "x", "filter": {}}])

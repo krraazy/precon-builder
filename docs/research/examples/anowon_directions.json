@@ -1,0 +1,189 @@
+{
+ "_about": "Hand-written example of the directions Design mode's identity call (call 1) produces, used by scripts/demo_flavor_first.py to show the pre-build evaluation. Judgement fields (metaphor_fit, play_clarity) are the author's, not measured. Query filters use Design mode's shape {oracle?, type?, name?, flavor?: regex, cmc_max?}.",
+ "commander": "Anowon, the Ruin Thief",
+ "bracket": 2,
+ "max_price": 25,
+ "directions": [
+  {
+   "id": "A",
+   "kind": "mechanics-first",
+   "fantasy": "A crew of evasive Rogues slips past every blocker and empties libraries one hit at a time.",
+   "verbs": [
+    "attack with evasive Rogues",
+    "mill on hit",
+    "draw off milled creatures"
+   ],
+   "throughline": "Rogue combat damage = mill",
+   "judgement": {
+    "metaphor_fit": 1,
+    "play_clarity": 2
+   },
+   "concept": {
+    "terms": [
+     "mill",
+     "rogue"
+    ],
+    "types": [
+     "Rogue"
+    ],
+    "families": [
+     "ZNR"
+    ],
+    "excluded": []
+   },
+   "queries": [
+    {
+     "job": "evasive_rogues",
+     "filter": {
+      "type": "Rogue",
+      "oracle": "can't be blocked|flying|menace|shadow|ninjutsu"
+     }
+    },
+    {
+     "job": "extra_mill",
+     "filter": {
+      "oracle": "(each opponent|target opponent|that player|defending player) mills"
+     }
+    },
+    {
+     "job": "rogue_payoffs",
+     "filter": {
+      "oracle": "Rogue",
+      "type": "Creature|Artifact|Enchantment"
+     }
+    }
+   ]
+  },
+  {
+   "id": "B",
+   "kind": "flavor-first",
+   "fantasy": "A vampire grave-robber loots Zendikar's ruins: relics, expeditions and other people's graveyards are the treasure.",
+   "verbs": [
+    "raid ruins (attack)",
+    "steal from opponents' graveyards",
+    "carry relics"
+   ],
+   "throughline": "theft from opponents' graveyards as plunder",
+   "judgement": {
+    "metaphor_fit": 2,
+    "play_clarity": 1
+   },
+   "concept": {
+    "terms": [
+     "ruin",
+     "relic",
+     "expedition",
+     "plunder",
+     "tomb",
+     "steal",
+     "treasure"
+    ],
+    "types": [
+     "Rogue",
+     "Vampire"
+    ],
+    "families": [
+     "ZNR",
+     "ZEN",
+     "BFZ"
+    ],
+    "excluded": [
+     {
+      "term": "Phyrexian",
+      "why": "off-plane"
+     }
+    ]
+   },
+   "queries": [
+    {
+     "job": "graveyard_theft",
+     "filter": {
+      "oracle": "from (an opponent's|any) graveyard|opponents' graveyards|you don't own"
+     }
+    },
+    {
+     "job": "relics",
+     "filter": {
+      "type": "Artifact",
+      "name": "relic|idol|key|map|tome|crown|blade|spike"
+     }
+    },
+    {
+     "job": "ruins_flavor",
+     "filter": {
+      "flavor": "\\b(ruins?|tombs?|relics?|expedition|Zendikar)\\b",
+      "type": "Creature|Instant|Sorcery|Enchantment|Planeswalker"
+     }
+    }
+   ]
+  },
+  {
+   "id": "C",
+   "kind": "hybrid",
+   "fantasy": "Anowon's crew plunders libraries; the stolen relics make each hit bigger and add a second way to win.",
+   "verbs": [
+    "attack with evasive Rogues",
+    "suit up with stolen relics",
+    "mill bigger",
+    "drain life as a second clock"
+   ],
+   "throughline": "combat damage = mill, grown by Equipment, with life loss as a second clock",
+   "judgement": {
+    "metaphor_fit": 2,
+    "play_clarity": 2
+   },
+   "concept": {
+    "terms": [
+     "mill",
+     "relic",
+     "ruin",
+     "rogue",
+     "plunder"
+    ],
+    "types": [
+     "Rogue",
+     "Vampire"
+    ],
+    "families": [
+     "ZNR",
+     "ZEN",
+     "BFZ"
+    ],
+    "excluded": [
+     {
+      "term": "Phyrexian",
+      "why": "off-plane"
+     }
+    ]
+   },
+   "queries": [
+    {
+     "job": "evasive_rogues",
+     "filter": {
+      "type": "Rogue",
+      "oracle": "can't be blocked|flying|menace|shadow|ninjutsu"
+     }
+    },
+    {
+     "job": "equipment_growth",
+     "filter": {
+      "type": "Equipment",
+      "oracle": "equipped creature (gets \\+|has double strike)"
+     }
+    },
+    {
+     "job": "second_clock",
+     "filter": {
+      "oracle": "combat damage to a player[^.]*(loses (half|\\w+) (of )?(their |that much )?life|poison counter)|\\b(infect|toxic)\\b"
+     }
+    },
+    {
+     "job": "graveyard_theft",
+     "filter": {
+      "oracle": "from (an opponent's|any) graveyard|opponents' graveyards"
+     }
+    }
+   ]
+  }
+ ]
+}
