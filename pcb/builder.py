@@ -666,7 +666,26 @@ def design_brief(entry, info, theme):
     return "new %d-mana %s: %s" % (c.get("cmc") or 0, kind, job)
 
 
-def build(cdb, model, commander, partner=None, theme=None, bracket=2, max_price=25.0, check_combos=True):
+def add_creativity(cdb, info, deck, pool, bracket, level, combos, taste=None):
+    """Proven deck -> deck with engine/spice picks (pcb.creative). Drops any pick that completes a 2-card infinite
+    the bracket forbids, restoring the card it replaced. Returns (deck, engine read, combos)."""
+    from . import creative, engine
+    eng = engine.read_engine(info)
+    deck = creative.apply_creativity(info, deck, pool, eng, level, taste)
+    if level and combos is not None and not BRACKET_RULES[bracket]["two_card_combos"]:
+        found = find_combos(info, deck)
+        if found is not None:
+            picks = {d["name"] for d in deck if d["tag"] != "proven"}
+            bad = {n for c in found if c["size"] <= 2 and c["infinite"] for n in c["cards"] if n in picks}
+            if bad:
+                deck = creative.revert(deck, bad, pool)
+                found = find_combos(info, deck) or found
+            combos = found
+    return deck, eng, combos
+
+
+def build(cdb, model, commander, partner=None, theme=None, bracket=2, max_price=25.0, check_combos=True,
+          creativity=0):
     info = analyze_commander(cdb, commander, partner)
     resolve_theme(cdb, info, theme)
     skel = make_skeleton(model, info, theme)
@@ -675,10 +694,11 @@ def build(cdb, model, commander, partner=None, theme=None, bracket=2, max_price=
     combos = []
     if check_combos:
         deck, combos = enforce_combos(cdb, model, info, skel, deck, pool, bracket)
+    deck, eng, combos = add_creativity(cdb, info, deck, pool, bracket, creativity, combos if check_combos else None)
     report = validate(cdb, model, info, skel, deck, bracket)
-    report["combos"] = combos
+    report["combos"] = combos or []
     return {"info": info, "skeleton": skel, "deck": deck, "report": report, "theme": theme, "bracket": bracket,
-            "pool": pool}
+            "pool": pool, "engine": eng, "creativity": creativity}
 
 
 def to_text(result):
@@ -694,6 +714,8 @@ def to_json(result):
         "bracket": result["bracket"],
         "skeleton": {k: v for k, v in result["skeleton"].items()},
         "deck": [{"name": e["name"], "qty": e["qty"], "slot": e["slot"], "mv": e["card"].get("cmc"),
-                  "type": e["card"].get("type_line"), "score": e["score"], "why": e["why"]} for e in result["deck"]],
+                  "type": e["card"].get("type_line"), "score": e["score"], "why": e["why"],
+                  "tag": e.get("tag", "proven"), "label": e.get("label")} for e in result["deck"]],
+        "creativity": result.get("creativity", 0), "engine": result.get("engine"),
         "report": result.get("report"),
     }

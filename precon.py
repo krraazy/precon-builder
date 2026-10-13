@@ -10,7 +10,7 @@ import json
 import os
 import sys
 
-from pcb import builder
+from pcb import builder, creative
 
 BAR = "─" * 72
 STEP_INTRO = {
@@ -114,7 +114,8 @@ def show_deck(result, verbose=True):
         n = sum(e["qty"] for e in entries)
         print("\n  %s (%d)" % (builder.SECTION_TITLES.get(slot, slot).upper(), n))
         for e in sorted(entries, key=lambda e: (e["card"].get("cmc") or 0, e["name"])):
-            line = "    %s%-34s" % ("%d " % e["qty"] if e["qty"] > 1 else "", e["name"])
+            tag = {"engine": "[E] ", "spice": "[S] "}.get(e.get("tag"), "")
+            line = "    %s%-34s" % ("%d " % e["qty"] if e["qty"] > 1 else "", tag + e["name"])
             if verbose and e["slot"] != "land" or (verbose and e["qty"] == 1 and e["why"]):
                 line += "  %s" % e["why"][:70]
             print(line)
@@ -172,6 +173,8 @@ def main():
     ap.add_argument("--theme")
     ap.add_argument("--bracket", type=int)
     ap.add_argument("--max-price", type=float, default=25.0, help="skip cards above this USD price (0 = no cap)")
+    ap.add_argument("--creativity", type=int, default=0, choices=sorted(creative.LEVELS),
+                    help="0 safe precon (default), 1 tuned, 2 creative, 3 wild brew: engine/spice picks")
     ap.add_argument("--yes", action="store_true", help="accept defaults, no prompts")
     ap.add_argument("--out", help="write decklist .txt (and .json alongside)")
     a = ap.parse_args()
@@ -206,7 +209,14 @@ def main():
     deck = builder.fill_deck(cdb, model, info, skel, pool, bracket)
     print("  Checking Commander Spellbook for 2-card infinite combos...")
     deck, combos = builder.enforce_combos(cdb, model, info, skel, deck, pool, bracket)
-    result = {"info": info, "skeleton": skel, "deck": deck, "theme": theme, "bracket": bracket}
+    deck, eng, combos = builder.add_creativity(cdb, info, deck, pool, bracket, a.creativity, combos)
+    if a.creativity:
+        s = eng["summary"]
+        print("  Engine: %s -> %s -> %s" % (s["trigger"] or "?", s["scaling"] or "?", s["payoff"] or "?"))
+        print("  Creativity %d (%s): [E] = engine pick, [S] = spice pick\n"
+              % (a.creativity, creative.LEVELS[a.creativity][0]))
+    result = {"info": info, "skeleton": skel, "deck": deck, "theme": theme, "bracket": bracket,
+              "engine": eng, "creativity": a.creativity}
     show_deck(result)
 
     if not auto:
@@ -226,7 +236,8 @@ def main():
     print("\n" + BAR + "\nWHERE WotC WOULD PRINT NEW CARDS\n" + BAR)
     print("  A real precon replaces ~10 of these slots with brand-new cards. The weakest-scoring theme slots\n"
           "  below are where a designer would put them:")
-    weakest = sorted((e for e in deck if e["slot"] == "synergy"), key=lambda e: e["score"])[:10]
+    weakest = sorted((e for e in deck if e["slot"] == "synergy" and e.get("tag", "proven") == "proven"),
+                     key=lambda e: e["score"])[:10]
     for e in weakest:
         print("    - %s (MV %d) — %s" % (e["name"], e["card"]["cmc"] or 0, builder.design_brief(e, info, theme)))
 

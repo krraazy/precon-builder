@@ -76,6 +76,13 @@
           <div class="brackets" id="brackets"></div>
           <p class="hint" id="bracketHint"></p>
 
+          <h3>Creativity</h3>
+          <p class="hint">Proven cards come from EDHREC and WotC's reprint habits. <b class="t-engine">Engine</b> cards
+            fit the commander's rules text, however popular they are. <b class="t-spice">Spice</b> cards are hidden
+            gems and flavor picks. Lands, ramp, draw and removal never change.</p>
+          <div class="levels" id="levels"></div>
+          <p class="hint" id="levelHint"></p>
+
           <h3>Budget</h3>
           <div class="budget">
             <input type="range" id="price" min="0" max="100" step="5" value="25">
@@ -96,6 +103,10 @@
       <div class="deck-layout">
         <div class="decklist" id="decklist"></div>
         <aside class="sidebar">
+          <div class="panel" id="enginePanel">
+            <h3>The engine</h3>
+            <div id="engine"></div>
+          </div>
           <div class="panel">
             <h3>Compared with real precons</h3>
             <p class="hint">Medians of 75 WotC precons from 2023 on. ✓ means inside the typical range.</p>

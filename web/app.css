@@ -12,6 +12,8 @@
   --warn: #e3a54a;
   --bad: #e06a5a;
   --W: #f4ecd2; --U: #3d8fd6; --B: #8c7f8a; --R: #db5a3c; --G: #3f9b5a; --C: #b9b3a8;
+  --engine: #6cc3c0;
+  --spice: #e98a63;
   --radius: 12px;
   --shadow: 0 10px 40px rgba(0, 0, 0, .45);
 }
@@ -137,6 +139,30 @@ main { max-width: 1280px; margin: 0 auto; padding: 32px; }
 .bracket small { color: var(--muted); font-size: 12px; }
 .bracket.sel { border-color: var(--gold); background: #2a2417; box-shadow: inset 0 0 0 1px var(--gold); }
 .bracket .tag { display: block; font-size: 10px; color: var(--gold); text-transform: uppercase; letter-spacing: .08em; margin-top: 2px; }
+.levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+.level {
+  padding: 10px 8px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); text-align: center;
+}
+.level b { display: block; font-weight: 600; }
+.level small { color: var(--muted); font-size: 12px; }
+.level.sel { border-color: var(--gold); background: #2a2417; box-shadow: inset 0 0 0 1px var(--gold); }
+.t-engine { color: var(--engine); font-weight: 600; }
+.t-spice { color: var(--spice); font-weight: 600; }
+.chip-tag {
+  display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 99px; font-size: 10px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .06em; border: 1px solid currentColor; vertical-align: 1px;
+}
+.chip-tag.engine { color: var(--engine); }
+.chip-tag.spice { color: var(--spice); }
+.chip-tag.pick { color: var(--gold2); }
+.row .why .lbl { color: var(--gold); text-transform: uppercase; font-size: 10px; letter-spacing: .06em; margin-right: 6px; }
+.row.engine { box-shadow: inset 2px 0 0 var(--engine); }
+.row.spice { box-shadow: inset 2px 0 0 var(--spice); }
+.engine-flow { display: grid; gap: 6px; margin: 10px 0; font-size: 13px; }
+.engine-flow div { padding: 8px 10px; border-radius: 8px; background: var(--panel2); }
+.engine-flow small { display: block; color: var(--gold); text-transform: uppercase; font-size: 10px; letter-spacing: .08em; }
+.levers { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
+.levers b { color: var(--text); font-weight: 600; }
 .budget { display: flex; align-items: center; gap: 16px; margin-top: 10px; }
 .budget input { flex: 1; max-width: 360px; accent-color: var(--gold); }
 .actions { display: flex; justify-content: space-between; margin-top: 36px; gap: 12px; }
@@ -243,4 +269,5 @@ main { max-width: 1280px; margin: 0 auto; padding: 32px; }
   main { padding: 20px 16px; }
   .topbar { padding: 12px 16px; }
   .brackets { grid-template-columns: repeat(3, 1fr); }
+  .levels { grid-template-columns: repeat(2, 1fr); }
 }

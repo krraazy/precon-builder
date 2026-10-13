@@ -6,23 +6,31 @@
 
 Standard library only. Serves the single-page UI from web/ and a small JSON API over pcb.builder.
 """
-import argparse
-import collections
-import concurrent.futures
-import hashlib
-import json
 import os
-import re
-import threading
-import traceback
-import urllib.request
-import uuid
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, urlparse
-
-from pcb import builder, net, roles
+import sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
+# The Claude designer needs the anthropic SDK, which lives in .venv. Re-run under it so `python3 app.py` keeps working.
+_VENV = os.path.join(ROOT, ".venv")
+if (os.path.exists(os.path.join(_VENV, "bin", "python")) and os.path.realpath(sys.prefix) != os.path.realpath(_VENV)
+        and not os.environ.get("PCB_NO_VENV")):
+    os.execv(os.path.join(_VENV, "bin", "python"), [os.path.join(_VENV, "bin", "python")] + sys.argv)
+
+import argparse  # noqa: E402
+import collections  # noqa: E402
+import concurrent.futures  # noqa: E402
+import hashlib  # noqa: E402
+import json  # noqa: E402
+import re  # noqa: E402
+import threading  # noqa: E402
+import traceback  # noqa: E402
+import urllib.request  # noqa: E402
+import uuid  # noqa: E402
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer  # noqa: E402
+from urllib.parse import parse_qs, urlparse  # noqa: E402
+
+from pcb import builder, creative, net, roles  # noqa: E402
+
 WEB = os.path.join(ROOT, "web")
 MIME = {".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "application/javascript",
         ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon"}
@@ -96,7 +104,8 @@ def deck_entry(e):
     return {"name": e["name"], "qty": e["qty"], "slot": e["slot"], "mv": int(c.get("cmc") or 0),
             "type": roles.primary_type(c) if c.get("type_line") else "Land", "mana_cost": c.get("mana_cost") or "",
             "image": image_for(e), "why": e["why"], "score": e["score"],
-            "game_changer": bool(c.get("game_changer"))}
+            "game_changer": bool(c.get("game_changer")), "tag": e.get("tag", "proven"),
+            "label": e.get("label") or creative.label_for(e), "lever": e.get("lever"), "replaced": e.get("replaced")}
 
 
 def theme_options(info):
@@ -136,7 +145,8 @@ def report_payload(state):
                                                                 (skel["slots"] - skel["lands"]) /
                                                                 (sum(skel["curve"].values()) or 1), 1)}
                     for k in range(8)]
-    weakest = sorted((e for e in deck if e["slot"] == "synergy"), key=lambda e: e["score"])[:10]
+    weakest = sorted((e for e in deck if e["slot"] == "synergy" and e.get("tag", "proven") == "proven"),
+                     key=lambda e: e["score"])[:10]
     rep["new_card_slots"] = [{"name": e["name"], "mv": int(e["card"].get("cmc") or 0),
                               "brief": builder.design_brief(e, info, state["theme"])} for e in weakest]
     return rep
@@ -148,6 +158,8 @@ def build_payload(build_id, state):
             "bracket": state["bracket"], "bracket_name": builder.BRACKET_NAMES[state["bracket"]],
             "skeleton": skel, "deck": [deck_entry(e) for e in state["deck"]],
             "report": report_payload(state), "pool_size": len(state["pool"]),
+            "engine": state["engine"], "creativity": state["creativity"],
+            "creativity_name": creative.LEVELS[state["creativity"]][0],
             "decklist": builder.to_text({"info": state["info"], "deck": state["deck"]})}
 
 
@@ -181,10 +193,12 @@ def api_build(body):
     builder.resolve_theme(CDB, info, theme)
     skel = builder.make_skeleton(MODEL, info, theme)
     pool = builder.candidate_pool(CDB, MODEL, info, theme, bracket, max_price)
+    level = creative.parse_level(body.get("creativity"))
     deck = builder.fill_deck(CDB, MODEL, info, skel, pool, bracket)
     deck, combos = builder.enforce_combos(CDB, MODEL, info, skel, deck, pool, bracket)
+    deck, eng, combos = builder.add_creativity(CDB, info, deck, pool, bracket, level, combos)
     state = {"info": info, "skel": skel, "pool": pool, "deck": deck, "bracket": bracket, "theme": theme,
-             "combos": combos}
+             "combos": combos, "engine": eng, "creativity": level, "max_price": max_price}
     build_id = uuid.uuid4().hex[:12]
     prefetch_images([image_for(e) for e in deck] + [info["card"].get("image")])
     with BUILDS_LOCK:
@@ -209,12 +223,31 @@ def api_alternatives(body):
         raise ValueError("Card not in deck.")
     used = {e["name"] for e in state["deck"]}
     want_land = old["slot"] == "land"
-    alts = [e for e in state["pool"] if e["name"] not in used and (e["primary"] == "land") == want_land
-            and (old["slot"] in ("synergy", "land") or e["primary"] == old["slot"])][:8]
-    prefetch_images([e["card"].get("image") for e in alts])
+    fits = [e for e in state["pool"] if e["name"] not in used and (e["primary"] == "land") == want_land
+            and (old["slot"] in ("synergy", "land") or e["primary"] == old["slot"])]
+    alts = [(e, "proven") for e in fits[:8]]
+    if old["slot"] == "synergy":  # mix in the best rules-text fits and hidden gems the score ranks low
+        shown = {e["name"] for e, _ in alts}
+        info = state["info"]
+        eng_alts = sorted((e for e in fits if e["name"] not in shown and creative.engine_score(e) is not None),
+                          key=lambda e: -creative.engine_score(e))[:3]
+        shown |= {e["name"] for e in eng_alts}
+        spice_alts = sorted((e for e in fits if e["name"] not in shown and creative.spice_score(e, info) is not None),
+                            key=lambda e: -creative.spice_score(e, info))[:3]
+        alts += [(e, "engine") for e in eng_alts] + [(e, "spice") for e in spice_alts]
+    prefetch_images([e["card"].get("image") for e, _ in alts])
     return {"for": old["name"], "slot": old["slot"],
-            "alternatives": [dict(card_summary(e["card"]), why="; ".join(e["why"]), score=round(e["score"], 2))
-                             for e in alts]}
+            "alternatives": [dict(card_summary(e["card"]), why=_alt_reason(e, tag, state["info"]), tag=tag,
+                                  score=round(e["score"], 2)) for e, tag in alts]}
+
+
+def _alt_reason(e, tag, info):
+    if tag == "spice":
+        return creative.spice_reason(e, info)
+    stats = "; ".join(e["why"])
+    if e.get("levers"):
+        return e["levers"][0]["reason"] + (". " + stats[0].upper() + stats[1:] if stats else "")
+    return stats
 
 
 def api_swap(body):
@@ -224,8 +257,12 @@ def api_swap(body):
     if idx is None or new is None:
         raise ValueError("Swap failed: card not found.")
     old = state["deck"][idx]
-    state["deck"][idx] = {"name": new["name"], "qty": 1, "slot": old["slot"], "card": new["card"],
-                          "score": round(new["score"], 2), "why": "; ".join(new["why"]) or "your pick"}
+    lever = (new.get("levers") or [{}])[0]
+    entry = {"name": new["name"], "qty": 1, "slot": old["slot"], "card": new["card"], "score": round(new["score"], 2),
+             "why": _alt_reason(new, "proven", state["info"]) or "your pick", "tag": "pick",
+             "lever": lever.get("lever"), "replaced": old["name"]}
+    entry["label"] = creative.label_for(dict(entry, tag="engine") if entry["lever"] else entry)
+    state["deck"][idx] = entry
     state["combos"] = builder.find_combos(state["info"], state["deck"]) or []
     return build_payload(body["build_id"], state)
 

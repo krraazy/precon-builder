@@ -73,7 +73,7 @@ def spice_score(e, info, taste=None):
     return s
 
 
-def _spice_reason(e, info):
+def spice_reason(e, info):
     parts = []
     if e["levers"]:
         parts.append(e["levers"][0]["reason"])
@@ -183,7 +183,7 @@ def apply_creativity(info, deck, pool, engine, level, taste=None):
         if e["name"] in used:
             continue
         lever = e["levers"][0]["lever"] if e["levers"] else None
-        if place(e, "spice", lever, _spice_reason(e, info)):
+        if place(e, "spice", lever, spice_reason(e, info)):
             placed += 1
     return deck
 

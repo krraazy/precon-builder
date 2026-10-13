@@ -14,13 +14,19 @@ const BRACKETS = [
   { n: 4, name: "Optimized", desc: "High power. No restrictions beyond the ban list." },
   { n: 5, name: "cEDH", desc: "Competitive. Anything goes." },
 ];
+const LEVELS = [
+  { n: 0, name: "Safe precon", desc: "Exactly what the tuned builder picks: EDHREC staples and WotC reprint habits only." },
+  { n: 1, name: "Tuned", desc: "4 engine + 2 spice cards replace the weakest theme slots." },
+  { n: 2, name: "Creative", desc: "7 engine + 5 spice cards: still precon power, with real surprises." },
+  { n: 3, name: "Wild brew", desc: "10 engine + 8 spice cards. The skeleton holds; the theme slots go off-script." },
+];
 const SECTIONS = [
   ["ramp", "Ramp"], ["draw", "Card Draw"], ["removal", "Removal & Interaction"], ["wipe", "Board Wipes"],
   ["protection", "Protection"], ["tutor", "Tutors"], ["synergy", "Theme & Synergy"], ["land", "Lands"],
 ];
 const BRACKET_COLORS = { 1: "#6f8f6a", 2: "#c9a45c", 3: "#d98b4a", 4: "#c95a4a", 5: "#8c4ab0" };
 
-const state = { commander: null, partner: null, info: null, theme: null, bracket: 2, maxPrice: 25, build: null, swapped: new Set() };
+const state = { commander: null, partner: null, info: null, theme: null, bracket: 2, creativity: 2, maxPrice: 25, build: null, swapped: new Set() };
 
 // ------------------------------------------------------------------ helpers
 async function api(path, body) {
@@ -155,6 +161,13 @@ function renderStep2() {
     </button>`).join("");
   $("#brackets").querySelectorAll(".bracket").forEach((b) => (b.onclick = () => { state.bracket = +b.dataset.n; renderStep2(); }));
   $("#bracketHint").textContent = BRACKETS[state.bracket - 1].desc;
+
+  $("#levels").innerHTML = LEVELS.map((l) => `
+    <button type="button" class="level ${l.n === state.creativity ? "sel" : ""}" data-n="${l.n}">
+      <b>${esc(l.name)}</b><small>${l.n ? `${[0, 6, 12, 18][l.n]} new picks` : "no changes"}</small>
+    </button>`).join("");
+  $("#levels").querySelectorAll(".level").forEach((b) => (b.onclick = () => { state.creativity = +b.dataset.n; renderStep2(); }));
+  $("#levelHint").textContent = LEVELS[state.creativity].desc;
   renderPrice();
 }
 
@@ -173,13 +186,14 @@ async function build() {
     "Scoring candidates (EDHREC, WotC reprint habits, synergy)",
     "Adding WotC auto-includes and role slots",
     "Filling theme slots on curve",
+    "Reading the commander's engine for creative picks",
     "Building the mana base",
     "Checking Commander Spellbook for combos",
   ]);
   try {
     state.build = await api("/api/build", {
       commander: state.commander, partner: state.partner, theme: state.theme,
-      bracket: state.bracket, max_price: state.maxPrice,
+      bracket: state.bracket, max_price: state.maxPrice, creativity: state.creativity,
     });
     state.swapped = new Set();
     renderStep3();
@@ -194,17 +208,19 @@ function renderStep3() {
   const total = 1 + (info.partner ? 1 : 0) + b.deck.reduce((a, e) => a + e.qty, 0);
   const themeLabel = (info.themes.find((t) => t.slug === b.theme) || {}).label || b.theme || "No specific theme";
   const get = (m) => (rep.comparison.find((r) => r.metric === m) || {}).value;
+  const nTag = (t) => b.deck.filter((e) => e.tag === t).length;
   $("#deckHead").innerHTML = `
     <img src="${esc(small(info.commander.image))}" alt="">
     <div>
       <h2>${esc(info.names.join(" + "))}</h2>
-      <div class="meta">${ciPips(info.color_identity)} &nbsp; Theme: <b>${esc(themeLabel)}</b> &nbsp;·&nbsp; Bracket <b>${b.bracket} (${esc(b.bracket_name)})</b></div>
+      <div class="meta">${ciPips(info.color_identity)} &nbsp; Theme: <b>${esc(themeLabel)}</b> &nbsp;·&nbsp; Bracket <b>${b.bracket} (${esc(b.bracket_name)})</b> &nbsp;·&nbsp; <b>${esc(b.creativity_name)}</b></div>
       <div class="stats">
         <span class="stat"><b>${total}</b> cards</span>
         <span class="stat"><b>${get("Lands")}</b> lands</span>
         <span class="stat"><b>${get("Creatures")}</b> creatures</span>
         <span class="stat">avg MV <b>${get("Avg mana value")}</b></span>
         <span class="stat"><b>${rep.game_changers.length}</b> Game Changers</span>
+        ${b.creativity ? `<span class="stat"><b class="t-engine">${nTag("engine")}</b> engine · <b class="t-spice">${nTag("spice")}</b> spice</span>` : ""}
         <span class="stat"><b>${b.pool_size}</b> cards considered</span>
       </div>
     </div>
@@ -237,11 +253,11 @@ function renderStep3() {
     const rows = bySlot[k].sort((x, y) => x.mv - y.mv || x.name.localeCompare(y.name));
     const n = rows.reduce((a, e) => a + e.qty, 0);
     return `<div class="section"><h4>${title}<span>${n}</span></h4>${rows.map((e) => `
-      <div class="row ${state.swapped.has(e.name) ? "swapped" : ""}" data-name="${esc(e.name)}" data-img="${esc(img(e.image))}" title="Click to swap">
+      <div class="row ${e.tag} ${state.swapped.has(e.name) ? "swapped" : ""}" data-name="${esc(e.name)}" data-img="${esc(img(e.image))}" title="Click to swap">
         <span class="qty">${e.qty}</span>
-        <span class="name">${esc(e.name)}${e.game_changer ? '<span class="gc">GC</span>' : ""}</span>
+        <span class="name">${esc(e.name)}${tagChip(e.tag)}${e.game_changer ? '<span class="gc">GC</span>' : ""}</span>
         ${mana(e.mana_cost)}
-        ${e.qty === 1 ? `<span class="why">${esc(e.why)}</span>` : ""}
+        ${e.qty === 1 ? `<span class="why">${e.label && e.slot === "synergy" ? `<span class="lbl">${esc(e.label)}</span>` : ""}${esc(e.why)}${e.replaced && e.tag !== "proven" ? ` <i>(instead of ${esc(e.replaced)})</i>` : ""}</span>` : ""}
       </div>`).join("")}</div>`;
   }).join("");
   $("#decklist").querySelectorAll(".row[data-name]").forEach((r) => (r.onclick = () => openSwap(r.dataset.name)));
@@ -249,6 +265,7 @@ function renderStep3() {
   preload(b.deck.map((e) => img(e.image)));
 
   // sidebar
+  renderEngine(b.engine);
   $("#compare").innerHTML = `<tr><th>Metric</th><th>This deck</th><th>Precon</th><th></th></tr>` + rep.comparison.map((r) => `
     <tr><td>${esc(r.metric)}</td><td>${r.value}</td><td title="typical range ${r.precon_range[0]}–${r.precon_range[1]}">${r.precon_median}</td>
     <td class="flag ${r.flag}">${r.flag === "ok" ? "✓" : r.flag === "low" ? "↓ low" : "↑ high"}</td></tr>`).join("");
@@ -278,6 +295,21 @@ function renderStep3() {
     `<li>Targets: ${b.skeleton.lands} lands (${b.skeleton.basics} basic) · ${b.skeleton.ramp} ramp · ${b.skeleton.draw} draw · ${b.skeleton.removal} removal · ${b.skeleton.wipe} wipes · ${b.skeleton.creatures} creatures</li>`;
 }
 
+function tagChip(tag) {
+  return { engine: '<span class="chip-tag engine">engine</span>', spice: '<span class="chip-tag spice">spice</span>', pick: '<span class="chip-tag pick">your pick</span>' }[tag] || "";
+}
+
+function renderEngine(eng) {
+  if (!eng) { $("#enginePanel").hidden = true; return; }
+  const s = eng.summary || {};
+  $("#enginePanel").hidden = false;
+  const flow = [["Trigger", s.trigger], ["Scales with", s.scaling], ["Pays off", s.payoff]].filter(([, v]) => v);
+  $("#engine").innerHTML = (flow.length
+    ? `<div class="engine-flow">${flow.map(([k, v]) => `<div><small>${k}</small>${esc(v)}</div>`).join("")}</div>`
+    : `<p class="hint">The rules text doesn't describe a clear trigger → payoff loop, so engine picks lean on lift and flavor.</p>`) +
+    `<p class="hint">Levers the builder looks for:</p><ul class="levers">${(eng.levers || []).map((l) => `<li><b>${esc(l.label)}:</b> ${esc(l.idea)}</li>`).join("")}</ul>`;
+}
+
 // ------------------------------------------------------------------ swaps
 async function openSwap(name) {
   const entry = state.build.deck.find((e) => e.name === name);
@@ -293,7 +325,7 @@ async function openSwap(name) {
       ${data.alternatives.length ? `<div class="alts">${data.alternatives.map((a, i) => `
         <button type="button" class="alt" data-i="${i}">
           <img src="${esc(img(a.image))}" alt="" loading="lazy">
-          <b>${esc(a.name)}</b><small>${esc(a.why || "fits the slot")}</small>
+          <b>${esc(a.name)}${tagChip(a.tag)}</b><small>${esc(a.why || "fits the slot")}</small>
         </button>`).join("")}</div>` : `<p class="hint">No unused alternatives left for this slot.</p>`}`;
     $("#modal").hidden = false;
     $("#modalBody").querySelectorAll(".alt").forEach((btn) => (btn.onclick = async () => {
