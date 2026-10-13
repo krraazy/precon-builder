@@ -6,3 +6,4 @@ data/raw/
 *.log
 .DS_Store
 data/user/
+data/arts.db*
