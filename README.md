@@ -18,7 +18,8 @@ A terminal version still exists:
 python3 precon.py "Rhys the Exiled" --theme elves --yes --out decks/rhys.txt
 ```
 
-Only the Python 3.9+ standard library is needed. The data comes from Scryfall, MTGJSON, EDHREC and
+The builder needs only the Python 3.9+ standard library. The optional Claude designer needs the `anthropic` SDK
+and an API key (see [Creativity and the Claude designer](#creativity-and-the-claude-designer)). The data comes from Scryfall, MTGJSON, EDHREC and
 Commander Spellbook.
 
 ## How it works
@@ -45,6 +46,41 @@ Commander Spellbook.
 If a commander has no EDHREC page, or fewer than 60 decks, the builder leans on **similar commanders**.
 These come from EDHREC's "similar" list plus our own match on color identity, mechanics and creature type.
 It also leans on oracle-text synergy against the commander's mechanics.
+
+## Creativity and the Claude designer
+
+Popularity alone buries the best cards for a commander. On Anowon, the Ruin Thief, Blackblade Reforged (it equips
+to a legendary for 3 and adds +1/+1 per land, so Anowon mills ten-plus cards a hit) is in only 12% of decks. So the
+99 is split three ways:
+
+| Tag | What it is | Where it comes from |
+|---|---|---|
+| Proven | the tuned builder's picks | EDHREC + WotC reprint habits (everything above) |
+| **Engine** | cards whose rules text pushes the commander's engine | `pcb/engine.py`: trigger → scaling number → payoff, then five levers: enable the trigger, grow the number, cash in the payoff, a second way to win, legendary bonuses |
+| **Spice** | hidden gems and flavor | EDHREC *lift* (much likelier with this commander, yet rarely played), same set as the commander, shared creature types |
+
+The **Creativity** control picks how many theme slots change: Safe precon (none, identical to the plain builder),
+Tuned (6), Creative (12, default) or Wild brew (18). Only the weakest theme slots are replaced; lands, ramp, draw,
+removal, wipes and protection never move.
+
+**Claude as designer** (optional) runs after the build: it names the deck, writes a primer (how to play, key
+interactions, upgrade path), makes its own engine and spice swaps within the same budget, and writes a reason for
+every card. Code checks every swap before it touches the deck (real card, legal, color identity, bracket rules,
+price cap, singleton) and shows anything it rejected. By estimate (not yet measured), a run takes a minute or two and
+costs $0.20–0.50; the app shows the real time, tokens and cost after each run. Identical requests are cached.
+
+Setup:
+```bash
+python3 -m venv .venv && .venv/bin/pip install anthropic
+echo "ANTHROPIC_API_KEY=sk-ant-..." > .env   # gitignored; use your own key
+python3 app.py                                # re-runs itself under .venv
+```
+
+**It learns your taste.** Every swap and every 👍/👎 on an engine or spice pick is logged to
+`data/user/taste.jsonl` (stays on your machine). Cards you keep choosing rise in future picks, and Claude gets a
+short summary of what you like and cut.
+
+Tests: `.venv/bin/python -m unittest discover -s tests -t .`
 
 ## "Training": how the software learns from data
 

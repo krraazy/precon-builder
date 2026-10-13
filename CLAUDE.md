@@ -3,7 +3,8 @@
 Web app that builds a WotC-style Commander precon for any legendary creature. See README.md for architecture.
 
 ## Run
-- `python3 app.py` → http://localhost:8000 (stdlib-only server + `web/` single-page UI). CLI: `python3 precon.py`.
+- `python3 app.py` → http://localhost:8000 (stdlib server + `web/` single-page UI; the optional Claude designer
+  needs `.venv` with `anthropic`). CLI: `python3 precon.py` (`--creativity 0-3`, default 0).
 - `data/precon.db` (cards, Scryfall tagger roles, 199 MTGJSON precons) and `data/precon_model.json` are committed.
   `data/raw/` and `data/cache/` (EDHREC JSON, card images) are gitignored and refill on demand.
 - Rebuild data: `scripts/fetch_cards.py`, `scripts/fetch_precons.py`, `scripts/analyze_precons.py`.
@@ -21,16 +22,30 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   dominate. Example: Anowon, the Ruin Thief → Blackblade Reforged (legendary, equips for 3, huge damage = huge
   mill) and Quietus Spike (life loss isn't damage, but adds a second clock). Wants better per-card reasoning.
 
-## In progress: "Claude as designer" layer (agreed, not started)
-1. Engine breakdown per commander: trigger → scaling variable → payoff → levers (enable trigger, grow the number,
-   cash in output, second axis).
-2. Proven / Engine / Spice slot split with a Creativity slider in the UI (e.g. 0/6/12/18 spice slots).
-3. Claude call (official `anthropic` Python SDK, model `claude-opus-5-5`, adaptive thinking, structured output):
-   deck concept + name + primer, spice/engine picks that replace the weakest synergy slots, designer-voice "why"
-   for every card. Code validates every pick (exists, legal, color identity, bracket, price, singleton).
-   Ground it with a shortlist of high-lift / rules-text-fit cards from the pool, but allow its own ideas.
-4. Later: log swaps to learn the user's taste; use EDHREC `lift` (already downloaded, unused).
-- API key: user has one. Put it in `.env` at the repo root as `ANTHROPIC_API_KEY=...` (gitignored) or export it.
-  Never ask the user to paste the key into chat.
-- The `anthropic` SDK 1.x needs Python ≥ 3.10. The iMac only had system Python 3.9 — set up a venv with a newer
-  Python (`python3 -m venv .venv && .venv/bin/pip install anthropic`) before building this.
+## Creative layer (built 2026-10-13, plan in docs/superpowers/plans/2026-10-13-claude-designer.md)
+- `pcb/engine.py`: rules-text read of the commander (trigger -> scaling number -> payoff) and `card_levers()`
+  (enable / grow / cash_in / second_axis / legendary) with plain-words reasons. No popularity input.
+- `pcb/creative.py`: Proven / Engine / Spice. Levels 0 Safe precon, 1 Tuned (4+2), 2 Creative (7+5, UI default),
+  3 Wild brew (10+8). Swaps only the weakest proven *synergy* slots for cards whose primary role is synergy, so lands
+  and role counts never move. Engine picks take the best card per lever first. Spice = EDHREC lift with low inclusion,
+  same set as the commander, shared creature type. Level 0 = the old builder exactly (`tests/test_regression.py`).
+- `WEIGHTS` / `score_pool` / `fill_deck` are untouched, so the backtest numbers still hold. `lift` is kept on pool
+  entries for the creative layer only.
+- `pcb/designer.py`: one Claude call per build (`claude-opus-5-5`, adaptive thinking, effort high, JSON-schema output,
+  `fallbacks: "default"`). Returns concept/primer, engine breakdown, up to the level's swap budget, and a note per
+  card. `apply_design()` validates every swap (real card, legal, color identity, Game Changers, tutor limit, price,
+  singleton, no lands or wipes, cut must be a theme slot). Claude may add theme cards that also draw/ramp/interact;
+  the rule-based pass may not. Results cached on disk by prompt hash (`data/cache/designer/`).
+- `pcb/taste.py`: `data/user/taste.jsonl` (gitignored) logs swaps and votes; affinity (x2.5) feeds engine/spice
+  ranking; `summary()` goes into the designer prompt.
+- API key: `.env` at the repo root, `ANTHROPIC_API_KEY=...` (gitignored). Never ask the user to paste it into chat.
+- `app.py` re-executes itself under `.venv/bin/python` when `.venv` exists (the SDK lives there; Homebrew Python is
+  externally managed). Set `PCB_NO_VENV=1` to skip that.
+
+## Gate
+- `.venv/bin/python -m unittest discover -s tests -t .` (offline except the first EDHREC fetch, which is cached).
+  Designer tests use fake results: no key, no cost.
+
+## Next ideas (not built)
+- Measure fun as well as accuracy: how often we find WotC's low-EDHREC reprints; an AI-judged score for synergy,
+  flavor, surprise and coherence; the user's own ratings.

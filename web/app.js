@@ -244,7 +244,7 @@ function renderConcept() {
     const t0 = Date.now();
     const tick = () => {
       el.innerHTML = `<div class="spinner"></div><div><b>Claude is designing this deck</b> · ${Math.round((Date.now() - t0) / 1000)}s<br>
-        Reading the engine, hunting for spice and writing a reason for every card. Usually 1–2 minutes. You can browse meanwhile; swaps unlock when it's done.</div>`;
+        Reading the engine, hunting for spice and writing a reason for every card. Usually a minute or two. You can browse meanwhile; swaps unlock when it's done.</div>`;
     };
     tick();
     renderConcept._t = setInterval(tick, 1000);
