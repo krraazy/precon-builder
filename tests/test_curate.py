@@ -275,5 +275,47 @@ class Curation(unittest.TestCase):
         self.assertIn("Skeleton roles", p)
 
 
+@mock.patch.object(builder, "find_combos")
+class ComboRevert(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.info, cls.found = anowon_discovery()
+        cls.skel = builder.make_skeleton(helpers.model(), cls.info, None)
+        cls.scored = scored_for(cls.found, cls.info)
+        loose = [dict(j, min=0) for j in helpers.FAKE_IDENTITY["jobs"]]
+        with mock.patch.object(builder, "find_combos", return_value=[]):
+            base = curate.assemble(helpers.cdb(), helpers.model(), cls.info, cls.skel, cls.scored,
+                                   cls.found["base_pool"], loose)[0]
+            cls.before = curate.job_counts(base, loose)["rogue_bodies"]
+            cls.tight = [dict(j, min=cls.before + 3) if j["id"] == "rogue_bodies" else j for j in loose]
+            cls.deck, cls.pool, _, cls.moves = curate.assemble(helpers.cdb(), helpers.model(), cls.info, cls.skel,
+                                                               cls.scored, cls.found["base_pool"], cls.tight)
+
+    def test_report_is_legal_after_a_combo_revert(self, combo):
+        add = self.moves[0]["add"]
+        combo.side_effect = [[{"cards": [add, "Sol Ring"], "size": 2, "infinite": True, "produces": ["x"]}], []]
+        deck, combos, rejected = curate.revert_combos(self.info, self.deck, 2, [])
+        self.assertEqual(combos, [])
+        rep = curate.report(helpers.cdb(), helpers.model(), self.info, self.skel, deck, 2, helpers.FAKE_IDENTITY,
+                            combos, rejected, [], {})
+        self.assertTrue(rep["legal"], rep["issues"])
+
+    def test_balancing_adds_are_reverted_when_they_complete_a_combo(self, combo):
+        m = self.moves[0]
+        combo.side_effect = [[{"cards": [m["add"], "Sol Ring"], "size": 2, "infinite": True, "produces": ["x"]}], []]
+        deck, _, rejected = curate.revert_combos(self.info, self.deck, 2, [])
+        names = {d["name"] for d in deck}
+        self.assertNotIn(m["add"], names)
+        self.assertIn(m["cut"], names)
+        self.assertEqual(rejected[0]["add"], m["add"])
+
+    def test_spellbook_down_after_revert_drops_the_reverted_combo(self, combo):
+        add = self.moves[0]["add"]
+        combo.side_effect = [[{"cards": [add, "Sol Ring"], "size": 2, "infinite": True, "produces": ["x"]}], None]
+        deck, combos, _ = curate.revert_combos(self.info, self.deck, 2, [])
+        self.assertFalse(any(add in c["cards"] for c in combos))
+        self.assertIn(builder.COMBO_CHECK_SKIPPED, combos)
+
+
 if __name__ == "__main__":
     unittest.main()

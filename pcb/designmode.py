@@ -64,13 +64,13 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
         deck, applied, rejected = curate.apply_changes(cdb, info, deck, pool, result, brief["jobs"], bracket,
                                                        max_price)
         deck = curate.apply_notes(cdb, deck, result)
-        if check_combos:
-            deck, combos, reverted = curate.revert_combos(info, deck, bracket, combos)
-            rejected += reverted
-            applied = [a for a in applied if a["add"] not in {r["add"] for r in reverted}]
     except claude.ClaudeError as e:
         curated = False
         limitations.append("Curation didn't run (%s), so this is the code-built draft." % e)
+    if check_combos:  # job balancing and curation both add cards after enforce_combos ran
+        deck, combos, reverted = curate.revert_combos(info, deck, bracket, combos)
+        rejected += reverted
+        applied = [a for a in applied if a["add"] not in {r["add"] for r in reverted}]
 
     rep = curate.report(cdb, model, info, skel, deck, bracket, brief, combos, rejected, limitations, calls)
     return {"info": info, "skel": skel, "pool": pool, "deck": deck, "bracket": bracket, "theme": None,

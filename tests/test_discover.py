@@ -65,6 +65,14 @@ class Discover(unittest.TestCase):
         self.assertIn("over 200", text)
         self.assertIn("no regex", text)
 
+    def test_nested_quantifiers_are_rejected(self):
+        for pat in (r"(\w+\s?)+:", r"(a*)*b", r"(?:x+y?)+z"):
+            with self.subTest(pat=pat):
+                filt, err = discover.compile_filter({"oracle": pat})
+                self.assertIsNone(filt)
+                self.assertIn("nested", err)
+        self.assertIsNotNone(discover.compile_filter({"oracle": r"(Food|Clue)+ token"})[0])
+
     def test_broad_query_is_capped_per_query(self):
         brief = copy.deepcopy(helpers.FAKE_IDENTITY)
         brief["queries"] = [{"job": "", "pipeline": "interaction", "why": "everything", "filter": {"oracle": "."}}]

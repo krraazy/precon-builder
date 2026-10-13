@@ -180,7 +180,7 @@ def balance_jobs(cdb, info, deck, pool, jobs, bracket=2, max_price=25.0):
             old = deck[i]
             deck[i] = dict(_carry({"name": cand["name"], "qty": 1, "slot": "synergy", "card": cand["card"],
                                    "score": round(cand["score"], 2), "why": cand["reason"]},
-                                  {cand["name"]: cand}), replaced=old["name"])
+                                  {cand["name"]: cand}), replaced=old["name"], _was=old)
             moves.append({"job": j["id"], "add": cand["name"], "cut": old["name"]})
             moved = True
             break
@@ -401,7 +401,8 @@ def apply_notes(cdb, deck, result):
 
 
 def revert_combos(info, deck, bracket, combos):
-    """Undo curation adds that complete a 2-card infinite the bracket bans. Returns (deck, combos, rejected)."""
+    """Undo curation and job-balancing adds (entries with "_was") that complete a 2-card infinite the bracket bans.
+    Returns (deck, combos, rejected)."""
     if builder.BRACKET_RULES[bracket]["two_card_combos"]:
         return deck, combos, []
     found = builder.find_combos(info, deck)
@@ -414,7 +415,10 @@ def revert_combos(info, deck, bracket, combos):
     rejected = [{"add": n, "cut": added[n]["_was"]["name"], "reason": "completes a 2-card infinite combo"}
                 for n in sorted(bad)]
     deck = [d["_was"] if d["name"] in bad else d for d in deck]
-    return deck, builder.find_combos(info, deck) or found, rejected
+    again = builder.find_combos(info, deck)
+    if again is None:  # Spellbook went down mid-check: keep what we know, minus the combos just undone
+        again = [c for c in found if not set(c["cards"]) & bad] + [builder.COMBO_CHECK_SKIPPED]
+    return deck, again, rejected
 
 
 def report(cdb, model, info, skel, deck, bracket, brief, combos, rejected, limitations, calls):

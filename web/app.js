@@ -22,7 +22,7 @@ const LEVELS = [
 ];
 const MODES = [
   { id: "precon", name: "Precon", small: "instant", desc: "Build it the way Wizards would ship it: EDHREC staples and reprint habits, then optional creative swaps." },
-  { id: "design", name: "Design from the commander", small: "Claude · 3–4 min", desc: "Claude reads the commander first (rules text, art, story), then finds, scores and compares cards for its identity on a proven skeleton. Roughly $1 a deck (the exact cost is shown); rebuilding the same deck is free." },
+  { id: "design", name: "Design from the commander", small: "Claude · 3–4 min", desc: "Claude reads the commander first (rules text, art, story), then finds, scores and compares cards for its identity on a proven skeleton. Roughly $1 a deck (the exact cost is shown). Rebuilding with the same settings comes from cache for free, unless a swap or vote since then changed your taste profile." },
 ];
 const SIGNALS = [
   { id: "none", name: "Nothing in particular" }, { id: "ability", name: "Its ability" },

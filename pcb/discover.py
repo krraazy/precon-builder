@@ -23,6 +23,8 @@ ORDER = ["A", "B", "C", "D", "E", "F"]
 NAMES = {"A": "proven", "B": "association", "C": "theme", "D": "interaction", "E": "alternative", "F": "flavor"}
 FIELDS = ("oracle", "type", "name", "flavor")
 MAX_REGEX = 200
+# A quantified group that itself contains + or * ("(\w+\s?)+") can backtrack for minutes on one card.
+NESTED = re.compile(r"\((?:\?:)?[^()]*[+*][^()]*\)[+*{]")
 
 
 class FlavorIndex:
@@ -61,6 +63,8 @@ def compile_filter(f):
             continue
         if len(pat) > MAX_REGEX:
             return None, "%s regex is over %d characters" % (k, MAX_REGEX)
+        if NESTED.search(pat):
+            return None, "%s regex has nested repetition, which can hang the search" % k
         try:
             out[k] = re.compile(pat, re.I)
         except re.error as e:
