@@ -288,11 +288,35 @@ def proxy_pages(cdb, info, bracket=2, exclude=(), n=4):
     return out
 
 
-def candidate_pool(cdb, model, info, theme=None, bracket=2, max_price=25.0, cold=False, exclude=()):
-    ci = set(info["color_identity"])
+def commander_ids(info):
+    return {info["card"]["oracle_id"]} | ({info["partner"]["oracle_id"]} if info["partner"] else set())
+
+
+def card_allowed(cdb, card, info, bracket=2, max_price=25.0):
+    """Can this card go in the deck at all? Legality, color identity, bracket rules and the price cap."""
     rules = BRACKET_RULES[bracket]
+    if not card or not card["legal_commander"] or card["oracle_id"] in commander_ids(info):
+        return False
+    if "Basic Land" in (card["type_line"] or ""):
+        return False
+    if not set(card["color_identity"] or "") <= set(info["color_identity"]):
+        return False
+    if card.get("reserved"):  # WotC can't reprint these, so no precon will ever have one
+        return False
+    if card["game_changer"] and rules["max_gc"] == 0:
+        return False
+    tags = cdb.tags.get(card["oracle_id"], set())
+    if "mass-land-denial" in tags and not rules["mld"]:
+        return False
+    if "extra-turn" in tags and not rules["extra_turns"]:
+        return False
+    if max_price and (card["price_usd"] or 0) > max_price and "Basic" not in (card["type_line"] or ""):
+        return False
+    return True
+
+
+def candidate_pool(cdb, model, info, theme=None, bracket=2, max_price=25.0, cold=False, exclude=()):
     staple_rate = {s["name"]: s["rate"] for s in model["staples"]["modern_2023_plus"]}
-    commander_ids = {info["card"]["oracle_id"]} | ({info["partner"]["oracle_id"]} if info["partner"] else set())
 
     sources = []
     thin = info["num_decks"] < 60
@@ -322,29 +346,13 @@ def candidate_pool(cdb, model, info, theme=None, bracket=2, max_price=25.0, cold
         if card["oracle_id"] in pool:
             return pool[card["oracle_id"]]
         e = {"card": card, "name": card["name"], "bracket_incl": 0.0, "all_incl": 0.0, "theme_incl": 0.0,
-             "synergy": 0.0, "theme_synergy": 0.0, "text_match": 0, "why": []}
+             "synergy": 0.0, "theme_synergy": 0.0, "text_match": 0, "why": [],
+             "lift": 0.0, "incl_best": 0.0}  # lift/incl_best feed the creative layer only, never score_pool
         pool[card["oracle_id"]] = e
         return e
 
     def allowed(card):
-        if not card or not card["legal_commander"] or card["oracle_id"] in commander_ids:
-            return False
-        if "Basic Land" in (card["type_line"] or ""):
-            return False
-        if not set(card["color_identity"] or "") <= ci:
-            return False
-        if card.get("reserved"):  # WotC can't reprint these, so no precon will ever have one
-            return False
-        if card["game_changer"] and rules["max_gc"] == 0:
-            return False
-        tags = cdb.tags.get(card["oracle_id"], set())
-        if "mass-land-denial" in tags and not rules["mld"]:
-            return False
-        if "extra-turn" in tags and not rules["extra_turns"]:
-            return False
-        if max_price and (card["price_usd"] or 0) > max_price and "Basic" not in (card["type_line"] or ""):
-            return False
-        return True
+        return card_allowed(cdb, card, info, bracket, max_price)
 
     for kind, page in sources:
         for name, v in page["cards"].items():
@@ -355,6 +363,9 @@ def candidate_pool(cdb, model, info, theme=None, bracket=2, max_price=25.0, cold
             # Shrink small samples toward 0: 1-of-1 decks is weak evidence, 400-of-500 is strong.
             trust = v["potential"] / (v["potential"] + SHRINK_DECKS)
             incl, syn = v["num_decks"] / (v["potential"] + SHRINK_DECKS), v["synergy"] * trust
+            # lift = how much likelier the card is in these decks than in decks that could run it: the hidden gems.
+            e["lift"] = max(e["lift"], (v.get("lift") or 0.0) * trust)
+            e["incl_best"] = max(e["incl_best"], incl)
             if kind == "proxy":
                 e["bracket_incl"] += incl / n_proxy
                 e["synergy"] += max(syn, 0) / n_proxy

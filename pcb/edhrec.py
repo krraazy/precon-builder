@@ -39,6 +39,7 @@ def _parse(page):
             entry = cards.setdefault(v["name"], {
                 "name": v["name"],
                 "synergy": v.get("synergy") or 0.0,
+                "lift": v.get("lift") or 0.0,
                 "inclusion": (v.get("num_decks") or 0) / pot if pot else 0.0,
                 "num_decks": v.get("num_decks") or 0,
                 "potential": pot,
