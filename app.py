@@ -30,7 +30,7 @@ import uuid  # noqa: E402
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer  # noqa: E402
 from urllib.parse import parse_qs, urlparse  # noqa: E402
 
-from pcb import builder, creative, designer, net, roles, taste  # noqa: E402
+from pcb import art, builder, creative, designer, net, roles, taste  # noqa: E402
 
 designer.load_env(os.path.join(ROOT, ".env"))  # ANTHROPIC_API_KEY for the Claude designer; never logged
 
@@ -43,7 +43,8 @@ MODEL = builder.load_model()
 CDB = builder.CardDB()
 COMMANDERS = sorted((c for c in CDB.by_id.values() if c["can_be_commander"] and c["legal_commander"]),
                     key=lambda c: c["edhrec_rank"] or 999999)
-TASTE = taste.Taste()  # data/user/taste.jsonl: swaps and votes, learned into future picks
+TASTE = taste.Taste()  # data/user/taste.jsonl: swaps, votes and art picks, learned into future builds
+ARTS = art.ArtIndex()  # data/arts.db from scripts/fetch_arts.py; without it the art picker asks Scryfall live
 BUILDS = collections.OrderedDict()  # build_id -> state needed for swaps (pool, skeleton, ...)
 BUILDS_LOCK = threading.Lock()
 MAX_BUILDS = 30
@@ -103,11 +104,17 @@ def image_for(entry):
     return img
 
 
-def deck_entry(e):
-    c = e["card"]
+def art_summary(p, mine):
+    return {"set": p["set_code"], "set_name": p.get("set_name"), "number": p.get("collector_number"),
+            "artist": p.get("artist"), "by": "you" if mine else "auto", "reasons": (p.get("reasons") or [])[:2]}
+
+
+def deck_entry(e, arts=None, mine=()):
+    c, p = e["card"], (arts or {}).get(e["name"])
     return {"name": e["name"], "qty": e["qty"], "slot": e["slot"], "mv": int(c.get("cmc") or 0),
             "type": roles.primary_type(c) if c.get("type_line") else "Land", "mana_cost": c.get("mana_cost") or "",
-            "image": image_for(e), "why": e["why"], "score": e["score"],
+            "image": p["image"] if p else image_for(e), "art": art_summary(p, e["name"] in mine) if p else None,
+            "why": e["why"], "score": e["score"],
             "game_changer": bool(c.get("game_changer")), "tag": e.get("tag", "proven"),
             "label": e.get("label") or creative.label_for(e), "lever": e.get("lever"), "replaced": e.get("replaced"),
             "vote": e.get("vote", 0)}
@@ -128,10 +135,18 @@ def theme_options(info):
     return opts
 
 
-def info_payload(info):
+def info_payload(info, arts=None, mine=()):
     main = info["edhrec_main"] or {}
-    return {"commander": card_summary(info["card"]),
-            "partner": card_summary(info["partner"]) if info["partner"] else None,
+    shown = {}
+    for name, c in art.commanders(info):
+        shown[name] = card_summary(c)
+        p = (arts or {}).get(name)
+        if p:
+            shown[name].update(image=p["image"], art=art_summary(p, name in mine), deck_name=name)
+        else:
+            shown[name].update(art=None, deck_name=name)
+    names = list(shown)
+    return {"commander": shown[names[0]], "partner": shown[names[1]] if len(names) > 1 else None,
             "names": info["names"], "color_identity": info["color_identity"], "num_decks": info["num_decks"],
             "bracket_counts": main.get("bracket_counts") or {}, "mechanics": info["mechanics"],
             "themes": theme_options(info), "edhrec_url": "https://edhrec.com/commanders/" + info["slug"]}
@@ -159,13 +174,14 @@ def report_payload(state):
 
 def build_payload(build_id, state):
     skel = {k: v for k, v in state["skel"].items() if k != "curve"}
-    return {"build_id": build_id, "info": info_payload(state["info"]), "theme": state["theme"],
+    arts, mine = state.get("arts") or {}, state.get("art_mine") or set()
+    return {"build_id": build_id, "info": info_payload(state["info"], arts, mine), "theme": state["theme"],
             "bracket": state["bracket"], "bracket_name": builder.BRACKET_NAMES[state["bracket"]],
-            "skeleton": skel, "deck": [deck_entry(e) for e in state["deck"]],
+            "skeleton": skel, "deck": [deck_entry(e, arts, mine) for e in state["deck"]],
             "report": report_payload(state), "pool_size": len(state["pool"]),
             "engine": state["engine"], "creativity": state["creativity"], "design": state.get("design"),
             "creativity_name": creative.LEVELS[state["creativity"]][0],
-            "decklist": builder.to_text({"info": state["info"], "deck": state["deck"]})}
+            "decklist": builder.to_text({"info": state["info"], "deck": state["deck"]}, arts)}
 
 
 # ------------------------------------------------------------------------------------------ API
@@ -203,9 +219,11 @@ def api_build(body):
     deck, combos = builder.enforce_combos(CDB, MODEL, info, skel, deck, pool, bracket)
     deck, eng, combos = builder.add_creativity(CDB, info, deck, pool, bracket, level, combos, TASTE)
     state = {"info": info, "skel": skel, "pool": pool, "deck": deck, "bracket": bracket, "theme": theme,
-             "combos": combos, "engine": eng, "creativity": level, "max_price": max_price, "lock": threading.Lock()}
+             "combos": combos, "engine": eng, "creativity": level, "max_price": max_price, "lock": threading.Lock(),
+             "arts": {}, "art_mine": set()}
+    refresh_arts(state)
     build_id = uuid.uuid4().hex[:12]
-    prefetch_images([image_for(e) for e in deck] + [info["card"].get("image")])
+    prefetch_images(shown_images(state))
     with BUILDS_LOCK:
         BUILDS[build_id] = state
         while len(BUILDS) > MAX_BUILDS:
@@ -223,7 +241,8 @@ def _state(build_id):
 
 def api_status():
     ok, why = designer.available()
-    return {"designer": {"available": ok, "reason": why, "model": designer.MODEL}}
+    return {"designer": {"available": ok, "reason": why, "model": designer.MODEL},
+            "arts": {"indexed": ARTS.available(), "count": ARTS.count()}}
 
 
 def api_design(body):
@@ -263,7 +282,8 @@ def api_design(body):
             state["combos"] = combos
         state["design"] = {k: out[k] for k in ("concept", "engine", "applied", "rejected", "usage", "cost_usd",
                                                 "seconds", "cached", "model")}
-        prefetch_images([image_for(e) for e in deck])
+        refresh_arts(state)
+        prefetch_images(shown_images(state))
     return build_payload(body["build_id"], state)
 
 
@@ -323,6 +343,7 @@ def _swap(body, state):
     state["deck"][idx] = entry
     TASTE.record_swap(" + ".join(state["info"]["names"]), old["name"], old.get("tag"), new["name"], body.get("tag"))
     state["combos"] = builder.find_combos(state["info"], state["deck"]) or []
+    refresh_arts(state)
     return build_payload(body["build_id"], state)
 
 
@@ -339,8 +360,85 @@ def api_vote(body):
     return {"name": entry["name"], "vote": vote}
 
 
+# ------------------------------------------------------------------------------------------ card art
+def refresh_arts(state, repick=False):
+    """Give every card in the deck an art. Kept: the player's picks, and (unless repick) earlier auto-picks."""
+    names = set(state["info"]["names"]) | {e["name"] for e in state["deck"]}
+    keep = {n: p for n, p in state["arts"].items() if n in names and (not repick or n in state["art_mine"])}
+    state["arts"] = art.pick_deck(ARTS, state["info"], [(e["name"], e["card"].get("oracle_id")) for e in state["deck"]],
+                                  keep, TASTE)
+    state["art_mine"] &= set(state["arts"])
+
+
+def shown_images(state):
+    arts = state["arts"]
+    imgs = [arts[n]["image"] if n in arts else c.get("image") for n, c in art.commanders(state["info"])]
+    return imgs + [arts[e["name"]]["image"] if e["name"] in arts else image_for(e) for e in state["deck"]]
+
+
+def _oracle_for(state, name):
+    for n, c in art.commanders(state["info"]):
+        if n == name:
+            return c["oracle_id"]
+    e = next((e for e in state["deck"] if e["name"] == name), None)
+    if not e:
+        raise ValueError("Card not in deck.")
+    return e["card"].get("oracle_id")
+
+
+def _printings(oid):
+    """(printings, source): the local index, else Scryfall live (cached)."""
+    found = ARTS.printings(oid)
+    if found:
+        return found, "index"
+    try:
+        return art.live_printings(oid), "scryfall"
+    except Exception as e:
+        raise ValueError("Couldn't load this card's printings from Scryfall (%s). Run scripts/fetch_arts.py to "
+                         "work offline." % re.sub(r"\s+", " ", str(e))[:120])
+
+
+def api_arts(body):
+    """Every artwork of one card in the deck, best fit for this deck first."""
+    state, name = _state(body["build_id"]), body["name"]
+    oid = _oracle_for(state, name)
+    found, source = _printings(oid)
+    info = state["info"]
+    precon, home = ARTS.precon_arts(set(info["names"]) | {c["name"] for _, c in art.commanders(info)})
+    anchor = None if name in info["names"] else state["arts"].get(info["names"][0])
+    ctx = art.make_context(info, anchor, precon, home, TASTE.art_picks(), TASTE.artist_counts())
+    ranked = art.rank(found, ctx, oid, name)
+    cur = state["arts"].get(name)
+    return {"name": name, "source": source, "indexed": ARTS.available(), "mine": name in state["art_mine"],
+            "printings": [art.public(p, ranked[0]["scryfall_id"] if ranked else None,
+                                     cur["scryfall_id"] if cur else None) for p in ranked]}
+
+
+def api_art(body):
+    """Set one card's art ({id}: a Scryfall printing id) or hand it back to the auto-pick ({reset: true})."""
+    state, name = _state(body["build_id"]), body["name"]
+    info = state["info"]
+    with state["lock"]:
+        oid = _oracle_for(state, name)
+        is_face = name == info["names"][0]  # the face commander's art anchors every other auto-pick
+        if body.get("reset"):
+            state["art_mine"].discard(name)
+            state["arts"].pop(name, None)
+        else:
+            p = next((x for x in _printings(oid)[0] if x["scryfall_id"] == body.get("id")), None)
+            if not p:
+                raise ValueError("That printing isn't one of %s's." % name)
+            state["arts"][name] = p
+            state["art_mine"].add(name)
+            TASTE.record_art(" + ".join(info["names"]), name, p)
+        refresh_arts(state, repick=is_face)
+        prefetch_images(shown_images(state))
+        return build_payload(body["build_id"], state)
+
+
 ROUTES_POST = {"/api/analyze": api_analyze, "/api/build": api_build, "/api/design": api_design,
-               "/api/alternatives": api_alternatives, "/api/swap": api_swap, "/api/vote": api_vote}
+               "/api/alternatives": api_alternatives, "/api/swap": api_swap, "/api/vote": api_vote,
+               "/api/arts": api_arts, "/api/art": api_art}
 
 
 class Handler(BaseHTTPRequestHandler):

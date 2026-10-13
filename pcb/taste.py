@@ -1,8 +1,9 @@
-"""The player's taste, learned from what they do: every swap (cut X, chose Y) and every 👍/👎 on a pick.
+"""The player's taste, learned from what they do: every swap (cut X, chose Y), every 👍/👎 on a pick, every art pick.
 
 Stored append-only at data/user/taste.jsonl (gitignored, stays on this machine). Used two ways:
   affinity(name)  nudges engine/spice ranking toward cards the player keeps choosing and away from ones they cut
   summary()       a few plain lines for the Claude designer's prompt
+  art_picks()     the art the player last chose for each card, reused when that card shows up in another deck
 """
 import collections
 import json
@@ -46,6 +47,18 @@ class Taste:
     def record_vote(self, commander, card, vote, tag=None):
         self._append({"type": "vote", "commander": commander, "card": card, "vote": 1 if vote > 0 else -1,
                       "tag": tag})
+
+    def record_art(self, commander, card, printing):
+        self._append({"type": "art", "commander": commander, "card": card,
+                      "illustration_id": printing["illustration_id"], "set": printing.get("set_code"),
+                      "artist": printing.get("artist")})
+
+    def art_picks(self):
+        """{card name: illustration_id} of the player's latest art pick for each card, across all decks."""
+        return {e["card"]: e["illustration_id"] for e in self.events if e["type"] == "art"}
+
+    def artist_counts(self):
+        return collections.Counter(e["artist"] for e in self.events if e["type"] == "art" and e.get("artist"))
 
     def card_scores(self):
         if self._scores is not None:

@@ -27,7 +27,7 @@ const SECTIONS = [
 const BRACKET_COLORS = { 1: "#6f8f6a", 2: "#c9a45c", 3: "#d98b4a", 4: "#c95a4a", 5: "#8c4ab0" };
 
 const state = { commander: null, partner: null, info: null, theme: null, bracket: 2, creativity: 2, maxPrice: 25, build: null, swapped: new Set(),
-  designer: { available: false, reason: "" }, useDesigner: true, designing: false, designError: null };
+  designer: { available: false, reason: "" }, useDesigner: true, designing: false, designError: null, arts: { indexed: false } };
 
 // ------------------------------------------------------------------ helpers
 async function api(path, body) {
@@ -284,7 +284,7 @@ function renderStep3() {
   const get = (m) => (rep.comparison.find((r) => r.metric === m) || {}).value;
   const nTag = (t) => b.deck.filter((e) => e.tag === t).length;
   $("#deckHead").innerHTML = `
-    <img src="${esc(small(info.commander.image))}" alt="">
+    <img src="${esc(small(info.commander.image))}" alt="" id="cmdrArt" title="Change ${esc(info.commander.deck_name)}'s art" class="clickable">
     <div>
       <h2>${esc(info.names.join(" + "))}</h2>
       <div class="meta">${ciPips(info.color_identity)} &nbsp; Theme: <b>${esc(themeLabel)}</b> &nbsp;·&nbsp; Bracket <b>${b.bracket} (${esc(b.bracket_name)})</b> &nbsp;·&nbsp; <b>${esc(b.creativity_name)}</b></div>
@@ -306,6 +306,7 @@ function renderStep3() {
       <button class="primary" id="copy">Copy decklist</button>
     </div>`;
   $("#rebuild").onclick = build;
+  $("#cmdrArt").onclick = () => openArt(info.commander.deck_name);
   $("#back2").onclick = () => goto(2);
   $("#copy").onclick = async () => {
     try { await navigator.clipboard.writeText(b.decklist); toast("Decklist copied: paste it into Moxfield or Archidekt"); }
@@ -322,19 +323,21 @@ function renderStep3() {
   const bySlot = {};
   b.deck.forEach((e) => (bySlot[e.slot] = bySlot[e.slot] || []).push(e));
   const cmdrRows = [info.commander, info.partner].filter(Boolean).map((c) => `
-    <div class="row" data-img="${esc(img(c.image))}"><span class="qty">1</span><span class="name">${esc(c.name)}</span>${mana(c.mana_cost)}</div>`).join("");
+    <div class="row" data-art-name="${esc(c.deck_name)}" data-img="${esc(img(c.image))}" title="Click to change art"><span class="qty">1</span><span class="name">${esc(c.name)}${artBits(c.deck_name, c.art)}</span>${mana(c.mana_cost)}</div>`).join("");
   $("#decklist").innerHTML = `<div class="section"><h4>Commander</h4>${cmdrRows}</div>` + SECTIONS.filter(([k]) => bySlot[k]).map(([k, title]) => {
     const rows = bySlot[k].sort((x, y) => x.mv - y.mv || x.name.localeCompare(y.name));
     const n = rows.reduce((a, e) => a + e.qty, 0);
     return `<div class="section"><h4>${title}<span>${n}</span></h4>${rows.map((e) => `
       <div class="row ${e.tag} ${state.swapped.has(e.name) ? "swapped" : ""}" data-name="${esc(e.name)}" data-img="${esc(img(e.image))}" title="Click to swap">
         <span class="qty">${e.qty}</span>
-        <span class="name">${esc(e.name)}${tagChip(e.tag)}${e.game_changer ? '<span class="gc">GC</span>' : ""}${["engine", "spice"].includes(e.tag) ? voteButtons(e) : ""}</span>
+        <span class="name">${esc(e.name)}${tagChip(e.tag)}${e.game_changer ? '<span class="gc">GC</span>' : ""}${artBits(e.name, e.art)}${["engine", "spice"].includes(e.tag) ? voteButtons(e) : ""}</span>
         ${mana(e.mana_cost)}
         ${e.qty === 1 ? `<span class="why">${e.label && e.slot === "synergy" ? `<span class="lbl">${esc(e.label)}</span>` : ""}${esc(e.why)}${e.replaced && e.tag !== "proven" ? ` <i>(instead of ${esc(e.replaced)})</i>` : ""}</span>` : ""}
       </div>`).join("")}</div>`;
   }).join("");
   $("#decklist").querySelectorAll(".row[data-name]").forEach((r) => (r.onclick = () => openSwap(r.dataset.name)));
+  $("#decklist").querySelectorAll(".row[data-art-name]").forEach((r) => (r.onclick = () => openArt(r.dataset.artName)));
+  $("#decklist").querySelectorAll(".artbtn").forEach((btn) => (btn.onclick = (ev) => { ev.stopPropagation(); openArt(btn.dataset.art); }));
   $("#decklist").querySelectorAll(".vote").forEach((v) => (v.onclick = (ev) => { ev.stopPropagation(); vote(v.dataset.name, +v.dataset.v); }));
   bindPreview($("#decklist"));
   preload(b.deck.map((e) => img(e.image)));
@@ -386,6 +389,12 @@ async function vote(name, v) {
   } catch (e) { toast(e.message, true); }
 }
 
+// Set code of the art in use (hover for where it's from and why) + a button to open the art picker.
+function artBits(name, a) {
+  const tip = a ? `${a.set_name} #${a.number} · ${a.artist}${a.by === "you" ? " · your pick" : ""}${a.reasons.length ? "\n" + a.reasons.join("\n") : ""}` : "";
+  return `${a ? `<span class="setc ${a.by === "you" ? "mine" : ""}" title="${esc(tip)}">${esc(a.set)}</span>` : ""}<button type="button" class="artbtn" data-art="${esc(name)}" title="Change art" aria-label="Change art for ${esc(name)}">🎨</button>`;
+}
+
 function tagChip(tag) {
   return { engine: '<span class="chip-tag engine">engine</span>', spice: '<span class="chip-tag spice">spice</span>', pick: '<span class="chip-tag pick">your pick</span>' }[tag] || "";
 }
@@ -417,7 +426,8 @@ async function openSwap(name) {
         <img src="${esc(img(entry.image))}" alt="">
         <div><p class="eyebrow">Swap a card · ${esc(data.slot)} slot</p><h3>${esc(name)}</h3>
           <p class="why">Why it's here: ${esc(entry.why)}</p>
-          <p class="hint">WotC leads iterate on lists. Pick a replacement below, ranked by the same scoring the builder uses.</p></div>
+          <p class="hint">WotC leads iterate on lists. Pick a replacement below, ranked by the same scoring the builder uses.</p>
+          <button type="button" class="ghost small" id="toArt">🎨 Change this card's art instead</button></div>
       </div>
       ${data.alternatives.length ? `<div class="alts">${data.alternatives.map((a, i) => `
         <button type="button" class="alt" data-i="${i}">
@@ -425,6 +435,7 @@ async function openSwap(name) {
           <b>${esc(a.name)}${tagChip(a.tag)}</b><small>${esc(a.why || "fits the slot")}</small>
         </button>`).join("")}</div>` : `<p class="hint">No unused alternatives left for this slot.</p>`}`;
     $("#modal").hidden = false;
+    $("#toArt").onclick = () => openArt(name);
     $("#modalBody").querySelectorAll(".alt").forEach((btn) => (btn.onclick = async () => {
       const alt = data.alternatives[+btn.dataset.i];
       $("#modalBody").querySelectorAll(".alt").forEach((x) => (x.disabled = true));
@@ -439,6 +450,85 @@ async function openSwap(name) {
     }));
   } catch (e) { toast(e.message, true); }
 }
+// ------------------------------------------------------------------ art picker (every printing's artwork, like Moxfield)
+async function openArt(name) {
+  const buildId = state.build.build_id;
+  $("#modalBody").innerHTML = `<p class="hint">Loading every artwork of ${esc(name)}…</p>`;
+  $("#modal").hidden = false;
+  let data;
+  try { data = await api("/api/arts", { build_id: buildId, name }); }
+  catch (e) { $("#modal").hidden = true; return toast(e.message, true); }
+  if (state.build.build_id !== buildId) return;
+  const all = data.printings, cur = all.find((p) => p.current);
+  const shownImg = cur ? cur.image : (findShown(name) || {}).image;
+  const view = { sort: "fit", q: "" };
+  const fact = (p) => `${p.set_name} (${p.year}) · ${p.artist || "unknown artist"}`;
+  $("#modalBody").innerHTML = `
+    <div class="swap-head">
+      <img id="artBig" src="${esc(img(shownImg))}" alt="">
+      <div><p class="eyebrow">Card art · ${all.length} artwork${all.length === 1 ? "" : "s"}${data.source === "scryfall" ? " · live from Scryfall" : ""}</p>
+        <h3>${esc(name)}</h3>
+        <p class="why">${cur ? `Now: ${esc(fact(cur))}${data.mine ? " · your pick" : " · auto-picked"}` : "Now: Scryfall's default printing"}</p>
+        ${cur && cur.reasons.length ? `<ul class="art-why">${cur.reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
+        <p class="hint">Picks are ranked by facts about each printing: WotC's precon printing, the commander's set and universe, its artist, flavor text that names the commander or its tribe. Nothing here judges the picture itself, so trust your eye.</p>
+        ${data.indexed ? "" : `<p class="hint">To auto-pick art for the whole deck, run <code>python3 scripts/fetch_arts.py</code> once.</p>`}
+        <div class="art-tools">
+          <input id="artFilter" type="search" placeholder="Filter: set, artist, year, borderless…" autocomplete="off">
+          <select id="artSort" aria-label="Sort">
+            <option value="fit">Best fit</option><option value="new">Newest</option><option value="old">Oldest</option><option value="artist">Artist A–Z</option>
+          </select>
+          ${data.mine ? `<button type="button" class="ghost small" id="artReset">Back to auto-pick</button>` : ""}
+        </div>
+      </div>
+    </div>
+    <div class="alts arts" id="artGrid"></div>`;
+  const grid = $("#artGrid"), big = $("#artBig");
+  const renderGrid = () => {
+    const q = view.q.toLowerCase();
+    let list = all.filter((p) => !q || [p.set_name, p.set, p.artist, p.year, ...p.badges].join(" ").toLowerCase().includes(q));
+    if (view.sort === "new") list = [...list].sort((a, b) => b.year.localeCompare(a.year));
+    if (view.sort === "old") list = [...list].sort((a, b) => a.year.localeCompare(b.year));
+    if (view.sort === "artist") list = [...list].sort((a, b) => (a.artist || "").localeCompare(b.artist || ""));
+    grid.innerHTML = list.length ? list.map((p) => `
+      <button type="button" class="alt art ${p.current ? "cur" : ""}" data-id="${esc(p.id)}">
+        <img src="${esc(small(p.image))}" alt="${esc(name)}, ${esc(p.set_name)}" loading="lazy">
+        <b>${esc(p.set_name)}${p.best ? '<span class="chip-tag best">best fit</span>' : ""}${p.current ? '<span class="chip-tag pick">in deck</span>' : ""}</b>
+        <small>${esc(p.year)} · #${esc(p.number)} · ${esc(p.artist || "")}</small>
+        ${p.badges.length ? `<small class="badges">${p.badges.map(esc).join(" · ")}</small>` : ""}
+        ${p.reasons.length && p.reasons[0] !== "Newest high-quality printing" ? `<small class="art-reason">${esc(p.reasons[0])}</small>` : ""}
+      </button>`).join("") : `<p class="hint">No artwork matches “${esc(view.q)}”.</p>`;
+  };
+  renderGrid();
+  $("#artFilter").oninput = (e) => { view.q = e.target.value; renderGrid(); };
+  $("#artSort").onchange = (e) => { view.sort = e.target.value; renderGrid(); };
+  grid.addEventListener("mouseover", (e) => { const t = e.target.closest(".art"); if (t) big.src = img(all.find((p) => p.id === t.dataset.id).image); });
+  grid.addEventListener("mouseleave", () => (big.src = img(shownImg)));
+  const send = async (body, done) => {
+    if (state.designing) return toast("Claude is still designing this deck; change art once it's done.");
+    grid.querySelectorAll(".art").forEach((x) => (x.disabled = true));
+    try {
+      state.build = await api("/api/art", Object.assign({ build_id: buildId, name }, body));
+      $("#modal").hidden = true;
+      renderStep3();
+      toast(done);
+    } catch (e) { toast(e.message, true); grid.querySelectorAll(".art").forEach((x) => (x.disabled = false)); }
+  };
+  grid.onclick = (e) => {
+    const t = e.target.closest(".art");
+    if (!t) return;
+    const p = all.find((x) => x.id === t.dataset.id);
+    const face = name === state.build.info.commander.deck_name;
+    send({ id: p.id }, `${name}: ${p.set_name} art${face && data.indexed ? " · re-matched the other auto-picks to it" : ""}`);
+  };
+  if ($("#artReset")) $("#artReset").onclick = () => send({ reset: true }, `${name}: back to the auto-pick`);
+}
+
+// The deck entry (or commander) currently shown for this name.
+function findShown(name) {
+  const info = state.build.info;
+  return [info.commander, info.partner].find((c) => c && c.deck_name === name) || state.build.deck.find((e) => e.name === name);
+}
+
 $("#modalClose").onclick = () => ($("#modal").hidden = true);
 $("#modal").onclick = (e) => { if (e.target.id === "modal") $("#modal").hidden = true; };
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("#modal").hidden = true; });
@@ -480,6 +570,6 @@ function showLoading(steps) {
 }
 function hideLoading() { clearTimeout(showLoading._t); $("#loading").hidden = true; }
 
-api("/api/status").then((s) => { state.designer = s.designer; }).catch(() => {});
+api("/api/status").then((s) => { state.designer = s.designer; state.arts = s.arts || state.arts; }).catch(() => {});
 goto(1);
 $("#search").focus();

@@ -10,7 +10,7 @@ import json
 import os
 import sys
 
-from pcb import builder, creative
+from pcb import art, builder, creative
 
 BAR = "─" * 72
 STEP_INTRO = {
@@ -241,15 +241,17 @@ def main():
     for e in weakest:
         print("    - %s (MV %d) — %s" % (e["name"], e["card"]["cmc"] or 0, builder.design_brief(e, info, theme)))
 
+    # Pin each card's best-fit art (data/arts.db from scripts/fetch_arts.py) so imports keep it; plain names without it.
+    arts = art.pick_deck(art.ArtIndex(), info, [(e["name"], e["card"].get("oracle_id")) for e in result["deck"]])
     out = a.out or ask("\nSave decklist to file (blank = skip)", "", auto)
     if out:
         with open(out, "w") as f:
-            f.write(builder.to_text(result) + "\n")
+            f.write(builder.to_text(result, arts) + "\n")
         with open(os.path.splitext(out)[0] + ".json", "w") as f:
             json.dump(builder.to_json(result), f, indent=1)
         print("  Saved %s (Moxfield/Archidekt import format) + .json" % out)
     else:
-        print("\n" + builder.to_text(result))
+        print("\n" + builder.to_text(result, arts))
 
 
 if __name__ == "__main__":

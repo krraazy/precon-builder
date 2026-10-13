@@ -704,9 +704,16 @@ def build(cdb, model, commander, partner=None, theme=None, bracket=2, max_price=
             "pool": pool, "engine": eng, "creativity": creativity}
 
 
-def to_text(result):
-    lines = ["1 %s" % n for n in result["info"]["names"]]
-    lines += ["%d %s" % (e["qty"], e["name"]) for e in result["deck"]]
+def to_text(result, arts=None):
+    """Moxfield/Archidekt import format. With arts ({name: printing}), each line pins the printing:
+    "1 Sol Ring (FIC) 359", so the chosen art survives the import."""
+    arts = arts or {}
+
+    def line(qty, name):
+        p = arts.get(name)
+        return "%d %s (%s) %s" % (qty, name, p["set_code"], p["collector_number"]) if p else "%d %s" % (qty, name)
+    lines = [line(1, n) for n in result["info"]["names"]]
+    lines += [line(e["qty"], e["name"]) for e in result["deck"]]
     return "\n".join(lines)
 
 

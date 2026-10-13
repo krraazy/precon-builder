@@ -42,6 +42,15 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
 - `app.py` re-executes itself under `.venv/bin/python` when `.venv` exists (the SDK lives there; Homebrew Python is
   externally managed). Set `PCB_NO_VENV=1` to skip that.
 
+## Card art (built 2026-10-13)
+- `scripts/fetch_arts.py` -> `data/arts.db` (gitignored): every artwork (Scryfall unique-artwork bulk, English paper only)
+  plus the exact art WotC used in each precon (MTGJSON). Without it the picker loads one card at a time from Scryfall.
+- `pcb/art.py` ranks a card's arts by checkable facts only: player's earlier pick > WotC's precon art for this commander >
+  commander's set > same universe (set family) > same artist > flavor text naming the commander/tribe > frame > newest.
+  Grab-bag sets (Secret Lair, promos) get no same-set credit. It never claims to know what an image shows.
+- Web app: 🎨 on any row or the commander image opens the picker; picks are logged to taste (`art` events) and reused.
+  Changing the face commander's art re-matches the other auto-picks. Decklists export as `1 Sol Ring (FIC) 359`.
+
 ## Gate
 - `.venv/bin/python -m unittest discover -s tests -t .` (offline except the first EDHREC fetch, which is cached).
   Designer tests use fake results: no key, no cost.
