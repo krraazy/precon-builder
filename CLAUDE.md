@@ -51,6 +51,17 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
 - Web app: 🎨 on any row or the commander image opens the picker; picks are logged to taste (`art` events) and reused.
   Changing the face commander's art re-matches the other auto-picks. Decklists export as `1 Sol Ring (FIC) 359`.
 
+## Design mode (built 2026-10-13, spec docs/superpowers/specs/2026-10-13-design-mode-design.md)
+- Second mode beside Precon, which is unchanged. `pcb/designmode.py` runs: `identity.py` (Claude call 1: brief with
+  labelled claims card-data / model-recall / interpretation, directions A/B/C, theme jobs, pool queries) ->
+  `discover.py` (6 pipelines, round-robin cap 220, provenance) -> `curate.py` (call 2: M/T/R/D scores, total =
+  8 x (.40M+.35T+.15R+.10D), no popularity term; assembly on the precon skeleton + job balancing; call 3: per-job
+  comparisons and swaps, validated with role floor; confidence report). `pcb/claude.py` is the shared call/cache.
+- Cache: `data/cache/design/` by prompt hash. About $1 and 3-4 min per new build. Web: background job +
+  `GET /api/progress`. CLI: `.venv/bin/python precon.py "<commander>" --design [--signal art]`.
+- Judge: `.venv/bin/python scripts/judge.py --yes` (8-commander blind panel vs Precon Level 2, cap $15, results in
+  `data/judge/`). Live builds and the judge cost money: ask first.
+
 ## Gate
 - `.venv/bin/python -m unittest discover -s tests -t .` (offline except the first EDHREC fetch, which is cached).
   Designer tests use fake results: no key, no cost.

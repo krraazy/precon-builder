@@ -83,6 +83,25 @@ short summary of what you like and cut.
 
 Tests: `.venv/bin/python -m unittest discover -s tests -t .`
 
+## Design mode: from the commander outward
+
+Precon mode starts from what players already run and then adds creative swaps. **Design mode** starts from the
+commander. Claude reads its rules text, its art and its story into an identity brief, and labels every claim as
+printed on the card, recalled from memory (unverified), or interpretation. It weighs three directions (proven engine,
+thematic, hybrid) and names the theme jobs the deck has to fill. Code then gathers candidates through six pipelines
+(EDHREC inclusion, lift and theme pages, plus Claude's rules-text, role and flavor searches over the local card DB).
+Claude scores each candidate 0–5 on mechanics, theme, role and distinctiveness. EDHREC numbers count as evidence,
+never as points. Code builds the deck on the proven precon skeleton (lands, ramp, draw, removal, curve), and Claude
+curates it: per-job comparisons, swaps that code checks (a ramp slot stays ramp), signature picks and alternatives. A
+confidence report says what was verified and what wasn't. It's theorycraft, not playtesting.
+
+One build is three Claude calls: about $1 and 3–4 minutes, cached by prompt. In the web app, pick **Design from the
+commander** on step 2.
+```bash
+.venv/bin/python precon.py "Ygra, Eater of All" --design --signal art   # terminal
+.venv/bin/python scripts/judge.py --yes                                # blind 8-commander panel vs Precon, cap $15
+```
+
 ## "Training": how the software learns from data
 
 The engine has no black-box model. It learns in three layers, each refreshable with one script:
