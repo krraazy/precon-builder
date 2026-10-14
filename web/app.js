@@ -478,13 +478,36 @@ async function runRevise() {
   }
 }
 
-function startOver(comment) {
+// An in-page yes/no. The native confirm() returns false at once in embedded browsers (the Claude app's preview pane),
+// which silently cancelled delete, start over and opening another revision.
+function ask(text, yes = "OK") {
+  return new Promise((resolve) => {
+    const box = $("#ask");
+    const done = (v) => {
+      box.hidden = true;
+      $("#askYes").onclick = $("#askNo").onclick = box.onclick = null;
+      document.removeEventListener("keydown", key);
+      resolve(v);
+    };
+    const key = (e) => { if (e.key === "Escape") done(false); };
+    $("#askText").textContent = text;
+    $("#askYes").textContent = yes;
+    $("#askYes").onclick = () => done(true);
+    $("#askNo").onclick = () => done(false);
+    box.onclick = (e) => { if (e.target === box) done(false); };
+    document.addEventListener("keydown", key);
+    box.hidden = false;
+    $("#askYes").focus();
+  });
+}
+
+async function startOver(comment) {
   const b = state.build, design = b.mode === "design";
   const what = design ? "a full Design build: three Opus calls (four if a check fails and the deck is reopened), about 8–10 minutes on your Claude plan"
     : "a fresh build" + (state.useDesigner && state.designer.available ? " plus the Claude designer pass" : "");
   const keep = hasUnsaved() ? " Your unsaved changes will be lost: press Save revision first to keep them."
     : " The current deck stays in ☰ My decks.";
-  if (!confirm(`Start over? This runs ${what}.${comment ? " Your comment is added to the questionnaire's “want”." : ""}${keep}`)) return;
+  if (!(await ask(`Start over? This runs ${what}.${comment ? " Your comment is added to the questionnaire's “want”." : ""}${keep}`, "Start over"))) return;
   restoreSettings(b);
   if (comment) state.brief.want = (state.brief.want ? state.brief.want + "; " : "") + comment;
   state.commentDraft = "";
@@ -878,7 +901,7 @@ function renderRevisions(data) {
     const r = all.find((x) => x.rev_id === b.dataset.del);
     const others = all.filter((x) => x.build_id === r.build_id && x.rev_id !== r.rev_id).length;
     const original = r.source === "original" || r.source === "started_over";
-    if (!confirm(original && others ? `Delete the original and its ${others} other revision${others === 1 ? "" : "s"}?` : "Delete this revision?")) return;
+    if (!(await ask(original && others ? `Delete the original and its ${others} other revision${others === 1 ? "" : "s"}?` : "Delete this revision?", "Delete"))) return;
     try {
       const out = await api("/api/revisions/delete", { rev_id: r.rev_id, confirm: true });
       if (state.build && state.build.revision && out.deleted.includes(state.build.revision.rev_id)) {
@@ -908,7 +931,7 @@ function restoreSettings(b) {
 const hasUnsaved = () => !!state.build && !$("#step3").hidden && (!state.build.revision || state.build.revision.unsaved);
 
 async function openRevision(revId) {
-  if (hasUnsaved() && !confirm("This deck has unsaved changes. Open the other revision anyway? (Save revision keeps them.)")) return;
+  if (hasUnsaved() && !(await ask("This deck has unsaved changes. Open the other revision anyway? (Save revision keeps them.)", "Open it"))) return;
   try {
     const res = await api("/api/revisions/open", { rev_id: revId });
     state.build = res;
