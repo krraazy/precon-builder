@@ -76,9 +76,29 @@ def commander_page(slug, variant=None):
     return parsed
 
 
+def parse_average(page):
+    """{name: qty} from an average-deck page. The first parser assumed deck.cards = {group: [[name, qty], ...]} and
+    was never checked against a live page, so a list of "1 Card Name" strings is accepted too. Any other shape, or a
+    quantity that isn't a number, gives nothing for that entry."""
+    deck = (page or {}).get("deck")
+    out = {}
+    if isinstance(deck, dict):
+        for group in (deck.get("cards") or {}).values():
+            for item in group or []:
+                if not isinstance(item, (list, tuple)) or len(item) < 2:
+                    continue
+                try:
+                    out[str(item[0])] = out.get(str(item[0]), 0) + int(item[1])
+                except (TypeError, ValueError):
+                    continue
+    elif isinstance(deck, list):
+        for line in deck:
+            m = re.match(r"^\s*(\d+)\s+(.+?)\s*$", str(line))
+            if m:
+                out[m.group(2)] = out.get(m.group(2), 0) + int(m.group(1))
+    return out
+
+
 def average_deck(slug, bracket=None):
     page, _ = _get("average-decks/%s%s" % (slug, "/" + BRACKET_SLUGS[bracket] if bracket else ""))
-    if not page:
-        return None
-    deck = page.get("deck") or {}
-    return {name: qty for group in (deck.get("cards") or {}).values() for name, qty in group}
+    return parse_average(page) if page else None

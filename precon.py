@@ -168,6 +168,7 @@ def review_loop(cdb, model, info, skel, deck, pool, bracket):
 
 def design_cli(cdb, model, a):
     from pcb import designer, designmode, preferences
+    out = a.out  # read now: `a` is rebound to the audit dict further down
     designer.load_env(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
     ok, why = designer.available()
     if not ok:
@@ -212,6 +213,18 @@ def design_cli(cdb, model, a):
     paid = "Billed to your Claude plan" if rep.get("billing") == "subscription" else "Cost: $%.2f" % rep["cost_usd"]
     print("  %s. %s" % (paid, rep["note"]))
     print("\n" + builder.to_text(result))
+    if out:  # a decklist for judge.py --compare, plus the design record the write-ups read
+        os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+        with open(out, "w") as f:
+            f.write(builder.to_text(result) + "\n")
+        side = os.path.splitext(out)[0] + ".design.json"
+        with open(side, "w") as f:
+            json.dump({"design_mode": dm,
+                       "comparison": builder.validate(cdb, model, st["info"], st["skel"], st["deck"],
+                                                      st["bracket"])["comparison"],
+                       "deck": [{k: v for k, v in e.items() if k not in ("card", "_was")} for e in st["deck"]]},
+                      f, indent=1)
+        print("  Saved %s and %s" % (out, side))
 
 
 def main():
