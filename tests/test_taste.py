@@ -41,6 +41,18 @@ class TasteLog(unittest.TestCase):
         t.record_swap("Ygra", "C", "proven", "D", "proven")
         self.assertEqual([e.get("mode") for e in t.events], ["design", "design", None])
 
+    def test_affinity_is_per_commander(self):
+        t = taste.Taste(self.path)
+        t.record_vote("Anowon, the Ruin Thief", "Blackblade Reforged", 1, "engine")
+        t.record_swap("Anowon, the Ruin Thief", "Murder", "proven", "Quietus Spike", "spice")
+        anowon, rhys = t.scoped("Anowon, the Ruin Thief"), t.scoped("Rhys the Exiled")
+        self.assertGreater(anowon.affinity("Blackblade Reforged"), 0)
+        self.assertEqual(rhys.affinity("Blackblade Reforged"), 0)
+        self.assertEqual(rhys.affinity("Murder"), 0)
+        self.assertGreater(t.affinity("Blackblade Reforged"), 0)  # unscoped still sees everything
+        t.record_vote("Rhys the Exiled", "Blackblade Reforged", -1)
+        self.assertLess(t.scoped("Rhys the Exiled").affinity("Blackblade Reforged"), 0)  # cache dropped on new event
+
     def test_torn_line_is_skipped(self):
         t = taste.Taste(self.path)
         t.record_vote("A", "Sol Ring", 1)

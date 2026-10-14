@@ -205,7 +205,8 @@ def api_build(body):
     level = creative.parse_level(body.get("creativity"))
     deck = builder.fill_deck(CDB, MODEL, info, skel, pool, bracket)
     deck, combos = builder.enforce_combos(CDB, MODEL, info, skel, deck, pool, bracket)
-    deck, eng, combos = builder.add_creativity(CDB, info, deck, pool, bracket, level, combos, TASTE)
+    deck, eng, combos = builder.add_creativity(CDB, info, deck, pool, bracket, level, combos,
+                                               TASTE.scoped(" + ".join(info["names"])))
     state = {"info": info, "skel": skel, "pool": pool, "deck": deck, "bracket": bracket, "theme": theme,
              "combos": combos, "engine": eng, "creativity": level, "max_price": max_price, "lock": threading.Lock(),
              "arts": {}, "art_mine": set()}

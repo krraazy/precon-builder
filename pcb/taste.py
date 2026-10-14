@@ -1,7 +1,8 @@
 """The player's taste, learned from what they do: every swap (cut X, chose Y), every 👍/👎 on a pick, every art pick.
 
 Stored append-only at data/user/taste.jsonl (gitignored, stays on this machine). Used two ways:
-  affinity(name)  nudges engine/spice ranking toward cards the player keeps choosing and away from ones they cut
+  affinity(name, commander)  nudges engine/spice ranking toward cards the player keeps choosing for that commander
+                             and away from ones they cut (scoped(commander) gives the per-deck view)
   summary()       a few plain lines for the Claude designer's prompt
   art_picks()     the art the player last chose for each card, reused when that card shows up in another deck
 """
@@ -22,7 +23,7 @@ class Taste:
         self.path = path
         self.lock = threading.Lock()
         self.events = []
-        self._scores = None  # card_scores() cache, dropped on every new event
+        self._scores = {}  # card_scores() per commander ("" = all), dropped on every new event
         if os.path.exists(path):
             with open(path) as f:
                 for line in f:
@@ -38,7 +39,7 @@ class Taste:
             with open(self.path, "a") as f:
                 f.write(json.dumps(event) + "\n")
             self.events.append(event)
-            self._scores = None
+            self._scores = {}
 
     def record_swap(self, commander, cut, cut_tag, add, add_tag, mode=None):
         event = {"type": "swap", "commander": commander, "cut": cut, "cut_tag": cut_tag or "proven",
@@ -65,23 +66,30 @@ class Taste:
     def artist_counts(self):
         return collections.Counter(e["artist"] for e in self.events if e["type"] == "art" and e.get("artist"))
 
-    def card_scores(self):
-        if self._scores is not None:
-            return self._scores
+    def card_scores(self, commander=None):
+        key = commander or ""
+        if key in self._scores:
+            return self._scores[key]
         s = collections.Counter()
         for e in self.events:
+            if commander and e.get("commander") != commander:
+                continue
             if e["type"] == "swap":
                 s[e["add"]] += 1
                 s[e["cut"]] -= 1
             elif e["type"] == "vote":
                 s[e["card"]] += VOTE_WEIGHT * e["vote"]
-        self._scores = s
+        self._scores[key] = s
         return s
 
-    def affinity(self, name):
+    def affinity(self, name, commander=None):
         """In (-1, 1): saturates, so one swap is a nudge and a pattern is a push."""
-        s = self.card_scores().get(name, 0)
+        s = self.card_scores(commander).get(name, 0)
         return s / (abs(s) + 2)
+
+    def scoped(self, commander):
+        """A view whose affinity() only counts this commander's swaps and votes: one deck's picks don't leak."""
+        return _Scoped(self, commander)
 
     def tag_tally(self):
         """How the player treats each kind of pick: kept/chosen (+) vs cut/voted down (-)."""
@@ -111,3 +119,11 @@ class Taste:
             lines.append("Net preference by kind (chosen minus cut): "
                          + ", ".join("%s %+d" % kv for kv in sorted(lean, key=lambda kv: -kv[1])) + ".")
         return "\n".join(lines)
+
+
+class _Scoped:
+    def __init__(self, taste, commander):
+        self.taste, self.commander = taste, commander
+
+    def affinity(self, name):
+        return self.taste.affinity(name, self.commander)
