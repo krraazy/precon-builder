@@ -44,7 +44,8 @@ const BRACKET_COLORS = { 1: "#6f8f6a", 2: "#c9a45c", 3: "#d98b4a", 4: "#c95a4a",
 
 const state = { commander: null, partner: null, info: null, theme: null, bracket: 2, creativity: 2, maxPrice: 25, build: null, swapped: new Set(),
   mode: "precon", signal: "none", signalTheme: "",
-  designer: { available: false, reason: "" }, useDesigner: true, designing: false, designError: null, arts: { indexed: false } };
+  designer: { available: false, reason: "" }, useDesigner: true, designing: false, designError: null, arts: { indexed: false },
+  drawerTab: "revs" };
 
 // ------------------------------------------------------------------ helpers
 async function api(path, body) {
@@ -425,7 +426,7 @@ function renderStep3() {
   $("#deckHead").innerHTML = `
     <img src="${esc(small(info.commander.image))}" alt="" id="cmdrArt" title="Change ${esc(info.commander.deck_name)}'s art" class="clickable">
     <div>
-      <h2>${esc(info.names.join(" + "))}</h2>
+      <h2>${esc(info.names.join(" + "))}${b.revision ? `<span class="revname">${esc(b.revision.name)} · ${esc(SOURCE_LABEL[b.revision.source] || "")}${b.revision.unsaved ? " · unsaved changes" : ""}</span>` : `<span class="revname">Not saved</span>`}</h2>
       <div class="meta">${ciPips(info.color_identity)} &nbsp; Theme: <b>${esc(themeLabel)}</b> &nbsp;·&nbsp; Bracket <b>${b.bracket} (${esc(b.bracket_name)})</b> &nbsp;·&nbsp; <b>${esc(b.creativity_name)}</b></div>
       <div class="stats">
         <span class="stat"><b>${total}</b> cards</span>
@@ -439,12 +440,21 @@ function renderStep3() {
     </div>
     <div class="spacer"></div>
     <div class="btns">
+      <button class="ghost" id="saveRev">${b.revision && !b.revision.unsaved ? "Saved ✓" : "Save revision"}</button>
       <button class="ghost" id="rebuild">↻ Rebuild</button>
       <button class="ghost" id="back2">← Theme &amp; power</button>
       <button class="ghost" id="dl">Download .txt</button>
       <button class="primary" id="copy">Copy decklist</button>
     </div>`;
   $("#rebuild").onclick = build;
+  $("#saveRev").onclick = async () => {
+    if (b.revision && !b.revision.unsaved) return toast("Already saved: make a change first");
+    try {
+      state.build = await api("/api/revisions/save", { build_id: b.build_id });
+      renderStep3();
+      toast("Saved as a revision: ☰ My decks");
+    } catch (e) { toast(e.message, true); }
+  };
   $("#cmdrArt").onclick = () => openArt(info.commander.deck_name);
   $("#back2").onclick = () => goto(2);
   $("#copy").onclick = async () => {
@@ -471,7 +481,7 @@ function renderStep3() {
         <span class="qty">${e.qty}</span>
         <span class="name">${esc(e.name)}${tagChip(e.tag)}${e.total != null ? designChip(e) : ""}${e.game_changer ? '<span class="gc">GC</span>' : ""}${artBits(e.name, e.art)}${["engine", "spice", "design"].includes(e.tag) ? voteButtons(e) : ""}</span>
         ${mana(e.mana_cost)}
-        ${e.qty === 1 ? `<span class="why">${e.label && e.slot === "synergy" ? `<span class="lbl">${esc(e.label)}</span>` : ""}${esc(e.why)}${e.replaced && e.tag !== "proven" ? ` <i>(instead of ${esc(e.replaced)})</i>` : ""}</span>` : ""}
+        ${e.qty === 1 ? `<span class="why">${e.label && e.slot === "synergy" ? `<span class="lbl">${esc(e.label)}</span>` : ""}${esc(e.why)}${e.replaced && e.tag !== "proven" ? ` <i>(instead of ${esc(e.replaced)})</i>` : ""}${impactLines(e.impact)}</span>` : ""}
       </div>`).join("")}</div>`;
   }).join("");
   $("#decklist").querySelectorAll(".row[data-name]").forEach((r) => (r.onclick = () => openSwap(r.dataset.name)));
@@ -571,7 +581,7 @@ async function openSwap(name) {
       ${data.alternatives.length ? `<div class="alts">${data.alternatives.map((a, i) => `
         <button type="button" class="alt" data-i="${i}">
           <img src="${esc(img(a.image))}" alt="" loading="lazy">
-          <b>${esc(a.name)}${tagChip(a.tag)}</b><small>${esc(a.why || "fits the slot")}</small>
+          <b>${esc(a.name)}${tagChip(a.tag)}</b><small>${esc(a.why || "fits the slot")}</small>${impactLines(a.impact)}
         </button>`).join("")}</div>` : `<p class="hint">No unused alternatives left for this slot.</p>`}`;
     $("#modal").hidden = false;
     $("#toArt").onclick = () => openArt(name);
@@ -589,6 +599,99 @@ async function openSwap(name) {
     }));
   } catch (e) { toast(e.message, true); }
 }
+// ------------------------------------------------------------------ my decks drawer
+const SOURCE_LABEL = { original: "Original", manual: "Manual edit", revised: "Revised", started_over: "Started over" };
+
+function impactLines(notes) {
+  if (!notes || !notes.length) return "";
+  return `<span class="impact">${notes.map((n) => `<span class="${esc(n.level)}">${esc(n.text)}</span>`).join("")}</span>`;
+}
+
+async function openDrawer(tab) {
+  if (tab) state.drawerTab = tab;
+  $("#drawer").hidden = false;
+  document.querySelectorAll("#drawer .tab").forEach((t) => t.classList.toggle("sel", t.dataset.tab === state.drawerTab));
+  $("#drawerBody").innerHTML = `<p class="hint">Loading…</p>`;
+  try {
+    if (state.drawerTab === "revs") renderRevisions(await api("/api/revisions"));
+    else renderMemory(await api("/api/memory?build_id=" + encodeURIComponent(state.build ? state.build.build_id : "")));
+  } catch (e) { $("#drawerBody").innerHTML = `<p class="hint">${esc(e.message)}</p>`; }
+}
+
+function renderRevisions(data) {
+  const cur = state.build && state.build.revision ? state.build.revision.rev_id : null;
+  if (!data.groups.length) {
+    $("#drawerBody").innerHTML = `<p class="hint">No saved decks yet. Every build saves its original here; Save revision keeps your edits.</p>`;
+    return;
+  }
+  const all = data.groups.flatMap((g) => g.revisions);
+  $("#drawerBody").innerHTML = data.groups.map((g) => `
+    <section class="rev-group"><h4>${g.image ? `<img src="${esc(small(g.image))}" alt="">` : ""}${esc(g.commander)}</h4>
+    ${g.revisions.map((r) => `
+      <div class="rev ${r.rev_id === cur ? "cur" : ""}" data-id="${esc(r.rev_id)}" role="button" tabindex="0">
+        <div class="rev-main"><b>${esc(r.name)}</b>
+          <small>${esc(SOURCE_LABEL[r.source] || r.source)}${r.comment ? `: “${esc(r.comment)}”` : ""}</small>
+          <small>${r.diff.added.length ? `+${r.diff.added.length} / −${r.diff.cut.length} vs original · ` : ""}${esc(new Date(r.created * 1000).toLocaleString())}</small></div>
+        <button type="button" class="star ${r.starred ? "on" : ""}" data-star="${esc(r.rev_id)}" title="Mark as best" aria-label="Mark as best">★</button>
+        <button type="button" class="del" data-del="${esc(r.rev_id)}" title="Delete" aria-label="Delete revision">🗑</button>
+      </div>`).join("")}</section>`).join("");
+  $("#drawerBody").querySelectorAll(".rev").forEach((row) => {
+    row.onclick = () => openRevision(row.dataset.id);
+    row.onkeydown = (e) => { if (e.key === "Enter") openRevision(row.dataset.id); };
+  });
+  $("#drawerBody").querySelectorAll("[data-star]").forEach((b) => (b.onclick = async (e) => {
+    e.stopPropagation();
+    try { await api("/api/revisions/star", { rev_id: b.dataset.star }); openDrawer("revs"); } catch (err) { toast(err.message, true); }
+  }));
+  $("#drawerBody").querySelectorAll("[data-del]").forEach((b) => (b.onclick = async (e) => {
+    e.stopPropagation();
+    const r = all.find((x) => x.rev_id === b.dataset.del);
+    const others = all.filter((x) => x.build_id === r.build_id && x.rev_id !== r.rev_id).length;
+    const original = r.source === "original" || r.source === "started_over";
+    if (!confirm(original && others ? `Delete the original and its ${others} other revision${others === 1 ? "" : "s"}?` : "Delete this revision?")) return;
+    try {
+      const out = await api("/api/revisions/delete", { rev_id: r.rev_id, confirm: true });
+      if (state.build && state.build.revision && out.deleted.includes(state.build.revision.rev_id)) {
+        state.build.revision = null;
+        if (!$("#step3").hidden) renderStep3();
+      }
+      openDrawer("revs");
+    } catch (err) { toast(err.message, true); }
+  }));
+}
+
+// Make Step 2's settings match a deck opened from the drawer, so Start over and "← Theme & power" use them.
+function restoreSettings(b) {
+  state.commander = b.info.names[0];
+  state.partner = b.info.names[1] || null;
+  state.info = b.info;
+  state.theme = b.theme;
+  state.bracket = b.bracket;
+  state.mode = b.mode;
+  if (b.mode !== "design") state.creativity = b.creativity;
+  state.maxPrice = b.max_price || 0;
+  $("#price").value = state.maxPrice;
+}
+
+async function openRevision(revId) {
+  try {
+    const res = await api("/api/revisions/open", { rev_id: revId });
+    state.build = res;
+    state.swapped = new Set();
+    state.designing = false;
+    state.designError = null;
+    restoreSettings(res);
+    renderStep3();
+    goto(3);
+    $("#drawer").hidden = true;
+    toast(`Opened “${res.revision.name}”`);
+  } catch (e) { toast(e.message, true); }
+}
+
+$("#menuBtn").onclick = () => ($("#drawer").hidden ? openDrawer() : ($("#drawer").hidden = true));
+$("#drawerClose").onclick = () => ($("#drawer").hidden = true);
+document.querySelectorAll("#drawer .tab").forEach((t) => (t.onclick = () => openDrawer(t.dataset.tab)));
+
 // ------------------------------------------------------------------ art picker (every printing's artwork, like Moxfield)
 async function openArt(name) {
   const buildId = state.build.build_id;
@@ -670,7 +773,7 @@ function findShown(name) {
 
 $("#modalClose").onclick = () => ($("#modal").hidden = true);
 $("#modal").onclick = (e) => { if (e.target.id === "modal") $("#modal").hidden = true; };
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("#modal").hidden = true; });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { $("#modal").hidden = true; $("#drawer").hidden = true; } });
 
 // Warm the browser cache so hover previews pop instantly.
 const preloaded = new Set();

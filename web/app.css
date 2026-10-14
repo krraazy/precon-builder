@@ -291,6 +291,33 @@ main { max-width: 1280px; margin: 0 auto; padding: 32px; }
 .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--panel2); border: 1px solid var(--gold); padding: 10px 18px; border-radius: 10px; z-index: 60; }
 .toast.err { border-color: var(--bad); }
 
+/* my decks drawer */
+.menu-btn { padding: 8px 14px; font-size: 14px; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 100%); background: var(--panel); border-left: 1px solid var(--line); box-shadow: var(--shadow); z-index: 45; display: flex; flex-direction: column; }
+.drawer-head { display: flex; align-items: center; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.drawer-head .close { position: static; margin-left: auto; }
+.tabs { display: flex; gap: 6px; }
+.tab { background: none; border: 1px solid var(--line); border-radius: 99px; padding: 6px 12px; font-size: 13px; color: var(--muted); }
+.tab.sel { color: var(--text); border-color: var(--gold); }
+#drawerBody { overflow: auto; padding: 4px 16px 24px; }
+#drawerBody h4 { font-family: Cinzel, serif; font-size: 13px; color: var(--gold2); margin: 16px 0 6px; }
+.rev-group h4 { display: flex; align-items: center; gap: 8px; }
+.rev-group h4 img { width: 28px; border-radius: 4px; }
+.rev { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border: 1px solid transparent; border-radius: 10px; cursor: pointer; }
+.rev:hover { background: var(--panel2); }
+.rev.cur { border-color: var(--gold); }
+.rev-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.rev-main b { font-weight: 600; font-size: 14px; }
+.rev-main small { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rev .star, .rev .del, .mem .del { background: none; border: none; font-size: 15px; color: var(--muted); padding: 4px; }
+.rev .star.on { color: var(--gold2); }
+.rev .del:hover, .mem .del:hover { color: var(--bad); }
+.revname { display: block; font-size: 12px; color: var(--muted); font-family: Inter, sans-serif; letter-spacing: 0; font-weight: 400; }
+.impact { display: flex; flex-direction: column; gap: 2px; }
+.impact .warn { color: var(--warn); font-size: 11px; }
+.impact .info { color: var(--muted); font-size: 11px; }
+.row .impact { grid-column: 2 / 4; }
+
 @media (max-width: 960px) {
   .deck-layout, .cmdr-layout { grid-template-columns: 1fr; }
   .cmdr-card { position: static; max-width: 280px; margin: 0 auto; }

@@ -23,6 +23,7 @@
       <li data-step="2"><span>2</span>Theme &amp; power</li>
       <li data-step="3"><span>3</span>Your precon</li>
     </ol>
+    <button class="ghost menu-btn" type="button" id="menuBtn">☰ My decks</button>
   </header>
 
   <main id="app">
@@ -167,6 +168,17 @@
       <div id="modalBody"></div>
     </div>
   </div>
+
+  <aside class="drawer" id="drawer" hidden aria-label="My decks">
+    <div class="drawer-head">
+      <div class="tabs">
+        <button type="button" class="tab sel" data-tab="revs">Revisions</button>
+        <button type="button" class="tab" data-tab="memory" hidden>What I've learned</button>
+      </div>
+      <button class="close" id="drawerClose" aria-label="Close">×</button>
+    </div>
+    <div id="drawerBody"></div>
+  </aside>
 
   <img class="preview" id="preview" alt="" hidden>
   <div class="toast" id="toast" hidden></div>
