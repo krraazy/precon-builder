@@ -204,6 +204,12 @@ def fake_curation(deck, ident=None):
                             for e in directions.chosen(brief["directions"])["essentials"]])
 
 
+FAKE_REOPEN = {"changes": [], "package_edits": [], "relationships": [],
+               "closing_paths": {"primary": {"how": "", "cards": [], "depends_on": [], "vulnerable_to": []},
+                                 "backup": {"how": "", "cards": [], "depends_on": [], "vulnerable_to": []}},
+               "essentials": [], "notes": [], "checks": []}
+
+
 def run_fake_design(name="Anowon, the Ruin Thief", identity_reply=None, curation_reply=None, art=b"jpeg",
                     progress=None):
     """designmode.run end to end with fake Claude replies, no combo lookups, no theme pages, no arts.db.

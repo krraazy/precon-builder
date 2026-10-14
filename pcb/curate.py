@@ -656,14 +656,14 @@ def role_floor(cdb, old, card, by_pool=None, claimed=None, gate=False):
     return None
 
 
-def apply_changes(cdb, info, deck, pool, result, jobs, bracket, max_price, never=()):
+def apply_changes(cdb, info, deck, pool, result, jobs, bracket, max_price, never=(), max_changes=MAX_CHANGES):
     deck = [dict(d) for d in deck]
     by_pool = {e["name"]: e for e in pool}
     job_ids = {j["id"] for j in jobs}
     applied, rejected = [], []
     for ch in result.get("changes") or []:
-        if len(applied) >= MAX_CHANGES:
-            rejected.append(dict(ch, reason="over the %d-change limit" % MAX_CHANGES))
+        if len(applied) >= max_changes:
+            rejected.append(dict(ch, reason="over the %d-change limit" % max_changes))
             continue
         cut = designer._lookup(cdb, ch.get("cut"))
         cut_name = cut["name"] if cut else ch.get("cut")
