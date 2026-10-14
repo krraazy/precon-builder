@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from pcb import builder, curate, designer, discover, identity, roles
+from pcb import builder, curate, designer, discover, identity, packages, roles
 from tests import helpers
 from tests.helpers import FakeClient, block
 
@@ -626,6 +626,46 @@ class PurposeGate(unittest.TestCase):
         left = [e["name"] for e in pool if e["name"] in keep and e["name"] not in placed and e["primary"] == "synergy"
                 and not e["card"].get("game_changer") and not designer._is_tutor(helpers.cdb(), e["card"])]
         self.assertEqual(left, [])  # no passing card waits while a failing one plays
+
+
+class CurationOutputs(unittest.TestCase):
+    def test_schema_asks_for_relationships_paths_essentials_purposes_and_five_dimensions(self):
+        for k in ("relationships", "closing_paths", "essentials", "creative_check"):
+            self.assertIn(k, curate.CURATE_SCHEMA["required"])
+        props = curate.CURATE_SCHEMA["properties"]
+        self.assertEqual(props["creative_check"]["items"]["properties"]["dimension"]["enum"],
+                         ["identity", "expression", "experience", "cohesion", "distinctiveness"])
+        for k in ("signature", "notes"):
+            self.assertIn("purpose", props[k]["items"]["required"])
+            self.assertEqual(props[k]["items"]["properties"]["purpose"]["enum"], curate.PURPOSES)
+        for s in ("word for word", "-light", "the commander counts as a deck card", "twist", "mechanical only"):
+            self.assertIn(s, curate.CURATE_SYSTEM)
+
+    @mock.patch.object(builder, "find_combos", return_value=[])
+    def test_prompt_carries_the_creative_brief_and_the_packages(self, _):
+        info, found = anowon_discovery()
+        skel = builder.make_skeleton(helpers.model(), info, None)
+        brief = identity.normalize(helpers.FAKE_IDENTITY)
+        deck, pool, _, _ = curate.assemble(helpers.cdb(), helpers.model(), info, skel, scored_for(found, info),
+                                           found["base_pool"], brief["jobs"])
+        view = packages.evaluate(deck, pool, brief, [], [info["card"]])
+        p = curate.curate_prompt(helpers.cdb(), info, brief, skel, deck, pool, 2, 25.0, "", view)
+        self.assertIn("# Creative brief (keep it alive)", p)
+        self.assertIn("Essential heist (package, package rogues): Rogues robbing the library", p)
+        self.assertIn("Intended interaction: Rogues that enter make each opponent mill. (Thieves' Guild Enforcer)", p)
+        self.assertIn("# Packages", p)
+        self.assertIn("rogues | Rogues | essential |", p)
+        self.assertIn("mill | theft | optional, twist |", p)
+        self.assertNotIn("# Packages", curate.curate_prompt(helpers.cdb(), info, brief, skel, deck, pool, 2, 25.0))
+
+    def test_notes_state_a_purpose(self):
+        deck = [{"name": "Slither Blade", "card": helpers.card("Slither Blade"), "why": "w", "purpose": "thematic"},
+                {"name": "Sol Ring", "card": helpers.card("Sol Ring"), "why": "w"}]
+        out = curate.apply_notes(helpers.cdb(), deck, {"notes": [
+            {"name": "Slither Blade", "label": "enabler", "purpose": "mechanical", "why": "connects"},
+            {"name": "Sol Ring", "label": "ramp", "purpose": "vibes", "why": "mana"}]})
+        self.assertEqual([d.get("purpose") for d in out], ["mechanical", None])  # an unknown purpose isn't stored
+
 
 if __name__ == "__main__":
     unittest.main()

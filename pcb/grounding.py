@@ -7,8 +7,9 @@
                     essential or win-path jobs keep their minimum and are reported as conflicts.
   attach_resonance  F2/F3: per candidate, the channels code can verify (home setting, name, type, flavor text,
                     quoted speaker) and baggage (an excluded term on the card).
-  audit             F4/F6/F7, report only: flavor coverage vs a 60% target, the odds a key card is in the first 10
-                    cards, and the share of the deck outside EDHREC's top 60. Never fed back into scoring.
+  audit             F4/F6/F7, report only: flavor density (coverage; descriptive only, never a failure reason:
+                    spec K), the odds a key card is in the first 10 cards, and the share of the deck outside EDHREC's
+                    top 60. Never fed back into scoring.
 
 pcb.flavor_eval (another session's module) does the checking; this file only wires it in.
 """
@@ -148,7 +149,8 @@ EDHREC_TOP = 60
 
 
 def audit(deck, concept, key_names, base_pool, printings=None, coverage_target=0.6):
-    """Deck-level flavor metrics. key_names = the signature picks, or the five best-themed scored cards without them."""
+    """Deck-level flavor metrics. key_names = the signature picks, or the five best-themed scored cards without them.
+    Coverage is flavor density: reported, never a reason the audit fails (spec K: cohesion over density)."""
     t = {d["name"]: d["T"] for d in deck if "T" in d}
     keys = list(key_names) or [d["name"] for d in sorted((d for d in deck if "T" in d), key=lambda d: -d["T"])[:5]]
     top = [e["name"] for e in sorted((e for e in base_pool if e.get("primary") != "land" and e.get("incl_best")),
@@ -160,9 +162,6 @@ def audit(deck, concept, key_names, base_pool, printings=None, coverage_target=0
     out["coverage"] = round(sum(on_concept([c if c != "rules" else "rules_keyword" for c in r["channels"]], r["t"])
                                 for r in rows) / (len(rows) or 1), 3)
     out["reasons"] = [r for r in out["reasons"] if "baggage" not in r and not r.startswith("coverage")]
-    if out["coverage"] < coverage_target - 0.15:
-        out["reasons"].insert(0, "coverage %.0f%% is more than 15 points under the %.0f%% target"
-                              % (100 * out["coverage"], 100 * coverage_target))
     out["pass"] = not out["reasons"]
     out["key_cards"] = keys
     return out

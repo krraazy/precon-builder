@@ -431,6 +431,7 @@ def upgrade_roles(cdb, info, deck, pool, bracket=2, max_price=25.0, base_pool=()
 MAX_CHANGES = 15
 PER_JOB = 6
 NOTE = "Theorycrafted; not playtested or simulated."
+DIMENSIONS = ["identity", "expression", "experience", "cohesion", "distinctiveness"]  # the self-check, as the judge's
 
 CURATE_SYSTEM = """You are the lead designer finishing a Commander deck. Earlier steps read the commander, chose a \
 direction, found and scored candidates, and assembled a draft on a proven skeleton (lands, ramp, card draw, removal, \
@@ -440,7 +441,10 @@ How to choose. For each theme job and each contested role, compare the mechanica
 thematically resonant one and the best balanced one. Prefer the more resonant card when its functional cost is \
 acceptable. Keep the strongest when the thematic card would compromise a critical function or the deck already has \
 enough thematic expression. Pick an unusual card only when its distinctive contribution is worth its real cost, never \
-just because it is unusual. EDHREC popularity is not a reason by itself.
+just because it is unusual. EDHREC popularity is not a reason by itself. Keep every essential in the creative brief \
+alive in the final deck. Cohesion means cards that connect (relationships, packages), not the share of on-theme cards. \
+The twist package (marked twist under Packages) expresses the commander through cards outside its own creature types \
+and keyword: put its strongest cards among the signature picks and in relationships.
 
 Rules for changes (each one is checked by code; illegal ones are rejected):
 - Cut any nonland card except those marked [staple]. If the cut card fills a skeleton role (its slot is ramp, draw, \
@@ -457,27 +461,45 @@ Writing (plain, specific, no hype; don't quote EDHREC percentages):
 the core gameplay loop, and how the plan wins.
 - selections: one per theme job and per contested role: the function to preserve, strongest, most_thematic, \
 balanced, chosen, why, and the tradeoff in cost, reliability, interaction or power.
-- signature: 8-12 of the most important inclusions in the FINAL deck: role, concept_link, and over (the plausible \
-alternative it beat, or ""). For ordinary staples write concept_link "mechanical only" and explain the mechanical \
-purpose honestly; never invent flavor for a staple.
+- signature: 8-12 of the most important inclusions in the FINAL deck: role, purpose (mechanical, thematic, \
+experiential or role: why it is in THIS deck), concept_link, and over (the plausible alternative it beat, or ""). For \
+any card without a real theme link, staple or not, write concept_link "mechanical only" and explain its mechanical \
+purpose honestly; never invent flavor.
 - alternatives: 3-6 meaningful substitutions, each marked stronger, more_flavorful or balanced, with instead_of and \
 an honest tradeoff.
-- creative_check: answer these about the final deck: Does it express the chosen interpretation? Do the signature \
-choices support the intended play experience? Did popularity displace better-fitting cards? Are there enough \
-distinctive choices? Is any weak flavor pick unjustified? Is the identity recognizable across games, even without the \
-marquee card?
+- creative_check: one answer per dimension about the final deck, ok false when it falls short: identity (is the \
+concept clear and specific to this commander?), expression (do the cards mechanically express the fantasy?), \
+experience (does it play well: real decisions, memorable signature interactions, flexibility, satisfying games?), \
+cohesion (do the cards connect into one plan and one theme, judged on the whole deck and not on the share of on-theme \
+cards?), distinctiveness (choices a player wouldn't find alone that still do something; did popularity displace \
+better fits?). This is your self-check; an ok false makes code reopen the deck once.
+- relationships: the cards in the FINAL deck that work together, by package id from the Packages section: 2-3 cards \
+each; the commander counts as a deck card, so name it exactly when it is part of the interaction; type rules (their \
+rules text interacts: quote, for each card, the exact words of its rules text that make it work, copied as printed), \
+synergy (they help each other without a direct rules interaction) or theme (a story or tone link). Code checks every \
+quote word for word; a paraphrase, or a card left unquoted, is recorded as inferred. Cover every package, and tie each \
+theme card to at least one other card where you honestly can.
+- closing_paths: primary and backup: how the deck wins, the deck cards each path needs (the commander counts), what \
+must be true for it (depends_on) and what stops it (vulnerable_to). Code checks only that the cards are in the deck, \
+so don't overstate.
+- essentials: for each essential in the creative brief: kept, changed or lost, and why.
 - notes: one for every nonland card in the final deck: a one-or-two-word label (enabler, payoff, ramp, interaction, \
-protection, finisher, value engine, flavor...) and one or two sentences on what it does for THIS deck.
+protection, finisher, value engine, flavor...), its purpose (mechanical, thematic, experiential or role) and one or \
+two sentences on what it does for THIS deck.
 - kept_despite_baggage: cards marked [BAGGAGE: term] name something the concept excludes. Swap each for an \
 equivalent, or keep it and list it here with the reason it still belongs.
 - custom_gaps: up to 3 places where no real card captures what the concept needs (a job still under its target, or a \
 signature moment nothing prints). For each: the job id (or ""), what's missing, and a playtest-card idea. These are \
 labelled CUSTOM in the app: they are not real cards and never take a deck slot. Leave empty if real cards cover it.
-- If the chosen direction is "C-light" because code found a job's card pool too thin, keep the original concept alive \
-anyway: in the deck name, in 2-3 signature picks, and say so in identity."""
+- If the chosen direction ends in "-light" (for example "C-light") because code found a job's card pool too thin, \
+keep the original concept alive anyway: in the deck name, in 2-3 signature picks, and say so in identity."""
 CURATE_SYSTEM += "\n\nThe scoring rubric for cards you add:\n" + SCORE_RUBRIC
 
 _STR = {"type": "string"}
+_LIST = {"type": "array", "items": _STR}
+_PURPOSE = {"type": "string", "enum": PURPOSES}
+_PATH = {"type": "object", "properties": {"how": _STR, "cards": _LIST, "depends_on": _LIST, "vulnerable_to": _LIST},
+         "required": ["how", "cards", "depends_on", "vulnerable_to"], "additionalProperties": False}
 CURATE_SCHEMA = {
     "type": "object",
     "properties": {
@@ -493,17 +515,28 @@ CURATE_SCHEMA = {
             "required": ["job", "function", "strongest", "most_thematic", "balanced", "chosen", "why", "tradeoff"],
             "additionalProperties": False}},
         "signature": {"type": "array", "items": {"type": "object", "properties": {
-            "name": _STR, "role": _STR, "concept_link": _STR, "over": _STR},
-            "required": ["name", "role", "concept_link", "over"], "additionalProperties": False}},
+            "name": _STR, "role": _STR, "purpose": _PURPOSE, "concept_link": _STR, "over": _STR},
+            "required": ["name", "role", "purpose", "concept_link", "over"], "additionalProperties": False}},
         "alternatives": {"type": "array", "items": {"type": "object", "properties": {
             "name": _STR, "kind": {"type": "string", "enum": ["stronger", "more_flavorful", "balanced"]},
             "instead_of": _STR, "tradeoff": _STR},
             "required": ["name", "kind", "instead_of", "tradeoff"], "additionalProperties": False}},
         "creative_check": {"type": "array", "items": {"type": "object", "properties": {
-            "question": _STR, "answer": _STR, "ok": {"type": "boolean"}},
-            "required": ["question", "answer", "ok"], "additionalProperties": False}},
-        "notes": {"type": "array", "items": {"type": "object", "properties": {"name": _STR, "label": _STR, "why": _STR},
-                                             "required": ["name", "label", "why"], "additionalProperties": False}},
+            "dimension": {"type": "string", "enum": DIMENSIONS}, "answer": _STR, "ok": {"type": "boolean"}},
+            "required": ["dimension", "answer", "ok"], "additionalProperties": False}},
+        "relationships": {"type": "array", "items": {"type": "object", "properties": {
+            "cards": _LIST, "package": _STR, "type": {"type": "string", "enum": ["rules", "synergy", "theme"]},
+            "how": _STR, "quotes": {"type": "array", "items": {"type": "object", "properties": {
+                "card": _STR, "text": _STR}, "required": ["card", "text"], "additionalProperties": False}}},
+            "required": ["cards", "package", "type", "how", "quotes"], "additionalProperties": False}},
+        "closing_paths": {"type": "object", "properties": {"primary": _PATH, "backup": _PATH},
+                          "required": ["primary", "backup"], "additionalProperties": False},
+        "essentials": {"type": "array", "items": {"type": "object", "properties": {
+            "id": _STR, "status": {"type": "string", "enum": ["kept", "changed", "lost"]}, "why": _STR},
+            "required": ["id", "status", "why"], "additionalProperties": False}},
+        "notes": {"type": "array", "items": {"type": "object", "properties": {
+            "name": _STR, "label": _STR, "purpose": _PURPOSE, "why": _STR},
+            "required": ["name", "label", "purpose", "why"], "additionalProperties": False}},
         "kept_despite_baggage": {"type": "array", "items": {"type": "object", "properties": {"name": _STR, "why": _STR},
                                                             "required": ["name", "why"], "additionalProperties": False}},
         "custom_gaps": {"type": "array", "items": {"type": "object", "properties": {
@@ -511,7 +544,7 @@ CURATE_SCHEMA = {
             "required": ["job", "missing", "idea"], "additionalProperties": False}},
     },
     "required": ["identity", "changes", "selections", "signature", "alternatives", "creative_check", "notes",
-                 "kept_despite_baggage", "custom_gaps"],
+                 "kept_despite_baggage", "custom_gaps", "relationships", "closing_paths", "essentials"],
     "additionalProperties": False,
 }
 
@@ -520,7 +553,7 @@ def _scores(e):
     return "%d/%d/%d/%d %.0f" % (e["M"], e["T"], e["E"], e["R"], e["total"]) if "total" in e else "unscored"
 
 
-def curate_prompt(cdb, info, brief, skel, deck, pool, bracket, max_price, memory=""):
+def curate_prompt(cdb, info, brief, skel, deck, pool, bracket, max_price, memory="", view=None):
     rules = builder.BRACKET_RULES[bracket]
     by_name = {e["name"]: e for e in pool}
     counts = job_counts(deck, brief["jobs"])
@@ -540,9 +573,31 @@ def curate_prompt(cdb, info, brief, skel, deck, pool, bracket, max_price, memory
     lines += _identity_lines(brief)
     if brief["brief"].get("risks"):
         lines.append("Risks: " + "; ".join(brief["brief"]["risks"]))
+    cb = directions.creative_brief(brief)
+    lines.append("\n# Creative brief (keep it alive)")
+    lines.append("Promise: %s Metaphor: %s Not the predictable list: %s" % (cb["promise"], cb["metaphor"],
+                                                                           cb["distinction"]))
+    lines += ["Essential %s (%s%s): %s" % (e["id"], e["kind"], ", package " + e["package"] if e["package"] else "",
+                                           e["what"]) for e in cb["essentials"]]
+    lines += ["Intended interaction: %s%s" % (i["how"], " (%s)" % ", ".join(i["cards"]) if i["cards"] else "")
+              for i in cb["interactions"]]
+    lines.append("Win path from step 1: %s Needs: %s." % (cb["win_path"]["how"] or "-",
+                                                         ", ".join(cb["win_path"]["needs"]) or "-"))
     lines.append("\n# Theme jobs (id | name | have | target | what it means)")
     lines += ["%s | %s | %d | %d-%d | %s" % (j["id"], j["name"], counts[j["id"]], j["min"], j["max"], j["description"])
               for j in brief["jobs"]]
+    if view:
+        lines.append("\n# Packages (id | name | essential or optional, twist | loop | jobs: part have/target | cards "
+                     "in the draft)")
+        for p in view["packages"]:
+            kind = ("essential" if p["essential"] else "optional") + (", twist" if p["twist"] else "")
+            lines.append("%s | %s | %s | %s | %s | %s" % (
+                p["id"], p["name"], kind, p["loop"] or "-",
+                ", ".join("%s %s %d/%d" % (j["id"], j["part"], j["have"], j["min"]) for j in p["jobs"]) or "-",
+                ", ".join(p["cards"]) or "-"))
+        if view["isolated"]:
+            lines.append("Theme cards tied to nothing yet (no relationship and no scorer link to a deck card; links "
+                         "are name-only and unverified): " + ", ".join(view["isolated"]))
     lines.append("\n# Skeleton roles (have/target): " + ", ".join("%s %d/%d" % (r, slots[r], skel[r])
                                                                   for r in builder.ROLE_SLOTS))
     lines.append("\n# Draft deck (slot | jobs | M/T/E/R total | card). [staple] = WotC auto-include: keep it")
@@ -571,13 +626,14 @@ def curate_prompt(cdb, info, brief, skel, deck, pool, bracket, max_price, memory
             e["total"]) for e in comp]
     if memory:
         lines.append("\n" + memory)
-    lines.append("\nCurate the deck. Return identity, changes, selections, signature, alternatives, creative_check "
-                 "and a note for every nonland card in the final deck.")
+    lines.append("\nCurate the deck. Return identity, changes, selections, signature, alternatives, creative_check, "
+                 "relationships, closing_paths, essentials and a note for every nonland card in the final deck.")
     return "\n".join(lines)
 
 
-def curate(cdb, info, brief, skel, deck, pool, bracket, max_price, memory="", client=None, cache_dir=None):
-    prompt = curate_prompt(cdb, info, brief, skel, deck, pool, bracket, max_price, memory)
+def curate(cdb, info, brief, skel, deck, pool, bracket, max_price, memory="", client=None, cache_dir=None,
+           view=None):
+    prompt = curate_prompt(cdb, info, brief, skel, deck, pool, bracket, max_price, memory, view)
     call = claude.call(CURATE_SYSTEM, CURATE_SCHEMA, prompt, cache_dir or CACHE_DIR, client,
                        refusal_hint="The draft stays as code built it.", cutoff_hint="Try again.")
     return {"result": call["result"], "call": claude.call_meta(call)}
@@ -657,6 +713,8 @@ def apply_notes(cdb, deck, result):
         if n and "Basic" not in (d["card"].get("type_line") or ""):
             d = dict(d, why=n.get("why") or d["why"], label=(n.get("label") or d.get("label") or "").lower()[:24],
                      designer=True)
+            if n.get("purpose") in PURPOSES:  # curation's stated purpose (spec K); revise notes carry none
+                d["purpose"] = n["purpose"]
         out.append(d)
     return out
 

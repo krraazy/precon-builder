@@ -160,6 +160,16 @@ class Audit(unittest.TestCase):
         self.assertEqual(len(out["key_cards"]), 5)
         self.assertGreater(out["consistency"], 0)
 
+    def test_low_density_is_descriptive_not_a_failure(self):
+        st = helpers.design_state()
+        brief = copy.deepcopy(st["design_mode"]["identity"])
+        brief["concept"] = {}  # no concept words: almost nothing matches
+        concept = grounding.build_concept(st["info"], brief, discover.FlavorIndex(NO_ARTS))
+        deck = [dict(d, T=0) if "T" in d else d for d in st["deck"]]
+        out = grounding.audit(deck, concept, [], st["pool"], flavor_eval.Printings(NO_ARTS))
+        self.assertLess(out["coverage"], out["coverage_target"] - 0.15)
+        self.assertFalse(any(r.startswith("coverage") for r in out["reasons"]))  # spec K: never a failure reason
+
 
 @unittest.skipUnless(os.path.exists(discover.ARTS_DB), "needs data/arts.db (scripts/fetch_arts.py)")
 class World(unittest.TestCase):

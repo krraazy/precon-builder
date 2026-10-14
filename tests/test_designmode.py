@@ -3,7 +3,7 @@ import copy
 import json
 import unittest
 
-from pcb import claude, designmode
+from pcb import claude, designmode, packages
 from tests import helpers
 
 
@@ -121,6 +121,34 @@ class Run(unittest.TestCase):
         dm = helpers.run_fake_design(identity_reply=ident)["design_mode"]
         self.assertEqual(dm["creative_brief"]["interactions"][0]["cards"], ["Thieves' Guild Enforcer"])
         self.assertTrue(any("Grumbletooth" in x for x in dm["report"]["limitations"]))
+
+    def test_the_deck_checks_reach_the_result(self):
+        dm = helpers.design_state()["design_mode"]
+        self.assertEqual({p["id"] for p in dm["packages"]}, {"rogues", "evasion", "mill"})
+        self.assertTrue(all(len(p["cards"]) >= 3 for p in dm["packages"]),
+                        [(p["id"], len(p["cards"])) for p in dm["packages"]])  # the fixture can drift: say so
+        self.assertTrue(all(p["live"] and not p["weak"] for p in dm["packages"]))
+        self.assertTrue(dm["relationships"] and all(r["evidence"] == "inferred" for r in dm["relationships"]))
+        self.assertFalse(dm["closing_paths"]["no_backup"])
+        self.assertEqual(dm["closing_paths"]["note"], packages.PATH_NOTE)
+        self.assertEqual([(e["id"], e["expressed"], e["status"]) for e in dm["essentials"]],
+                         [("heist", True, "kept"), ("mood", None, "kept")])
+        self.assertEqual(set(dm["on_type"]), {"cards", "theme_slots"})
+        json.dumps(dm)
+
+    def test_relationships_naming_cards_outside_the_deck_are_dropped(self):
+        reply = {"relationships": [{"cards": ["Lightning Bolt", "Slither Blade"], "package": "rogues",
+                                    "type": "synergy", "how": "x", "quotes": []}]}
+        dm = helpers.run_fake_design(curation_reply=reply)["design_mode"]
+        self.assertEqual(dm["relationships"], [])
+        self.assertTrue(any("Lightning Bolt" in x for x in dm["report"]["limitations"]))
+
+    def test_a_relationship_with_the_commander_is_kept(self):
+        rel = {"cards": ["Anowon, the Ruin Thief", "Slither Blade"], "package": "rogues", "type": "synergy",
+               "how": "x", "quotes": []}
+        dm = helpers.run_fake_design(curation_reply={"relationships": [rel]})["design_mode"]
+        self.assertIn(["Anowon, the Ruin Thief", "Slither Blade"], [r["cards"] for r in dm["relationships"]])
+        self.assertFalse(any("Anowon" in x for x in dm["report"]["limitations"]))
 
 
 if __name__ == "__main__":

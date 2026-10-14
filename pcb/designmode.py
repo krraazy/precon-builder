@@ -16,7 +16,7 @@ so the ClaudeError propagates.
 import os
 
 from . import (builder, claude, curate, deckbrief, directions, discover, engine, flavor_eval, grounding, identity,
-               net)
+               net, packages)
 
 CACHE_DIR = os.path.join(net.CACHE, "design")
 STAGES = ("identity", "discovery", "scoring", "assembly", "curation")
@@ -77,10 +77,12 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
     deck, pool, combos, moves = curate.assemble(cdb, model, info, skel, scored["scored"], found["base_pool"],
                                                 brief["jobs"], bracket, max_price, check_combos)
 
+    cmdrs = [c for c in (info["card"], info.get("partner")) if c]  # the commander counts as a deck card
     say("curation", "Comparing cards for each job and writing the reasons")
     applied, rejected, result, curated = [], [], {}, True
     try:
-        cur = curate.curate(cdb, info, brief, skel, deck, pool, bracket, max_price, memory, client, cache_dir)
+        cur = curate.curate(cdb, info, brief, skel, deck, pool, bracket, max_price, memory, client, cache_dir,
+                            view=packages.evaluate(deck, pool, brief, [], cmdrs))
         calls["curation"], result = cur["call"], cur["result"]
         deck, applied, rejected = curate.apply_changes(cdb, info, deck, pool, result, brief["jobs"], bracket,
                                                        max_price, never)
@@ -95,6 +97,13 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
         rejected += reverted
         applied = [a for a in applied if a["add"] not in {r["add"] for r in reverted}]
 
+    rels, dropped_rels = packages.verify_relationships(cdb, deck, result.get("relationships") or [], brief, cmdrs)
+    if dropped_rels:
+        limitations.append("Relationships that named cards outside the final deck were dropped: %s."
+                           % ", ".join(dropped_rels))
+    view = packages.evaluate(deck, pool, brief, rels, cmdrs)
+    closing = packages.closing_check(cdb, deck, brief, result.get("closing_paths") or {}, cmdrs)
+    essentials = packages.essentials_status(deck, brief, cbrief, result.get("essentials") or [], cmdrs)
     signature, dropped = curate.keep_signature(cdb, deck, result.get("signature") or [])
     limitations += ["Signature pick %s was dropped: it's not in the final deck." % n for n in dropped]
     concept, selections = curate.flag_rejected(deck, rejected, result.get("identity"), result.get("selections") or [])
@@ -110,6 +119,8 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
             "mode": "design", "deck_brief": deckbrief.normalize(deck_brief),
             "design_mode": {"identity": brief, "creative_brief": cbrief, "grades": grades,
                             "purpose_misses": misses, "self_scored": sum(1 for d in deck if d.get("self_scored")),
+                            "relationships": rels, "packages": view["packages"], "isolated": view["isolated"],
+                            "on_type": view["on_type"], "closing_paths": closing, "essentials": essentials,
                             "discovery": found["counts"], "moves": moves, "curated": curated,
                             "applied": applied, "rejected": rejected, "concept": concept,
                             "selections": selections, "signature": signature,

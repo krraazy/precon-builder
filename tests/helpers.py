@@ -160,32 +160,77 @@ def fake_scores(candidates):
     return {"scores": out}
 
 
+FIVE_OK = [{"dimension": d, "answer": "Yes.", "ok": True}
+           for d in ("identity", "expression", "experience", "cohesion", "distinctiveness")]
+
+
 FAKE_CURATION = {
     "identity": {"name": "Library Heist", "design_identity": "A heist crew.", "core_loop": "Connect, mill, draw.",
                  "win_plan": "Mill out or beat down."},
     "changes": [], "selections": [], "signature": [], "alternatives": [],
-    "creative_check": [{"question": "Recognizable?", "answer": "Yes", "ok": True}], "notes": [],
+    "creative_check": FIVE_OK, "notes": [],
     "kept_despite_baggage": [], "custom_gaps": [],
 }
+
+
+def _pairs(names):
+    """Overlapping consecutive pairs: n >= 3 cards give n - 1 >= 2 relationships, so no live package (every fake job
+    has min >= 3) falls under packages.WEAK_RELATIONSHIPS, and every card gets a partner when there are 2 or more."""
+    return [names[i:i + 2] for i in range(len(names) - 1)]
+
+
+def fake_curation(deck, ident=None):
+    """A curation answer that passes every deck check for this draft: relationships chaining each package's cards,
+    and the jobless theme cards, in overlapping pairs; a primary and a backup path that name no cards; every essential
+    kept; five ok answers."""
+    from pcb import directions, identity
+    brief = identity.normalize(ident or FAKE_IDENTITY)
+    letter = directions.chosen_letter(brief["directions"])
+    groups = {}
+    for j in brief["jobs"]:
+        if letter in j["directions"]:
+            groups.setdefault(j["package"], set()).add(j["id"])
+    rels = []
+    for pid, ids in groups.items():
+        names = [d["name"] for d in deck if set(d.get("jobs") or []) & ids]
+        rels += [{"cards": p, "package": pid, "type": "synergy", "how": "fake", "quotes": []} for p in _pairs(names)]
+    loose = [d["name"] for d in deck if d["slot"] == "synergy" and not d.get("jobs")]
+    rels += [{"cards": p, "package": "", "type": "synergy", "how": "fake", "quotes": []} for p in _pairs(loose)]
+    path = {"how": "Rogues connect and mill.", "cards": [], "depends_on": ["Rogues connect"],
+            "vulnerable_to": ["blockers"]}
+    return dict(FAKE_CURATION, relationships=rels,
+                closing_paths={"primary": path, "backup": dict(path, how="Beat down with evasive Rogues.")},
+                essentials=[{"id": e["id"], "status": "kept", "why": "fake"}
+                            for e in directions.chosen(brief["directions"])["essentials"]])
 
 
 def run_fake_design(name="Anowon, the Ruin Thief", identity_reply=None, curation_reply=None, art=b"jpeg",
                     progress=None):
     """designmode.run end to end with fake Claude replies, no combo lookups, no theme pages, no arts.db.
-    The scoring reply is fake_scores over the real candidates (captured from discovery). Pass "refusal" as a reply
-    to make that call fail."""
-    from pcb import designmode, discover, flavor_eval
+    The scoring reply is fake_scores over the real candidates (captured from discovery). curation_reply: None for
+    fake_curation over the assembled draft (it passes every deck check), a dict of overrides on top of that,
+    "refusal" to make that call fail, or a callable(request) -> dict."""
+    from pcb import curate, designmode, discover, flavor_eval
     captured = {}
-    real = discover.discover
+    real, real_assemble = discover.discover, curate.assemble
 
     def spy(*a, **k):
         captured.update(real(*a, **k))
         return captured
 
-    replies = [identity_reply or FAKE_IDENTITY, lambda kw: fake_scores(captured["candidates"]),
-               curation_reply or FAKE_CURATION]
+    def spy_assemble(*a, **k):
+        out = real_assemble(*a, **k)
+        captured["draft"] = out[0]
+        return out
+
+    def curation(kw):
+        base = fake_curation(captured["draft"], identity_reply if isinstance(identity_reply, dict) else None)
+        return dict(base, **curation_reply) if isinstance(curation_reply, dict) else base
+
+    cur = curation_reply if curation_reply == "refusal" or callable(curation_reply) else curation
+    replies = [identity_reply or FAKE_IDENTITY, lambda kw: fake_scores(captured["candidates"]), cur]
     with tempfile.TemporaryDirectory() as d, mock.patch.object(builder, "find_combos", return_value=[]), \
-            mock.patch.object(discover, "discover", spy):
+            mock.patch.object(discover, "discover", spy), mock.patch.object(curate, "assemble", spy_assemble):
         return designmode.run(cdb(), model(), name, client=SequenceClient(replies),
                               flavor=discover.FlavorIndex("/nonexistent"), art_loader=lambda url: art,
                               printings=flavor_eval.Printings("/nonexistent"),

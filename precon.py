@@ -198,8 +198,8 @@ def design_cli(cdb, model, a):
         ", ".join("%s %d (%d-%d)" % (j["id"], j["have"], j["min"], j["max"]) for j in rep["jobs"])))
     a = rep.get("audit")
     if a:
-        print("  Flavor coverage %d%% (target %d%%), a key card in the first 10 cards in %d%% of games%s."
-              % (100 * a["coverage"], 100 * a["coverage_target"], 100 * a["consistency"],
+        print("  Flavor density %d%% (descriptive, not a goal), a key card in the first 10 cards in %d%% of games%s."
+              % (100 * a["coverage"], 100 * a["consistency"],
                  ", %d%% outside EDHREC's top 60" % (100 * a["distinct_share"]) if a["distinct_share"] is not None
                  else ""))
     for g in dm.get("custom_gaps") or []:
