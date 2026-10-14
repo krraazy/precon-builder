@@ -35,6 +35,9 @@ Prefer the shortlist; your own ideas are allowed and are checked the same way.
 a heavier curve), make it anyway and say so in its "why".
 - Respect the player's notes for this deck and their craft lessons; they never override these rules.
 - Don't create 2-card infinite combos at brackets 1-3.
+- Score every card you add (M, T, E, R and its purpose) on the rubric at the end. In Design decks code checks those \
+scores for a defensible purpose, and the deck scorer's own scores win when it already rated the card, so score \
+honestly.
 
 Writing:
 - reply: one short paragraph to the player: what you changed and why, and anything you didn't do.
@@ -44,14 +47,17 @@ this deck", "Prefers cheap interaction"). Use scope "craft" only for lessons abo
 name no mechanic, creature type, theme or card; everything else is "deck". Empty if the comment only asks for a \
 change.
 Plain, specific language. No hype."""
+SYSTEM += "\n\nThe scoring rubric for cards you add:\n" + curate.SCORE_RUBRIC
 
 _STR = {"type": "string"}
 SCHEMA = {
     "type": "object",
     "properties": {
         "reply": _STR,
-        "changes": {"type": "array", "items": {"type": "object", "properties": {"cut": _STR, "add": _STR, "why": _STR},
-                                               "required": ["cut", "add", "why"], "additionalProperties": False}},
+        "changes": {"type": "array", "items": {"type": "object", "properties": {
+            "cut": _STR, "add": _STR, "why": _STR, "M": {"type": "integer"}, "T": {"type": "integer"},
+            "E": {"type": "integer"}, "R": {"type": "integer"}, "purpose": {"type": "string", "enum": curate.PURPOSES}},
+            "required": ["cut", "add", "why", "M", "T", "E", "R", "purpose"], "additionalProperties": False}},
         "learned": {"type": "array", "items": {"type": "object", "properties": {
             "text": _STR, "scope": {"type": "string", "enum": ["craft", "deck"]}},
             "required": ["text", "scope"], "additionalProperties": False}},
@@ -142,6 +148,7 @@ def build_prompt(cdb, model, state, comment, memory="", earlier=()):
 def apply(cdb, model, state, result):
     """Validate Claude's swaps against the deck. Returns (deck, applied, rejected)."""
     info, bracket, max_price = state["info"], state["bracket"], state.get("max_price")
+    design = state.get("mode") == "design"  # the purpose gate is Design-only; Precon revisions validate as before
     deck = [{k: v for k, v in d.items() if k != "_was"} for d in state["deck"]]  # only this revise's adds revert
     by_pool = {e["name"]: e for e in state["pool"]}
     never = designer.never_set(cdb, state)
@@ -170,7 +177,7 @@ def apply(cdb, model, state, result):
         reason = designer.NEVER if card and card["name"] in never else None
         reason = reason or designer.why_not(cdb, card, info, bracket, max_price, deck[:i] + deck[i + 1:],
                                             allow_wipe=old["slot"] == "wipe")
-        reason = reason or curate.role_floor(cdb, old, card, by_pool)
+        reason = reason or curate.role_floor(cdb, old, card, by_pool, claimed=ch, gate=design)
         if reason:
             rejected.append(dict(ch, reason=reason))
             continue
@@ -180,9 +187,12 @@ def apply(cdb, model, state, result):
                "score": round(e.get("score", 0.0), 2), "why": ch.get("why") or "revised for your comment",
                "tag": "design", "replaced": old["name"], "designer": True, "_was": old}
         new.update({k: e[k] for k in curate.DESIGN_KEYS if k in e})
+        if design:
+            curate.attach_self_scores(new, curate.add_scores(card, by_pool, ch))
         deck[i] = new
         new["impact"] = impact.notes(before, impact.stats(cdb, model, info, state["skel"], deck, bracket), bracket)
-        applied.append({"cut": old["name"], "add": card["name"], "why": new["why"], "impact": new["impact"]})
+        applied.append({"cut": old["name"], "add": card["name"], "why": new["why"], "impact": new["impact"],
+                        "self_scored": bool(new.get("self_scored"))})
     return deck, applied, rejected
 
 
@@ -206,4 +216,5 @@ def revise(cdb, model, state, comment, memory="", earlier=(), client=None, cache
             applied = [a for a in applied if a["add"] not in gone]
     learned = [x for x in r.get("learned") or [] if (x.get("text") or "").strip()][:MAX_LEARNED]
     return {"deck": deck, "combos": combos, "reply": r.get("reply") or "", "applied": applied, "rejected": rejected,
-            "learned": learned, "call": claude.call_meta(call)}
+            "learned": learned, "self_scored": sum(1 for a in applied if a.get("self_scored")),
+            "call": claude.call_meta(call)}

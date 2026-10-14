@@ -608,7 +608,8 @@ def api_revise(body):
             with state["lock"]:
                 state["deck"], state["combos"] = out["deck"], out["combos"]
                 state["revise"] = {"comment": comment, "reply": out["reply"], "applied": out["applied"],
-                                   "rejected": out["rejected"], "cached": out["call"]["cached"], "call": out["call"]}
+                                   "rejected": out["rejected"], "self_scored": out["self_scored"],
+                                   "cached": out["call"]["cached"], "call": out["call"]}
                 PREFS.add_learned(CDB, commander_key(state), build_id, out["learned"])
                 state["revision"] = REVS.save_revision(build_id, state, "revised", comment=comment)
                 state["unsaved"] = False

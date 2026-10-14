@@ -1,4 +1,5 @@
 """Comment revisions: the prompt, validation of Claude's swaps, caching."""
+import copy
 import json
 import tempfile
 import unittest
@@ -128,6 +129,76 @@ class Call(Fixture):
         with self.assertRaises(ValueError):
             revise.revise(self.cdb, self.model, self.st, "   ")
 
+
+
+class DesignGate(unittest.TestCase):
+    """Spec J: in Design builds, comment revisions self-score their adds and the purpose gate checks them."""
+
+    def setUp(self):
+        self.cdb, self.model = helpers.cdb(), helpers.model()
+        self.st = copy.deepcopy(helpers.design_state())
+        self.pool = {e["name"]: e for e in self.st["pool"]}
+        self.cut = next(d["name"] for d in self.st["deck"] if d["slot"] == "synergy" and not d.get("pet")
+                        and self.pool.get(d["name"], {}).get("staple_rate", 0) < curate.STAPLE)
+        taken = set(self.pool) | {d["name"] for d in self.st["deck"]}
+        self.unscored = next(c["name"] for c in self.cdb.by_id.values() if c["name"] not in taken
+                             and not c.get("game_changer") and roles.primary_role(self.cdb.roles(c)) == "synergy"
+                             and not designer._is_tutor(self.cdb, c)
+                             and designer.why_not(self.cdb, c, self.st["info"], 2, 25.0, self.st["deck"]) is None)
+
+    def apply(self, add, scores, state=None):
+        m, t, e, r = scores
+        ch = {"cut": self.cut, "add": add, "why": "w", "M": m, "T": t, "E": e, "R": r, "purpose": "thematic"}
+        return revise.apply(self.cdb, self.model, state or self.st, {"changes": [ch]})
+
+    def test_an_unscored_add_that_fails_the_gate_is_refused(self):
+        deck, applied, rejected = self.apply(self.unscored, (1, 5, 1, 2))
+        self.assertEqual(applied, [])
+        self.assertIn("fails the purpose gate: M1 T5 E1", rejected[0]["reason"])
+
+    def test_an_unscored_add_that_passes_is_self_scored(self):
+        deck, applied, rejected = self.apply(self.unscored, (4, 4, 3, 3))
+        new = next(d for d in deck if d["name"] == self.unscored)
+        self.assertEqual((new["M"], new["T"], new["E"], new["R"], new["self_scored"]), (4, 4, 3, 3, True))
+        self.assertTrue(applied[0]["self_scored"])
+
+    def test_the_scorers_scores_beat_a_higher_claim(self):
+        used = {d["name"] for d in self.st["deck"]}
+        name = next(n for n, e in self.pool.items() if "total" in e and n not in used and e["primary"] != "land"
+                    and not e["card"].get("game_changer") and not designer._is_tutor(self.cdb, e["card"])
+                    and designer.why_not(self.cdb, e["card"], self.st["info"], 2, 25.0, self.st["deck"]) is None)
+        st = copy.deepcopy(self.st)
+        for e in st["pool"]:
+            if e["name"] == name:
+                e.update(M=1, T=1, E=1)
+        deck, applied, rejected = self.apply(name, (5, 5, 5, 5), st)
+        self.assertEqual(applied, [])
+        self.assertIn("fails the purpose gate: M1 T1 E1", rejected[0]["reason"])
+
+    def test_precon_revisions_are_not_gated(self):
+        st = helpers.precon_state()
+        pool = {e["name"]: e for e in st["pool"]}
+        cut = next(e["name"] for e in st["deck"] if e["slot"] == "synergy"
+                   and pool.get(e["name"], {}).get("staple_rate", 0) < curate.STAPLE)
+        used = {e["name"] for e in st["deck"]}
+        add = next(e["name"] for e in st["pool"] if e["name"] not in used and e["primary"] == "synergy"
+                   and designer.why_not(self.cdb, e["card"], st["info"], 2, 25.0, st["deck"]) is None)
+        ch = {"cut": cut, "add": add, "why": "w", "M": 1, "T": 5, "E": 1, "R": 2, "purpose": "thematic"}
+        deck, applied, rejected = revise.apply(self.cdb, self.model, st, {"changes": [ch]})
+        self.assertEqual(len(applied), 1)
+        self.assertNotIn("self_scored", next(d for d in deck if d["name"] == add))
+
+    def test_curation_and_revise_give_the_same_verdict(self):
+        card = self.cdb.by_name[self.unscored.lower()]
+        old = next(d for d in self.st["deck"] if d["name"] == self.cut)
+        claim = {"M": 1, "T": 5, "E": 1, "R": 2, "purpose": "thematic"}
+        said = curate.role_floor(self.cdb, old, card, self.pool, claimed=claim, gate=True)
+        _, _, rejected = self.apply(self.unscored, (1, 5, 1, 2))
+        self.assertEqual(rejected[0]["reason"], said)
+
+    def test_the_prompt_and_schema_ask_for_scores(self):
+        self.assertTrue(set("MTER") <= set(revise.SCHEMA["properties"]["changes"]["items"]["required"]))
+        self.assertIn(curate.SCORE_RUBRIC, revise.SYSTEM)
 
 if __name__ == "__main__":
     unittest.main()

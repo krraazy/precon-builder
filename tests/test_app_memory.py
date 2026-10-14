@@ -237,6 +237,7 @@ class Revise(AppCase):
                        "why": "x", "tag": "design", "replaced": old}
             return {"deck": deck, "combos": [], "reply": "Done.", "learned": [{"text": "Wants theft", "scope": "deck"}],
                     "applied": [{"cut": old, "add": new["name"], "why": "x", "impact": []}], "rejected": [],
+                    "self_scored": 0,
                     "call": {"cached": False, "usage": {}, "cost_usd": 0, "seconds": 1, "model": "m",
                              "billing": "subscription"}}
         return run
