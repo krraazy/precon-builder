@@ -204,6 +204,25 @@ Evidence the lock costs real design quality, from Ygra:
 - **Art tags:** Claude names art tags in call 1, code fetches Scryfall's community art tags (cached), and the `art_tag` channel gets filled.
 - **Optional vision pass:** when the player picks "art or vibe", show Claude the art of the top ~12 signature candidates during curation.
 
+## Results after P1–P4 (2026-10-14)
+
+Implemented in commits 634180e (P1), 866e314 (P2), a1dcb3b (P4), 3e8103f, 9a3b32f and a1b562f (P3).
+
+- **Backtest, leak-free:** 42.1% on all 71 precons (was 43.7%), 45.5% ± 3.7 on the held-out third (was 47.3%),
+  against a 25.6% staples-only floor.
+- **Judge on a held-out panel**, the first run on commanders never used in development
+  (`docs/evals/judge-20261014-115431.json`; 3 samples each with the order swapped, code at 3e8103f). It **failed**
+  the bar that was set before the run:
+  - **Creative wins: 5 of 8**, where 6 were needed. Kozilek and Chatterfang lost on surprise by 1.0–1.3, and Miirym
+    on coherence by 0.67, while all three were well ahead on flavor.
+  - **Function gap: −0.33**, inside the −0.5 bar. It's no longer equal by construction, since role slots now
+    change.
+  - **Flavor:** Design is ahead or tied on all 8 (ahead on 6).
+  - **Spread across samples:** mostly 0 to 0.5. No pair moved more than 0.94.
+- **Reading:** the flavor advantage holds on unseen commanders. The weak spot is that a strongly on-theme list can
+  read as predictable (Eldrazi for Kozilek, Squirrels for Chatterfang). That points at distinctiveness within the
+  theme, not at function.
+
 ## Regression tests to add
 - **P1 (functions, not cards):**
   - For Ygra, Nature's Claim (mechanics 4) replaces Putrefy (mechanics 3) in a removal slot.

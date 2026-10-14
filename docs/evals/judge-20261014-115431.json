@@ -1,0 +1,237 @@
+{
+  "code": "cc26725",
+  "panel": "held-out",
+  "panel_notes": {
+    "seed": "held-out 2026-10-14",
+    "max_edhrec_rank": 2500,
+    "candidates": 290,
+    "excluded": 148,
+    "sources": [
+      "pcb",
+      "tests",
+      "docs",
+      "scripts",
+      "web",
+      "README.md",
+      "CLAUDE.md"
+    ]
+  },
+  "samples": 3,
+  "verdict": {
+    "commanders": 8,
+    "creative_wins": 5,
+    "needed": 6,
+    "function_gap": -0.33,
+    "pass": false
+  },
+  "rows": [
+    {
+      "commander": "Bruenor Battlehammer",
+      "scores": {
+        "design": {
+          "function": 4,
+          "synergy": 4,
+          "flavor": 4.33,
+          "surprise": 3.67,
+          "coherence": 4
+        },
+        "precon": {
+          "function": 3,
+          "synergy": 3.33,
+          "flavor": 3,
+          "surprise": 3.33,
+          "coherence": 3.67
+        }
+      },
+      "spread": {
+        "function": 0.0,
+        "synergy": 0.47,
+        "flavor": 0.47,
+        "surprise": 0.94,
+        "coherence": 0.47
+      }
+    },
+    {
+      "commander": "Kozilek, Butcher of Truth",
+      "scores": {
+        "design": {
+          "function": 4,
+          "synergy": 4,
+          "flavor": 5,
+          "surprise": 2.67,
+          "coherence": 4.67
+        },
+        "precon": {
+          "function": 3,
+          "synergy": 3,
+          "flavor": 2.67,
+          "surprise": 4,
+          "coherence": 2
+        }
+      },
+      "spread": {
+        "function": 0.0,
+        "synergy": 0.0,
+        "flavor": 0.47,
+        "surprise": 0.47,
+        "coherence": 0.47
+      }
+    },
+    {
+      "commander": "Chatterfang, Squirrel General",
+      "scores": {
+        "design": {
+          "function": 3,
+          "synergy": 4,
+          "flavor": 5,
+          "surprise": 3,
+          "coherence": 4
+        },
+        "precon": {
+          "function": 4,
+          "synergy": 3.67,
+          "flavor": 3,
+          "surprise": 4,
+          "coherence": 3.33
+        }
+      },
+      "spread": {
+        "function": 0.0,
+        "synergy": 0.47,
+        "flavor": 0.0,
+        "surprise": 0.0,
+        "coherence": 0.47
+      }
+    },
+    {
+      "commander": "Feldon of the Third Path",
+      "scores": {
+        "design": {
+          "function": 3,
+          "synergy": 4,
+          "flavor": 4,
+          "surprise": 4,
+          "coherence": 3.33
+        },
+        "precon": {
+          "function": 4,
+          "synergy": 3.67,
+          "flavor": 3,
+          "surprise": 2.67,
+          "coherence": 3.67
+        }
+      },
+      "spread": {
+        "function": 0.0,
+        "synergy": 0.47,
+        "flavor": 0.0,
+        "surprise": 0.47,
+        "coherence": 0.94
+      }
+    },
+    {
+      "commander": "Haliya, Guided by Light",
+      "scores": {
+        "design": {
+          "function": 4,
+          "synergy": 3.67,
+          "flavor": 3.67,
+          "surprise": 4,
+          "coherence": 3.33
+        },
+        "precon": {
+          "function": 3.67,
+          "synergy": 3.67,
+          "flavor": 3.67,
+          "surprise": 3,
+          "coherence": 3.67
+        }
+      },
+      "spread": {
+        "function": 0.47,
+        "synergy": 0.82,
+        "flavor": 0.82,
+        "surprise": 0.0,
+        "coherence": 0.94
+      }
+    },
+    {
+      "commander": "Gishath, Sun's Avatar",
+      "scores": {
+        "design": {
+          "function": 3,
+          "synergy": 4,
+          "flavor": 5,
+          "surprise": 4,
+          "coherence": 4
+        },
+        "precon": {
+          "function": 4,
+          "synergy": 4,
+          "flavor": 3.33,
+          "surprise": 2.67,
+          "coherence": 4
+        }
+      },
+      "spread": {
+        "function": 0.0,
+        "synergy": 0.0,
+        "flavor": 0.47,
+        "surprise": 0.47,
+        "coherence": 0.0
+      }
+    },
+    {
+      "commander": "Miirym, Sentinel Wyrm",
+      "scores": {
+        "design": {
+          "function": 3,
+          "synergy": 4,
+          "flavor": 4,
+          "surprise": 4,
+          "coherence": 3.33
+        },
+        "precon": {
+          "function": 4,
+          "synergy": 4,
+          "flavor": 4,
+          "surprise": 3,
+          "coherence": 4
+        }
+      },
+      "spread": {
+        "function": 0.0,
+        "synergy": 0.0,
+        "flavor": 0.0,
+        "surprise": 0.0,
+        "coherence": 0.47
+      }
+    },
+    {
+      "commander": "Marvin, Murderous Mimic",
+      "scores": {
+        "design": {
+          "function": 3,
+          "synergy": 4.33,
+          "flavor": 4.33,
+          "surprise": 4,
+          "coherence": 4
+        },
+        "precon": {
+          "function": 4,
+          "synergy": 3,
+          "flavor": 3,
+          "surprise": 3,
+          "coherence": 3
+        }
+      },
+      "spread": {
+        "function": 0.0,
+        "synergy": 0.47,
+        "flavor": 0.47,
+        "surprise": 0.0,
+        "coherence": 0.0
+      }
+    }
+  ]
+}
