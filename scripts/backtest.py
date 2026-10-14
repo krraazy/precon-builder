@@ -7,6 +7,9 @@ For each modern precon we rebuild a deck from its face commander and compare it 
 
 CAVEAT: EDHREC pages for precon commanders are full of people playing the stock precon, so recall is
 optimistic (data leakage). Use it to compare weight settings against each other, not as an absolute grade.
+Each test deck is held out of the features computed from precons (audit P3): its own appearance in
+"has appeared in a precon" and its own share of the WotC staple rates. Recall is reported next to a staples-only
+baseline (a deck of nothing but WotC's usual staples), which is the floor any tuning has to beat.
 
 Usage:
   python3 scripts/backtest.py [--since 2023] [--limit 40]
@@ -14,6 +17,8 @@ Usage:
 """
 import argparse
 import collections
+import contextlib
+import copy
 import json
 import os
 import random
@@ -45,6 +50,42 @@ def test_decks(con, since, limit):
     return decks[:limit] if limit else decks
 
 
+@contextlib.contextmanager
+def held_out(cdb, model, d):
+    """Within the block, cdb.precon_appearances and the yielded model's staple rates leave deck `d` out. Restored
+    after; the shared model is never modified."""
+    oids = set(d["oids"])
+    saved = {o: cdb.precon_appearances.get(o, 0) for o in oids}
+    for o in oids:
+        if saved[o] > 1:
+            cdb.precon_appearances[o] = saved[o] - 1
+        else:
+            cdb.precon_appearances.pop(o, None)
+    deck_ci = set((cdb.find(d["commander"]) or {}).get("color_identity") or "")
+    loo = copy.deepcopy(model)
+    staples = []
+    for s in model["staples"]["modern_2023_plus"]:
+        s = dict(s, decks=s["decks"] - (s["name"] in d["actual"]),
+                 eligible=s["eligible"] - (set(s.get("ci") or "") <= deck_ci))
+        if s["eligible"] >= 8 and s["decks"] / s["eligible"] >= 0.12:  # same bar as analyze_precons
+            staples.append(dict(s, rate=round(s["decks"] / s["eligible"], 3)))
+    loo["staples"]["modern_2023_plus"] = staples
+    try:
+        yield loo
+    finally:
+        for o, n in saved.items():
+            if n:
+                cdb.precon_appearances[o] = n
+
+
+def staples_only(cdb, model, d, min_rate=0.3):
+    """Reprint recall of a 'deck' made of nothing but WotC staples in the commander's colors."""
+    ci = set((cdb.find(d["commander"]) or {}).get("color_identity") or "")
+    names = {s["name"] for s in model["staples"]["modern_2023_plus"]
+             if s["rate"] >= min_rate and set(s.get("ci") or "") <= ci}
+    return len(names & d["reprints"]) / max(1, len(d["reprints"]))
+
+
 def prepare(cdb, model, d, bracket=2, cold=False):
     """Everything that doesn't depend on weights: commander analysis, skeleton, raw candidate pool.
 
@@ -55,9 +96,11 @@ def prepare(cdb, model, d, bracket=2, cold=False):
     if cold:
         info["themes"] = []
     builder.resolve_theme(cdb, info, theme)
-    skel = builder.make_skeleton(model, info, theme)
-    pool = builder.candidate_pool(cdb, model, info, theme, bracket, cold=cold, exclude=d["actual"])
-    return {"info": info, "skel": skel, "pool": pool, "theme": theme}
+    with held_out(cdb, model, d) as loo:
+        skel = builder.make_skeleton(loo, info, theme)
+        pool = builder.candidate_pool(cdb, loo, info, theme, bracket, cold=cold, exclude=d["actual"])
+        floor = staples_only(cdb, loo, d)
+    return {"info": info, "skel": skel, "pool": pool, "theme": theme, "staples_only": floor}
 
 
 def actual_skeleton(cdb, d):
@@ -125,8 +168,10 @@ def main():
                                                                  100 * r["reprint_recall"], 100 * r["all_recall"],
                                                                  r["skeleton_err"]))
     print("\n".join(lines))
-    print("\nBASELINE  reprint recall %.1f%%  all recall %.1f%%  skeleton err %.2f"
-          % (100 * base["reprint_recall"], 100 * base["all_recall"], base["skeleton_err"]))
+    floor = statistics.mean(preps[d["deck_id"]]["staples_only"] for d in decks)
+    print("\nBASELINE  reprint recall %.1f%%  all recall %.1f%%  skeleton err %.2f  (staples-only floor %.1f%%)"
+          % (100 * base["reprint_recall"], 100 * base["all_recall"], base["skeleton_err"], 100 * floor))
+    base["staples_only"] = floor
 
     out = {"baseline": base, "weights": builder.WEIGHTS}
     if a.tune:
