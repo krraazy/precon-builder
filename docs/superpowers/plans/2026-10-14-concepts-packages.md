@@ -233,7 +233,8 @@ In `pcb/curate.py`, replace the `"ramp"`, `"draw"`, `"removal"` and `"protection
 
 ```python
     "ramp": re.compile(r"\badd \{|\badd (one|two|three|x|that much) mana|\badd mana|search your library for "
-                       r"(a|an|up to \w+|\w+) (basic )?lands?|put (a|up to \w+|\w+) land cards? [^.]*onto the battlefield|"
+                       r"(a|an|up to \w+|\w+) (basic )?lands?|"
+                       r"put (a|up to \w+|\w+) land cards? [^.]*onto the battlefield|"
                        r"search your library for [^.]*\b(land|forest|plains|island|swamp|mountain)s? cards?\b[^.]*"
                        r"onto the battlefield", re.I),
     "draw": re.compile(r"\bdraws? (a|an|one|two|three|four|five|x|that many|\w+) (additional )?cards?|"

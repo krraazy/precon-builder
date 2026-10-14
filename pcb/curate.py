@@ -167,17 +167,24 @@ DESIGN_KEYS = ("jobs", "M", "T", "R", "D", "total", "pipelines", "reason", "veri
 # found ramp slots holding cost reducers and Treasure-on-hit creatures. Reminder text is stripped first.
 ROLE_RX = {
     "ramp": re.compile(r"\badd \{|\badd (one|two|three|x|that much) mana|\badd mana|search your library for "
-                       r"(a|an|up to \w+|\w+) (basic )?lands?|put (a|up to \w+|\w+) land cards? [^.]*onto the battlefield",
-                       re.I),
-    "draw": re.compile(r"\bdraws? (a|an|one|two|three|four|five|x|that many|\w+) cards?|draw cards? equal", re.I),
+                       r"(a|an|up to \w+|\w+) (basic )?lands?|"
+                       r"put (a|up to \w+|\w+) land cards? [^.]*onto the battlefield|"
+                       r"search your library for [^.]*\b(land|forest|plains|island|swamp|mountain)s? cards?\b[^.]*"
+                       r"onto the battlefield", re.I),
+    "draw": re.compile(r"\bdraws? (a|an|one|two|three|four|five|x|that many|\w+) (additional )?cards?|"
+                       r"\bdraws? cards? equal", re.I),
     "removal": re.compile(r"(destroy|exile)( up to \w+| any number of| two| three)? (other )?target|counter target|"
                           r"deals? [^.]* damage to (any target|target creature|target player or planeswalker|each creature)|"
                           r"(target|each) (player|opponent) sacrifices|fights? (target|another|up to)|"
-                          r"return (target|up to \w+ target) (nonland )?(permanent|creature)s? to (its|their) owner", re.I),
+                          r"return (target|up to \w+ target) (nonland )?(permanent|creature)s? to (its|their) owner|"
+                          r"owner of target [^.]*shuffles it into (their|its owner's) library|"
+                          r"\b(enchanted|target) (creature|permanent|artifact or creature)\b[^.]*\bloses all "
+                          r"(other )?(card types and )?abilities", re.I),
     "wipe": re.compile(r"(destroy|exile) (all|each) (other )?(creatures|nonland permanents|artifacts|enchantments|"
                        r"permanents)|all (other )?creatures get -\d+/-\d+|each (player|opponent) sacrifices|"
                        r"deals? \w+ damage to each creature", re.I),
-    "protection": re.compile(r"\b(gains?|ha(ve|s)) (hexproof|indestructible|shroud|protection|ward)|can't be (the )?"
+    "protection": re.compile(r"\b(gains?|ha(ve|s)) ((\w+( \w+)?|\"[^\"]*\"), )*(\w+( \w+)?,? and )?"
+                             r"(hexproof|indestructible|shroud|protection|ward)|can't be (the )?"
                              r"target|phase out|regenerate", re.I),
     "tutor": re.compile(r"search your library for (a|an|up to \w+) (?!basic land)[^.]*card", re.I),
 }

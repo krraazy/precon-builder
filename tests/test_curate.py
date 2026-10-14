@@ -456,6 +456,34 @@ class Performs(unittest.TestCase):
             with self.subTest(card=name, role=role):
                 self.assertEqual(curate.performs(helpers.cdb(), helpers.card(name), role), want)
 
+    def test_staples_the_first_regexes_missed(self):
+        """Spec G: real role cards worded differently from the first regexes."""
+        cases = [("Farseek", "ramp"), ("Nature's Lore", "ramp"),
+                 ("Three Visits", "ramp"),  # a land-type card, not "basic land"
+                 ("Windfall", "draw"),  # "draws cards equal to"
+                 ("Sylvan Library", "draw"),  # "draw two additional cards"
+                 ("Chaos Warp", "removal"),  # "shuffles it into their library"
+                 ("Darksteel Mutation", "removal"),  # an Aura: "loses all other abilities"
+                 ("Akroma's Will", "protection"),  # "gain lifelink, indestructible, and protection"
+                 ("Eldrazi Monument", "protection")]  # "have flying and indestructible"
+        for name, role in cases:
+            with self.subTest(card=name, role=role):
+                self.assertTrue(curate.performs(helpers.cdb(), helpers.card(name), role))
+
+    def test_deliberate_negatives_stay_rejected(self):
+        cases = [("Smothering Tithe", "ramp"), ("Deadly Dispute", "ramp"),  # Treasure only in reminder text
+                 ("Path to Exile", "ramp"),  # the opponent searches ("their library")
+                 ("Mana Drain", "ramp"),  # "add an amount of {C}" next turn, a counterspell
+                 ("Giant Growth", "removal"),  # untagged: rejected by the tag check; its text is checked below
+                 ("Eternal Witness", "draw")]
+        for name, role in cases:
+            with self.subTest(card=name, role=role):
+                self.assertFalse(curate.performs(helpers.cdb(), helpers.card(name), role))
+        # Giant Growth is tagged only 'synergy', so performs() stops at the tag check. Check the widened removal regex
+        # on its text directly: "Target creature gets +3/+3" must not read as removal.
+        text = curate.REMINDER_RX.sub("", helpers.card("Giant Growth")["oracle_text"])
+        self.assertIsNone(curate.ROLE_RX["removal"].search(text))
+
 
 @mock.patch.object(builder, "find_combos", return_value=[])
 class FunctionsNotCards(unittest.TestCase):
