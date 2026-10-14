@@ -88,6 +88,56 @@ def _clamp(v):
         return 0
 
 
+GATE_PENALTY = 10  # a gate-failing scored card's pool score drops by this: it fills a theme slot only if too few pass
+
+
+def defensible(s):
+    """The defensible-purpose gate (spec J) on M/T/E: M >= 2; and max(M, T, E) >= 4 or two of them >= 3; and generic
+    filler (T <= 1 and E <= 2) only when M is 5. None when the scores predate E (rev 3) and can't be judged."""
+    if not s or "M" not in s or "E" not in s:
+        return None
+    m, t, e = s["M"], s.get("T", 0), s["E"]
+    if m < 2 or (t <= 1 and e <= 2 and m < 5):
+        return False
+    return max(m, t, e) >= 4 or sum(x >= 3 for x in (m, t, e)) >= 2
+
+
+def add_scores(card, by_pool, claimed=None):
+    """The scores an add is judged by. The scorer's, when the pool has them: a later pass can't re-rate a card the
+    scorer already rated. Otherwise Claude's own claim on the change, clamped and marked self_scored. None when
+    there are neither."""
+    e = (by_pool or {}).get(card["name"]) or {}
+    if "M" in e:
+        return dict({k: e[k] for k in ("M", "T", "E", "R") if k in e}, purpose=e.get("purpose") or "",
+                    self_scored=False)
+    if claimed and all(k in claimed for k in ("M", "T", "E", "R")):
+        m, t, x, r = (_clamp(claimed.get(k)) for k in ("M", "T", "E", "R"))
+        return {"M": m, "T": t, "E": x, "R": r, "total": total(m, t, x, r), "self_scored": True,
+                "purpose": claimed.get("purpose") if claimed.get("purpose") in PURPOSES else ""}
+    return None
+
+
+def purpose_floor(scores):
+    """Why an add fails the purpose gate, or None. Scores that predate E (old builds) aren't judged."""
+    if scores is None:
+        return "it has no scores, so its purpose can't be checked"
+    if defensible(scores) is False:
+        return "fails the purpose gate: M%d T%d E%d" % (scores["M"], scores.get("T", 0), scores["E"])
+    return None
+
+
+def attach_self_scores(entry, scores):
+    """Copy Claude's own scores onto a new deck entry when the scorer never rated the card (self_scored)."""
+    if scores and scores.get("self_scored"):
+        entry.update({k: scores[k] for k in ("M", "T", "E", "R", "total", "purpose")}, self_scored=True)
+    return entry
+
+
+def purpose_misses(deck):
+    """Theme-slot cards whose scores fail the purpose gate: in the deck only because too few candidates passed."""
+    return [d["name"] for d in deck if d["slot"] == "synergy" and not d.get("pet") and defensible(d) is False]
+
+
 def _edhrec(e):
     if e.get("incl_best") or e.get("lift"):
         return "EDHREC: in %d%% of decks, lift %.1f" % (round(100 * e["incl_best"]), e["lift"])
@@ -236,12 +286,15 @@ def design_pool(scored, base_pool, role_names=()):
     """The pool fill_deck assembles from. Role slots: only the Precon builder's role picks (role_names) are
     role-primary, so fill_deck puts exactly those there. Theme slots: scored cards at total/10 (0-4, the scale
     fill_deck's curve and creature nudges expect); one that also ramps or draws is marked a theme card, so it
-    competes for a theme slot instead of a ramp slot. Plus the precon pool's lands. Unscored theme cards stay out."""
+    competes for a theme slot instead of a ramp slot. Plus the precon pool's lands. Unscored theme cards stay out.
+    A gate-failing scored card (spec J) sits GATE_PENALTY lower, so it fills a theme slot only when too few cards
+    pass."""
     role_names = set(role_names)
     by_scored = {e["name"]: e for e in scored}
     pool = [dict(by_scored.get(e["name"], e), primary=e["primary"], score=e["score"])
             for e in base_pool if e["name"] in role_names]
-    pool += [dict(e, score=e["total"] / 10, primary="synergy" if e["primary"] in builder.ROLE_SLOTS else e["primary"])
+    pool += [dict(e, score=e["total"] / 10 - (GATE_PENALTY if defensible(e) is False else 0),
+                  primary="synergy" if e["primary"] in builder.ROLE_SLOTS else e["primary"])
              for e in scored if e["name"] not in role_names]
     pool += [e for e in base_pool if e["primary"] == "land" and e["name"] not in by_scored]
     return sorted(pool, key=lambda e: -e["score"])
@@ -267,7 +320,8 @@ def balance_jobs(cdb, info, deck, pool, jobs, bracket=2, max_price=25.0):
     """While a job is under its minimum, swap its best unplayed candidate in for the lowest-total theme card that
     holds no job at or under its own minimum. Each move raises a short job and lowers none below its minimum."""
     deck = [dict(d) for d in deck]
-    ranked = sorted((e for e in pool if "total" in e and e["primary"] != "land"), key=lambda e: -e["total"])
+    ranked = sorted((e for e in pool if "total" in e and e["primary"] != "land" and defensible(e) is not False),
+                    key=lambda e: -e["total"])
     moves = []
     for _ in range(60):
         counts = job_counts(deck, jobs)
@@ -307,6 +361,7 @@ def assemble(cdb, model, info, skel, scored, base_pool, jobs, bracket=2, max_pri
     deck = [_carry(d, by_name) for d in deck]
     deck, upgrades = upgrade_roles(cdb, info, deck, pool, bracket, max_price, base_pool)
     deck, moves = balance_jobs(cdb, info, deck, pool, jobs, bracket, max_price)
+    deck = [dict(d, purpose_ok=False) if d["slot"] == "synergy" and defensible(d) is False else d for d in deck]
     return deck, pool, combos, upgrades + moves
 
 
@@ -365,7 +420,7 @@ def upgrade_roles(cdb, info, deck, pool, bracket=2, max_price=25.0, base_pool=()
             used = {x["name"] for x in deck}
             others = deck[:j] + deck[j + 1:]
             fill = next((e for e in sorted(scored, key=lambda e: -e["total"]) if e["name"] not in used
-                         and legal(e, others, "synergy")), None)
+                         and defensible(e) is not False and legal(e, others, "synergy")), None)
             deck[j] = entry(fill, "synergy", deck[j]) if fill else dict(d, slot="synergy")
         upgrades.append({"job": slot, "add": cand["name"], "cut": d["name"],
                          "why": "%s didn't do the %s job" % (d["name"], slot) if broken else "better fit, same job"})
@@ -394,6 +449,8 @@ replace a ramp card; a card that doesn't ramp may not.
 - Every added card must be a real Magic card spelled exactly as its English Oracle name, legal in Commander, inside \
 the color identity, within the bracket rules and price cap, and not already in the deck. No lands and no board wipes \
 as adds. No 2-card infinite combos at brackets 1-3. At most 15 changes; fewer is fine.
+- Score every card you add on the scoring rubric (M, T, E, R and its purpose). Code checks those scores for a \
+defensible purpose; when the scorer already rated the card, its scores are used instead of yours, so score honestly.
 
 Writing (plain, specific, no hype; don't quote EDHREC percentages):
 - identity: a deck name like a real precon, the design identity (how the interpretation connects to the commander), \
@@ -418,6 +475,7 @@ signature moment nothing prints). For each: the job id (or ""), what's missing, 
 labelled CUSTOM in the app: they are not real cards and never take a deck slot. Leave empty if real cards cover it.
 - If the chosen direction is "C-light" because code found a job's card pool too thin, keep the original concept alive \
 anyway: in the deck name, in 2-3 signature picks, and say so in identity."""
+CURATE_SYSTEM += "\n\nThe scoring rubric for cards you add:\n" + SCORE_RUBRIC
 
 _STR = {"type": "string"}
 CURATE_SCHEMA = {
@@ -427,8 +485,9 @@ CURATE_SCHEMA = {
                                                       "win_plan": _STR},
                      "required": ["name", "design_identity", "core_loop", "win_plan"], "additionalProperties": False},
         "changes": {"type": "array", "items": {"type": "object", "properties": {
-            "cut": _STR, "add": _STR, "job": _STR, "why": _STR},
-            "required": ["cut", "add", "job", "why"], "additionalProperties": False}},
+            "cut": _STR, "add": _STR, "job": _STR, "why": _STR, "M": {"type": "integer"}, "T": {"type": "integer"},
+            "E": {"type": "integer"}, "R": {"type": "integer"}, "purpose": {"type": "string", "enum": PURPOSES}},
+            "required": ["cut", "add", "job", "why", "M", "T", "E", "R", "purpose"], "additionalProperties": False}},
         "selections": {"type": "array", "items": {"type": "object", "properties": {
             k: _STR for k in ("job", "function", "strongest", "most_thematic", "balanced", "chosen", "why", "tradeoff")},
             "required": ["job", "function", "strongest", "most_thematic", "balanced", "chosen", "why", "tradeoff"],
@@ -524,10 +583,13 @@ def curate(cdb, info, brief, skel, deck, pool, bracket, max_price, memory="", cl
     return {"result": call["result"], "call": claude.call_meta(call)}
 
 
-def role_floor(cdb, old, card, by_pool=None):
-    """A skeleton role slot keeps its function: the add must actually do the job (performs) and, when both are scored,
-    be at least as strong mechanically as the card it replaces."""
+def role_floor(cdb, old, card, by_pool=None, claimed=None, gate=False):
+    """A slot keeps its function. Role slots: the add must actually do the job (performs) and, when both are scored,
+    be at least as strong mechanically as the card it replaces. Theme slots, with gate=True (Design builds): the add
+    needs a defensible purpose (spec J), judged on add_scores: the pool's scores, else Claude's claim."""
     slot = old["slot"]
+    if slot == "synergy":
+        return purpose_floor(add_scores(card, by_pool, claimed)) if gate else None
     if slot not in builder.ROLE_SLOTS:
         return None
     if not performs(cdb, card, slot):
@@ -567,7 +629,7 @@ def apply_changes(cdb, info, deck, pool, result, jobs, bracket, max_price, never
         reason = designer.NEVER if card and card["name"] in never else None
         reason = reason or designer.why_not(cdb, card, info, bracket, max_price, deck[:i] + deck[i + 1:],
                                             allow_wipe=old["slot"] == "wipe")
-        reason = reason or role_floor(cdb, old, card, by_pool)
+        reason = reason or role_floor(cdb, old, card, by_pool, claimed=ch, gate=True)
         if reason:
             rejected.append(dict(ch, reason=reason))
             continue
@@ -576,6 +638,7 @@ def apply_changes(cdb, info, deck, pool, result, jobs, bracket, max_price, never
                "score": round(e.get("score", 0.0), 2), "why": ch.get("why") or "designer pick", "tag": "design",
                "replaced": old["name"], "designer": True, "_was": old}
         new.update({k: e[k] for k in DESIGN_KEYS if k in e})
+        attach_self_scores(new, add_scores(card, by_pool, ch))
         if ch.get("job") in job_ids:
             new["jobs"] = sorted(set(new.get("jobs") or []) | {ch["job"]})
         deck[i] = new

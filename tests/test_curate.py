@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from pcb import builder, curate, discover, identity
+from pcb import builder, curate, designer, discover, identity, roles
 from tests import helpers
 from tests.helpers import FakeClient, block
 
@@ -199,8 +199,11 @@ class Assembly(unittest.TestCase):
         self.assertEqual(rep["issues"], [])
 
 
-def change(cut, add, job="evasion"):
-    return {"cut": cut, "add": add, "job": job, "why": "because"}
+def change(cut, add, job="evasion", scores=(4, 4, 3, 3)):
+    """A curation change. scores: Claude's own M/T/E/R for the add, used only when the scorer never rated it."""
+    m, t, e, r = scores
+    return {"cut": cut, "add": add, "job": job, "why": "because", "M": m, "T": t, "E": e, "R": r,
+            "purpose": "thematic"}
 
 
 def first_not_in(deck, names):
@@ -233,7 +236,7 @@ class Curation(unittest.TestCase):
     def test_valid_theme_swap_applies(self, _):
         add = first_not_in(self.deck, ["Thieves' Guild Enforcer", "Fallen Shinobi", "Ninja of the Deep Hours",
                                        "Dimir Infiltrator"])
-        deck, applied, rejected = self.apply([change(self.theme, add)])
+        deck, applied, rejected = self.apply([change(self.theme, add)], strong={add})
         self.assertEqual(rejected, [])
         new = next(d for d in deck if d["name"] == add)
         self.assertEqual((new["replaced"], new["_was"]["name"]), (self.theme, self.theme))
@@ -307,7 +310,7 @@ class Curation(unittest.TestCase):
 
     def test_combo_add_is_reverted(self, combo_mock):
         add = first_not_in(self.deck, ["Fallen Shinobi", "Thieves' Guild Enforcer", "Dimir Infiltrator"])
-        deck, applied, _ = self.apply([change(self.theme, add)])
+        deck, applied, _ = self.apply([change(self.theme, add)], strong={add})
         combo_mock.return_value = [{"cards": [add, "Sol Ring"], "size": 2, "infinite": True, "produces": ["x"]}]
         deck, combos, rejected = curate.revert_combos(self.info, deck, 2, [])
         self.assertIn(self.theme, {d["name"] for d in deck})
@@ -352,6 +355,19 @@ class Curation(unittest.TestCase):
             self.assertIn("[staple]", p)
         self.assertIn("## rogue_bodies", p)
         self.assertIn("Skeleton roles", p)
+
+    def test_an_unscored_add_needs_a_defensible_purpose_and_is_self_scored(self, _):
+        cdb = helpers.cdb()
+        taken = {e["name"] for e in self.pool} | {d["name"] for d in self.deck}
+        add = next(c["name"] for c in cdb.by_id.values() if c["name"] not in taken and not c.get("game_changer")
+                   and roles.primary_role(cdb.roles(c)) == "synergy" and not designer._is_tutor(cdb, c)
+                   and designer.why_not(cdb, c, self.info, 2, 25.0, self.deck) is None)
+        deck, applied, rejected = self.apply([change(self.theme, add, scores=(1, 5, 1, 2))])
+        self.assertEqual(applied, [])
+        self.assertIn("fails the purpose gate: M1 T5 E1", rejected[0]["reason"])
+        deck, applied, rejected = self.apply([change(self.theme, add)])
+        new = next(d for d in deck if d["name"] == add)
+        self.assertEqual((new["self_scored"], new["M"], new["T"], new["E"], new["R"]), (True, 4, 4, 3, 3))
 
 
 @mock.patch.object(builder, "find_combos")
@@ -561,6 +577,55 @@ class IdentityLines(unittest.TestCase):
         self.assertIn("Chosen direction (B-light): A thieves' guild stealing from libraries.", line)
         self.assertIn("Packages: Rogues; theft.", line)
 
+
+
+class PurposeGate(unittest.TestCase):
+    """Spec J: a theme card needs a defensible purpose."""
+
+    def test_the_rule(self):
+        cases = [((2, 4, 1), True), ((4, 1, 2), False), ((5, 1, 1), True), ((3, 3, 0), True), ((3, 2, 2), False),
+                 ((1, 5, 5), False), ((2, 3, 3), True)]
+        for (m, t, e), want in cases:
+            with self.subTest(m=m, t=t, e=e):
+                self.assertIs(curate.defensible({"M": m, "T": t, "E": e}), want)
+        self.assertIsNone(curate.defensible({"M": 3, "T": 3, "R": 2, "D": 1}))  # scored before E: not judged
+
+    def test_the_pools_scores_beat_a_claim_and_a_claim_is_self_scored(self):
+        card = helpers.card("Slither Blade")
+        pool = {"Slither Blade": {"M": 1, "T": 1, "E": 1, "R": 1, "purpose": "role"}}
+        s = curate.add_scores(card, pool, {"M": 5, "T": 5, "E": 5, "R": 5, "purpose": "thematic"})
+        self.assertEqual((s["M"], s["self_scored"]), (1, False))
+        s = curate.add_scores(card, {}, {"M": 9, "T": 4, "E": 3, "R": 3, "purpose": "bogus"})
+        self.assertEqual((s["M"], s["T"], s["E"], s["purpose"], s["self_scored"]), (5, 4, 3, "", True))
+        self.assertIsNone(curate.add_scores(card, {}, {"M": 3}))
+
+    def test_role_floor_gates_theme_slots_only_when_asked(self):
+        card = helpers.card("Slither Blade")
+        old = {"name": "X", "slot": "synergy"}
+        pool = {"Slither Blade": {"M": 1, "T": 5, "E": 1, "R": 2}}
+        self.assertIsNone(curate.role_floor(helpers.cdb(), old, card, pool))  # gate off, as for Precon revisions
+        self.assertEqual(curate.role_floor(helpers.cdb(), old, card, pool, gate=True),
+                         "fails the purpose gate: M1 T5 E1")
+        self.assertIn("no scores", curate.role_floor(helpers.cdb(), old, card, {}, gate=True))
+
+    @mock.patch.object(builder, "find_combos", return_value=[])
+    def test_gate_failing_cards_fill_theme_slots_only_when_too_few_pass(self, _):
+        info, found = anowon_discovery()
+        skel = builder.make_skeleton(helpers.model(), info, None)
+        scored = scored_for(found, info)
+        keep = {e["name"] for e in scored[:10]}
+        scored = [dict(e, M=5, T=4, E=4) if e["name"] in keep else dict(e, M=1) for e in scored]
+        loose = [dict(j, min=0) for j in helpers.FAKE_IDENTITY["jobs"]]
+        deck, pool, _, _ = curate.assemble(helpers.cdb(), helpers.model(), info, skel, scored, found["base_pool"],
+                                           loose)
+        misses = curate.purpose_misses(deck)
+        self.assertTrue(misses)  # 23 theme slots, at most 10 passing cards
+        self.assertFalse(keep & set(misses))
+        self.assertEqual({d["name"] for d in deck if d.get("purpose_ok") is False}, set(misses))
+        placed = {d["name"] for d in deck}
+        left = [e["name"] for e in pool if e["name"] in keep and e["name"] not in placed and e["primary"] == "synergy"
+                and not e["card"].get("game_changer") and not designer._is_tutor(helpers.cdb(), e["card"])]
+        self.assertEqual(left, [])  # no passing card waits while a failing one plays
 
 if __name__ == "__main__":
     unittest.main()

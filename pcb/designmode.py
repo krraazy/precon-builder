@@ -98,6 +98,10 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
     signature, dropped = curate.keep_signature(cdb, deck, result.get("signature") or [])
     limitations += ["Signature pick %s was dropped: it's not in the final deck." % n for n in dropped]
     concept, selections = curate.flag_rejected(deck, rejected, result.get("identity"), result.get("selections") or [])
+    misses = curate.purpose_misses(deck)
+    if misses:
+        limitations.append("%d theme cards have no defensible purpose: too few candidates passed the purpose gate, so "
+                           "the best of the rest fill those slots (%s)." % (len(misses), ", ".join(misses)))
     rep = curate.report(cdb, model, info, skel, deck, bracket, brief, combos, rejected, limitations, calls,
                         kept=result.get("kept_despite_baggage"))
     rep["audit"] = grounding.audit(deck, fconcept, [s["name"] for s in signature], found["base_pool"], printings)
@@ -105,6 +109,7 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
             "combos": combos or [], "engine": engine.read_engine(info), "creativity": 0, "max_price": max_price,
             "mode": "design", "deck_brief": deckbrief.normalize(deck_brief),
             "design_mode": {"identity": brief, "creative_brief": cbrief, "grades": grades,
+                            "purpose_misses": misses, "self_scored": sum(1 for d in deck if d.get("self_scored")),
                             "discovery": found["counts"], "moves": moves, "curated": curated,
                             "applied": applied, "rejected": rejected, "concept": concept,
                             "selections": selections, "signature": signature,
