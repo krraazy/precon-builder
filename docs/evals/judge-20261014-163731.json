@@ -1,0 +1,293 @@
+{
+  "code": "b89c9c7",
+  "panel": "held-out",
+  "panel_notes": {
+    "seed": "judge-v2 2026-10-14",
+    "max_edhrec_rank": 2500,
+    "candidates": 290,
+    "excluded": 158,
+    "sources": [
+      "pcb",
+      "tests",
+      "docs",
+      "scripts",
+      "web",
+      "README.md",
+      "CLAUDE.md"
+    ],
+    "frozen": "/Users/colt/Projects/precon-builder/data/judge/held-out-panel.json"
+  },
+  "samples": 3,
+  "rubric": [
+    "identity",
+    "expression",
+    "experience",
+    "cohesion",
+    "distinctiveness"
+  ],
+  "verdict": {
+    "commanders": 8,
+    "creative_wins": 7,
+    "needed": 6,
+    "function_gap": -0.67,
+    "pass": false
+  },
+  "rows": [
+    {
+      "commander": "Drana, Liberator of Malakir",
+      "scores": {
+        "design": {
+          "function": 2.67,
+          "synergy": 2.33,
+          "identity": 2,
+          "expression": 2.33,
+          "experience": 3,
+          "cohesion": 2,
+          "distinctiveness": 3
+        },
+        "precon": {
+          "function": 4,
+          "synergy": 4,
+          "identity": 4,
+          "expression": 4,
+          "experience": 3.67,
+          "cohesion": 4,
+          "distinctiveness": 3
+        }
+      },
+      "spread": {
+        "function": 0.47,
+        "synergy": 0.47,
+        "identity": 0.0,
+        "expression": 0.47,
+        "experience": 0.47,
+        "cohesion": 0.0,
+        "distinctiveness": 0.0
+      }
+    },
+    {
+      "commander": "Kediss, Emberclaw Familiar",
+      "scores": {
+        "design": {
+          "function": 3.67,
+          "synergy": 4,
+          "identity": 4.33,
+          "expression": 4.67,
+          "experience": 4,
+          "cohesion": 4,
+          "distinctiveness": 4.33
+        },
+        "precon": {
+          "function": 3,
+          "synergy": 2.67,
+          "identity": 2.67,
+          "expression": 2.67,
+          "experience": 3,
+          "cohesion": 2,
+          "distinctiveness": 2.67
+        }
+      },
+      "spread": {
+        "function": 0.47,
+        "synergy": 0.47,
+        "identity": 0.47,
+        "expression": 0.82,
+        "experience": 0.0,
+        "cohesion": 0.0,
+        "distinctiveness": 0.47
+      }
+    },
+    {
+      "commander": "Samwise Gamgee",
+      "scores": {
+        "design": {
+          "function": 3,
+          "synergy": 4,
+          "identity": 4.67,
+          "expression": 4.67,
+          "experience": 4,
+          "cohesion": 4,
+          "distinctiveness": 5
+        },
+        "precon": {
+          "function": 4,
+          "synergy": 4,
+          "identity": 3.33,
+          "expression": 3,
+          "experience": 3,
+          "cohesion": 3.67,
+          "distinctiveness": 2.33
+        }
+      },
+      "spread": {
+        "function": 0.0,
+        "synergy": 0.0,
+        "identity": 0.47,
+        "expression": 0.47,
+        "experience": 0.0,
+        "cohesion": 0.47,
+        "distinctiveness": 0.47
+      }
+    },
+    {
+      "commander": "Kinnan, Bonder Prodigy",
+      "scores": {
+        "design": {
+          "function": 3,
+          "synergy": 3.67,
+          "identity": 4.33,
+          "expression": 4.33,
+          "experience": 4,
+          "cohesion": 3.67,
+          "distinctiveness": 4.33
+        },
+        "precon": {
+          "function": 4,
+          "synergy": 3.33,
+          "identity": 3,
+          "expression": 2.33,
+          "experience": 3,
+          "cohesion": 3.33,
+          "distinctiveness": 2.33
+        }
+      },
+      "spread": {
+        "function": 0.0,
+        "synergy": 0.94,
+        "identity": 0.47,
+        "expression": 0.82,
+        "experience": 0.0,
+        "cohesion": 0.94,
+        "distinctiveness": 0.82
+      }
+    },
+    {
+      "commander": "Jetmir, Nexus of Revels",
+      "scores": {
+        "design": {
+          "function": 3.33,
+          "synergy": 4,
+          "identity": 4.33,
+          "expression": 4.33,
+          "experience": 4,
+          "cohesion": 4,
+          "distinctiveness": 4.33
+        },
+        "precon": {
+          "function": 4,
+          "synergy": 3,
+          "identity": 3,
+          "expression": 2.67,
+          "experience": 3,
+          "cohesion": 3,
+          "distinctiveness": 2.33
+        }
+      },
+      "spread": {
+        "function": 0.47,
+        "synergy": 0.0,
+        "identity": 0.47,
+        "expression": 0.94,
+        "experience": 0.0,
+        "cohesion": 0.0,
+        "distinctiveness": 0.82
+      }
+    },
+    {
+      "commander": "Zacama, Primal Calamity",
+      "scores": {
+        "design": {
+          "function": 3,
+          "synergy": 4,
+          "identity": 4,
+          "expression": 4,
+          "experience": 4,
+          "cohesion": 3.33,
+          "distinctiveness": 4
+        },
+        "precon": {
+          "function": 4,
+          "synergy": 3.33,
+          "identity": 3,
+          "expression": 3,
+          "experience": 3,
+          "cohesion": 3,
+          "distinctiveness": 2.67
+        }
+      },
+      "spread": {
+        "function": 0.0,
+        "synergy": 0.47,
+        "identity": 0.0,
+        "expression": 0.0,
+        "experience": 0.0,
+        "cohesion": 0.47,
+        "distinctiveness": 0.47
+      }
+    },
+    {
+      "commander": "The Regalia",
+      "scores": {
+        "design": {
+          "function": 3,
+          "synergy": 3.33,
+          "identity": 4,
+          "expression": 4,
+          "experience": 3.67,
+          "cohesion": 3,
+          "distinctiveness": 4
+        },
+        "precon": {
+          "function": 4,
+          "synergy": 3.33,
+          "identity": 2.67,
+          "expression": 2.33,
+          "experience": 3.33,
+          "cohesion": 3.33,
+          "distinctiveness": 2.33
+        }
+      },
+      "spread": {
+        "function": 0.0,
+        "synergy": 0.82,
+        "identity": 0.94,
+        "expression": 0.47,
+        "experience": 0.94,
+        "cohesion": 0.47,
+        "distinctiveness": 0.47
+      }
+    },
+    {
+      "commander": "The Walls of Ba Sing Se",
+      "scores": {
+        "design": {
+          "function": 3.67,
+          "synergy": 4,
+          "identity": 4.33,
+          "expression": 4.33,
+          "experience": 4,
+          "cohesion": 3.67,
+          "distinctiveness": 4
+        },
+        "precon": {
+          "function": 3.67,
+          "synergy": 3,
+          "identity": 3.33,
+          "expression": 3,
+          "experience": 3,
+          "cohesion": 2.67,
+          "distinctiveness": 3
+        }
+      },
+      "spread": {
+        "function": 0.82,
+        "synergy": 0.0,
+        "identity": 0.82,
+        "expression": 0.94,
+        "experience": 0.0,
+        "cohesion": 0.82,
+        "distinctiveness": 0.0
+      }
+    }
+  ]
+}
