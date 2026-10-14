@@ -28,7 +28,8 @@ import uuid  # noqa: E402
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer  # noqa: E402
 from urllib.parse import parse_qs, urlparse  # noqa: E402
 
-from pcb import art, builder, claude, creative, designer, designmode, discover, impact, net, roles, taste  # noqa: E402
+from pcb import (art, builder, claude, creative, designer, designmode, discover, impact, net, revisions,  # noqa: E402
+                 roles, taste)
 
 designer.load_env(os.path.join(ROOT, ".env"))  # ANTHROPIC_API_KEY for the Claude designer; never logged
 
@@ -42,6 +43,7 @@ CDB = builder.CardDB()
 COMMANDERS = sorted((c for c in CDB.by_id.values() if c["can_be_commander"] and c["legal_commander"]),
                     key=lambda c: c["edhrec_rank"] or 999999)
 TASTE = taste.Taste()  # data/user/taste.jsonl: swaps, votes and art picks, learned into future builds
+REVS = revisions.Store()  # data/user/builds + revisions: saved decks for the My decks menu
 ARTS = art.ArtIndex()  # data/arts.db from scripts/fetch_arts.py; without it the art picker asks Scryfall live
 BUILDS = collections.OrderedDict()  # build_id -> state needed for swaps (pool, skeleton, ...)
 BUILDS_LOCK = threading.Lock()
@@ -164,6 +166,7 @@ def build_payload(build_id, state):
             "creativity_name": "Design mode" if state.get("mode") == "design"
             else creative.LEVELS[state["creativity"]][0],
             "mode": state.get("mode", "precon"), "design_mode": state.get("design_mode"),
+            "revision": _rev_public(state), "max_price": state.get("max_price"),
             "decklist": builder.to_text({"info": state["info"], "deck": state["deck"]}, arts)}
 
 
@@ -210,6 +213,7 @@ def api_build(body):
     build_id = uuid.uuid4().hex[:12]
     prefetch_images(shown_images(state))
     _store(build_id, state)
+    _save_original(build_id, state, body.get("source"))
     return build_payload(build_id, state)
 
 
@@ -243,6 +247,7 @@ def start_design(body):
             refresh_arts(st)
             prefetch_images(shown_images(st))
             _store(build_id, st)
+            _save_original(build_id, st, body.get("source"))
             prog.update(stage="done", message="Done")
         except (claude.ClaudeError, ValueError) as e:
             prog.update(stage="error", error=str(e))
@@ -271,6 +276,20 @@ def _state(build_id):
     if not state:
         raise ValueError("That build expired — please build again.")
     return state
+
+
+def commander_key(state):
+    return " + ".join(state["info"]["names"])
+
+
+def _rev_public(state):
+    rev = state.get("revision")
+    return dict(rev, unsaved=bool(state.get("unsaved"))) if rev else None
+
+
+def _save_original(build_id, state, source):
+    state["revision"] = REVS.save_revision(build_id, state, source if source in revisions.ORIGINALS else "original")
+    state["unsaved"] = False
 
 
 def _stats(state, deck):
@@ -335,6 +354,9 @@ def api_design(body):
         state["design"] = {k: out[k] for k in ("concept", "engine", "applied", "rejected", "usage", "cost_usd",
                                                 "seconds", "cached", "model", "billing")}
         refresh_arts(state)
+        if state.get("revision") and not state.get("unsaved"):  # the designer pass is part of the build
+            state["revision"] = REVS.save_revision(body["build_id"], state, state["revision"]["source"],
+                                                   rev_id=state["revision"]["rev_id"])
         prefetch_images(shown_images(state))
     return build_payload(body["build_id"], state)
 
@@ -422,6 +444,7 @@ def _swap(body, state):
     state["combos"] = builder.find_combos(state["info"], state["deck"]) or []
     entry["impact"] = (impact.notes(before, _stats(state, state["deck"]), state["bracket"])
                        + impact.combo_notes(combos_before, state["combos"], state["bracket"]))
+    state["unsaved"] = True
     refresh_arts(state)
     return build_payload(body["build_id"], state)
 
@@ -437,6 +460,45 @@ def api_vote(body):
     entry["vote"] = vote
     TASTE.record_vote(" + ".join(state["info"]["names"]), entry["name"], vote, entry.get("tag"), mode=state.get("mode"))
     return {"name": entry["name"], "vote": vote}
+
+
+# ------------------------------------------------------------------------------------------ revisions
+def api_revisions():
+    return {"groups": REVS.list_groups()}
+
+
+def api_revisions_save(body):
+    state = _state(body["build_id"])
+    if state.get("designing") or state.get("revising"):
+        raise ValueError("Claude is still working on this deck; save once it's done.")
+    with state["lock"]:
+        state["revision"] = REVS.save_revision(body["build_id"], state, "manual")
+        state["unsaved"] = False
+        return build_payload(body["build_id"], state)
+
+
+def api_revisions_open(body):
+    st = REVS.load_revision(CDB, body.get("rev_id"))
+    st.update(lock=threading.Lock(), arts={}, art_mine=set(), unsaved=False)
+    build_id = st["revision"]["build_id"]
+    refresh_arts(st)
+    prefetch_images(shown_images(st))
+    _store(build_id, st)
+    return build_payload(build_id, st)
+
+
+def api_revisions_delete(body):
+    doomed = REVS.delete_revision(body.get("rev_id"), bool(body.get("confirm")))
+    with BUILDS_LOCK:
+        states = list(BUILDS.values())
+    for st in states:  # an open deck whose revision is gone is now unsaved work
+        if (st.get("revision") or {}).get("rev_id") in doomed:
+            st["revision"], st["unsaved"] = None, True
+    return {"deleted": doomed}
+
+
+def api_revisions_star(body):
+    return {"starred": REVS.star(body.get("rev_id"))}
 
 
 # ------------------------------------------------------------------------------------------ card art
@@ -517,7 +579,9 @@ def api_art(body):
 
 ROUTES_POST = {"/api/analyze": api_analyze, "/api/build": api_build, "/api/design": api_design,
                "/api/alternatives": api_alternatives, "/api/swap": api_swap, "/api/vote": api_vote,
-               "/api/arts": api_arts, "/api/art": api_art}
+               "/api/arts": api_arts, "/api/art": api_art,
+               "/api/revisions/save": api_revisions_save, "/api/revisions/open": api_revisions_open,
+               "/api/revisions/delete": api_revisions_delete, "/api/revisions/star": api_revisions_star}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -538,6 +602,8 @@ class Handler(BaseHTTPRequestHandler):
         url = urlparse(self.path)
         if url.path == "/api/status":
             return self._send(200, api_status())
+        if url.path == "/api/revisions":
+            return self._send(200, api_revisions())
         if url.path == "/api/search":
             return self._send(200, api_search(parse_qs(url.query).get("q", [""])[0]))
         if url.path == "/api/progress":

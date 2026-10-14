@@ -8,7 +8,7 @@ from unittest import mock
 
 os.environ.setdefault("PCB_NO_VENV", "1")
 import app  # noqa: E402  (loads the card DB once, ~1s)
-from pcb import claude, taste  # noqa: E402
+from pcb import claude, revisions, taste  # noqa: E402
 from tests import helpers  # noqa: E402
 
 
@@ -28,6 +28,7 @@ class DesignApi(unittest.TestCase):
         for p in (mock.patch.object(app, "prefetch_images", lambda urls: None),
                   mock.patch.object(app, "TASTE", taste.Taste(os.path.join(self.tmp.name, "t.jsonl"))),
                   mock.patch.object(app.designer, "available", lambda: (True, None)),
+                  mock.patch.object(app, "REVS", revisions.Store(os.path.join(self.tmp.name, "user"))),
                   mock.patch.object(app.builder, "find_combos", return_value=[])):
             p.start()
             self.addCleanup(p.stop)
@@ -53,6 +54,11 @@ class DesignApi(unittest.TestCase):
         self.assertTrue(scored[0]["found_by"])
         self.assertTrue(all(isinstance(e["verified"], list) and isinstance(e["baggage"], list) for e in scored))
         self.assertIn("depth", b["design_mode"]["report"])
+
+    def test_design_build_auto_saves_the_original(self):
+        _, p = self.start()
+        self.assertEqual(p["build"]["revision"]["source"], "original")
+        self.assertEqual(p["build"]["revision"]["name"], "Library Heist")
 
     def test_signal_and_options_reach_the_run(self):
         seen, state = {}, helpers.design_state()

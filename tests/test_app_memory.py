@@ -6,7 +6,7 @@ from unittest import mock
 
 os.environ.setdefault("PCB_NO_VENV", "1")
 import app  # noqa: E402  (loads the card DB once, ~1s)
-from pcb import taste  # noqa: E402
+from pcb import revisions, taste  # noqa: E402
 
 WARN = [{"text": "Removal 8 → 7, below the range (precons 8–10)", "level": "warn"}]
 
@@ -23,7 +23,8 @@ class AppCase(unittest.TestCase):
         return [mock.patch.object(app, "prefetch_images", lambda urls: None),
                 mock.patch.object(app, "TASTE", taste.Taste(os.path.join(self.tmp.name, "taste.jsonl"))),
                 mock.patch.object(app.builder, "find_combos", return_value=[]),
-                mock.patch.object(app.designer, "available", lambda: (True, None))]
+                mock.patch.object(app.designer, "available", lambda: (True, None)),
+                mock.patch.object(app, "REVS", revisions.Store(os.path.join(self.tmp.name, "user")))]
 
     def build(self, **kw):
         body = {"commander": "Anowon, the Ruin Thief", "bracket": 2, "max_price": 25, "creativity": 0}
@@ -59,6 +60,65 @@ class Impact(AppCase):
     def test_rows_without_impact_have_an_empty_list(self):
         b = self.build()
         self.assertTrue(all(e["impact"] == [] for e in b["deck"]))
+
+
+class Revisions(AppCase):
+    def test_build_auto_saves_the_original(self):
+        b = self.build()
+        self.assertEqual((b["revision"]["source"], b["revision"]["unsaved"]), ("original", False))
+        self.assertEqual(len(app.api_revisions()["groups"][0]["revisions"]), 1)
+
+    def test_swap_marks_unsaved_then_save_makes_a_manual_revision(self):
+        b = self.build()
+        card = self.synergy_card(b)
+        alt = app.api_alternatives({"build_id": b["build_id"], "name": card["name"]})["alternatives"][0]
+        out = app.api_swap({"build_id": b["build_id"], "old": card["name"], "new": alt["name"], "tag": "proven"})
+        self.assertTrue(out["revision"]["unsaved"])
+        saved = app.api_revisions_save({"build_id": b["build_id"]})
+        self.assertEqual((saved["revision"]["source"], saved["revision"]["unsaved"]), ("manual", False))
+        self.assertEqual(saved["revision"]["diff"], {"added": [alt["name"]], "cut": [card["name"]]})
+
+    def test_open_restores_a_swappable_deck(self):
+        b = self.build()
+        orig = b["revision"]["rev_id"]
+        card = self.synergy_card(b)
+        alt = app.api_alternatives({"build_id": b["build_id"], "name": card["name"]})["alternatives"][0]
+        app.api_swap({"build_id": b["build_id"], "old": card["name"], "new": alt["name"], "tag": "proven"})
+        opened = app.api_revisions_open({"rev_id": orig})
+        self.assertEqual(sorted(e["name"] for e in opened["deck"]), sorted(e["name"] for e in b["deck"]))
+        self.assertEqual(opened["revision"]["rev_id"], orig)
+        alts = app.api_alternatives({"build_id": opened["build_id"], "name": card["name"]})["alternatives"]
+        self.assertTrue(alts)
+
+    def test_delete_original_needs_confirm_and_clears_the_open_deck(self):
+        b = self.build()
+        app.api_revisions_save({"build_id": b["build_id"]})
+        with self.assertRaises(ValueError):
+            app.api_revisions_delete({"rev_id": b["revision"]["rev_id"]})
+        out = app.api_revisions_delete({"rev_id": b["revision"]["rev_id"], "confirm": True})
+        self.assertEqual(len(out["deleted"]), 2)
+        self.assertIsNone(app._state(b["build_id"]).get("revision"))
+        self.assertEqual(app.api_revisions()["groups"], [])
+
+    def test_star(self):
+        b = self.build()
+        self.assertTrue(app.api_revisions_star({"rev_id": b["revision"]["rev_id"]})["starred"])
+
+    def test_started_over_source(self):
+        self.assertEqual(self.build(source="started_over")["revision"]["source"], "started_over")
+        self.assertEqual(self.build(source="bogus")["revision"]["source"], "original")
+
+    def test_designer_pass_updates_the_original_in_place(self):
+        b = self.build()
+        state = app._state(b["build_id"])
+        fake = {"deck": state["deck"], "concept": {"name": "Library Heist"}, "engine": None, "applied": [],
+                "rejected": [], "usage": {}, "cost_usd": 0.0, "seconds": 0, "cached": True, "model": "m",
+                "billing": "subscription"}
+        with mock.patch.object(app.designer, "design", return_value=fake):
+            out = app.api_design({"build_id": b["build_id"]})
+        self.assertEqual((out["revision"]["rev_id"], out["revision"]["name"]),
+                         (b["revision"]["rev_id"], "Library Heist"))
+        self.assertEqual(len(app.api_revisions()["groups"][0]["revisions"]), 1)
 
 
 if __name__ == "__main__":
