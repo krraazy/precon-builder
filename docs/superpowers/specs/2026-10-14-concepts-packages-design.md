@@ -1,205 +1,373 @@
-# Design mode: graded concepts, packages and one reopen
+# Design mode: graded concepts, packages, closing paths and one protected reopen
 
-Status: written 2026-10-14 for review. Nothing is built yet.
-Source: a ChatGPT/Perplexity instruction ("Evolve Design Mode into a Concept-First, Package-Driven Precon Designer"),
-trimmed in conversation to four items. This spec also takes into account the same-day audit
-(`docs/audits/2026-10-14-design-audit.md`) and the commits that followed it.
+Status: revision 2, written 2026-10-14 for review. Nothing is built yet.
+
+Sources:
+- an outside instruction ("Concept-First, Package-Driven Precon Designer"), trimmed in conversation;
+- two follow-up instructions from the user's helper ("revised plan", "Creative Quality Preservation and Regression
+  Gate");
+- the same-day audit (`docs/audits/2026-10-14-design-audit.md`) and the commits that followed it.
 
 ## Goal
 
-Design mode should pick the strongest *feasible* reading of the commander before it spends the expensive calls. It
-should build the deck from packages of cards that feed each other, with a named way to win. It should also check its
-own finished deck once and repair what fails. Precon mode doesn't change.
+The smallest end-to-end change that shows whether package relationships and a whole-deck audit improve the actual
+design, while keeping today's functional guarantees. Design mode should:
+1. pick the strongest *feasible* reading of the commander before the expensive calls;
+2. record what must survive about that reading;
+3. build from packages of cards that feed each other, with a credible way to win;
+4. check its finished deck once, and repair it without quietly giving up the concept.
 
-## Scope after the audit
+Precon mode doesn't change.
+
+## Scope
 
 | Item | Status | What this spec does |
 |---|---|---|
-| 1. Concept feasibility grading | New | Call 1 writes jobs for all three directions. Code grades each against the card pool and picks. |
-| 2. Packages with closers and card-to-card links | New | Jobs belong to packages and have a part (enabler, payoff, closer). The scorer names links, and curation names signature interactions. |
-| 3. One bounded reopen | New | Code checks the finished deck. If a check fails, one repair call runs (at most 8 swaps), and that's the end. |
-| 4. Role-slot loosening behind `performs()` | **Already shipped** in 634180e (audit P1) | No new code. Role slots start from the Precon picks. A scored card that does the same job (its own rules text, tag AND text), is at least as strong (M) and is better themed (T) takes the slot. Curation and revise use the same per-slot rule. This is measured as part of the baseline. |
+| Direction grading | New | Call 1 writes jobs and a win path for A, B and C. Code grades each against the card pool and picks. |
+| Creative brief | New | Call 1 records, per direction, the experience promise, metaphor, distinction from a generic deck, and the essentials that must survive. |
+| Relationships | New | Cheap name-only links while scoring. Typed relationships with card-text quotes only for the final deck's packages. |
+| Closing paths | New | A win path per direction in call 1. A primary and backup path, dependencies and vulnerabilities in curation. Code checks membership and coverage only. |
+| One protected reopen | New | Code triggers. At most one repair call. The direction stays fixed, and the essentials and functional floors are protected. |
+| Judge v2 | New (evaluation tooling) | Five creative dimensions plus the unchanged function benchmark, and a compare mode for any two decklists. |
+| Role-slot loosening | **Kept** (634180e) | The rule stays. A bug fix: `performs()` rejects real staples such as Farseek, Chaos Warp and Windfall (section G). |
 
 ## Decisions
 
 | Decision | Choice | Why |
 |---|---|---|
-| The bar | `scripts/judge.py` on the **held-out panel** (seed `held-out 2026-10-14`, 3 samples, both orders), with the rerun's thresholds: creative wins on ≥ 6/8 and a function gap no worse than −0.5. Run once on the frozen baseline and once after. | You asked for the judge rerun as the bar. Its thresholds stay, but the audit (C2) showed the rerun panel was tuned on and that its noise equals the effect. 3e8103f built a held-out panel for exactly this. The dev-panel numbers are kept as reference only. |
-| Where the concept is reconsidered | Before scoring, in code, at no extra Claude cost. | Switching direction after scoring repeats calls 2 and 3 (about 5 more minutes of Opus). Grading up front gets most of the benefit for free. |
-| What the reopen may change | Cards only (≤ 8 swaps from the scored pool). Never the direction or the packages. | Keeps the reopen to one extra call that can be tested. A reopen that rewrites the concept is a second build. |
-| Card-to-card links | The scorer's claim, labelled as such. Code checks only that both cards exist. | Code can't verify an interaction. The audit (I1) warns against calling keyword hits "verified". |
-| Numbers (caps, thresholds) | Starting hypotheses, kept as named constants and reported in the output. Tune them on dev-panel commanders only. | Tuning on the held-out panel would leak it (audit C2). |
+| 634180e | Kept and not reverted. It's part of the baseline. | User decision, 2026-10-14. |
+| Baseline | The current code (last code commit today: `a1b562f`) plus two step-1 commits: judge v2 and the `performs()` fix (G). Record the sha after those, and check that `git diff <sha> -- pcb web` is empty when the baseline runs. | Measuring a known bug would mix its fix into the after-run's result. Judge v2 has to exist before the baseline so both runs use the same rubric. |
+| Functional benchmark | Unchanged: the mean function score is no more than 0.5 below Precon Level 2's, and the regression suite passes. | User decision. These are safeguards, not proof of quality. |
+| Creative acceptance | The judge's five creative dimensions (section C). Proxies are diagnostics only. | Helper instruction C. The proxies are the share outside EDHREC's top 60, world-of-origin and keyword hits; the audit showed they mislead (C4, I1). |
+| Where the concept is reconsidered | Before scoring, in code, with no extra Claude call. | Switching direction later means new discovery and scoring, which is a second build. |
+| What the reopen may change | Cards (≤ 8, from already scored candidates), optional packages, and optional job targets. Never the direction, an essential, a win-path job, a role floor or bracket rules. | User decisions 3 and B. |
+| Relationship evidence | Three labels: *quoted* (code found both quotes word for word in the cards' rules text), *inferred* (Claude's claim), *thematic*. A quote is evidence, not a rules proof. | Code can't verify an interaction in general (audit I1). |
+| Numbers | Starting hypotheses: named constants, printed in the report, tuned only on dev commanders. | Tuning on the held-out panel would leak it (audit C2). |
 
 ## Untouched
 
-Precon mode: `pcb/builder.py`, `pcb/creative.py`, `pcb/designer.py` (`why_not` is only called), `WEIGHTS`,
-`fill_deck`, `tests/test_regression.py`, `scripts/backtest.py`. Also unchanged: `pcb/revise.py` and the role-slot rule
-from 634180e. Extra keys on jobs are harmless to revise.
+Precon mode: `pcb/builder.py` (including `fill_deck`), `pcb/creative.py`, `pcb/designer.py` (`why_not` is only
+called), `WEIGHTS`, `scripts/backtest.py` and `tests/test_regression.py`.
+
+Also unchanged: `pcb/revise.py` and the role-slot rule from 634180e. The `performs()` regex fix in section G does
+reach Precon-mode comment revisions; it is listed there. Any other change to any of these needs its own approved
+experiment.
 
 ## Architecture
 
 ```
-commander ─► 1 Identity    Claude: brief, directions A/B/C each with packages + jobs (part: enabler/payoff/closer),
-                           a ranking, concept words, queries per job
-             1b Grading    code (NEW): one pool pass → depth per job → per direction: feasible? fill?
-                           → first feasible direction in Claude's ranking, else the top one lightened
-             2 Discovery   unchanged, on the chosen direction's queries
-             3 Scoring     Claude: M/T/R/D + jobs + links (NEW, ≤ 3 candidate names per card)
-             4 Assembly    unchanged (precon skeleton, 634180e role rule, job balancing; closer jobs balance like any job)
-             5 Curation    Claude: as now + a package view in the prompt + signature_interactions (NEW)
-             6 Reopen      code checks (NEW) → if any fail: Claude repair call (≤ 8 swaps), validated as in curation
-                           → final report: checks before and after
+commander ─► 1 Identity    Claude: brief; A/B/C each with creative brief, packages, jobs, win path; ranking;
+                           concept words; queries per job
+             1b Grading    code (NEW): one pool pass → per direction feasible / fill / thin jobs / win-path depth
+                           → first feasible in Claude's ranking, else the top one lightened (non-essential jobs only)
+                           → creative_brief frozen for the rest of the build
+             2 Discovery   unchanged, chosen direction's queries
+             3 Scoring     Claude: M/T/R/D + jobs + links (NEW: ≤ 3 names, labelled inferred)
+             4 Assembly    unchanged (skeleton, 634180e role rule, job balancing)
+             5 Curation    Claude: as now + package view in, and out: typed relationships with quotes,
+                           closing paths, five-dimension self-check, essentials status
+                           code: verify quotes and memberships, connectivity, closing-path coverage
+             6 Reopen      code triggers (NEW) → ≤ 1 repair call → validated → essentials and conflicts reported
 ```
 
-### 1. Concept feasibility grading (`identity.py`, `grounding.py`)
+### A. Creative brief (call 1, `identity.py`)
 
-Changes to call 1's schema:
-- `directions.A/B/C.packages` change from strings to objects `{id, name, loop}`. `loop` is one sentence on how the
-  cards feed each other.
-- `jobs[]` gain three fields:
-  - `directions`: a non-empty subset of A/B/C. A job shared by A and C is written once.
+Each direction gains these fields:
+- `promise`: the experience promise, in one sentence.
+- `metaphor`: the central gameplay metaphor.
+- `distinction`: how it differs from the deck EDHREC's averages would build for this commander.
+- `essentials`: 2–4 entries `{id, what, kind: package|interaction|tone, package: <package id or "">}`. These are the
+  elements that must survive the build.
+- `interactions`: 2–4 intended signature interactions, each described by its mechanism. Example card names are
+  optional; code checks they exist and drops the ones that don't, with a limitation.
+
+Packages become `{id, name, loop, essential: bool}`.
+
+Visual and tonal identity stays where it is (`brief.tone`, labelled claims).
+
+After grading, the chosen direction's creative brief is frozen into `design_mode.creative_brief`. It's the reference
+for the reopen and the final report.
+
+### B. Direction grading (`identity.py`, `grounding.py`)
+
+- `jobs[]` gain these fields:
+  - `directions`: a non-empty subset of A/B/C.
   - `package`: a package id.
-  - `part`: one of `enabler`, `payoff`, `closer`, `support`.
-- Every direction needs at least one `closer` job. A closer is a card that ends the game from the board this deck makes
-  (a drain, an overrun, an evasive threat that scales). It must stay within the bracket rules.
-- `directions.chosen` is replaced by `directions.ranking`, all three letters in order, plus `why`. Code writes
-  `chosen` afterwards, in the same string format as today: `"B"` or `"B-light"`. Old saved builds hold `"C"` or
-  `"C-light"`, which stay valid.
-- Caps (hypotheses): `MAX_JOBS` 8 per direction and 14 in total, `MAX_QUERIES` 12 → 20.
-- The prompt drops "Choose C". It asks for an honest ranking: which reading is most distinctive while still working.
+  - `part`: one of `enabler`, `payoff`, `win`, `support`.
+  - `essential`: true when the job's package is essential.
+- Each direction gains `win_path`:
+  - `how`: one or two sentences.
+  - `needs`: a list of job ids, or `"commander"` when the commander's own engine is the threat.
 
-New function `grounding.grade_directions(...)`:
-- It makes **one** `flavor_eval.grade_direction` pass over every safe query, which gives the depth per job. This
-  reuses `check_depth`'s query filter.
+  There's no fixed finisher quota. A win path may rest on the engine.
+- `directions.chosen` is replaced by `ranking` (all three letters) plus `why`. Code writes `chosen` afterwards as
+  `"B"` or `"B-light"`. Old saved builds hold `"C"` or `"C-light"`, which stay valid.
+- Caps (hypotheses): `MAX_JOBS` 8 per direction and 14 in total. `MAX_QUERIES` goes from 12 to 20.
+
+`grounding.grade_directions` replaces `check_depth`, whose only caller is `designmode.run`:
+- It makes **one** `flavor_eval.grade_direction` pass over all safe queries, which gives the depth per job.
 - For each direction it computes:
-  - `fill`: the mean of `min(1, depth/min)` over the direction's jobs.
-  - `thin`: the jobs below their min.
-  - `feasible`: no thin jobs, and at least one closer job at its min.
-- Choice: the first feasible direction in Claude's ranking. If none is feasible, the top-ranked direction is
-  lightened exactly as `check_depth` does today (each thin job's min drops to its depth) and becomes `"<X>-light"`.
-- The brief then keeps only the chosen direction's jobs and their queries, so discovery, scoring and curation see one
-  direction, as now.
-- `grade_directions` replaces `check_depth`, whose only caller is `designmode.run`. Its tests are rewritten for the new
-  function and keep the same cases (a thin job lowers its min, and the limitation text names the job).
+  - `fill`: the mean of `min(1, depth/min)`;
+  - `thin`: the jobs under their min;
+  - `win_ok`: every job named in `win_path.needs` is at its min, and `"commander"` always counts;
+  - `feasible`: no thin *essential* or win-path jobs, and `win_ok`.
+- Choice: the first feasible direction in Claude's ranking. If none is feasible, the top-ranked one is lightened:
+  - thin *non-essential* jobs drop their min to their depth;
+  - thin essential or win-path jobs are reported as a **conflict** and keep their min, so they're never quietly
+    lowered.
+- The brief then keeps only the chosen direction's jobs and queries.
+- `check_depth`'s tests are rewritten for the new function and keep the same cases.
 
-Output: `design_mode.grades` = `{A|B|C: {summary, fill, feasible, thin: [job names], closer_depth}, chosen, ranking}`.
+Output: `design_mode.grades` = `{A|B|C: {summary, fill, feasible, thin, win_ok}, ranking, chosen, conflicts}`.
 
-The UI ("Directions considered") highlights the chosen letter instead of always C, and shows fill and thin jobs per
-direction. `curate._identity_lines` prints the chosen direction's summary and packages; today it always prints C's.
+UI changes:
+- "Directions considered" highlights the chosen letter instead of always C, and shows fill, thin jobs and win path.
+- `curate._identity_lines` prints the chosen direction; today it always prints C's.
 
-### 2. Packages, closers and links (`identity.py`, `curate.py`)
+### C. Relationships (`curate.py`)
 
-- **Packages in assembly:** none of the logic changes. Closer jobs are ordinary jobs, so `balance_jobs` already brings
-  them up to their min. New helper `package_status(deck, brief)`: a package is *live* when every one of its jobs is at
-  its min.
-- **Links (call 2):** each score gains `links`, up to 3 exact names of *other candidates* this card directly works with
-  (it needs that card to function, or makes it clearly better). The commander doesn't count; M already covers it.
-  Code then:
-  - drops unknown names and self-links;
-  - caps each card at 3;
-  - makes links symmetric.
-  The prompt and the report call these "the scorer's claim". Expected cost: about 15–20% more output on call 2.
-- **Connectivity:** `connectivity(deck)` gives each theme-slot card the number of in-deck link partners. *Isolated*
-  means zero partners and no job in a live package.
-- **Curation (call 3)** gets a `# Packages` section in its prompt. For each package it shows the loop, each job's have
-  and min with its part, the package's cards, and the isolated cards. Its output gains `signature_interactions`: 3–6
-  entries of `{cards: [2–3 names], how}` from the final deck. Code drops any entry naming a card that isn't in the
-  final deck, the same way `keep_signature` does.
-- **Report:** `design_mode.packages` = `[{id, name, loop, live, jobs: [{id, part, have, min}], cards}]`, plus
-  `isolated` and `signature_interactions`. `win_plan` already exists and stays.
+- **While scoring (call 2), lightweight:** `links`, up to 3 exact names of other candidates.
+  - Code drops unknown names and self-links, caps each card at 3, and makes links symmetric.
+  - Links are labelled *inferred, name-only*.
+  - They're used only for connectivity signals and for listing repair candidates.
+- **In curation (call 3), for the final deck's packages only:** `relationships` =
+  `[{cards: [2–3 names], package, type: rules|synergy|theme, how, quotes: [{card, text}]}]`.
+  - For `type: rules`, code checks each quote appears in that card's rules text. The check ignores case and
+    whitespace and strips reminder text. Every quote found means *quoted*; otherwise the relationship is *inferred*.
+    It's labelled, not dropped.
+  - Entries naming a card outside the final deck are dropped.
+- **Connectivity, computed by code:**
+  - *Isolated card:* a theme-slot card with no relationship and no link partner in the deck.
+  - *Weak package:* fewer than 2 relationships among its in-deck cards, or more than a third of its cards isolated
+    (hypothesis).
+- **Report:** `design_mode.packages` = `[{id, name, loop, essential, live, weak, jobs: [{id, part, have, min}],
+  cards, relationships}]` plus `isolated`. A package is *live* when every one of its jobs is at its min.
 
-### 3. One bounded reopen (new `pcb/reopen.py`)
+### D. Closing paths (curation, `curate.py`)
 
-`checks(deck, brief, report, audit, result)` runs after curation, pets and the combo revert. It returns failing
-checks in plain words:
+- Curation writes `closing_paths` = `{primary, backup}`. Each holds:
+  - `how`;
+  - `cards` (named cards in the deck);
+  - `depends_on` (what must be true, e.g. "Ygra survives a turn cycle");
+  - `vulnerable_to` (e.g. "exile removal on Ygra", "graveyard hate").
+- Code checks two things:
+  - every named card is in the final deck;
+  - the win-path jobs from call 1 are at their min.
+- The report says, word for word: "Membership and coverage checked by code; whether the path actually wins is
+  untested."
+- `win_plan` stays.
+
+### E. One protected reopen (new `pcb/reopen.py`)
+
+`checks(...)` runs after curation, pets and the combo revert. The triggers are code checks plus the generator's own
+self-check. No proxy metric is a trigger.
 
 | Check | Fails when (hypothesis) |
 |---|---|
-| closer | any closer job is under its min |
-| package | any package isn't live |
+| win path | a primary-path card isn't in the deck, a win-path job is under its min, or there's no backup path |
+| package | a package isn't live, or is weak |
 | isolated | more than 25% of theme-slot cards are isolated |
-| generic | flavor coverage is more than 15 points under target (`grounding.audit`), or `distinct_share` < 0.30 |
-| self-check | any of curation's own `creative_check` answers has `ok: false` |
+| essentials | an essential has no in-deck expression (no card in its package's jobs, or no named interaction card) |
+| self-check | any of curation's five-dimension `creative_check` answers has `ok: false` |
 
-- **No failures:** no call, and the report says the checks passed.
-- **Failures:** **one** repair call. The prompt carries:
+The self-check is the generator grading itself, so it is a trigger, not an evaluation.
+
+- **No failures:** no call.
+- **Failures:** one repair call. The prompt carries:
   - the failing checks;
-  - the deck, in the curation prompt's format;
-  - for each failing job or package, the best unplayed candidates and their links to in-deck cards;
-  - the isolated cards.
-  The repair returns `changes` (≤ 8), notes for the added cards, and `{check, fixed, how}` per failing check.
-- **Validation:** `curate.apply_changes` with a cap of 8. That covers legality, the role floor, staples, pets,
-  never-cards and lands. After it run `revert_combos`, `keep_signature`, `report` and `audit`, then re-run `checks`.
-- **Never a second reopen.** Checks still failing become limitations. The report gets
-  `reopen = {triggers, applied, rejected, still_failing}`.
-- **Failures of the call itself:** a `ClaudeError` keeps the curated deck and adds a limitation. The call is cached by
-  prompt hash like the others.
-- **UI:** `STAGES` gains `"reopen"`, and it shows in progress only when a check fails.
-- **Cost:** about 2 minutes and one Opus call, only on builds that fail a check.
+  - the frozen creative brief;
+  - the deck;
+  - for each failing job or package, the best unplayed scored candidates and their links.
 
-## Measurement
+  The output holds:
+  - `changes` (≤ 8);
+  - `package_edits` (drop or merge a non-essential package, reassign optional jobs, adjust a non-essential job's
+    target);
+  - updated relationships and closing paths;
+  - `essentials` (each one `kept | changed | lost` with why);
+  - a status per failing check: `fixed`, `not fixed` or `conflict`.
 
-1. **Baseline (before any code):** record the current `main` sha. Run
-   `.venv/bin/python scripts/judge.py --yes` (held-out panel, 3 samples; about 56 Opus calls on the plan; **ask
-   first**). Also build Ygra, Eater of All in Design mode and save it to My decks.
-2. **Ygra slice:** build the new flow end to end for Ygra and compare it with the baseline Ygra:
-   - cards in and out;
-   - each direction's grades and the one chosen;
-   - packages and closers;
-   - links and isolated cards;
-   - reopen triggers and swaps.
+Validation, all in code:
+- Card changes go through `curate.apply_changes` with a cap of 8. That covers legality, the role floor, staples, pets,
+  never-cards and lands. Adds come only from already scored candidates.
+- Cards in a signature relationship are protected like staples. A change may cut one only if the same response names
+  a replacement relationship whose cards are all in the deck afterwards.
+- A change or package edit is rejected when it would:
+  - leave an essential with no in-deck expression;
+  - drop or merge an essential package;
+  - lower the min of an essential or win-path job;
+  - move a role count.
+- Rejected edits are listed with reasons.
 
-   You rate both decks blind. The audit found that the missing class for Ygra is steal effects; check whether they
-   appear.
-3. **Two more dev commanders**, kept off the held-out panel: Krenko, Mob Boss (narrow engine) and Kenrith, the
-   Returned King (several archetypes). Tune hypotheses here only.
-4. **After:** freeze the code and re-run the judge with the same seed and samples.
+After the repair:
+- Re-run `revert_combos`, `keep_signature`, `report`, the relationship and closing-path checks, then `checks`.
+- **There's never a second reopen.** Checks still failing stay listed. Any that the repair marked `conflict`, or that
+  couldn't pass without breaking an essential, are shown as **Conflicts** at the top of the report. Neither standard is
+  quietly weakened.
+- The report gets `reopen = {triggers, applied, rejected, package_edits, essentials, still_failing, conflicts}`.
+- A `ClaudeError` keeps the curated deck and adds a limitation. `STAGES` gains `"reopen"`, which shows only when a
+  check fails.
 
-**Pass:**
-- (a) The judge verdict is PASS: creative wins ≥ 6/8 and function gap ≥ −0.5.
-- (b) It's no worse than the baseline: the function gap drops by at most 0.25, and creative wins drop by at most 1.
-- (c) Your Ygra rating for the new deck is at least the old one's.
+### F. Judge v2 (`scripts/judge.py`): evaluation tooling, changed before the baseline
 
-If the baseline itself fails (a), the bar becomes "after passes (a)". A difference inside the judge's reported spread
-is written up as "no measurable change", never as a win. The write-up keeps code-verified facts (legality, counts,
-checks) apart from untested claims about how the deck plays.
+- **Rubric:**
+  - `function` stays, with the same anchor text, so the functional benchmark is unchanged.
+  - `synergy` stays as a reported dimension.
+  - The creative dimensions become these five, in place of flavor, surprise and coherence:
+    1. `identity`: commander-specific identity and concept clarity.
+    2. `expression`: mechanical expression of the intended fantasy.
+    3. `signature`: strength and memorability of signature choices and interactions.
+    4. `cohesion`: whole-deck thematic cohesion.
+    5. `distinctiveness`: meaningful distinctiveness, including atmosphere where relevant.
+  - The judge sees the commander's art (one image, the same for both decks) and the decklists. Nothing else.
+- **Creative win:** Design's mean over the five dimensions is higher, and no dimension is worse by more than 0.5.
+  Ties aren't wins. This is today's rule, applied to the new dimensions.
+- **Compare mode:** `--compare <deck A file> <deck B file> --commander "<name>"` judges any two saved decklists
+  blind, 3 samples, both orders. That covers current vs revised and either vs EDHREC's average.
+- Cache keys change with the rubric. `tests/test_judge.py` gains tests for the five-dimension verdict and for compare
+  mode. The judge changes before the baseline run, so before and after are scored on the same rubric. No Design code
+  changes in that step.
 
-## Tests (offline, fake Claude results; the gate is `.venv/bin/python -m unittest discover -s tests -t .`)
+### G. `performs()` false negatives: a bug in 634180e (`curate.ROLE_RX`, `tests/test_curate.py`)
 
+I checked this on 2026-10-14. Among cards with an EDHREC rank under 3000, `performs()` rejects 270 that are tagged ramp,
+195 tagged draw, 103 tagged removal and 11 tagged protection. Many of those rejections are right (Path to Exile isn't
+ramp). Some are real staples the regexes miss:
+
+| Card | Role | Today | Why the regex misses it |
+|---|---|---|---|
+| Farseek, Nature's Lore, Three Visits | ramp | rejected | searches for "a Forest card" or a land-type list, not "basic land" |
+| Windfall | draw | rejected | "draws cards equal to" |
+| Sylvan Library | draw | rejected | "draw two additional cards" |
+| Chaos Warp | removal | rejected | "shuffles it into their library" |
+| Darksteel Mutation | removal | rejected | an Aura that removes abilities |
+| Akroma's Will, Eldrazi Monument | protection | rejected | the keyword sits inside a list ("gain flying, vigilance, and …", "have flying and indestructible") |
+
+**The effect today:**
+- In Design mode, `upgrade_roles` treats a Precon pick like Farseek as "doesn't do its job" and replaces it.
+- Curation can't add Chaos Warp to a removal slot.
+- `revise.py` calls `role_floor` in **both** modes, so a comment revision in Precon mode can't swap these cards into role
+  slots either.
+
+**The fix:** in step 1, its own commit, before the baseline.
+- Widen `ROLE_RX` for the cases above.
+- Add all of them as positive tests.
+- Keep these as deliberate negatives:
+  - Smothering Tithe and Deadly Dispute: Treasure only appears in reminder text, the rule 634180e set on purpose;
+  - Path to Exile and Mana Drain as ramp;
+  - Giant Growth as removal;
+  - Eternal Witness as draw.
+- Re-run the sweep and record the before and after counts.
+
+Not fixed here: Lightning Greaves fails because the card DB's tagger roles don't include protection for it. That's a
+data gap, not the regex.
+
+This widening only makes the check accept real role cards. Precon mode's own build path doesn't call `performs()`;
+only its comment revisions do, through `role_floor`.
+
+## Order of work and review gates
+
+| Step | What | Model calls (Claude plan) | Gate |
+|---|---|---|---|
+| 0 | Approve this spec. Its cost and failure-mode sections are the record asked for before any live run. | 0 | **Your approval of this spec** |
+| 1 | Judge v2 (F) and the `performs()` fix (G), each its own commit. Offline tests. Then record the baseline sha. | 0 | the gate suite passes |
+| 2 | Baselines: held-out judge v2 on the baseline Design code; a current Design build of Ygra, saved; EDHREC's bracket-2 average deck for Ygra (`edhrec.average_deck`), labelled unvalidated | ~56–64 (judge) + ≤ 3 (Ygra, maybe cached) + 0 | **ask before running** |
+| 3 | Build A–E in sub-steps, each committed and tested: (3a) call 1 + grading; (3b) relationships and closing paths, report only; (3c) reopen | 0 (fake clients) | the gate suite passes |
+| 4 | Ygra slice: a revised build; three blind pairs (revised vs current, revised vs EDHREC, current vs EDHREC) | 3–4 + 9 | **ask before running**, then **stop for review** |
+| 5 | Krenko, Mob Boss (narrow engine) and Kenrith, the Returned King (several archetypes): current vs revised | ~2 × (3 + 4 + 3) = 20 | **ask before running** |
+| 6 | Held-out judge v2 after, same seed and samples, frozen code | ~60–68 | **ask before running** |
+
+The total is about 160 Opus calls on your plan across all steps, most of it the two held-out judge runs. On the API it
+would be about $15 per held-out run and about $1 per Design build. Time: a Design build takes about 8 minutes (about
+10 with a reopen), and a held-out run takes about 1.5 hours.
+
+The Ygra write-up (step 4) reports:
+- the actual card changes between the three decks;
+- the essentials kept, changed or lost;
+- packages and their relationships, with evidence labels;
+- primary and backup win paths, with dependencies and vulnerabilities;
+- direction grades;
+- reopen triggers and edits;
+- the role and function comparison;
+- the judge scores with their spread;
+- test results;
+- the calls used.
+
+Ygra was used in development, so its judge result isn't independent evidence.
+
+## Acceptance
+
+A change is accepted only when all of these hold:
+1. **Functional (unchanged):** the gate suite passes, including `test_regression.py`. The held-out judge's function gap
+   is ≥ −0.5 and no more than 0.25 worse than the baseline.
+2. **Creative:** creative wins on ≥ 6/8 of the held-out panel under judge v2, and no fewer than the baseline minus 1.
+   In the Ygra pairs, revised doesn't lose to current on the five-dimension rule.
+3. **Identity preserved:** no essential is lost without a listed conflict, in the Ygra, Krenko and Kenrith builds.
+4. **Your ratings:** your Ygra rating for the revised deck is at least the current deck's.
+
+Better connectivity or higher mechanics scores alone never count as an improvement. A difference inside the judge's
+spread is written up as "no measurable change". If the baseline itself fails (1) or (2), the bar becomes "after
+passes".
+
+## Tests: two kinds, reported apart
+
+**Metric and plumbing tests** (offline, fake Claude results; gate: `.venv/bin/python -m unittest discover -s tests -t
+.`). These check that the code computes what it says it computes. They aren't evidence of creative quality.
 - **identity:**
-  - normalize keeps shared jobs once and drops unknown direction letters, parts and packages;
+  - shared jobs are kept once;
+  - unknown letters, parts and packages are dropped;
   - caps hold;
-  - a direction with no closer job is flagged.
+  - invented card names in `interactions` are dropped.
 - **grading:**
-  - it picks the first feasible direction in the ranking (a ranked-second B wins when C is thin);
-  - with none feasible, the top one is lightened and its mins lowered to depth;
-  - a closer below its min makes a direction infeasible;
-  - it takes one pool pass, not three.
-- **links:**
-  - unknown names and self-links are dropped;
-  - links are symmetric and capped at 3;
-  - `connectivity` and `package_status` are checked on a fixture deck.
-- **curation:** `signature_interactions` naming a card outside the deck is dropped.
+  - the first feasible direction in the ranking wins (a ranked-second B wins when C is thin);
+  - with none feasible, the top one is lightened on non-essential jobs only, and essential or win-path thinness becomes
+    a conflict;
+  - a win path resting on the commander counts as covered;
+  - there's one pool pass.
+- **relationships:**
+  - links are symmetric and capped;
+  - an exact quote gives *quoted*, and a paraphrase gives *inferred* without being dropped;
+  - reminder text is stripped before matching;
+  - isolated cards and weak packages are counted correctly on a fixture deck.
+- **closing paths:**
+  - a card outside the deck is flagged;
+  - a win-path job under its min is flagged;
+  - a missing backup is flagged.
 - **reopen:**
-  - each check fires on its own;
-  - no failure means no call (the fake client asserts it isn't called);
-  - swaps are capped at 8 and lands, staples, pets and the role floor are rejected through `apply_changes`;
+  - each trigger fires on its own;
+  - no failure means no call;
+  - there are at most 8 swaps;
+  - an essential package can't be dropped;
+  - an essential or win-path min can't be lowered;
+  - a signature-relationship card can't be cut without a replacement relationship;
+  - a role count can't move;
+  - an unfixable check is reported as a conflict;
   - there's never a second call;
   - a `ClaudeError` keeps the deck.
-- **designmode.run:**
-  - with a fake client, the result has `grades`, `packages` and `reopen`;
-  - the `"reopen"` stage appears only when triggered.
-- **back-compat:** a saved build without the new fields opens and renders (`test_revisions`, `test_app_design`).
-- **unchanged and passing:** `test_regression.py` and the 634180e role-rule tests.
+- **judge:**
+  - the five-dimension creative win: ties and a single dimension worse by more than 0.5 are not wins;
+  - the function gap is unchanged;
+  - compare mode's blinding is deterministic per seed and flips the order across samples.
+- **designmode.run** (fake client): the result has `creative_brief`, `grades`, `packages`, `closing_paths` and
+  `reopen`.
+- **back-compat:** a saved build without the new fields opens and renders.
+- **unchanged and passing:** `test_regression.py` and the 634180e tests.
 
-## Risks
+**Judge results** (live, approved runs only). Scores from a same-model judge on the rubric above. They're a check
+against regressions, and neither kind of result is evidence of actual gameplay enjoyment.
 
-- **Call 1 output grows** (three directions' jobs and queries), so a cutoff is more likely. The caps keep it bounded,
-  and `claude.call` already reports cutoffs.
-- **Every Design prompt changes,** so every commander's first build after this ships is a full cache miss (about 8–10
-  minutes).
-- **Same-model bias:** Opus writes the links and Opus judges. Links are labelled as claims, and your ratings break ties.
-- **Untested thresholds:** the reopen thresholds are guesses. If they fire on most builds, the reopen becomes a
-  standard fourth call. Report the trigger rate across the dev commanders before the judge run.
-- **Another session works in these files:** the audit's P6 (art tags in call 1, a vision pass in curation) touches
-  `identity.py` and `curate.py`. Don't run it at the same time as this.
+## Failure modes
+
+| Failure | Effect | Handling |
+|---|---|---|
+| Call 1 output cut off (it's larger now) | no deck | caps; `claude.call` reports the cutoff; retry |
+| Claude always ranks C first | grading changes nothing | report how often the chosen direction isn't C across dev builds |
+| Invented card names (interactions, relationships, paths) | false claims | code drops or flags them; limitations list them |
+| Quotes paraphrased | relationships under-verified | labelled *inferred*, not dropped; report the quoted share |
+| The reopen fires on most builds | it becomes a standard fourth call (+2 min) | report the trigger rate on dev builds before step 6; tune there |
+| A check can't pass without breaking an essential | a weak deck or a lost concept | listed as a conflict, never resolved quietly |
+| Judge noise ≥ the effect | false win or loss | 3 samples in both orders; spread reported; "no measurable change" |
+| Same-model judge bias | inflated creative scores | your blind ratings break ties; stated in every write-up |
+| EDHREC average deck breaks bracket or price rules | an unfair comparison | labelled unvalidated in the Ygra write-up |
+| All Design prompts change | first builds miss the cache (8–10 min) | expected; noted |
+| The audit session edits the same files (P5/P6 touch `identity.py`, `curate.py`) | merge conflicts, a moving baseline | don't run them at the same time; re-record the baseline sha if Design code moves before step 2 |
