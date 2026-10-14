@@ -119,6 +119,13 @@ class Normalize(unittest.TestCase):
         self.assertTrue(next(p for p in out["directions"]["C"]["packages"] if p["id"] == "evasion")["essential"])
         self.assertTrue({j["id"]: j for j in out["jobs"]}["evasion"]["essential"])
 
+    def test_a_query_may_name_its_job_by_display_name(self):
+        raw = copy.deepcopy(helpers.FAKE_IDENTITY)
+        raw["jobs"][2] = dict(raw["jobs"][2], id="payoffs")  # its name stays "Mill payoffs"
+        raw["queries"] = [dict(raw["queries"][0], job="Mill payoffs"), dict(raw["queries"][0], job="nobody")]
+        out = identity.normalize(raw)
+        self.assertEqual([q["job"] for q in out["queries"]], ["payoffs", ""])  # so grading can measure the job
+
     def test_an_essential_may_name_its_package_by_display_name(self):
         raw = copy.deepcopy(helpers.FAKE_IDENTITY)
         raw["directions"]["C"]["essentials"].append({"id": "steal", "what": "stealing", "kind": "package",

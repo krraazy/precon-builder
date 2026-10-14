@@ -272,8 +272,8 @@ def normalize(result):
     ranking) until grading picks. Jobs: ids slugged and deduplicated; directions (none listed means all three); a
     package given by id or display name resolves to the id and is cleared when none of the job's directions has it;
     an unknown part becomes support; essential comes from the package; at most MAX_JOBS per direction and
-    MAX_TOTAL_JOBS in all. Win-path needs that name a job are mapped to its id. Queries naming an unknown job still
-    run (job "")."""
+    MAX_TOTAL_JOBS in all. Win-path needs and query jobs that name a job (by id or display name) are mapped to its
+    id. Queries naming an unknown job still run (job "")."""
     out = copy.deepcopy(result)
     dirs = out.get("directions") or {}
     for k in directions.LETTERS:
@@ -308,7 +308,6 @@ def normalize(result):
                      "min": lo, "max": max(lo, _count(j.get("max"))), "directions": letters, "package": pkg,
                      "part": j.get("part") if j.get("part") in PARTS else "support",
                      "essential": any((k, pkg) in essential for k in letters)})
-    known = {j["id"] for j in jobs}
     by_name = {_slug(j["name"]): j["id"] for j in jobs}
     by_name.update({j["id"]: j["id"] for j in jobs})
     for k in directions.LETTERS:
@@ -317,8 +316,7 @@ def normalize(result):
     out["jobs"] = jobs
     concept = result.get("concept") or {}
     out["concept"] = {k: list(concept.get(k) or []) for k in CONCEPT_KEYS}
-    out["queries"] = [dict(q, job=_slug(q.get("job")) if _slug(q.get("job")) in known else "",
-                           filter=q.get("filter") or {})
+    out["queries"] = [dict(q, job=by_name.get(_slug(q.get("job")), ""), filter=q.get("filter") or {})
                       for q in (out.get("queries") or [])[:MAX_QUERIES]]
     return out
 

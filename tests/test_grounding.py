@@ -113,6 +113,8 @@ class Grounding(unittest.TestCase):
         out, depth, grades, limitations = self.grade(brief, self.depths(evasion=50, rogue_bodies=70))
         self.assertFalse(grades["C"]["checkable"])
         self.assertEqual(out["directions"]["chosen"], "A")  # ranking C, A, B
+        self.assertIn("C ranked higher, but its win path names nothing code can check", out["directions"]["why"])
+        self.assertNotIn("pool check", out["directions"]["why"])  # C's card pool was fine
 
     def test_a_direction_without_a_twist_package_is_flagged(self):
         out, depth, grades, limitations = self.grade(copy.deepcopy(self.brief),

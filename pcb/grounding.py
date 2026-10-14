@@ -118,9 +118,16 @@ def grade_directions(cdb, info, brief, bracket, max_price, concept, printings=No
     d = out["directions"]
     d["chosen"] = letter + ("-light" if lowered else "")
     why = d.get("why") or ""
+    names = {j["id"]: j["name"] for j in brief["jobs"]}
+
+    def skipped(k):  # a direction fails only on a hard (thin essential or win-path) job or an uncheckable win path
+        r = (["too few legal cards for %s" % ", ".join(names.get(i, i) for i in grades[k]["hard"])]
+             if grades[k]["hard"] else [])
+        r += [] if grades[k]["checkable"] else ["its win path names nothing code can check"]
+        return "%s ranked higher, but %s" % (k, " and ".join(r))
     passed = ranking[:ranking.index(letter)]
     if passed:
-        why += " Code chose %s: %s ranked higher but didn't pass the pool check." % (letter, " and ".join(passed))
+        why += " Code chose %s: %s." % (letter, "; ".join(skipped(k) for k in passed))
     if lowered:
         why += " Code lightened it: %s had too few legal cards." % ", ".join(lowered)
     d["why"] = why.strip()
