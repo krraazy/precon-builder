@@ -61,7 +61,7 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   `discover.py` (6 pipelines, round-robin cap 220, provenance) -> `curate.py` (call 2: M/T/R/D scores, total =
   8 x (.40M+.35T+.15R+.10D), no popularity term; assembly on the precon skeleton + job balancing; call 3: per-job
   comparisons and swaps, validated with role floor; confidence report). `pcb/claude.py` is the shared call/cache.
-- Cache: `data/cache/design/` by prompt hash. 3-4 min per new build: three Opus calls on the Claude plan (or ~$1 on the API). Web: background job +
+- Cache: `data/cache/design/` by prompt hash. About 8 min per new build: three Opus calls on the Claude plan (or ~$1 on the API). Web: background job +
   `GET /api/progress`. CLI: `.venv/bin/python precon.py "<commander>" --design [--signal art]`.
 - Judge: `.venv/bin/python scripts/judge.py --yes` (8-commander blind panel vs Precon Level 2, cap $15, results in
   `data/judge/`). Live builds and the judge use the plan's Opus limits (or API money): ask first.

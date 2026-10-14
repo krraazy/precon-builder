@@ -26,6 +26,15 @@ class Run(unittest.TestCase):
         self.assertTrue(any("Curation didn't run" in x for x in dm["report"]["limitations"]))
         self.assertEqual(dm["report"]["total"], 100)
 
+    def test_signature_only_lists_cards_in_the_final_deck(self):
+        in_deck = next(d["name"] for d in helpers.design_state()["deck"] if d["slot"] == "synergy")
+        sig = [{"name": in_deck, "role": "r", "concept_link": "c", "over": ""},
+               {"name": "Shadowspear", "role": "evasion", "concept_link": "mechanical only", "over": ""}]
+        st = helpers.run_fake_design(curation_reply=dict(helpers.FAKE_CURATION, signature=sig))
+        dm = st["design_mode"]
+        self.assertEqual([s["name"] for s in dm["signature"]], [in_deck])
+        self.assertTrue(any("Shadowspear" in x and "not in the final deck" in x for x in dm["report"]["limitations"]))
+
     def test_identity_failure_raises(self):
         with self.assertRaises(claude.ClaudeError):
             helpers.run_fake_design(identity_reply="refusal")

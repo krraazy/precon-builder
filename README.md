@@ -95,7 +95,7 @@ never as points. Code builds the deck on the proven precon skeleton (lands, ramp
 curates it: per-job comparisons, swaps that code checks (a ramp slot stays ramp), signature picks and alternatives. A
 confidence report says what was verified and what wasn't. It's theorycraft, not playtesting.
 
-One build is three Claude calls (3–4 minutes), cached by prompt. In the web app, pick **Design from the commander**
+One build is three Claude calls (about 8 minutes on Opus), cached by prompt. In the web app, pick **Design from the commander**
 on step 2.
 
 **Which Claude account pays.** By default every Claude call (Design mode and the Precon designer) goes through the

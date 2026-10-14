@@ -22,7 +22,7 @@ const LEVELS = [
 ];
 const MODES = [
   { id: "precon", name: "Precon", small: "instant", desc: "Build it the way Wizards would ship it: EDHREC staples and reprint habits, then optional creative swaps." },
-  { id: "design", name: "Design from the commander", small: "Claude · 3–4 min", desc: "Claude reads the commander first (rules text, art, story), then finds, scores and compares cards for its identity on a proven skeleton." },
+  { id: "design", name: "Design from the commander", small: "Claude · ~8 min", desc: "Claude reads the commander first (rules text, art, story), then finds, scores and compares cards for its identity on a proven skeleton." },
 ];
 const SIGNALS = [
   { id: "none", name: "Nothing in particular" }, { id: "ability", name: "Its ability" },

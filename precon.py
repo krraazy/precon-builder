@@ -214,7 +214,7 @@ def main():
     ap.add_argument("--yes", action="store_true", help="accept defaults, no prompts")
     ap.add_argument("--out", help="write decklist .txt (and .json alongside)")
     ap.add_argument("--design", action="store_true",
-                    help="Design mode: Claude designs the deck from the commander outward (~$1, 3-4 min, cached)")
+                    help="Design mode: Claude designs the deck from the commander outward (about 8 min, cached)")
     ap.add_argument("--signal", default="none",
                     help="Design mode: what draws you to the commander: ability, art, lore or theme:<text>")
     a = ap.parse_args()

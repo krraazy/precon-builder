@@ -400,6 +400,21 @@ def apply_notes(cdb, deck, result):
     return out
 
 
+def keep_signature(cdb, deck, signature):
+    """(kept, dropped names): signature picks must be in the final deck; a rejected or reverted swap can leave one
+    named that never made it."""
+    names = {d["name"] for d in deck}
+    kept, dropped = [], []
+    for s in signature:
+        c = designer._lookup(cdb, s.get("name"))
+        name = c["name"] if c else s.get("name")
+        if name in names:
+            kept.append(dict(s, name=name))
+        else:
+            dropped.append(name)
+    return kept, dropped
+
+
 def revert_combos(info, deck, bracket, combos):
     """Undo curation and job-balancing adds (entries with "_was") that complete a 2-card infinite the bracket bans.
     Returns (deck, combos, rejected)."""
