@@ -60,8 +60,8 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
 ## Design mode (built 2026-10-13, spec docs/superpowers/specs/2026-10-13-design-mode-design.md)
 - Second mode beside Precon, which is unchanged. `pcb/designmode.py` runs: `identity.py` (Claude call 1: brief with
   labelled claims card-data / model-recall / interpretation, directions A/B/C, theme jobs, pool queries) ->
-  `discover.py` (6 pipelines, round-robin cap 220, provenance) -> `curate.py` (call 2: M/T/R/D scores, total =
-  8 x (.40M+.35T+.15R+.10D), no popularity term; assembly on the precon skeleton + job balancing; call 3: per-job
+  `discover.py` (6 pipelines, round-robin cap 220, provenance) -> `curate.py` (call 2: M/T/E/R scores and a purpose,
+  total = 8 x (.35M+.30T+.20E+.15R), no popularity term; assembly on the precon skeleton + job balancing; call 3: per-job
   comparisons and swaps, validated with role floor; confidence report). Functions are protected, cards aren't
   (audit P1, docs/audits/2026-10-14-design-audit.md): role slots (ramp/draw/removal/wipe/protection/tutor) start from
   the Precon builder's picks (`curate.precon_roles`), then `upgrade_roles` replaces any card whose own rules text
@@ -71,19 +71,52 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   cap; a wipe may replace a wipe. Lands are still rule-based (audit: phase 2). `pcb/claude.py` is the shared call/cache.
 - Grounding (F1-F3 of docs/research/FLAVOR_FIRST_AGENT_SPEC.md, `pcb/grounding.py`, wraps the other session's
   `pcb/flavor_eval.py`, which we don't edit): call 1 also returns concept words + `excluded` terms. Before scoring,
-  code counts each job's legal cards (`grade_direction`); a job thinner than its min lightens the direction to
-  C-light and lowers the min. Every candidate gets code-found flavor evidence and baggage flags into call 2 (audit
-  P2: shown as "string match:" + a separate "world: first printed in X"; world = the card's first printing in an
+  code grades all three directions in one pass (`grounding.grade_directions`, see below). Every candidate gets
+  code-found flavor evidence and baggage flags into call 2 (audit P2: shown as "string match:" + a separate "world: first printed in X"; world = the card's first printing in an
   expansion or an expansion's Commander set, `discover.FlavorIndex.origin`, never the card DB's default printing;
   world, creature type and `rules_keyword` alone never count as a theme link or toward coverage);
   curation swaps baggage or keeps it with a reason (`kept_despite_baggage`); the report lists depth and baggage.
-  F4/F6/F7 (report only, `grounding.audit`): flavor coverage vs 60%, odds a signature card is in the first 10
-  cards, share outside EDHREC's top 60. F8: curation's `custom_gaps` (max 3, labelled CUSTOM, never a slot).
-  F10: a C-light deck keeps its original concept in the name and 2-3 signature picks.
-- Cache: `data/cache/design/` by prompt hash. About 8 min per new build: three Opus calls on the Claude plan (or ~$1 on the API). Web: background job +
+  F4/F6/F7 (report only, `grounding.audit`): flavor density (descriptive, never a failure), odds a signature card is
+  in the first 10 cards, share outside EDHREC's top 60. F8: curation's `custom_gaps` (max 3, labelled CUSTOM, never a slot).
+  F10: a lightened (`<letter>-light`) deck keeps its original concept in the name and 2-3 signature picks.
+- Cache: `data/cache/design/` by prompt hash. About 8 min per new build: three Opus calls (four when the reopen fires) on the Claude plan (or ~$1 on the API). Web: background job +
   `GET /api/progress`. CLI: `.venv/bin/python precon.py "<commander>" --design [--signal art]`.
-- Judge: `.venv/bin/python scripts/judge.py --yes` (8-commander blind panel vs Precon Level 2, cap $15, results in
-  `data/judge/`). Live builds and the judge use the plan's Opus limits (or API money): ask first.
+- Judge v2: `.venv/bin/python scripts/judge.py --yes [--baseline docs/evals/judge-<stamp>.json]`: a held-out 8-commander
+  panel (seed "judge-v2 2026-10-14", frozen at its first draw in `data/judge/held-out-panel.json`; with --baseline the
+  panel is that run's commanders) vs Precon Level 2, 3 samples in both orders, with the commander's art; function and
+  synergy unchanged plus five creative dimensions (identity, expression, experience, cohesion, distinctiveness).
+  `--compare A.txt B.txt --commander "<name>"` judges two decklist files (`precon.py "<name>" --design --out F`,
+  `scripts/edhrec_average.py`). Summaries in `docs/evals/`. Live builds and the judge use the plan's Opus limits (or
+  API money): ask first.
+
+## Hybrid design: graded concepts, purposes, packages, closing paths, reopen (built 2026-10-14, spec docs/superpowers/specs/2026-10-14-concepts-packages-design.md)
+- Governing idea (spec section 0, the user's): every card earns its place by mechanical, thematic or experiential
+  contribution; every inclusion needs a defensible purpose; cohesion beats density; EDHREC is evidence, not authority.
+- Call 1 writes, per direction, a creative brief (promise, metaphor, distinction from the predictable deck, packages
+  with essential and twist flags, essentials, intended interactions, a win path) and ranks A/B/C. Each direction has
+  a twist package: cards outside the commander's own creature types and keyword. Jobs list their directions, package
+  and part; `essential` comes from the package (a package an essential names is essential). `pcb/directions.py`
+  reads old builds (string packages, chosen C/C-light) and new ones: never assume direction C.
+- `grounding.grade_directions` grades all three in one pool pass and takes the first feasible one in Claude's ranking
+  (no thin essential or win-path job, a checkable win path). Thin optional jobs lighten it to `<letter>-light`; thin
+  essential ones keep their target and are conflicts. No twist package = a limitation.
+- Scoring is M/T/E/R + purpose (E = experiential contribution; it replaced D, which tracked obscurity) plus up to 3
+  name-only scorer links. The purpose gate (`curate.defensible`): M >= 2, and one of M/T/E >= 4 or two >= 3; generic
+  filler (T <= 1, E <= 2) only at M 5. Gate-failing cards fill theme slots only when too few pass (`GATE_PENALTY`,
+  marked `purpose_ok: false`). Adds are judged by `curate.add_scores`: the scorer's scores when it rated the card,
+  else Claude's own claim (`self_scored`). Curation, the reopen and Design-mode comment revisions all go through
+  `role_floor(gate=True)`; Precon revisions aren't gated.
+- Curation adds relationships (rules quotes checked word for word: quoted / inferred / thematic), primary and backup
+  closing paths (membership and coverage only), essential statuses, stated purposes and a five-dimension self-check.
+  `pcb/packages.py` checks them; the commander counts as a deck card. Cohesion = relationships and packages; density
+  and `on_type` (cards sharing the commander's creature types) are descriptive only, never a trigger or a goal.
+- `pcb/reopen.py`: if a check fails (win path, package, isolated > 25%, essentials, self-check; never a proxy
+  metric), ONE repair call: up to 8 swaps from scored candidates that pass the gate, plus optional-package edits.
+  Code protects essentials, signature cards (quoted relationships, signature picks, intended-interaction cards),
+  essential and win-path targets and role slots; refusals that protected the concept turn still-failing checks into
+  conflicts, shown first in the UI. Never a second reopen.
+- The numbers (caps, gate thresholds, the penalty, 25%, 1/3, 3 links, 8 swaps) are hypotheses: tune on dev commanders
+  only, never the held-out panel.
 
 ## Revisions and memory (built 2026-10-14, spec docs/superpowers/specs/2026-10-13-revisions-memory-design.md)
 - `pcb/revisions.py`: `data/user/builds/<id>.json` (full state, written once, ~0.75 MB) + `revisions/<id>.json` (deck

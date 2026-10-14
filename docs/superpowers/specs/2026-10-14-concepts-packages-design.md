@@ -1,6 +1,6 @@
 # Design mode: a hybrid design philosophy, graded concepts, packages, closing paths and one protected reopen
 
-Status: revision 3, written 2026-10-14 for review. Rev 3 adds the governing section 0 (the user's hybrid design philosophy) and sections H–K, and changes the judge's creative dimensions (F). The audit session merged its workstream into this one. Nothing is built yet.
+Status: revision 3, approved 2026-10-14. Built per docs/superpowers/plans/2026-10-14-concepts-packages.md.
 
 Sources:
 - an outside instruction ("Concept-First, Package-Driven Precon Designer"), trimmed in conversation;
