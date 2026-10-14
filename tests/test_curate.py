@@ -356,6 +356,13 @@ class Curation(unittest.TestCase):
         self.assertIn("## rogue_bodies", p)
         self.assertIn("Skeleton roles", p)
 
+    def test_a_card_added_in_this_batch_cant_be_cut_again(self, _):
+        adds = [n for n in (e["name"] for e in self.pool if "total" in e) if n not in {d["name"] for d in self.deck}]
+        a, b = adds[0], adds[1]
+        deck, applied, rejected = self.apply([change(self.theme, a), change(a, b)], strong={a, b})
+        self.assertEqual([x["add"] for x in applied], [a])
+        self.assertIn("added earlier in this batch", rejected[0]["reason"])
+
     def test_an_unscored_add_needs_a_defensible_purpose_and_is_self_scored(self, _):
         cdb = helpers.cdb()
         taken = {e["name"] for e in self.pool} | {d["name"] for d in self.deck}
@@ -581,6 +588,21 @@ class IdentityLines(unittest.TestCase):
 
 class PurposeGate(unittest.TestCase):
     """Spec J: a theme card needs a defensible purpose."""
+
+    def test_a_self_scored_slot_card_sets_no_mechanics_floor(self):
+        card, pool = helpers.card("Chaos Warp"), {"Chaos Warp": {"M": 4}}
+        old = {"name": "X", "slot": "removal", "M": 5, "self_scored": True}
+        self.assertIsNone(curate.role_floor(helpers.cdb(), old, card, pool))  # Claude's own M5 claim isn't the bar
+        self.assertIn("weaker", curate.role_floor(helpers.cdb(), dict(old, self_scored=False), card, pool))
+
+    def test_mark_purpose_follows_the_final_deck(self):
+        fail = {"M": 1, "T": 1, "E": 1}
+        deck = [dict(fail, name="Pet", slot="synergy", pet=True, purpose_ok=False),
+                dict(fail, name="Restored", slot="synergy"),
+                {"name": "Fine", "slot": "synergy", "M": 5, "T": 4, "E": 4, "purpose_ok": False}]
+        out = curate.mark_purpose(deck)
+        self.assertEqual([d.get("purpose_ok") for d in out], [None, False, None])  # pets are never gated
+        self.assertEqual(curate.purpose_misses(out), ["Restored"])
 
     def test_the_rule(self):
         cases = [((2, 4, 1), True), ((4, 1, 2), False), ((5, 1, 1), True), ((3, 3, 0), True), ((3, 2, 2), False),

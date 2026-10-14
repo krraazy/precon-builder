@@ -286,8 +286,8 @@ def apply(cdb, info, deck, pool, brief, cbrief, rels, signature, result, bracket
         card = designer._lookup(cdb, ch.get("add"))
         if card is not None and "total" not in by_pool.get(card["name"], {}):
             rejected.append(dict(ch, reason="%s isn't one of the scored candidates" % card["name"]))
-        else:
-            changes.append(ch)
+        else:  # every add is scored, so the scorer's jobs stand: a claimed job can't make a code check pass
+            changes.append(dict(ch, job=""))
     new, applied, refused = curate.apply_changes(cdb, info, deck, pool, {"changes": changes}, brief["jobs"], bracket,
                                                  max_price, never, max_changes=MAX_CHANGES)
     new, undone = _protect(cdb, info, new, deck, brief, cbrief, rels, signature, result.get("relationships") or [],

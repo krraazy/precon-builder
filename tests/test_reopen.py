@@ -118,6 +118,22 @@ class Apply(unittest.TestCase):
         deck, _, applied, _, _ = self.apply([change(a, add)], rels=rels, new_rels=with_commander)
         self.assertIn(add, {d["name"] for d in deck})  # the commander counts as a deck card
 
+    def test_a_chained_swap_cant_sneak_a_signature_card_out(self):
+        a, b = self.theme[0], self.theme[1]
+        rels = [{"cards": [a, b], "package": "rogues", "type": "rules", "how": "", "quotes": [], "evidence": "quoted"}]
+        deck, _, applied, rejected, _ = self.apply([change(a, self.adds[0]), change(self.adds[0], self.adds[1])],
+                                                   rels=rels)
+        self.assertIn(a, {d["name"] for d in deck})
+        self.assertEqual(applied, [])
+        self.assertTrue(any(r["reason"].startswith(reopen.PROTECT) for r in rejected))
+
+    def test_a_claimed_job_doesnt_count_for_a_scored_card(self):
+        by_pool = {e["name"]: e for e in self.pool}
+        add = next(n for n in self.adds if "mill_payoffs" not in by_pool[n]["jobs"])
+        deck, _, applied, _, _ = self.apply([dict(change(self.theme[0], add), job="mill_payoffs")])
+        new = next(d for d in deck if d["name"] == add)
+        self.assertEqual(sorted(new.get("jobs") or []), sorted(by_pool[add]["jobs"]))  # the scorer's jobs stand
+
     def test_an_essential_keeps_a_card(self):
         brief, cb, deck = copy.deepcopy(self.brief), copy.deepcopy(self.cb), copy.deepcopy(self.deck)
         directions.chosen(brief["directions"])["packages"].append(

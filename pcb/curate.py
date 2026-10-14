@@ -138,6 +138,13 @@ def purpose_misses(deck):
     return [d["name"] for d in deck if d["slot"] == "synergy" and not d.get("pet") and defensible(d) is False]
 
 
+def mark_purpose(deck):
+    """purpose_ok: false on exactly the purpose_misses cards. Re-run after pets, combo reverts and the reopen."""
+    miss = set(purpose_misses(deck))
+    return [dict({k: v for k, v in d.items() if k != "purpose_ok"},
+                 **({"purpose_ok": False} if d["name"] in miss else {})) for d in deck]
+
+
 def _edhrec(e):
     if e.get("incl_best") or e.get("lift"):
         return "EDHREC: in %d%% of decks, lift %.1f" % (round(100 * e["incl_best"]), e["lift"])
@@ -361,8 +368,7 @@ def assemble(cdb, model, info, skel, scored, base_pool, jobs, bracket=2, max_pri
     deck = [_carry(d, by_name) for d in deck]
     deck, upgrades = upgrade_roles(cdb, info, deck, pool, bracket, max_price, base_pool)
     deck, moves = balance_jobs(cdb, info, deck, pool, jobs, bracket, max_price)
-    deck = [dict(d, purpose_ok=False) if d["slot"] == "synergy" and defensible(d) is False else d for d in deck]
-    return deck, pool, combos, upgrades + moves
+    return mark_purpose(deck), pool, combos, upgrades + moves
 
 
 def upgrade_roles(cdb, info, deck, pool, bracket=2, max_price=25.0, base_pool=()):
@@ -650,9 +656,10 @@ def role_floor(cdb, old, card, by_pool=None, claimed=None, gate=False):
         return None
     if not performs(cdb, card, slot):
         return "the deck needs this %s slot, and %s doesn't fill that role" % (slot, card["name"])
+    old_m = BASE_M if old.get("self_scored") else old.get("M", BASE_M)  # Claude's own claim isn't the bar
     new_m = (by_pool or {}).get(card["name"], {}).get("M")
-    if new_m is not None and new_m < old.get("M", BASE_M):
-        return "%s is weaker at the %s job (mechanics %d vs %d)" % (card["name"], slot, new_m, old.get("M", BASE_M))
+    if new_m is not None and new_m < old_m:
+        return "%s is weaker at the %s job (mechanics %d vs %d)" % (card["name"], slot, new_m, old_m)
     return None
 
 
@@ -660,13 +667,17 @@ def apply_changes(cdb, info, deck, pool, result, jobs, bracket, max_price, never
     deck = [dict(d) for d in deck]
     by_pool = {e["name"]: e for e in pool}
     job_ids = {j["id"] for j in jobs}
-    applied, rejected = [], []
+    applied, rejected, added = [], [], set()
     for ch in result.get("changes") or []:
         if len(applied) >= max_changes:
             rejected.append(dict(ch, reason="over the %d-change limit" % max_changes))
             continue
         cut = designer._lookup(cdb, ch.get("cut"))
         cut_name = cut["name"] if cut else ch.get("cut")
+        if cut_name in added:  # a chain (A->B, then B->C) would hide A's cut from later checks and reverts
+            rejected.append(dict(ch, reason="%s was added earlier in this batch; cut the original card instead"
+                                 % cut_name))
+            continue
         i = next((k for k, d in enumerate(deck) if d["name"] == cut_name), None)
         if i is None:
             rejected.append(dict(ch, reason="%s isn't in the deck" % cut_name))
@@ -698,6 +709,7 @@ def apply_changes(cdb, info, deck, pool, result, jobs, bracket, max_price, never
         if ch.get("job") in job_ids:
             new["jobs"] = sorted(set(new.get("jobs") or []) | {ch["job"]})
         deck[i] = new
+        added.add(card["name"])
         applied.append({"cut": old["name"], "add": card["name"], "job": ch.get("job") or "", "why": new["why"]})
     return deck, applied, rejected
 
