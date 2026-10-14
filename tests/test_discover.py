@@ -96,6 +96,18 @@ class Discover(unittest.TestCase):
         self.assertIn("Thieves' Guild Enforcer", c)
         self.assertNotIn("Lightning Bolt", c)
 
+    def test_theme_pipeline_reads_the_chosen_direction(self):
+        info = dict(self.info, themes=[{"slug": "rogues", "name": "Rogues", "decks": 100}])
+        brief = copy.deepcopy(helpers.FAKE_IDENTITY)
+        brief["directions"]["chosen"] = "B"
+        brief["directions"]["B"]["summary"] = "Thieves stealing."
+        brief["directions"]["B"]["packages"] = [{"id": "theft", "name": "Theft", "loop": "", "essential": False,
+                                                 "twist": True}]
+        brief["brief"]["secondary_themes"] = []
+        out = discover.discover(helpers.cdb(), helpers.model(), info, brief, 2, 25.0, self.flavor,
+                                base_pool=self.base, fetch_theme=lambda slug, t: {"cards": {}})
+        self.assertTrue(any("No EDHREC theme matched" in x for x in out["limitations"]))
+
     def test_failed_theme_page_is_logged(self):
         info = dict(self.info, themes=[{"slug": "rogues", "name": "Rogues", "decks": 100}])
         out = discover.discover(helpers.cdb(), helpers.model(), info, helpers.FAKE_IDENTITY, 2, 25.0, self.flavor,

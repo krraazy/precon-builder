@@ -12,7 +12,7 @@ import os
 import re
 import sqlite3
 
-from . import builder, edhrec, net, roles
+from . import builder, directions, edhrec, net, roles
 
 ARTS_DB = os.path.join(net.DATA, "arts.db")
 CAP = 220
@@ -148,8 +148,8 @@ def merge(lists, cap=CAP):
 
 
 def _theme_pipeline(info, brief, entry, eligible, fetch_theme, limitations):
-    d = (brief.get("directions") or {}).get("C") or {}
-    text = " ".join([d.get("summary") or ""] + (d.get("packages") or [])
+    d = directions.chosen(brief.get("directions"))
+    text = " ".join([d.get("summary") or ""] + directions.package_names(d)
                     + ((brief.get("brief") or {}).get("secondary_themes") or [])).lower()
     themes = info.get("themes") or []
     picks = [t for t in themes if t["name"].lower() in text or t["slug"].replace("-", " ") in text][:2]

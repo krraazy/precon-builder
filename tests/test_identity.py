@@ -1,4 +1,5 @@
 """Identity stage: prompt, schema answer and normalization. Fake client: no network, no key, no cost."""
+import collections
 import copy
 import json
 import tempfile
@@ -61,11 +62,12 @@ class Normalize(unittest.TestCase):
         raw["jobs"] = ([{"id": "Food Makers!", "name": "Food makers", "description": "d", "min": 12, "max": 8},
                         {"id": "food_makers", "name": "dupe", "description": "d", "min": 1, "max": 2}]
                        + [{"id": "j%d" % i, "name": "J", "description": "d", "min": 1, "max": 99} for i in range(10)])
-        raw["queries"] = [{"job": "Food Makers!", "pipeline": "flavor", "why": "w", "filter": {"name": "x"}}] * 14
+        raw["queries"] = [{"job": "Food Makers!", "pipeline": "flavor", "why": "w", "filter": {"name": "x"}}] * 24
         out = identity.normalize(raw)
         self.assertEqual(out["jobs"][0], {"id": "food_makers", "name": "Food makers", "description": "d",
-                                          "min": 12, "max": 12})
-        self.assertEqual(len(out["jobs"]), identity.MAX_JOBS)
+                                          "min": 12, "max": 12, "directions": ["A", "B", "C"], "package": "",
+                                          "part": "support", "essential": False})
+        self.assertEqual(len(out["jobs"]), identity.MAX_JOBS)  # jobs without directions count for all three
         self.assertEqual(out["jobs"][1]["max"], 30)
         self.assertEqual(len(out["queries"]), identity.MAX_QUERIES)
         self.assertEqual(out["queries"][0]["job"], "food_makers")
@@ -84,6 +86,77 @@ class Normalize(unittest.TestCase):
         out = identity.normalize(helpers.FAKE_IDENTITY)
         self.assertEqual(out["queries"][2]["job"], "")
         self.assertEqual(len(out["queries"]), 3)
+
+    def test_directions_are_cleaned_and_ranked(self):
+        raw = copy.deepcopy(helpers.FAKE_IDENTITY)
+        raw["directions"]["ranking"] = ["B", "B", "Z"]
+        raw["directions"]["C"]["packages"].append("Old string package")
+        raw["directions"]["C"]["essentials"].append({"id": "x", "what": "w", "kind": "bogus", "package": "nope"})
+        raw["jobs"][2]["name"] = "Payoffs for milling"  # a name whose slug is not the id
+        raw["directions"]["C"]["win_path"]["needs"] = ["Payoffs for milling", "Commander", "mill_payoffs"]
+        out = identity.normalize(raw)
+        d = out["directions"]
+        self.assertEqual(d["ranking"], ["B", "C", "A"])
+        self.assertEqual(d["chosen"], "B")  # provisional until grading picks
+        self.assertIn({"id": "old_string_package", "name": "Old string package", "loop": "", "essential": False,
+                       "twist": False}, d["C"]["packages"])
+        self.assertEqual(d["C"]["essentials"][-1], {"id": "x", "what": "w", "kind": "tone", "package": ""})
+        self.assertEqual(d["C"]["win_path"]["needs"], ["mill_payoffs", "commander"])  # job names become ids, deduped
+        self.assertEqual(raw["directions"]["ranking"], ["B", "B", "Z"])  # input untouched
+
+    def test_jobs_carry_directions_package_part_and_essential(self):
+        jobs = {j["id"]: j for j in identity.normalize(helpers.FAKE_IDENTITY)["jobs"]}
+        self.assertEqual(jobs["evasion"]["directions"], ["A", "C"])
+        self.assertTrue(jobs["rogue_bodies"]["essential"])  # its package is essential
+        self.assertFalse(jobs["evasion"]["essential"])
+        self.assertEqual(jobs["mill_payoffs"]["part"], "payoff")
+
+    def test_a_package_an_essential_names_becomes_essential(self):
+        raw = copy.deepcopy(helpers.FAKE_IDENTITY)
+        raw["directions"]["C"]["essentials"].append({"id": "slip", "what": "unblockable thieves", "kind": "interaction",
+                                                     "package": "evasion"})
+        out = identity.normalize(raw)
+        self.assertTrue(next(p for p in out["directions"]["C"]["packages"] if p["id"] == "evasion")["essential"])
+        self.assertTrue({j["id"]: j for j in out["jobs"]}["evasion"]["essential"])
+
+    def test_unknown_job_letters_parts_and_packages_are_dropped_and_names_resolve(self):
+        raw = copy.deepcopy(helpers.FAKE_IDENTITY)
+        raw["jobs"] += [{"id": "odd", "name": "Odd", "description": "d", "min": 1, "max": 2,
+                         "directions": ["C", "Z"], "package": "no_such_package", "part": "finisher"},
+                        {"id": "elsewhere", "name": "Elsewhere", "description": "d", "min": 1, "max": 2,
+                         "directions": ["B"], "package": "evasion", "part": "payoff"},
+                        {"id": "named", "name": "Named", "description": "d", "min": 1, "max": 2,
+                         "directions": ["C"], "package": "theft", "part": "payoff"}]
+        jobs = {j["id"]: j for j in identity.normalize(raw)["jobs"]}
+        self.assertEqual((jobs["odd"]["directions"], jobs["odd"]["package"], jobs["odd"]["part"],
+                          jobs["odd"]["essential"]), (["C"], "", "support", False))
+        self.assertEqual(jobs["elsewhere"]["package"], "")  # evasion is a package of A and C, not of B
+        self.assertEqual(jobs["named"]["package"], "mill")  # C's package named "theft" has the id "mill"
+
+    def test_caps_per_direction_and_in_total(self):
+        raw = copy.deepcopy(helpers.FAKE_IDENTITY)
+        raw["jobs"] = [{"id": "c%d" % i, "name": "C", "description": "d", "min": 1, "max": 2, "directions": ["C"],
+                        "package": "", "part": "support"} for i in range(10)]
+        raw["jobs"] += [{"id": "a%d" % i, "name": "A", "description": "d", "min": 1, "max": 2, "directions": ["A"],
+                         "package": "", "part": "support"} for i in range(10)]
+        out = identity.normalize(raw)
+        per = collections.Counter(x for j in out["jobs"] for x in j["directions"])
+        self.assertEqual(per["C"], identity.MAX_JOBS)
+        self.assertEqual(len(out["jobs"]), identity.MAX_TOTAL_JOBS)  # 8 C jobs, then A jobs up to 14
+
+    def test_twist_packages_are_kept(self):
+        d = identity.normalize(helpers.FAKE_IDENTITY)["directions"]
+        self.assertEqual([p["id"] for p in d["C"]["packages"] if p["twist"]], ["mill"])
+        self.assertIn("twist", identity.SCHEMA["properties"]["directions"]["properties"]["C"]["properties"]
+                      ["packages"]["items"]["required"])
+
+    def test_invented_interaction_cards_are_dropped(self):
+        brief = identity.normalize(helpers.FAKE_IDENTITY)
+        brief["directions"]["C"]["interactions"][0]["cards"].append("Grumbletooth the Imaginary")
+        out, lims = identity.drop_unknown_cards(helpers.cdb(), brief)
+        self.assertEqual(out["directions"]["C"]["interactions"][0]["cards"], ["Thieves' Guild Enforcer"])
+        self.assertIn("Grumbletooth the Imaginary", lims[0])
+        self.assertIn("Grumbletooth the Imaginary", brief["directions"]["C"]["interactions"][0]["cards"])
 
 
 class Interpret(unittest.TestCase):

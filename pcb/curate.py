@@ -11,7 +11,7 @@ import collections
 import os
 import re
 
-from . import builder, claude, designer, edhrec, net
+from . import builder, claude, designer, directions, edhrec, net
 
 CACHE_DIR = os.path.join(net.CACHE, "design")
 WEIGHTS = {"M": 0.40, "T": 0.35, "R": 0.15, "D": 0.10}
@@ -96,9 +96,12 @@ def _grounding(e):
 
 def _identity_lines(brief):
     b, d = brief["brief"], brief["directions"]
+    ch = directions.chosen(d)
     return ["Mechanical thesis: " + b["mechanical_thesis"],
             "Interpretation: %s [%s]" % (b["interpretation"]["claim"], b["interpretation"]["label"]),
-            "Chosen direction (%s): %s Packages: %s." % (d["chosen"], d["C"]["summary"], "; ".join(d["C"]["packages"])),
+            "Chosen direction (%s): %s Packages: %s." % (d.get("chosen") or directions.chosen_letter(d),
+                                                         ch.get("summary") or "",
+                                                         "; ".join(directions.package_names(ch))),
             "Tone: " + "; ".join(c["claim"] for c in b.get("tone") or [])]
 
 

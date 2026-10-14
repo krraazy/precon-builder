@@ -1,23 +1,31 @@
 """Step 1 of Design mode: read the commander as a designer would, before looking at any card.
 
 One Claude call returns the Commander Identity Brief (mechanics, tone, lore, risks), three design directions (proven
-engine / thematic / hybrid, the hybrid chosen unless its theme lacks support), the theme jobs the deck must staff, and
-card-pool queries that pcb.discover runs on the local database. Every tone/lore claim carries a label: card-data
+engine / thematic / hybrid), each with its creative brief (promise, metaphor, distinction from the predictable deck,
+packages including a twist package, essentials, intended interactions, win path), a ranking of the three, the theme
+jobs the directions must staff, and card-pool queries that pcb.discover runs on the local database. Code grades the
+directions against the pool and picks (grounding.grade_directions). Every tone/lore claim carries a label: card-data
 (printed on the card or in data we gave), model-recall (Claude's memory, unverified) or interpretation.
 """
 import base64
+import copy
 import os
 import re
 
-from . import builder, claude, deckbrief, engine, net
+from . import builder, claude, deckbrief, designer, directions, engine, net
 
 CACHE_DIR = os.path.join(net.CACHE, "design")
 LABELS = ["card-data", "model-recall", "interpretation"]
 PIPELINES = ["interaction", "alternative", "flavor"]
 CHECK_KEYS = ["uses_abilities", "pool_support", "distinctive", "gameplay_expression", "restrictions", "consistency"]
-MAX_JOBS = 8
-MAX_QUERIES = 12
+PARTS = ["enabler", "payoff", "win", "support"]
+ESSENTIAL_KINDS = ["package", "interaction", "tone"]
+MAX_JOBS = 8  # per direction
+MAX_TOTAL_JOBS = 14
+MAX_QUERIES = 20
 MAX_COUNT = 30
+MAX_ESSENTIALS = 4
+MAX_INTERACTIONS = 4
 
 SIGNAL_TEXT = {
     "ability": "The player is drawn to its ability.",
@@ -28,7 +36,9 @@ SIGNAL_TEXT = {
 }
 
 SYSTEM = """You are the creative lead on a Commander deck. Before anyone looks for cards, you read the commander \
-and decide what the deck is about. A scorer and a curator will work from your jobs and your queries.
+and decide what the deck is about. A scorer and a curator will work from your jobs and your queries. The goal is the \
+best complete Commander experience: thematic expression, mechanical synergy and enjoyable play together, not the most \
+flavor or the most efficiency.
 
 Work in this order.
 1. Brief. What the commander rewards and enables (mechanical thesis), the verbs a player repeats, what starts the \
@@ -42,17 +52,32 @@ visibly there and label readings of mood as interpretation. Not every commander 
 are mainly mechanical.
 2. Three directions. A: the proven, well-supported way to make the ability productive. B: a distinctive experience \
 suggested by the abilities, look or character. C: the hybrid that keeps A's engine and adds a selected group of cards \
-that carry B. Answer the six checks for each. Choose "C"; choose "C-light" when B lacks card support, so the theme is \
-lighter instead of forced.
-3. Theme jobs: 4-8 jobs the deck's theme cards must do, each with a target count range; together roughly 25-35 cards \
-(a card can do two jobs). Name jobs by function ("Food makers", "sacrifice outlets", "payoffs for counters"), not by \
-card names. Ramp, card draw, removal, board wipes and protection are handled separately: no jobs for them.
-4. Card-pool queries: up to 12 searches a program runs on every legal card. filter fields are case-insensitive \
+that carry B. For each direction write: summary; promise (the experience a player should have, one sentence); \
+metaphor (the central gameplay metaphor); distinction (name the predictable deck for this commander, its own \
+creature-type or keyword pile or EDHREC's average, and say what this direction does instead); packages (2-5 groups of \
+cards that feed each other: id, name, loop = one sentence on how they feed each other, essential = true when the \
+direction stops being itself without it, twist = true for a package that expresses the commander through its rules \
+text, art or story with cards that neither share its creature types nor repeat its main keyword; every direction has \
+at least one twist package); essentials (2-4 elements that must survive the build: id, what, kind package / \
+interaction / tone, and the id of the package it lives in, or ""); interactions (2-4 intended signature \
+interactions, described by how they work; name example cards only when you are sure they exist); win_path (how this \
+direction wins, in one or two sentences, and needs: the ids of the jobs it depends on, exactly as you write them in \
+step 3, or "commander" when the commander's own engine is the threat; there is no fixed finisher count). Answer the \
+six checks for each. Then rank all three, best first: the most distinctive reading that still works. Code counts each \
+direction's legal cards and takes the first feasible one in your ranking, so rank honestly; C is not a default.
+3. Theme jobs: the jobs each direction's theme cards must do, each with a target count range; per direction 4-8 jobs \
+that together want roughly 25-35 cards (a card can do two jobs). Write each job once and list every direction that \
+uses it (directions), the id of its package exactly as in step 2, and its part: enabler (starts the engine), payoff \
+(rewards it), win (closes the game), support (anything else). Name jobs by function ("Food makers", "sacrifice \
+outlets", "payoffs for counters"), not by card names. Ramp, card draw, removal, board wipes and protection are handled \
+separately: no jobs for them.
+4. Card-pool queries: up to 20 searches a program runs on every legal card. filter fields are case-insensitive \
 Python regexes: oracle (rules text), type (type line), name, flavor (flavor text), plus cmc_max. pipeline \
 "interaction" = cards whose exact wording interacts unusually well with this commander's wording; "alternative" = \
 cards that do a skeleton role (ramp, draw, removal, protection) while also serving the theme; "flavor" = cards that \
 express the identity through name, type, flavor text or behaviour. Keep each regex under 200 characters and specific \
-enough to match tens of cards, not thousands.
+enough to match tens of cards, not thousands. Give every direction's jobs at least one query each, so code can count \
+their pools.
 5. Concept words that a program checks against every candidate's name, type line and flavor text: terms (objects, \
 places, actions and tones that belong, as single words or short phrases the cards would print: "Food", "feast", \
 "meadow"), types (creature types that belong; a shared type alone is never a link), characters (story characters tied \
@@ -66,16 +91,31 @@ connections (labelled honestly); a theme -> a creative constraint that still kee
 
 Plain, specific language. No hype."""
 
+_S = {"type": "string"}
 _STR_LIST = {"type": "array", "items": {"type": "string"}}
 _CLAIM = {"type": "object", "properties": {"claim": {"type": "string"}, "label": {"type": "string", "enum": LABELS}},
           "required": ["claim", "label"], "additionalProperties": False}
 _CHECK = {"type": "object", "properties": {"ok": {"type": "boolean"}, "note": {"type": "string"}},
           "required": ["ok", "note"], "additionalProperties": False}
+_PACKAGE = {"type": "object", "properties": {"id": _S, "name": _S, "loop": _S, "essential": {"type": "boolean"},
+                                             "twist": {"type": "boolean"}},
+            "required": ["id", "name", "loop", "essential", "twist"], "additionalProperties": False}
+_ESSENTIAL = {"type": "object", "properties": {"id": _S, "what": _S, "kind": {"type": "string", "enum": ESSENTIAL_KINDS},
+                                               "package": _S},
+              "required": ["id", "what", "kind", "package"], "additionalProperties": False}
+_INTERACTION = {"type": "object", "properties": {"how": _S, "cards": _STR_LIST}, "required": ["how", "cards"],
+                "additionalProperties": False}
+_WIN_PATH = {"type": "object", "properties": {"how": _S, "needs": _STR_LIST}, "required": ["how", "needs"],
+             "additionalProperties": False}
+_DIRECTION_KEYS = ["summary", "promise", "metaphor", "distinction", "packages", "essentials", "interactions",
+                   "win_path", "checks"]
 _DIRECTION = {"type": "object", "properties": {
-    "summary": {"type": "string"}, "packages": _STR_LIST,
+    "summary": _S, "promise": _S, "metaphor": _S, "distinction": _S,
+    "packages": {"type": "array", "items": _PACKAGE}, "essentials": {"type": "array", "items": _ESSENTIAL},
+    "interactions": {"type": "array", "items": _INTERACTION}, "win_path": _WIN_PATH,
     "checks": {"type": "object", "properties": {k: _CHECK for k in CHECK_KEYS}, "required": CHECK_KEYS,
                "additionalProperties": False}},
-    "required": ["summary", "packages", "checks"], "additionalProperties": False}
+    "required": _DIRECTION_KEYS, "additionalProperties": False}
 _TERM = {"type": "object", "properties": {"term": {"type": "string"}, "kind": {"type": "string",
           "enum": ["object", "character", "place", "action", "tone"]}}, "required": ["term", "kind"],
           "additionalProperties": False}
@@ -95,12 +135,16 @@ SCHEMA = {
             "required": _BRIEF_KEYS, "additionalProperties": False},
         "directions": {"type": "object", "properties": {
             "A": _DIRECTION, "B": _DIRECTION, "C": _DIRECTION,
-            "chosen": {"type": "string", "enum": ["C", "C-light"]}, "why": {"type": "string"}},
-            "required": ["A", "B", "C", "chosen", "why"], "additionalProperties": False},
+            "ranking": {"type": "array", "items": {"type": "string", "enum": list(directions.LETTERS)}},
+            "why": {"type": "string"}},
+            "required": ["A", "B", "C", "ranking", "why"], "additionalProperties": False},
         "jobs": {"type": "array", "items": {"type": "object", "properties": {
             "id": {"type": "string"}, "name": {"type": "string"}, "description": {"type": "string"},
-            "min": {"type": "integer"}, "max": {"type": "integer"}},
-            "required": ["id", "name", "description", "min", "max"], "additionalProperties": False}},
+            "min": {"type": "integer"}, "max": {"type": "integer"},
+            "directions": {"type": "array", "items": {"type": "string", "enum": list(directions.LETTERS)}},
+            "package": {"type": "string"}, "part": {"type": "string", "enum": PARTS}},
+            "required": ["id", "name", "description", "min", "max", "directions", "package", "part"],
+            "additionalProperties": False}},
         "concept": {"type": "object", "properties": {
             "terms": {"type": "array", "items": _TERM}, "types": _STR_LIST, "characters": _STR_LIST,
             "excluded": {"type": "array", "items": _EXCLUDED}},
@@ -182,28 +226,114 @@ def _count(v):
         return 0
 
 
+def _letters(v):
+    return [x for x in dict.fromkeys(v or []) if x in directions.LETTERS]
+
+
+def _clean_direction(d):
+    """One direction: packages as {id, name, loop, essential, twist} (an old string package becomes an optional one),
+    essentials tied only to this direction's packages (a package an essential names becomes essential), kinds and
+    counts capped, win_path needs slugged."""
+    d = dict(d or {})
+    pkgs, seen = [], set()
+    for p in d.get("packages") or []:
+        p = {"name": p} if isinstance(p, str) else dict(p)
+        pid = _slug(p.get("id") or p.get("name"))
+        if pid in seen:
+            continue
+        seen.add(pid)
+        pkgs.append({"id": pid, "name": p.get("name") or pid, "loop": p.get("loop") or "",
+                     "essential": bool(p.get("essential")), "twist": bool(p.get("twist"))})
+    ess = []
+    for e in (d.get("essentials") or [])[:MAX_ESSENTIALS]:
+        pid = _slug(e.get("package")) if e.get("package") else ""
+        ess.append({"id": _slug(e.get("id") or e.get("what")), "what": e.get("what") or "",
+                    "kind": e.get("kind") if e.get("kind") in ESSENTIAL_KINDS else "tone",
+                    "package": pid if pid in seen else ""})
+    named = {e["package"] for e in ess if e["package"]}
+    for p in pkgs:  # an essential that lives in a package makes that package essential
+        p["essential"] = p["essential"] or p["id"] in named
+    d["packages"], d["essentials"] = pkgs, ess
+    d["interactions"] = [{"how": i.get("how") or "", "cards": [str(c) for c in i.get("cards") or []]}
+                         for i in (d.get("interactions") or [])[:MAX_INTERACTIONS]]
+    w = d.get("win_path") or {}
+    d["win_path"] = {"how": w.get("how") or "",
+                     "needs": list(dict.fromkeys("commander" if str(n).strip().lower() == "commander" else _slug(n)
+                                                 for n in w.get("needs") or []))}
+    for k in ("summary", "promise", "metaphor", "distinction"):
+        d[k] = d.get(k) or ""
+    return d
+
+
 def normalize(result):
-    """Clean job ids and counts, cap jobs and queries. Queries naming an unknown job still run (job "")."""
-    out = dict(result)
-    jobs, seen = [], set()
+    """Clean call 1's answer without touching it. Directions: each cleaned (_clean_direction), a full ranking
+    (unknown or repeated letters dropped, missing ones appended C, B, A) and a provisional chosen (the top of the
+    ranking) until grading picks. Jobs: ids slugged and deduplicated; directions (none listed means all three); a
+    package given by id or display name resolves to the id and is cleared when none of the job's directions has it;
+    an unknown part becomes support; essential comes from the package; at most MAX_JOBS per direction and
+    MAX_TOTAL_JOBS in all. Win-path needs that name a job are mapped to its id. Queries naming an unknown job still
+    run (job "")."""
+    out = copy.deepcopy(result)
+    dirs = out.get("directions") or {}
+    for k in directions.LETTERS:
+        dirs[k] = _clean_direction(dirs.get(k))
+    ranking = _letters(dirs.get("ranking"))
+    dirs["ranking"] = ranking + [k for k in ("C", "B", "A") if k not in ranking]
+    dirs["chosen"] = dirs.get("chosen") or dirs["ranking"][0]
+    dirs["why"] = dirs.get("why") or ""
+    out["directions"] = dirs
+    essential = {(k, p["id"]) for k in directions.LETTERS for p in dirs[k]["packages"] if p["essential"]}
+    known_pkgs = {k: {p["id"] for p in dirs[k]["packages"]} for k in directions.LETTERS}
+    pkg_ref = {p["id"]: p["id"] for k in directions.LETTERS for p in dirs[k]["packages"]}
+    for k in directions.LETTERS:  # a package named by its display name resolves to its id; ids win
+        for p in dirs[k]["packages"]:
+            pkg_ref.setdefault(_slug(p["name"]), p["id"])
+    jobs, seen, per = [], set(), dict.fromkeys(directions.LETTERS, 0)
     for j in result.get("jobs") or []:
         jid = _slug(j.get("id") or j.get("name"))
-        if jid in seen:
+        if jid in seen or len(jobs) == MAX_TOTAL_JOBS:
+            continue
+        letters = [k for k in (_letters(j.get("directions")) or list(directions.LETTERS)) if per[k] < MAX_JOBS]
+        if not letters:
             continue
         seen.add(jid)
+        for k in letters:
+            per[k] += 1
         lo = _count(j.get("min"))
+        pkg = pkg_ref.get(_slug(j.get("package")), "") if j.get("package") else ""
+        if not any(pkg in known_pkgs[k] for k in letters):
+            pkg = ""  # a package none of the job's directions has
         jobs.append({"id": jid, "name": j.get("name") or jid, "description": j.get("description") or "",
-                     "min": lo, "max": max(lo, _count(j.get("max")))})
-        if len(jobs) == MAX_JOBS:
-            break
+                     "min": lo, "max": max(lo, _count(j.get("max"))), "directions": letters, "package": pkg,
+                     "part": j.get("part") if j.get("part") in PARTS else "support",
+                     "essential": any((k, pkg) in essential for k in letters)})
     known = {j["id"] for j in jobs}
+    by_name = {_slug(j["name"]): j["id"] for j in jobs}
+    by_name.update({j["id"]: j["id"] for j in jobs})
+    for k in directions.LETTERS:
+        w = dirs[k]["win_path"]
+        w["needs"] = list(dict.fromkeys(by_name.get(n, n) for n in w["needs"]))
     out["jobs"] = jobs
     concept = result.get("concept") or {}
     out["concept"] = {k: list(concept.get(k) or []) for k in CONCEPT_KEYS}
     out["queries"] = [dict(q, job=_slug(q.get("job")) if _slug(q.get("job")) in known else "",
                            filter=q.get("filter") or {})
-                      for q in (result.get("queries") or [])[:MAX_QUERIES]]
+                      for q in (out.get("queries") or [])[:MAX_QUERIES]]
     return out
+
+
+def drop_unknown_cards(cdb, brief):
+    """Example cards in the directions' interactions must be real: unknown names are dropped and listed, so no
+    invented card reaches a prompt or the report. Offline (designer._lookup). Returns (brief, limitations)."""
+    out, gone = copy.deepcopy(brief), []
+    for k in directions.LETTERS:
+        for i in (out["directions"].get(k) or {}).get("interactions") or []:
+            found = [designer._lookup(cdb, n) for n in i["cards"]]
+            gone += [n for n, c in zip(i["cards"], found) if c is None]
+            i["cards"] = [c["name"] for c in found if c]
+    if not gone:
+        return out, []
+    return out, ["Call 1 named cards that don't exist (dropped): %s." % ", ".join(dict.fromkeys(gone))]
 
 
 def interpret(info, bracket=2, max_price=25.0, signal=None, art=None, flavor_text="", client=None, cache_dir=None,

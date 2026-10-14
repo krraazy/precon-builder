@@ -86,10 +86,19 @@ class SequenceClient:
         self.beta = types.SimpleNamespace(messages=types.SimpleNamespace(stream=stream))
 
 
-def _direction(summary, packages):
+def _direction(summary, packages, essentials=(), interactions=()):
     checks = {k: {"ok": True, "note": "fine"} for k in ("uses_abilities", "pool_support", "distinctive",
                                                         "gameplay_expression", "restrictions", "consistency")}
-    return {"summary": summary, "packages": packages, "checks": checks}
+    return {"summary": summary, "promise": "A heist: " + summary.lower(), "metaphor": "robbing the library",
+            "distinction": "Not the Rogue pile EDHREC's average builds: it steals from libraries.",
+            "packages": [dict(p) for p in packages], "essentials": list(essentials),
+            "interactions": list(interactions),
+            "win_path": {"how": "Rogues connect until the library runs out.", "needs": ["commander"]},
+            "checks": checks}
+
+
+def _pkg(pid, name, essential=False, twist=False):
+    return {"id": pid, "name": name, "loop": "%s feed the engine." % name, "essential": essential, "twist": twist}
 
 
 FAKE_IDENTITY = {
@@ -103,15 +112,27 @@ FAKE_IDENTITY = {
         "interpretation": {"claim": "A heist crew that robs the opponent's library.", "label": "interpretation"},
         "risks": ["Ground blockers stop unevasive Rogues."],
     },
-    "directions": {"A": _direction("Evasive Rogues and mill payoffs.", ["evasion", "mill"]),
-                   "B": _direction("A thieves' guild stealing from libraries.", ["Rogues", "theft"]),
-                   "C": _direction("Evasive Rogues that steal while they mill.", ["Rogues", "evasion", "theft"]),
-                   "chosen": "C", "why": "Keeps the engine, adds theft."},
+    "directions": {"A": _direction("Evasive Rogues and mill payoffs.",
+                                   [_pkg("rogues", "Rogues", True), _pkg("evasion", "evasion"),
+                                    _pkg("mill", "mill", twist=True)]),
+                   "B": _direction("A thieves' guild stealing from libraries.",
+                                   [_pkg("rogues", "Rogues", True), _pkg("mill", "theft", twist=True)]),
+                   "C": _direction("Evasive Rogues that steal while they mill.",
+                                   [_pkg("rogues", "Rogues", True), _pkg("evasion", "evasion"),
+                                    _pkg("mill", "theft", twist=True)],
+                                   essentials=[{"id": "heist", "what": "Rogues robbing the library", "kind": "package",
+                                                "package": "rogues"},
+                                               {"id": "mood", "what": "a vampire scholar's heist", "kind": "tone",
+                                                "package": ""}],
+                                   interactions=[{"how": "Rogues that enter make each opponent mill.",
+                                                  "cards": ["Thieves' Guild Enforcer"]}]),
+                   "ranking": ["C", "A", "B"], "why": "Keeps the engine, adds theft."},
     "jobs": [{"id": "rogue_bodies", "name": "Rogue bodies", "description": "Rogues to carry the trigger",
-              "min": 10, "max": 16},
-             {"id": "evasion", "name": "Evasion", "description": "ways to connect", "min": 4, "max": 8},
+              "min": 10, "max": 16, "directions": ["A", "B", "C"], "package": "rogues", "part": "enabler"},
+             {"id": "evasion", "name": "Evasion", "description": "ways to connect", "min": 4, "max": 8,
+              "directions": ["A", "C"], "package": "evasion", "part": "enabler"},
              {"id": "mill_payoffs", "name": "Mill payoffs", "description": "cards that use milling", "min": 3,
-              "max": 6}],
+              "max": 6, "directions": ["A", "B", "C"], "package": "mill", "part": "payoff"}],
     "concept": {"terms": [{"term": "thief", "kind": "character"}, {"term": "ruin", "kind": "place"}],
                 "types": ["Rogue", "Vampire"], "characters": ["Nissa"],
                 "excluded": [{"term": "Phyrexian", "why": "Zendikar's story here has no Phyrexians"}]},

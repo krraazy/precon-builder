@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from pcb import builder, curate, discover
+from pcb import builder, curate, discover, identity
 from tests import helpers
 from tests.helpers import FakeClient, block
 
@@ -531,6 +531,15 @@ class FunctionsNotCards(unittest.TestCase):
         for d in deck:
             if d["slot"] in builder.ROLE_SLOTS and d["name"] not in self.proven:
                 self.assertTrue(curate.performs(cdb, d["card"], d["slot"]), (d["name"], d["slot"]))
+
+
+class IdentityLines(unittest.TestCase):
+    def test_identity_lines_follow_the_chosen_direction(self):
+        brief = identity.normalize(helpers.FAKE_IDENTITY)
+        brief["directions"]["chosen"] = "B-light"
+        line = curate._identity_lines(brief)[2]
+        self.assertIn("Chosen direction (B-light): A thieves' guild stealing from libraries.", line)
+        self.assertIn("Packages: Rogues; theft.", line)
 
 
 if __name__ == "__main__":
