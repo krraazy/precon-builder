@@ -102,7 +102,7 @@ def deck_entry(e, arts=None, mine=()):
             "jobs": e.get("jobs") or [], "mtrd": [e[k] for k in ("M", "T", "R", "D")] if "M" in e else None,
             "total": e.get("total"), "found_by": list(dict.fromkeys(p["name"] for p in e.get("pipelines") or [])),
             "verified": ["%s: %s" % (v["channel"].replace("_", " "), v["match"]) for v in e.get("verified") or []],
-            "baggage": [b["term"] for b in e.get("baggage") or []]}
+            "baggage": [b["term"] for b in e.get("baggage") or []], "impact": e.get("impact") or []}
 
 
 def theme_options(info):
@@ -273,6 +273,22 @@ def _state(build_id):
     return state
 
 
+def _stats(state, deck):
+    return impact.stats(CDB, MODEL, state["info"], state["skel"], deck, state["bracket"])
+
+
+def _alt_impact(state, old, cards):
+    """{name: impact notes} for each candidate card taking `old`'s slot."""
+    i = state["deck"].index(old)
+    before = _stats(state, state["deck"])
+    out = {}
+    for c in cards:
+        trial = {"name": c["name"], "qty": 1, "slot": old["slot"], "card": c, "score": 0}
+        out[c["name"]] = impact.notes(before, _stats(state, state["deck"][:i] + [trial] + state["deck"][i + 1:]),
+                                      state["bracket"])
+    return out
+
+
 def api_status():
     ok, why = designer.available()
     return {"designer": {"available": ok, "reason": why, "model": designer.MODEL, "backend": claude.backend()},
@@ -346,9 +362,10 @@ def api_alternatives(body):
     if state.get("mode") == "design" and not want_land:
         alts = _design_alternatives(state, old, used)
         prefetch_images([e["card"].get("image") for e in alts])
+        notes = _alt_impact(state, old, [e["card"] for e in alts])
         return {"for": old["name"], "slot": old["slot"],
-                "alternatives": [dict(card_summary(e["card"]), why=e["reason"], tag="design", score=e["total"])
-                                 for e in alts]}
+                "alternatives": [dict(card_summary(e["card"]), why=e["reason"], tag="design", score=e["total"],
+                                      impact=notes[e["name"]]) for e in alts]}
     fits = [e for e in state["pool"] if e["name"] not in used and (e["primary"] == "land") == want_land
             and (old["slot"] in ("synergy", "land") or e["primary"] == old["slot"])]
     alts = [(e, "proven") for e in fits[:8]]
@@ -362,9 +379,10 @@ def api_alternatives(body):
                             key=lambda e: -creative.spice_score(e, info))[:3]
         alts += [(e, "engine") for e in eng_alts] + [(e, "spice") for e in spice_alts]
     prefetch_images([e["card"].get("image") for e, _ in alts])
+    notes = _alt_impact(state, old, [e["card"] for e, _ in alts])
     return {"for": old["name"], "slot": old["slot"],
             "alternatives": [dict(card_summary(e["card"]), why=_alt_reason(e, tag, state["info"]), tag=tag,
-                                  score=round(e["score"], 2)) for e, tag in alts]}
+                                  score=round(e["score"], 2), impact=notes[e["name"]]) for e, tag in alts]}
 
 
 def _alt_reason(e, tag, info):
@@ -397,10 +415,13 @@ def _swap(body, state):
              "lever": lever.get("lever"), "replaced": old["name"]}
     entry["label"] = creative.label_for(dict(entry, tag="engine") if entry["lever"] else entry)
     entry.update({k: new[k] for k in ("jobs", "M", "T", "R", "D", "total", "pipelines", "reason") if k in new})
+    before, combos_before = _stats(state, state["deck"]), state.get("combos") or []
     state["deck"][idx] = entry
     TASTE.record_swap(" + ".join(state["info"]["names"]), old["name"], old.get("tag"), new["name"], body.get("tag"),
                       mode=state.get("mode"))
     state["combos"] = builder.find_combos(state["info"], state["deck"]) or []
+    entry["impact"] = (impact.notes(before, _stats(state, state["deck"]), state["bracket"])
+                       + impact.combo_notes(combos_before, state["combos"], state["bracket"]))
     refresh_arts(state)
     return build_payload(body["build_id"], state)
 
