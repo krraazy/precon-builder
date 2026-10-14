@@ -207,9 +207,11 @@ function renderStep2() {
   renderPrice();
   renderQuiz();
   api("/api/memory").then((m) => {
-    $("#craftInUse").textContent = m.craft.length
-      ? `Craft memory in use: ${m.craft.length} lesson${m.craft.length === 1 ? "" : "s"} from all your decks (☰ My decks → What I've learned).`
-      : "No craft lessons yet: a reason you give in decks for two different commanders becomes one.";
+    const used = m.craft.filter((l) => l.status === "confirmed").length, waiting = m.craft.length - used;
+    $("#craftInUse").textContent = (used
+      ? `Craft memory in use: ${used} lesson${used === 1 ? "" : "s"} you accepted.`
+      : "No craft lessons in use.") +
+      (waiting ? ` ${waiting} suggested lesson${waiting === 1 ? "" : "s"} waiting for you in ☰ My decks → What I've learned.` : "");
   }).catch(() => {});
 }
 
@@ -625,7 +627,7 @@ function renderStep3() {
       if (!body) return;
       try {
         const r = await api("/api/why", { build_id: state.build.build_id, cut: w.cut, add: w.add, ...body });
-        toast(r.promoted.length ? `New craft lesson for all decks: ${r.promoted[0]}` : r.saved ? "Got it" : "Nothing saved");
+        toast(r.suggested.length ? `Suggested a lesson for all decks: “${r.suggested[0]}”. Accept it in What I've learned to use it.` : r.saved ? "Got it" : "Nothing saved");
       } catch (err) { toast(err.message, true); }
     };
     box.querySelectorAll("[data-chip]").forEach((b) => (b.onclick = (ev) => {
@@ -857,14 +859,21 @@ async function openRevision(revId) {
 }
 
 function renderMemory(m) {
-  const craft = m.craft.length
-    ? `<ul class="mem">${m.craft.map((l) => `<li><span>${esc(l.text)}<small>from ${esc(l.commanders.join(", "))}</small></span><button type="button" class="del" data-craft="${esc(l.key)}" title="Forget" aria-label="Forget this lesson">🗑</button></li>`).join("")}</ul>`
-    : `<p class="hint">No craft lessons yet. When you give the same reason in decks for two different commanders, it becomes a lesson for every build.</p>`;
+  const craft = (m.craft.length
+    ? `<ul class="mem">${m.craft.map((l) => `<li><span>${esc(l.text)}<small>${l.status === "confirmed" ? "in use for every build" : "suggested, not used yet"} · from ${esc(l.commanders.join(", "))}</small></span>${l.status === "suggested" ? `<button type="button" class="ghost small" data-accept="${esc(l.key)}">Accept</button>` : ""}<button type="button" class="del" data-craft="${esc(l.key)}" title="Dismiss" aria-label="Dismiss this lesson">🗑</button></li>`).join("")}</ul>`
+    : `<p class="hint">No craft lessons yet. When you give the same reason in decks for three different commanders, it's suggested here; it's only used once you accept it.</p>`) +
+    ((m.dismissed || []).length ? `<ul class="mem plain">${m.dismissed.map((l) => `<li><span>${esc(l.text)}<small>dismissed</small></span><button type="button" class="ghost small" data-restore="${esc(l.key)}">Restore</button></li>`).join("")}</ul>` : "");
   const deck = !state.build ? `<p class="hint">Open a deck to see what it remembers.</p>` : `
     ${m.brief.length ? `<ul class="mem plain">${m.brief.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="hint">No questionnaire answers for this deck.</p>`}
     ${m.deck.length ? `<ul class="mem">${m.deck.map((r) => `<li><span>${esc(r.text)}<small>${r.source === "comment" ? "from a comment" : `${esc(r.cut)} → ${esc(r.add)}`} · ${r.scope === "craft" ? "craft" : "this deck"}</small></span><button type="button" class="del" data-reason="${esc(r.id)}" title="Forget" aria-label="Forget">🗑</button></li>`).join("")}</ul>`
       : `<p class="hint">No reasons yet: swap a card and say why.</p>`}`;
   $("#drawerBody").innerHTML = `<h4>Craft memory · all decks</h4>${craft}<h4>This deck</h4>${deck}`;
+  $("#drawerBody").querySelectorAll("[data-accept],[data-restore]").forEach((b) => (b.onclick = async () => {
+    try {
+      await api(b.dataset.accept ? "/api/memory/confirm" : "/api/memory/restore", { craft_key: b.dataset.accept || b.dataset.restore });
+      openDrawer("memory");
+    } catch (e) { toast(e.message, true); }
+  }));
   $("#drawerBody").querySelectorAll("[data-craft],[data-reason]").forEach((b) => (b.onclick = async () => {
     try {
       await api("/api/memory/delete", b.dataset.craft ? { craft_key: b.dataset.craft } : { reason_id: b.dataset.reason });

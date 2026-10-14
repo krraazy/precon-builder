@@ -159,23 +159,32 @@ class Why(AppCase):
         b, out = self.swap()
         w = out["why"]
         r = app.api_why({"build_id": b["build_id"], "cut": w["cut"], "add": w["add"], "chip": "stronger"})
-        self.assertEqual(r, {"saved": True, "promoted": []})
+        self.assertEqual(r, {"saved": True, "suggested": []})
         mem = app.api_memory(b["build_id"])
         self.assertEqual([x["text"] for x in mem["deck"]], ["Takes raw power over a weaker on-theme card"])
         app.PREFS.add_why("Rhys the Exiled", "cccccccccccc", "X", "Y", chip="stronger")
+        app.PREFS.add_why("Krenko, Mob Boss", "dddddddddddd", "X", "Y", chip="stronger")
         b2, out2 = self.swap()
         r2 = app.api_why({"build_id": b2["build_id"], "cut": out2["why"]["cut"], "add": out2["why"]["add"],
                           "chip": "stronger"})
-        self.assertEqual(r2["promoted"], [])  # already promoted by Rhys + the first Anowon reason
-        self.assertEqual([l["text"] for l in app.api_memory("")["craft"]],
-                         ["Takes raw power over a weaker on-theme card"])
+        self.assertEqual(r2["suggested"], [])  # already suggested by Anowon, Rhys and Krenko
+        craft = app.api_memory("")["craft"]
+        self.assertEqual([(l["text"], l["status"]) for l in craft],
+                         [("Takes raw power over a weaker on-theme card", "suggested")])
+        app.api_memory_confirm({"craft_key": "stronger"})
+        self.assertEqual(app.api_memory("")["craft"][0]["status"], "confirmed")
+        app.api_memory_delete({"craft_key": "stronger"})
+        self.assertEqual(app.api_memory("")["craft"], [])
+        app.api_memory_restore({"craft_key": "stronger"})
+        self.assertEqual(len(app.api_memory("")["craft"]), 1)
 
-    def test_promotion_is_reported(self):
+    def test_a_new_suggestion_is_reported(self):
         app.PREFS.add_why("Rhys the Exiled", "cccccccccccc", "X", "Y", chip="cheaper")
+        app.PREFS.add_why("Krenko, Mob Boss", "dddddddddddd", "X", "Y", chip="cheaper")
         b, out = self.swap()
         r = app.api_why({"build_id": b["build_id"], "cut": out["why"]["cut"], "add": out["why"]["add"],
                          "chip": "cheaper"})
-        self.assertEqual(r["promoted"], ["Prefers the cheaper card when the job is the same"])
+        self.assertEqual(r["suggested"], ["Prefers the cheaper card when the job is the same"])
 
     def test_testing_chip_and_unknown_card(self):
         b, out = self.swap()

@@ -89,7 +89,10 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   decks opens, stars and deletes. Ids are 12 hex chars, checked before any file access.
 - Memory, three layers: the fixed skeleton (never learned); deck memory = the Step 2 questionnaire (`pcb/deckbrief.py`:
   pets forced in, nevers out of the pool) + why-chip reasons for that build only; craft memory (`pcb/preferences.py`,
-  `data/user/memory.json`) = craft reasons seen for 2+ commanders, linted to never name a card/type/mechanic.
+  `data/user/memory.json`) = craft reasons seen for 3+ distinct commanders (partner order normalized, contrary
+  chips subtract) are only SUGGESTED; `confirm()` by the player makes them used (audit P4); dismiss is undoable
+  (`restore`); "stronger" is withheld from Design-mode prompts unless the deck's style is big/combo. Lint also blocks
+  colors, card types, keywords, set names and card names at any position.
   Card affinity in `taste.py` is per commander. `taste.summary()` no longer goes to Claude (it broke the cache on
   every swap); `PREFS.prompt_block()` does, and is empty with no memory, so prompts stay byte-identical.
 - `pcb/impact.py`: code-only notes when a swap pushes a precon number out of range / to its edge / past a bracket rule;

@@ -125,9 +125,12 @@ The app remembers why you change things, in three layers:
 - **Deck memory starts fresh every build.** Step 2's optional questionnaire (what draws you, play style, how you like to
   interact, mechanics to chase or avoid, pet cards, never-cards) plus the reasons you give after a swap. Pet cards go
   in if they're legal; never-cards stay out. None of it leaks into another deck.
-- **Craft memory is for every build.** A reason like "prefer removal over counterspells" becomes a lesson once you give
-  it in decks for two different commanders. Lessons never name a card, creature type or mechanic, so an equipment
-  deck never pushes a tokens deck toward equipment. See and delete them under ☰ My decks → What I've learned.
+- **Craft memory is for every build, but only with your OK.** A reason like "prefer removal over counterspells"
+  given in decks for three different commanders (partner order doesn't count twice) is *suggested* under ☰ My decks →
+  What I've learned; it's used only after you press Accept, and a dismissed lesson can be restored. Contrary reasons
+  hold a lesson back ("bigger" argues against "cheaper"), and "takes raw power" never reaches Design mode unless that
+  deck's questionnaire asks for big threats or combo. Lessons never name a card, creature type, mechanic, color, card
+  type, keyword or set, so an equipment deck never pushes a tokens deck toward equipment.
 
 **Revise from a comment.** Under the deck, write what you'd change ("fewer counterspells, more theft") and press
 Revise: one Claude call makes at most 8 swaps, each checked by the same rules as the rest of the app, and saves the

@@ -1,8 +1,11 @@
 """What the player tells us, in two scopes (docs/superpowers/specs/2026-10-13-revisions-memory-design.md):
 
   deck memory   the questionnaire plus the reasons given while tuning ONE build. Never read by another build.
-  craft memory  lessons about building any good precon. A craft reason becomes a lesson once the same reason shows
-                up for two different commanders. Lessons never name a card, creature type or mechanic.
+  craft memory  lessons about building any good precon. Nothing promotes silently (audit P4): a craft reason seen
+                for 3+ distinct commanders (partner order ignored), with more support than contrary evidence, is
+                only SUGGESTED; the player must confirm it, and only confirmed lessons reach prompts. Dismissals can
+                be undone. "Takes raw power" never reaches Design mode unless that deck asks for power.
+                Lessons never name a card, creature type, mechanic, color, card type, keyword or set.
 
 Stored at data/user/memory.json (gitignored). Only the "why" reasons go into prompts; reasons Claude read from a
 comment are shown in the drawer and can promote craft lessons, but the comments themselves travel with the
@@ -41,6 +44,13 @@ MECHANIC_WORDS = {
 STOP = {"a", "an", "the", "i", "me", "my", "really", "just", "please", "more", "some"}
 NOT_TYPES = {"time", "lord", "book", "sand", "eye", "qu"}  # pieces of two-word types ("Time Lord"), ordinary words
 MAX_LEARNED = 5
+PROMOTE = 3  # distinct commanders before a craft reason is suggested
+CONTRARY = {"cheaper": "bigger", "bigger": "cheaper"}  # chips that argue against each other
+POWER_STYLES = {"big", "combo"}  # questionnaire styles that ask for power, letting "stronger" into Design mode
+EXTRA_WORDS = {  # not card names or creature types, but still too specific for a lesson about every deck
+    "instant", "instants", "sorcery", "sorceries", "flash", "combat", "infinite", "combo", "combos", "wheel", "wheels",
+    "counters", "white", "blue", "black", "red", "green", "colorless", "flyer", "flyers", "flier", "fliers",
+    "planeswalker", "planeswalkers", "creatures", "creature", "legendary", "historic", "spells"}
 REASON_KEYS = ("id", "source", "commander", "build_id", "cut", "add", "text", "scope", "key")
 
 
@@ -82,13 +92,39 @@ def _creature_types(cdb):
     return types - NOT_TYPES
 
 
+@functools.lru_cache(maxsize=4)
+def _keywords(cdb):
+    return {k.lower() for c in cdb.by_id.values() for k in (c.get("keywords") or [])}
+
+
+@functools.lru_cache(maxsize=1)
+def _set_words():
+    """Single words of set names (Bloomburrow, Zendikar...) from data/arts.db; empty without it."""
+    import sqlite3
+    path = os.path.join(net.DATA, "arts.db")
+    if not os.path.exists(path):
+        return frozenset()
+    con = sqlite3.connect("file:%s?mode=ro" % path, uri=True)
+    try:
+        names = [r[0] for r in con.execute("SELECT DISTINCT set_name FROM arts WHERE set_name IS NOT NULL")]
+    finally:
+        con.close()
+    common = {"the", "of", "and", "edition", "commander", "core", "set", "masters", "promos", "tokens", "decks", "deck"}
+    return frozenset(w.lower() for n in names for w in re.findall(r"[A-Za-z]{5,}", n) if w.lower() not in common)
+
+
 def lint_craft(cdb, text):
-    """Why `text` can't be a craft lesson (it names a card, creature type or mechanic), or None if it can."""
+    """Why `text` can't be a craft lesson (it names a card, creature type, mechanic, color, card type, keyword or
+    set), or None if it can. When in doubt the lesson stays deck-only."""
     words = re.findall(r"[A-Za-z0-9+/'-]+", text or "")
     low = [w.lower() for w in words]
     for w in low:
         if w in MECHANIC_WORDS:
             return "names a mechanic (%s)" % w
+        if w in EXTRA_WORDS or w in _keywords(cdb):
+            return "too specific for every deck (%s)" % w
+        if w in _set_words():
+            return "names a set (%s)" % w
         forms = {w, w[:-1] if w.endswith("s") else w, w[:-3] + "f" if w.endswith("ves") else w}
         if forms & _creature_types(cdb):
             return "names a creature type (%s)" % w
@@ -97,25 +133,32 @@ def lint_craft(cdb, text):
             phrase = " ".join(low[i:i + n])
             if phrase not in cdb.by_name:
                 continue
-            if n > 1 or (i > 0 and words[i][:1].isupper()):  # one-word names count only when capitalized mid-text
+            if n > 1 or words[i][:1].isupper():  # one-word names count when capitalized, even first in the sentence
                 return "names a card (%s)" % cdb.by_name[phrase]["name"]
     return None
+
+
+def commander_key(name):
+    """Partner order doesn't make a different commander: 'A + B' == 'B + A'."""
+    return " + ".join(sorted(p.strip() for p in (name or "").split(" + ")))
 
 
 class Memory:
     def __init__(self, path=PATH):
         self.path = path
         self.lock = threading.Lock()
-        self.data = {"reasons": [], "dismissed": []}
+        self.data = {"reasons": [], "dismissed": [], "confirmed": []}
         if os.path.exists(path):
             try:
                 with open(path) as f:
                     loaded = json.load(f)
-                reasons, dismissed = loaded.get("reasons"), loaded.get("dismissed")
+                reasons, dismissed, confirmed = loaded.get("reasons"), loaded.get("dismissed"), loaded.get("confirmed")
                 # hand edits that drop keys or change types lose that entry, not the whole memory
                 self.data = {"reasons": [r for r in reasons if isinstance(r, dict) and all(k in r for k in REASON_KEYS)]
                              if isinstance(reasons, list) else [],
                              "dismissed": [k for k in dismissed if isinstance(k, str)] if isinstance(dismissed, list)
+                             else [],
+                             "confirmed": [k for k in confirmed if isinstance(k, str)] if isinstance(confirmed, list)
                              else []}
             except (OSError, ValueError, AttributeError):
                 bad = "%s.bad-%d" % (path, time.time())
@@ -161,10 +204,12 @@ class Memory:
     def add_learned(self, cdb, commander, build_id, items):
         """Preferences Claude read from a comment. A craft one that names a card/type/mechanic stays deck-only."""
         out = []
+        seen = {r["key"] for r in self.data["reasons"] if r["build_id"] == build_id and r["source"] == "comment"}
         for it in (items or [])[:MAX_LEARNED]:
             text = " ".join((it.get("text") or "").split())[:200]
-            if not text:
+            if not text or normalize(text) in seen:  # a cached revise answers again: record a lesson once
                 continue
+            seen.add(normalize(text))
             scope = "craft" if it.get("scope") == "craft" and lint_craft(cdb, text) is None else "deck"
             out.append(self._add(source="comment", commander=commander, build_id=build_id, cut=None, add=None,
                                  chip=None, text=text, scope=scope, key=normalize(text)))
@@ -181,20 +226,57 @@ class Memory:
 
     def dismiss(self, key):
         with self.lock:
+            changed = key not in self.data["dismissed"] or key in self.data["confirmed"]
             if key not in self.data["dismissed"]:
                 self.data["dismissed"].append(key)
+            self.data["confirmed"] = [k for k in self.data["confirmed"] if k != key]
+            if changed:
                 self._save()
 
-    def craft_lessons(self):
+    def restore(self, key):
+        """Undo a dismissal: the lesson goes back to suggested (or collecting)."""
+        with self.lock:
+            if key in self.data["dismissed"]:
+                self.data["dismissed"].remove(key)
+                self._save()
+
+    def confirm(self, key):
+        """The player accepts a suggested lesson. Returns False unless it is currently suggested."""
+        if not any(l["key"] == key and l["status"] == "suggested" for l in self.craft_lessons()):
+            return False
+        with self.lock:
+            self.data["confirmed"].append(key)
+            self._save()
+        return True
+
+    def _groups(self):
         by_key = {}
         for r in self.data["reasons"]:
-            if r["scope"] != "craft" or r["key"] in self.data["dismissed"]:
+            if r["scope"] != "craft":
                 continue
             g = by_key.setdefault(r["key"], {"key": r["key"], "text": r["text"], "commanders": []})
             g["text"] = r["text"]  # latest wording wins
-            if r["commander"] not in g["commanders"]:
+            if not any(commander_key(c) == commander_key(r["commander"]) for c in g["commanders"]):
                 g["commanders"].append(r["commander"])
-        return [g for g in by_key.values() if len(g["commanders"]) >= 2]
+        return by_key
+
+    def craft_lessons(self):
+        """Suggested and confirmed lessons, each with "status". Below the bar (collecting) or dismissed: left out."""
+        groups, out = self._groups(), []
+        for key, g in groups.items():
+            if key in self.data["dismissed"]:
+                continue
+            if key in self.data["confirmed"]:
+                out.append(dict(g, status="confirmed"))
+                continue
+            contra = len(groups.get(CONTRARY.get(key), {}).get("commanders", []))
+            if len(g["commanders"]) >= PROMOTE and len(g["commanders"]) > contra:
+                out.append(dict(g, status="suggested"))
+        return out
+
+    def dismissed_lessons(self):
+        groups = self._groups()
+        return [groups[k] for k in self.data["dismissed"] if k in groups]
 
     def deck_reasons(self, build_id):
         return [r for r in self.data["reasons"] if r["build_id"] == build_id]
@@ -207,12 +289,16 @@ class Memory:
             lines += ["- %s (cut %s for %s)" % (r["text"], r["cut"], r["add"]) for r in whys]
         return "\n".join(["# The player, for this deck"] + lines) if lines else ""
 
-    def craft_block(self):
-        lessons = self.craft_lessons()
+    def craft_block(self, design=False, brief=None):
+        """Confirmed lessons only. In Design mode "stronger" (power over theme) is left out unless this deck's
+        questionnaire asks for power."""
+        power = deckbrief.normalize(brief).get("style") in POWER_STYLES
+        lessons = [l for l in self.craft_lessons() if l["status"] == "confirmed"
+                   and not (design and l["key"] == "stronger" and not power)]
         if not lessons:
             return ""
         return "\n".join(["# Craft lessons from this player (all their decks; refine choices within the precon "
                           "skeleton, never override it)"] + ["- " + l["text"] for l in lessons])
 
-    def prompt_block(self, build_id, brief):
-        return "\n\n".join(b for b in (self.deck_block(build_id, brief), self.craft_block()) if b)
+    def prompt_block(self, build_id, brief, design=False):
+        return "\n\n".join(b for b in (self.deck_block(build_id, brief), self.craft_block(design, brief)) if b)

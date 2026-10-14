@@ -251,8 +251,10 @@ def start_design(body):
     def work():
         try:
             st = designmode.run(CDB, MODEL, body["commander"], body.get("partner") or None, bracket, max_price,
-                                signal=body.get("signal"), memory=PREFS.prompt_block(build_id, body.get("deck_brief")),
-                                craft=PREFS.craft_block(), deck_brief=body.get("deck_brief"), flavor=FLAVOR,
+                                signal=body.get("signal"),
+                                memory=PREFS.prompt_block(build_id, body.get("deck_brief"), design=True),
+                                craft=PREFS.craft_block(design=True, brief=body.get("deck_brief")),
+                                deck_brief=body.get("deck_brief"), flavor=FLAVOR,
                                 progress=lambda stage, message: prog.update(stage=stage, message=message))
             st.update(lock=threading.Lock(), arts={}, art_mine=set())
             refresh_arts(st)
@@ -536,13 +538,16 @@ def api_why(body):
     before = {l["key"] for l in PREFS.craft_lessons()}
     saved = PREFS.add_why(commander_key(state), body["build_id"], body.get("cut") or "", body["add"],
                           chip=body.get("chip"), text=body.get("text"))
-    return {"saved": bool(saved), "promoted": [l["text"] for l in PREFS.craft_lessons() if l["key"] not in before]}
+    # a lesson that just crossed the bar is only suggested: it does nothing until the player confirms it
+    return {"saved": bool(saved), "suggested": [l["text"] for l in PREFS.craft_lessons()
+                                                if l["key"] not in before and l["status"] == "suggested"]}
 
 
 def api_memory(build_id):
     with BUILDS_LOCK:
         state = BUILDS.get(build_id) if build_id else None
-    return {"craft": PREFS.craft_lessons(), "deck": PREFS.deck_reasons(build_id) if build_id else [],
+    return {"craft": PREFS.craft_lessons(), "dismissed": PREFS.dismissed_lessons(),
+            "deck": PREFS.deck_reasons(build_id) if build_id else [],
             "brief": deckbrief.lines((state or {}).get("deck_brief"), with_draws=True)}
 
 
@@ -551,6 +556,17 @@ def api_memory_delete(body):
         PREFS.dismiss(body["craft_key"])
     elif not PREFS.delete_reason(body.get("reason_id")):
         raise ValueError("That memory is already gone.")
+    return {"ok": True}
+
+
+def api_memory_confirm(body):
+    if not PREFS.confirm(body.get("craft_key")):
+        raise ValueError("Only a suggested lesson can be accepted.")
+    return {"ok": True}
+
+
+def api_memory_restore(body):
+    PREFS.restore(body.get("craft_key"))
     return {"ok": True}
 
 
@@ -584,7 +600,7 @@ def api_revise(body):
 
     def work():
         try:
-            memory = PREFS.prompt_block(build_id, state.get("deck_brief"))
+            memory = PREFS.prompt_block(build_id, state.get("deck_brief"), design=state.get("mode") == "design")
             earlier = (state.get("revision") or {}).get("comments") or []
             out = revise.revise(CDB, MODEL, state, comment, memory, earlier)
             with state["lock"]:
@@ -691,7 +707,8 @@ ROUTES_POST = {"/api/analyze": api_analyze, "/api/build": api_build, "/api/desig
                "/api/arts": api_arts, "/api/art": api_art,
                "/api/revisions/save": api_revisions_save, "/api/revisions/open": api_revisions_open,
                "/api/revisions/delete": api_revisions_delete, "/api/revisions/star": api_revisions_star,
-               "/api/why": api_why, "/api/memory/delete": api_memory_delete, "/api/revise": api_revise}
+               "/api/why": api_why, "/api/memory/delete": api_memory_delete, "/api/revise": api_revise,
+               "/api/memory/confirm": api_memory_confirm, "/api/memory/restore": api_memory_restore}
 
 
 class Handler(BaseHTTPRequestHandler):
