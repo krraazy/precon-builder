@@ -78,7 +78,7 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
         cur = curate.curate(cdb, info, brief, skel, deck, pool, bracket, max_price, memory, client, cache_dir)
         calls["curation"], result = cur["call"], cur["result"]
         deck, applied, rejected = curate.apply_changes(cdb, info, deck, pool, result, brief["jobs"], bracket,
-                                                       max_price)
+                                                       max_price, never)
         deck = curate.apply_notes(cdb, deck, result)
     except claude.ClaudeError as e:
         curated = False

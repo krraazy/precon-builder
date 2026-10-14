@@ -275,5 +275,53 @@ class Revise(AppCase):
         self.assertFalse(app._state(b["build_id"]).get("revising"))
 
 
+
+class Busy(AppCase):
+    def designer_fake(self, state, swap=True):
+        deck = [dict(d) for d in state["deck"]]
+        added = None
+        if swap:
+            used = {d["name"] for d in deck}
+            i = next(k for k, d in enumerate(deck) if d["slot"] == "synergy")
+            new = next(e for e in state["pool"] if e["name"] not in used and e["primary"] == "synergy")
+            deck[i] = dict(deck[i], name=new["name"], card=new["card"], replaced=deck[i]["name"])
+            added = new["name"]
+        return {"deck": deck, "concept": {"name": "Library Heist"}, "engine": None, "applied": [], "rejected": [],
+                "usage": {}, "cost_usd": 0.0, "seconds": 0, "cached": True, "model": "m",
+                "billing": "subscription"}, added
+
+    def test_open_and_design_are_refused_while_revising(self):
+        b, seen, gate = self.build(), [], threading.Event()
+        with mock.patch.object(app.revise, "revise", Revise.fake(self, seen, gate)):
+            app.api_revise({"build_id": b["build_id"], "comment": "more theft"})
+            with self.assertRaises(ValueError):
+                app.api_revisions_open({"rev_id": b["revision"]["rev_id"]})
+            with self.assertRaises(ValueError):
+                app.api_design({"build_id": b["build_id"]})
+            gate.set()
+            self.assertEqual(wait(b["build_id"])["stage"], "done")
+
+    def test_designer_pass_resets_the_originals_baseline(self):
+        b = self.build()
+        fake, added = self.designer_fake(app._state(b["build_id"]))
+        with mock.patch.object(app.designer, "design", return_value=fake):
+            out = app.api_design({"build_id": b["build_id"]})
+        self.assertIn(added, {e["name"] for e in out["deck"]})
+        self.assertEqual(out["revision"]["diff"], {"added": [], "cut": []})
+        later = app.api_revisions_save({"build_id": b["build_id"]})
+        self.assertEqual(later["revision"]["diff"], {"added": [], "cut": []})
+
+    def test_designer_retry_never_overwrites_a_later_revision(self):
+        b = self.build()
+        manual = app.api_revisions_save({"build_id": b["build_id"]})["revision"]
+        fake, _ = self.designer_fake(app._state(b["build_id"]))
+        with mock.patch.object(app.designer, "design", return_value=fake):
+            out = app.api_design({"build_id": b["build_id"]})
+        self.assertEqual(out["revision"]["rev_id"], manual["rev_id"])
+        self.assertTrue(out["revision"]["unsaved"])  # the designer's changes are new, unsaved work
+        stored = app.REVS.load_revision(app.CDB, manual["rev_id"])
+        self.assertEqual([e["name"] for e in stored["deck"]], [e["name"] for e in b["deck"]])
+
+
 if __name__ == "__main__":
     unittest.main()

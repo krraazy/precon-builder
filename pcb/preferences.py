@@ -41,6 +41,7 @@ MECHANIC_WORDS = {
 STOP = {"a", "an", "the", "i", "me", "my", "really", "just", "please", "more", "some"}
 NOT_TYPES = {"time", "lord", "book", "sand", "eye", "qu"}  # pieces of two-word types ("Time Lord"), ordinary words
 MAX_LEARNED = 5
+REASON_KEYS = ("id", "source", "commander", "build_id", "cut", "add", "text", "scope", "key")
 
 
 def card_kind(cdb, card):
@@ -110,8 +111,12 @@ class Memory:
             try:
                 with open(path) as f:
                     loaded = json.load(f)
-                self.data = {"reasons": list(loaded.get("reasons") or []),
-                             "dismissed": list(loaded.get("dismissed") or [])}
+                reasons, dismissed = loaded.get("reasons"), loaded.get("dismissed")
+                # hand edits that drop keys or change types lose that entry, not the whole memory
+                self.data = {"reasons": [r for r in reasons if isinstance(r, dict) and all(k in r for k in REASON_KEYS)]
+                             if isinstance(reasons, list) else [],
+                             "dismissed": [k for k in dismissed if isinstance(k, str)] if isinstance(dismissed, list)
+                             else []}
             except (OSError, ValueError, AttributeError):
                 bad = "%s.bad-%d" % (path, time.time())
                 os.replace(path, bad)  # keep the damaged file for the player; start clean

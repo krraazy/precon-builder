@@ -118,5 +118,17 @@ class Revisions(unittest.TestCase):
         self.assertEqual(len(self.store.list_groups()[0]["revisions"]), 1)
 
 
+    def test_valid_json_with_the_wrong_shape_is_skipped(self):
+        a = self.store.save_revision(self.bid, self.state, "original")
+        for name, data in (("0123456789ab", {"rev_id": "0123456789ab"}), ("0123456789ac", {"rev_id": 5}),
+                           ("0123456789ad", ["not", "a", "dict"])):
+            with open(os.path.join(self.tmp.name, "revisions", name + ".json"), "w") as f:
+                json.dump(data, f)
+        self.assertEqual([r["rev_id"] for r in self.store.list_groups()[0]["revisions"]], [a["rev_id"]])
+        self.assertEqual(self.store.delete_revision(a["rev_id"]), [a["rev_id"]])
+        with self.assertRaises(ValueError):
+            self.store.load_revision(self.cdb, "0123456789ab")
+
+
 if __name__ == "__main__":
     unittest.main()

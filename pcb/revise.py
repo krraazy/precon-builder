@@ -144,6 +144,7 @@ def apply(cdb, model, state, result):
     info, bracket, max_price = state["info"], state["bracket"], state.get("max_price")
     deck = [{k: v for k, v in d.items() if k != "_was"} for d in state["deck"]]  # only this revise's adds revert
     by_pool = {e["name"]: e for e in state["pool"]}
+    never = designer.never_set(cdb, state)
     applied, rejected = [], []
     for ch in result.get("changes") or []:
         if len(applied) >= MAX_CHANGES:
@@ -166,7 +167,8 @@ def apply(cdb, model, state, result):
             rejected.append(dict(ch, reason="%s is a WotC auto-include and stays" % old["name"]))
             continue
         card = designer._lookup(cdb, ch.get("add"))
-        reason = designer.why_not(cdb, card, info, bracket, max_price, deck[:i] + deck[i + 1:])
+        reason = designer.NEVER if card and card["name"] in never else None
+        reason = reason or designer.why_not(cdb, card, info, bracket, max_price, deck[:i] + deck[i + 1:])
         reason = reason or curate.role_floor(cdb, old, card)
         if reason:
             rejected.append(dict(ch, reason=reason))

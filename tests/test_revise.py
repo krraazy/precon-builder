@@ -78,6 +78,13 @@ class Apply(Fixture):
         self.assertIn("isn't in the deck", reasons[4])
         self.assertIn("color identity", reasons[5])
 
+    def test_never_cards_are_refused(self):
+        self.st["deck_brief"] = {"never": [self.unplayed[0]]}
+        _, applied, rejected = revise.apply(self.cdb, self.model, self.st, reply(
+            [{"cut": self.theme, "add": self.unplayed[0], "why": ""}]))
+        self.assertEqual(applied, [])
+        self.assertIn("never-play", rejected[0]["reason"])
+
     def test_at_most_eight(self):
         cut_ok = designer.cuttable(self.cdb, self.st["deck"])
         cuts = [e["name"] for e in self.st["deck"] if e["name"] in cut_ok

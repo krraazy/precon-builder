@@ -289,6 +289,10 @@ def _state(build_id):
     return state
 
 
+def _busy(state):
+    return bool(state.get("designing") or state.get("revising"))
+
+
 def commander_key(state):
     return " + ".join(state["info"]["names"])
 
@@ -336,6 +340,8 @@ def api_design(body):
     with state["lock"]:
         if state.get("design"):
             return build_payload(body["build_id"], state)
+        if _busy(state):
+            raise ValueError("Claude is still working on this deck; try again when it's done.")
         state["designing"] = True
         try:
             out = designer.design(CDB, state, PREFS.prompt_block(body["build_id"], state.get("deck_brief")))
@@ -365,9 +371,12 @@ def api_design(body):
         state["design"] = {k: out[k] for k in ("concept", "engine", "applied", "rejected", "usage", "cost_usd",
                                                 "seconds", "cached", "model", "billing")}
         refresh_arts(state)
-        if state.get("revision") and not state.get("unsaved"):  # the designer pass is part of the build
-            state["revision"] = REVS.save_revision(body["build_id"], state, state["revision"]["source"],
-                                                   rev_id=state["revision"]["rev_id"])
+        rev = state.get("revision")
+        if rev and rev["source"] in revisions.ORIGINALS and not state.get("unsaved"):
+            # the designer pass is part of the build: the original takes its result in place
+            state["revision"] = REVS.save_revision(body["build_id"], state, rev["source"], rev_id=rev["rev_id"])
+        else:  # a retry after later revisions never rewrites them: the result is new, unsaved work
+            state["unsaved"] = True
         prefetch_images(shown_images(state))
     return build_payload(body["build_id"], state)
 
@@ -492,6 +501,10 @@ def api_revisions_save(body):
 
 def api_revisions_open(body):
     st = REVS.load_revision(CDB, body.get("rev_id"))
+    with BUILDS_LOCK:
+        live = BUILDS.get(st["revision"]["build_id"])
+    if live and _busy(live):  # replacing the state now would orphan Claude's running pass
+        raise ValueError("Claude is still working on this deck; open it once it's done.")
     st.update(lock=threading.Lock(), arts={}, art_mine=set(), unsaved=False, revising=False)
     build_id = st["revision"]["build_id"]
     refresh_arts(st)
@@ -696,6 +709,15 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
+        try:
+            self._get()
+        except ValueError as e:
+            self._send(400, {"error": str(e)})
+        except Exception as e:  # keep the server alive, show the error in the UI
+            traceback.print_exc()
+            self._send(500, {"error": "%s: %s" % (type(e).__name__, re.sub(r"\s+", " ", str(e))[:300])})
+
+    def _get(self):
         url = urlparse(self.path)
         if url.path == "/api/status":
             return self._send(200, api_status())

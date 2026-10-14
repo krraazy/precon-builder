@@ -470,7 +470,9 @@ function startOver(comment) {
   const b = state.build, design = b.mode === "design";
   const what = design ? "a full Design build: three Opus calls, about 8 minutes on your Claude plan"
     : "a fresh build" + (state.useDesigner && state.designer.available ? " plus the Claude designer pass" : "");
-  if (!confirm(`Start over? This runs ${what}.${comment ? " Your comment is added to the questionnaire's “want”." : ""} The current deck stays in ☰ My decks.`)) return;
+  const keep = hasUnsaved() ? " Your unsaved changes will be lost: press Save revision first to keep them."
+    : " The current deck stays in ☰ My decks.";
+  if (!confirm(`Start over? This runs ${what}.${comment ? " Your comment is added to the questionnaire's “want”." : ""}${keep}`)) return;
   restoreSettings(b);
   if (comment) state.brief.want = (state.brief.want ? state.brief.want + "; " : "") + comment;
   state.commentDraft = "";
@@ -832,7 +834,11 @@ function restoreSettings(b) {
   state.brief = Object.assign(emptyBrief(), b.deck_brief || {});
 }
 
+// The deck on screen has swaps no revision holds yet.
+const hasUnsaved = () => !!state.build && !$("#step3").hidden && (!state.build.revision || state.build.revision.unsaved);
+
 async function openRevision(revId) {
+  if (hasUnsaved() && !confirm("This deck has unsaved changes. Open the other revision anyway? (Save revision keeps them.)")) return;
   try {
     const res = await api("/api/revisions/open", { rev_id: revId });
     state.build = res;

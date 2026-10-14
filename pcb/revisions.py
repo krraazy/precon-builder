@@ -21,6 +21,15 @@ ORIGINALS = ("original", "started_over")
 BUILD_KEYS = ("info", "skel", "pool", "bracket", "theme", "creativity", "max_price", "mode", "engine", "design_mode",
               "deck_brief")
 HEAVY = ("deck", "combos", "design", "revise")  # in the revision file, left out of listings
+REQUIRED = ("rev_id", "build_id", "commander", "source", "created", "deck", "diff")
+
+
+def _well_formed(r):
+    """A revision dict this code wrote: hand edits that drop keys or change types are skipped, not crashed on."""
+    return (isinstance(r, dict) and all(k in r for k in REQUIRED) and isinstance(r["rev_id"], str)
+            and ID_RX.match(r["rev_id"]) is not None and isinstance(r["build_id"], str)
+            and ID_RX.match(r["build_id"]) is not None and isinstance(r["created"], (int, float))
+            and isinstance(r["deck"], list))
 
 
 def new_id():
@@ -78,7 +87,10 @@ class Store:
     def _read_rev(self, rev_id):
         try:
             with open(self._rev_path(rev_id)) as f:
-                return json.load(f)
+                r = json.load(f)
+            if not _well_formed(r):
+                raise ValueError("damaged")
+            return r
         except FileNotFoundError:
             raise ValueError("That revision was deleted.")
         except ValueError as e:
@@ -96,8 +108,10 @@ class Store:
             try:
                 with open(os.path.join(self.revs, fn)) as f:
                     r = json.load(f)
-                if ID_RX.match(r.get("rev_id", "")):
+                if _well_formed(r):
                     out.append(r)
+                else:
+                    print("  skipping malformed revision file %s" % fn)
             except (OSError, ValueError, AttributeError):
                 print("  skipping unreadable revision file %s" % fn)
         return out
@@ -128,16 +142,21 @@ class Store:
             raise ValueError("Unknown revision source %r." % source)
         with self.lock:
             self._save_build(build_id, state)
-            with open(self._build_path(build_id)) as f:
-                original = set(json.load(f).get("original") or [])
             now = _names(state["deck"])
             if rev_id:
                 meta = {k: v for k, v in self._read_rev(rev_id).items() if k not in HEAVY}
+                if meta["source"] in ORIGINALS:  # the original changed in place (designer pass): it's the new baseline
+                    with open(self._build_path(build_id)) as f:
+                        build = json.load(f)
+                    build["original"] = sorted(now)
+                    _write(self._build_path(build_id), build)
             else:
                 parent = state.get("revision") or {}
                 meta = {"rev_id": new_id(), "build_id": build_id, "source": source, "comment": comment,
                         "comments": list(parent.get("comments") or []) + ([comment] if comment else []),
                         "created": time.time(), "starred": False}
+            with open(self._build_path(build_id)) as f:
+                original = set(json.load(f).get("original") or [])
             meta.update(commander=" + ".join(state["info"]["names"]), image=state["info"]["card"].get("image"),
                         name=deck_name(state), diff={"added": sorted(now - original), "cut": sorted(original - now)})
             data = dict(meta, deck=[{k: v for k, v in e.items() if k not in ("card", "_was")} for e in state["deck"]],

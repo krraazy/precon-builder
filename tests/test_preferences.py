@@ -1,4 +1,5 @@
 """What the player tells us: why-chips, comment lessons, deck scoping and craft promotion."""
+import json
 import os
 import tempfile
 import unittest
@@ -102,6 +103,20 @@ class MemoryStore(unittest.TestCase):
         fresh = preferences.Memory(self.path)
         self.assertEqual(fresh.deck_reasons("aaaaaaaaaaaa"), [])
         self.assertTrue([n for n in os.listdir(os.path.dirname(self.path)) if n.startswith("memory.json.bad")])
+
+    def test_reasons_with_the_wrong_shape_are_dropped(self):
+        os.makedirs(os.path.dirname(self.path), exist_ok=True)
+        good = {"id": "r1", "source": "why", "commander": A, "build_id": "aaaaaaaaaaaa", "cut": "X", "add": "Y",
+                "chip": "cheaper", "text": "t", "scope": "craft", "key": "cheaper", "created": 1}
+        with open(self.path, "w") as f:
+            json.dump({"reasons": [good, {"text": "no keys"}, "junk"], "dismissed": "abc"}, f)
+        m = preferences.Memory(self.path)
+        self.assertEqual([r["id"] for r in m.deck_reasons("aaaaaaaaaaaa")], ["r1"])
+        self.assertEqual(m.craft_lessons(), [])
+        self.assertIn("(cut X for Y)", m.prompt_block("aaaaaaaaaaaa", None))
+        with open(self.path, "w") as f:
+            json.dump({"reasons": "abc"}, f)
+        self.assertEqual(preferences.Memory(self.path).deck_reasons("aaaaaaaaaaaa"), [])
 
     def test_prompt_block_is_empty_with_no_memory(self):
         self.assertEqual(self.m.prompt_block("aaaaaaaaaaaa", None), "")

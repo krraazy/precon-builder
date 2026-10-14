@@ -402,7 +402,7 @@ def role_floor(cdb, old, card):
     return None
 
 
-def apply_changes(cdb, info, deck, pool, result, jobs, bracket, max_price):
+def apply_changes(cdb, info, deck, pool, result, jobs, bracket, max_price, never=()):
     deck = [dict(d) for d in deck]
     by_pool = {e["name"]: e for e in pool}
     job_ids = {j["id"] for j in jobs}
@@ -432,7 +432,8 @@ def apply_changes(cdb, info, deck, pool, result, jobs, bracket, max_price):
                                             "stay proven" % MAX_ROLE_SWAPS))
             continue
         card = designer._lookup(cdb, ch.get("add"))
-        reason = designer.why_not(cdb, card, info, bracket, max_price, deck[:i] + deck[i + 1:])
+        reason = designer.NEVER if card and card["name"] in never else None
+        reason = reason or designer.why_not(cdb, card, info, bracket, max_price, deck[:i] + deck[i + 1:])
         reason = reason or role_floor(cdb, old, card)
         if reason:
             rejected.append(dict(ch, reason=reason))

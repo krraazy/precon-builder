@@ -264,6 +264,15 @@ def why_not(cdb, card, info, bracket, max_price, deck):
     return None
 
 
+NEVER = "on the player's never-play list from the questionnaire"
+
+
+def never_set(cdb, state):
+    """Exact names of the questionnaire's never-play cards (they also leave the pool, but Claude can name any card)."""
+    found = (_lookup(cdb, n) for n in ((state.get("deck_brief") or {}).get("never") or []))
+    return {c["name"] for c in found if c}
+
+
 def _is_tutor(cdb, card):
     tags = cdb.tags.get(card.get("oracle_id"), set())
     return "tutor" in tags and "land-ramp" not in tags  # land fetching isn't restricted by any bracket
@@ -281,6 +290,7 @@ def apply_design(cdb, state, result):
     budget = budget_for(state["creativity"])
     pool = {e["name"]: e for e in state["pool"]}
     cut_ok = cuttable(cdb, deck)
+    never = never_set(cdb, state)
     applied, rejected = [], []
     for ch in result.get("changes") or []:
         add_name, cut_name = ch.get("add", ""), ch.get("cut", "")
@@ -299,7 +309,8 @@ def apply_design(cdb, state, result):
                                             "cutting a proven card would add one more" % budget))
             continue
         card = _lookup(cdb, add_name)
-        reason = why_not(cdb, card, info, bracket, state.get("max_price"), deck)
+        reason = NEVER if card and card["name"] in never else why_not(cdb, card, info, bracket,
+                                                                      state.get("max_price"), deck)
         if reason:
             rejected.append(dict(ch, reason=reason))
             continue

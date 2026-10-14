@@ -83,5 +83,19 @@ class PetsAndNevers(unittest.TestCase):
         self.assertIn("pet card", rejected[0]["reason"])
 
 
+    def test_claude_passes_refuse_never_cards(self):
+        pet = self.legal_pet()
+        cut = next(e["name"] for e in self.st["deck"] if e["name"] in designer.cuttable(self.cdb, self.st["deck"]))
+        result = {"changes": [{"cut": cut, "add": pet, "kind": "engine", "lever": "enable", "why": "x"}], "notes": []}
+        _, applied, rejected = curate.apply_changes(self.cdb, self.st["info"], self.st["deck"], self.st["pool"],
+                                                    result, [], 2, 25.0, never={pet})
+        self.assertEqual(applied, [])
+        self.assertIn("never-play", rejected[0]["reason"])
+        state = dict(self.st, creativity=2, deck_brief={"never": [pet]})
+        _, applied, rejected = designer.apply_design(self.cdb, state, result)
+        self.assertEqual(applied, [])
+        self.assertIn("never-play", rejected[0]["reason"])
+
+
 if __name__ == "__main__":
     unittest.main()
