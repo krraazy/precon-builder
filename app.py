@@ -103,7 +103,9 @@ def deck_entry(e, arts=None, mine=()):
             "game_changer": bool(c.get("game_changer")), "tag": e.get("tag", "proven"),
             "label": e.get("label") or creative.label_for(e), "lever": e.get("lever"), "replaced": e.get("replaced"),
             "vote": e.get("vote", 0),
-            "jobs": e.get("jobs") or [], "mtrd": [e[k] for k in ("M", "T", "R", "D")] if "M" in e else None,
+            "jobs": e.get("jobs") or [],
+            "scores": {k: e[k] for k in ("M", "T", "E", "R", "D") if k in e} or None, "purpose": e.get("purpose"),
+            "self_scored": bool(e.get("self_scored")), "purpose_ok": e.get("purpose_ok"),
             "total": e.get("total"), "found_by": list(dict.fromkeys(p["name"] for p in e.get("pipelines") or [])),
             "verified": ["%s: %s" % (v["channel"].replace("_", " "), v["match"]) for v in e.get("verified") or []],
             "baggage": [b["term"] for b in e.get("baggage") or []], "world": e.get("world"), "impact": e.get("impact") or []}
@@ -458,7 +460,7 @@ def _swap(body, state):
                      else _alt_reason(new, "proven", state["info"])) or "your pick", "tag": "pick",
              "lever": lever.get("lever"), "replaced": old["name"]}
     entry["label"] = creative.label_for(dict(entry, tag="engine") if entry["lever"] else entry)
-    entry.update({k: new[k] for k in ("jobs", "M", "T", "R", "D", "total", "pipelines", "reason") if k in new})
+    entry.update({k: new[k] for k in ("jobs", "M", "T", "E", "R", "D", "total", "purpose", "pipelines", "reason") if k in new})
     before, combos_before = _stats(state, state["deck"]), state.get("combos") or []
     state["deck"][idx] = entry
     TASTE.record_swap(" + ".join(state["info"]["names"]), old["name"], old.get("tag"), new["name"], body.get("tag"),

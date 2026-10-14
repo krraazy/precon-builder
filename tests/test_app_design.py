@@ -51,7 +51,8 @@ class DesignApi(unittest.TestCase):
         self.assertEqual(b["design_mode"]["concept"]["name"], "Library Heist")
         scored = [e for e in b["deck"] if e["total"] is not None]
         self.assertTrue(scored)
-        self.assertEqual(len(scored[0]["mtrd"]), 4)
+        self.assertEqual(set(scored[0]["scores"]), {"M", "T", "E", "R"})
+        self.assertIn(scored[0]["purpose"], ("mechanical", "thematic", "experiential", "role"))
         self.assertTrue(scored[0]["found_by"])
         self.assertTrue(all(isinstance(e["verified"], list) and isinstance(e["baggage"], list) for e in scored))
         self.assertIn("depth", b["design_mode"]["report"])

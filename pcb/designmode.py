@@ -5,7 +5,7 @@
                             in Claude's ranking; thin optional jobs lighten it, thin essential ones are conflicts
   2 discover.discover       six candidate pipelines; EDHREC is evidence, never a score
     grounding.attach_resonance  code-verified flavor evidence and baggage on every candidate
-  3 curate.score_candidates Claude scores M/T/R/D; code computes the total
+  3 curate.score_candidates Claude scores M/T/E/R and a purpose; code computes the total
   4 curate.assemble         the precon skeleton filled by design score, then job balancing
   5 curate.curate           Claude compares and swaps; code validates and writes the confidence report
     deckbrief.force_pets    the player's pet cards go in last; never-cards left the pool after discovery
@@ -68,7 +68,7 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
         found["base_pool"] = [e for e in found["base_pool"] if e["name"] not in never]
     candidates = grounding.attach_resonance(found["candidates"], fconcept, printings, flavor)
 
-    say("scoring", "Scoring %d candidates on mechanics, theme, role and distinctiveness" % len(found["candidates"]))
+    say("scoring", "Scoring %d candidates on mechanics, theme, experience and role" % len(found["candidates"]))
     scored = curate.score_candidates(brief, candidates, memory, client, cache_dir)
     calls["scoring"] = scored["call"]
     limitations += scored["limitations"]

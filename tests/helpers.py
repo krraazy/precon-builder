@@ -154,9 +154,9 @@ def fake_scores(candidates):
     for i, e in enumerate(candidates):
         text = (e["card"].get("oracle_text") or "") + " " + (e["card"].get("type_line") or "")
         jobs = [j for j, rx in JOB_RX.items() if re.search(rx, text, re.I)]
-        out.append({"name": e["name"], "M": 2 + min(len(jobs), 3), "T": 1 + i % 4,
-                    "R": 3 if e["primary"] != "synergy" else 2, "D": i % 3, "jobs": jobs, "evidence": ["rules"],
-                    "reason": "fake reason for %s" % e["name"]})
+        out.append({"name": e["name"], "M": 2 + min(len(jobs), 3), "T": 1 + i % 4, "E": 2 + i % 3,
+                    "R": 3 if e["primary"] != "synergy" else 2, "purpose": "mechanical" if jobs else "thematic",
+                    "jobs": jobs, "evidence": ["rules"], "reason": "fake reason for %s" % e["name"]})
     return {"scores": out}
 
 

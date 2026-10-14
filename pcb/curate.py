@@ -1,6 +1,6 @@
 """Steps 3-5 of Design mode: score candidates, assemble the draft, curate it.
 
-  score_candidates  Claude scores every candidate 0-5 on Mechanics, Theme, Role, Distinctiveness; code computes
+  score_candidates  Claude scores every candidate 0-5 on Mechanics, Theme, Experience, Role; code computes
                     total = 8 x (0.40M + 0.35T + 0.15R + 0.10D). No popularity term: EDHREC figures are evidence.
   assemble          the precon skeleton: lands and role slots (ramp, draw, removal...) are the Precon builder's own
                     picks; theme slots are filled by design score, then job balancing
@@ -14,25 +14,35 @@ import re
 from . import builder, claude, designer, directions, edhrec, net
 
 CACHE_DIR = os.path.join(net.CACHE, "design")
-WEIGHTS = {"M": 0.40, "T": 0.35, "R": 0.15, "D": 0.10}
+WEIGHTS = {"M": 0.35, "T": 0.30, "E": 0.20, "R": 0.15}  # spec I: E replaced D, which mostly tracked obscurity
+PURPOSES = ["mechanical", "thematic", "experiential", "role"]
+MAX_LINKS = 3  # per scored card (hypothesis)
 EVIDENCE = ["rules", "gameplay", "name", "flavor_text", "art", "lore", "set"]
 _card_line = designer._card_line
 
-SCORE_SYSTEM = """You score candidate cards for one Commander deck. You get the deck's identity, its chosen \
-direction and its theme jobs. Score every candidate on four 0-5 integer scales as part of THIS deck's concept, not as \
-a universal ranking.
-
-M Mechanical contribution: 5 essential, or an exceptional interaction with the commander; 4 strong support with good \
-synergy or redundancy; 3 useful, does a needed job; 2 marginal, or a clearly better alternative exists; 1 contributes \
-little to the plan; 0 can't do its job here.
+SCORE_RUBRIC = """M Mechanical contribution: 5 essential, or an exceptional interaction with the commander; 4 strong \
+support with good synergy or redundancy; 3 useful, does a needed job; 2 marginal, or a clearly better alternative \
+exists; 1 contributes little to the plan; 0 can't do its job here.
 T Thematic resonance: 5 defining, makes the fantasy recognizable or creates a signature interaction; 4 clearly \
 reinforces it through behaviour, imagery, name or lore; 3 fits the mood; 2 a weak link that needs explaining; \
 1 generic; 0 undermines the identity. A mechanical interaction can be an excellent thematic expression. A shared \
 creature type, color or broad archetype alone is not a thematic link: score it 1-2 unless something else connects.
+E Experiential contribution: what the card adds to playing the deck. 5 memorable moments or real decisions most games \
+(a choice of modes, a payoff that changes how you play, an interaction players remember); 4 adds real decisions or \
+flexibility; 3 plays fine, with some choices; 2 rote but serviceable; 1 dull or awkward to use; 0 makes games worse \
+(slow, repetitive, unfun). Never reward obscurity or unfamiliarity by itself; an unusual card earns E only by what it \
+does in play.
 R Role and consistency: fills a needed theme job or skeleton role (ramp, card draw, removal, protection), helps the \
 curve, adds useful redundancy. Don't reward a role that is already oversupplied.
-D Distinctiveness: an interesting or less obvious expression of the concept. Never reward obscurity by itself; an \
-unusual card must still do something worthwhile.
+purpose: the card's main reason to be in THIS deck: mechanical, thematic, experiential or role. A card doesn't need \
+to score high on everything, but it needs a defensible purpose: a generic staple or a weak look-alike doesn't have \
+one."""
+
+SCORE_SYSTEM = """You score candidate cards for one Commander deck. You get the deck's identity, its chosen \
+direction and its theme jobs. Score every candidate on four 0-5 integer scales as part of THIS deck's concept, not as \
+a universal ranking, and name its purpose.
+
+""" + SCORE_RUBRIC + """
 
 EDHREC figures show how established a card is with this commander. Use them to support or question a synergy claim, \
 never as a reason by themselves; a low-inclusion card is not worse for being rare.
@@ -40,7 +50,10 @@ never as a reason by themselves; a low-inclusion card is not worse for being rar
 jobs: the theme job ids this card performs (none is fine). evidence: what the thematic link rests on: rules (its rules \
 text), gameplay (how it plays in this deck), name, flavor_text, art (only the commander's art, which was seen in an \
 earlier step; you have not seen these cards' art), lore (story knowledge: say so in the reason), set. reason: one \
-short sentence on what the card does for this deck. Score every candidate exactly once, by its exact name.
+short sentence on what the card does for this deck. links: up to 3 exact names of OTHER candidates in this list that \
+this card directly works with (it needs that card to work, or that card makes it clearly better); not the commander, \
+whose fit M already covers; [] is fine. Links are your claim; code doesn't verify them. Score every candidate exactly \
+once, by its exact name.
 
 Some lines carry "string match:" evidence: code found one of the concept's words printed on the card. name and \
 flavor_text are the word in the name or flavor text, speaker is a story character quoted in the flavor text, direct \
@@ -53,17 +66,19 @@ it still fits. "Pool depth" is how many legal cards each job's searches reach ac
 SCORE_SCHEMA = {
     "type": "object",
     "properties": {"scores": {"type": "array", "items": {"type": "object", "properties": {
-        "name": {"type": "string"}, "M": {"type": "integer"}, "T": {"type": "integer"}, "R": {"type": "integer"},
-        "D": {"type": "integer"}, "jobs": {"type": "array", "items": {"type": "string"}},
+        "name": {"type": "string"}, "M": {"type": "integer"}, "T": {"type": "integer"}, "E": {"type": "integer"},
+        "R": {"type": "integer"}, "purpose": {"type": "string", "enum": PURPOSES},
+        "jobs": {"type": "array", "items": {"type": "string"}}, "links": {"type": "array", "items": {"type": "string"}},
         "evidence": {"type": "array", "items": {"type": "string", "enum": EVIDENCE}}, "reason": {"type": "string"}},
-        "required": ["name", "M", "T", "R", "D", "jobs", "evidence", "reason"], "additionalProperties": False}}},
+        "required": ["name", "M", "T", "E", "R", "purpose", "jobs", "links", "evidence", "reason"],
+        "additionalProperties": False}}},
     "required": ["scores"],
     "additionalProperties": False,
 }
 
 
-def total(m, t, r, d):
-    return round(8 * (WEIGHTS["M"] * m + WEIGHTS["T"] * t + WEIGHTS["R"] * r + WEIGHTS["D"] * d), 2)
+def total(m, t, e, r):
+    return round(8 * (WEIGHTS["M"] * m + WEIGHTS["T"] * t + WEIGHTS["E"] * e + WEIGHTS["R"] * r), 2)
 
 
 def _clamp(v):
@@ -142,10 +157,16 @@ def score_candidates(brief, candidates, memory="", client=None, cache_dir=None):
         if e["name"] in seen:
             continue
         seen.add(e["name"])
-        m, t, r, d = (_clamp(s.get(k)) for k in ("M", "T", "R", "D"))
+        m, t, x, r = (_clamp(s.get(k)) for k in ("M", "T", "E", "R"))
+        links = []
+        for n in s.get("links") or []:
+            hit = by_name.get(str(n or "").strip().lower())
+            if hit and hit["name"] != e["name"] and hit["name"] not in links:
+                links.append(hit["name"])
         evidence = [x for x in s.get("evidence") or [] if x in EVIDENCE]
         channels = {c["channel"] for c in e.get("verified") or []} | ({"world"} if e.get("world") else set())
-        scored.append(dict(e, M=m, T=t, R=r, D=d, total=total(m, t, r, d),
+        scored.append(dict(e, M=m, T=t, E=x, R=r, total=total(m, t, x, r),
+                           purpose=s.get("purpose") if s.get("purpose") in PURPOSES else "", links=links[:MAX_LINKS],
                            jobs=[j for j in s.get("jobs") or [] if j in job_ids], evidence=evidence,
                            confirmed=[x for x in evidence if CONFIRMS.get(x, set()) & channels],
                            verified=e.get("verified") or [], baggage=e.get("baggage") or [], world=e.get("world"),
@@ -162,7 +183,7 @@ def score_candidates(brief, candidates, memory="", client=None, cache_dir=None):
 
 # ------------------------------------------------------------------------------------------ assembly
 STAPLE = 0.5  # same bar as fill_deck's WotC auto-includes (Sol Ring, Arcane Signet, Command Tower)
-DESIGN_KEYS = ("jobs", "M", "T", "R", "D", "total", "pipelines", "reason", "verified", "baggage", "confirmed",
+DESIGN_KEYS = ("jobs", "M", "T", "E", "R", "total", "purpose", "pipelines", "reason", "verified", "baggage", "confirmed",
                "world")
 
 
@@ -437,7 +458,7 @@ CURATE_SCHEMA = {
 
 
 def _scores(e):
-    return "%d/%d/%d/%d %.0f" % (e["M"], e["T"], e["R"], e["D"], e["total"]) if "total" in e else "unscored"
+    return "%d/%d/%d/%d %.0f" % (e["M"], e["T"], e["E"], e["R"], e["total"]) if "total" in e else "unscored"
 
 
 def curate_prompt(cdb, info, brief, skel, deck, pool, bracket, max_price, memory=""):
@@ -465,7 +486,7 @@ def curate_prompt(cdb, info, brief, skel, deck, pool, bracket, max_price, memory
               for j in brief["jobs"]]
     lines.append("\n# Skeleton roles (have/target): " + ", ".join("%s %d/%d" % (r, slots[r], skel[r])
                                                                   for r in builder.ROLE_SLOTS))
-    lines.append("\n# Draft deck (slot | jobs | M/T/R/D total | card). [staple] = WotC auto-include: keep it")
+    lines.append("\n# Draft deck (slot | jobs | M/T/E/R total | card). [staple] = WotC auto-include: keep it")
     for d in sorted(deck, key=lambda d: (d["slot"] == "land", d["slot"], d["card"].get("cmc") or 0, d["name"])):
         if "Basic" in (d["card"].get("type_line") or ""):
             lines.append("land | %dx %s" % (d["qty"], d["name"]))
@@ -476,7 +497,7 @@ def curate_prompt(cdb, info, brief, skel, deck, pool, bracket, max_price, memory
                                                 _card_line(d["card"]), staple, bag))
     used = {d["name"] for d in deck}
     unplayed = sorted((e for e in pool if e["name"] not in used and "total" in e), key=lambda e: -e["total"])
-    lines.append("\n# Best unplayed candidates by job (card | M/T/R/D total | scorer's reason)")
+    lines.append("\n# Best unplayed candidates by job (card | M/T/E/R total | scorer's reason)")
     for j in brief["jobs"]:
         cands = [e for e in unplayed if j["id"] in e["jobs"]][:PER_JOB]
         if cands:

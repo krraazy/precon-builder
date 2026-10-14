@@ -27,7 +27,7 @@ const MODES = [
 const DESIGN_STAGES = [
   ["identity", "Reading the commander: rules text, art and story"],
   ["discovery", "Finding candidates through six pipelines"],
-  ["scoring", "Scoring candidates on mechanics, theme, role and distinctiveness"],
+  ["scoring", "Scoring candidates on mechanics, theme, experience and role"],
   ["assembly", "Assembling the draft on the precon skeleton"],
   ["curation", "Comparing cards for each job and writing the reasons"],
 ];
@@ -538,14 +538,18 @@ function renderDesignPanel() {
     <p class="meta">${Object.entries(rep.calls).map(([k, v]) => `${esc(k)} ${v.cached ? "cached" : `${v.billing === "subscription" ? "your Claude plan" : "$" + v.cost_usd.toFixed(2)} · ${v.seconds}s`}`).join(" · ")}</p>`;
 }
 
+const SCORE_NAMES = { M: "Mechanics", T: "Theme", E: "Experience", R: "Role", D: "Distinctive" };
 function designChip(e) {
-  const [m, t, r, d] = e.mtrd || [];
-  const tip = `Mechanics ${m}/5 · Theme ${t}/5 · Role ${r}/5 · Distinctive ${d}/5` +
+  const s = e.scores || {}, warn = (e.baggage || []).length || e.purpose_ok === false;
+  const tip = Object.keys(SCORE_NAMES).filter((k) => k in s).map((k) => `${SCORE_NAMES[k]} ${s[k]}/5`).join(" · ") +
+    (e.purpose ? `\nPurpose: ${e.purpose}` : "") +
+    (e.self_scored ? "\nSelf-scored: Claude scored this card when it added it; the scorer never rated it" : "") +
+    (e.purpose_ok === false ? "\n⚠ No defensible purpose: too few candidates passed the purpose check" : "") +
     (e.jobs.length ? `\nJobs: ${e.jobs.join(", ")}` : "") + (e.found_by.length ? `\nFound by: ${e.found_by.join(", ")}` : "") +
     ((e.verified || []).length ? `\nConcept words on the card: ${e.verified.join(", ")}` : "") +
     (e.world ? `\nFirst printed in the commander's world (${e.world}); not a theme link by itself` : "") +
     ((e.baggage || []).length ? `\n⚠ Clashes with the concept: ${e.baggage.join(", ")}` : "");
-  return `<span class="mtrd${(e.baggage || []).length ? " bag" : ""}" title="${esc(tip)}">${Math.round(e.total)}${(e.baggage || []).length ? " ⚠" : ""}</span>`;
+  return `<span class="mtrd${warn ? " bag" : ""}" title="${esc(tip)}">${Math.round(e.total)}${warn ? " ⚠" : ""}</span>`;
 }
 
 function renderStep3() {

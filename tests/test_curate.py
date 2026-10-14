@@ -34,26 +34,27 @@ class Scoring(unittest.TestCase):
     def test_total_formula(self):
         self.assertEqual(curate.total(5, 5, 5, 5), 40.0)
         self.assertEqual(curate.total(0, 0, 0, 0), 0.0)
-        self.assertEqual(curate.total(4, 3, 2, 1), 24.4)
+        self.assertEqual(curate.total(4, 3, 2, 1), 22.8)  # 8 x (.35 x 4 + .30 x 3 + .20 x 2 + .15 x 1)
 
     def test_popularity_never_changes_a_total(self):
         a, b = copy.deepcopy(self.cands[0]), copy.deepcopy(self.cands[1])
         a.update(incl_best=0.95, lift=9.0, all_incl=0.9)
         b.update(incl_best=0.0, lift=0.0, all_incl=0.0)
-        same = {"M": 3, "T": 4, "R": 2, "D": 1, "jobs": [], "evidence": ["rules"], "reason": "r"}
+        same = {"M": 3, "T": 4, "E": 1, "R": 2, "purpose": "thematic", "jobs": [], "links": [], "evidence": ["rules"],
+                "reason": "r"}
         out = self.score({"scores": [dict(same, name=a["name"]), dict(same, name=b["name"])]}, [a, b])
         self.assertEqual(out["scored"][0]["total"], out["scored"][1]["total"])
 
     def test_clamps_drops_unknown_and_logs_missing(self):
         answer = {"scores": [
-            {"name": self.cands[0]["name"], "M": 7, "T": -1, "R": "x", "D": 2, "jobs": ["evasion", "bogus"],
-             "evidence": ["rules", "vibes"], "reason": "r"},
-            {"name": "Not A Candidate", "M": 5, "T": 5, "R": 5, "D": 5, "jobs": [], "evidence": [], "reason": "r"},
-            {"name": self.cands[0]["name"], "M": 1, "T": 1, "R": 1, "D": 1, "jobs": [], "evidence": [], "reason": "dupe"}]}
+            {"name": self.cands[0]["name"], "M": 7, "T": -1, "E": 2, "R": "x", "purpose": "vibes",
+             "jobs": ["evasion", "bogus"], "evidence": ["rules", "vibes"], "reason": "r"},
+            {"name": "Not A Candidate", "M": 5, "T": 5, "E": 5, "R": 5, "jobs": [], "evidence": [], "reason": "r"},
+            {"name": self.cands[0]["name"], "M": 1, "T": 1, "E": 1, "R": 1, "jobs": [], "evidence": [], "reason": "dupe"}]}
         out = self.score(answer)
         self.assertEqual(len(out["scored"]), 1)
         s = out["scored"][0]
-        self.assertEqual((s["M"], s["T"], s["R"], s["D"]), (5, 0, 0, 2))
+        self.assertEqual((s["M"], s["T"], s["E"], s["R"], s["purpose"]), (5, 0, 2, 0, ""))
         self.assertEqual((s["jobs"], s["evidence"]), (["evasion"], ["rules"]))
         text = " ".join(out["limitations"])
         self.assertIn("Not A Candidate", text)
@@ -62,7 +63,7 @@ class Scoring(unittest.TestCase):
     def test_front_face_name_matches(self):
         dfc = next(c for c in helpers.cdb().by_id.values() if " // " in c["name"] and c.get("front_name"))
         entry = discover.new_entry(helpers.cdb(), dfc)
-        answer = {"scores": [{"name": dfc["front_name"], "M": 3, "T": 3, "R": 3, "D": 3, "jobs": [],
+        answer = {"scores": [{"name": dfc["front_name"], "M": 3, "T": 3, "R": 3, "E": 3, "jobs": [],
                               "evidence": ["rules"], "reason": "r"}]}
         out = self.score(answer, [entry])
         self.assertEqual(out["scored"][0]["name"], dfc["name"])
@@ -73,6 +74,25 @@ class Scoring(unittest.TestCase):
         self.assertIn("EDHREC: in", p)
         self.assertIn("never as a reason by themselves", curate.SCORE_SYSTEM)
         self.assertIn("rogue_bodies", p)
+
+    def test_scores_carry_experience_and_purpose(self):
+        ans = helpers.fake_scores(self.cands)
+        ans["scores"][0].update(E=4, purpose="experiential")
+        s = next(e for e in self.score(ans)["scored"] if e["name"] == self.cands[0]["name"])
+        self.assertEqual((s["E"], s["purpose"]), (4, "experiential"))
+        self.assertNotIn("D", s)
+        self.assertIn("never reward obscurity", curate.SCORE_RUBRIC.lower())
+        self.assertEqual(curate.SCORE_SCHEMA["properties"]["scores"]["items"]["properties"]["purpose"]["enum"],
+                         curate.PURPOSES)
+
+    def test_links_are_cleaned_and_capped(self):
+        names = [e["name"] for e in self.cands[:5]]
+        ans = helpers.fake_scores(self.cands)
+        ans["scores"][0]["links"] = [names[1], "Not A Candidate", names[0], names[1], names[2], names[3], names[4]]
+        out = {e["name"]: e for e in self.score(ans)["scored"]}
+        self.assertEqual(out[names[0]]["links"], names[1:4])  # no unknown name, no self-link, no repeat, at most 3
+        self.assertEqual(out[names[1]]["links"], [])  # one-way here; packages.links_graph counts it both ways
+        self.assertIn("links", curate.SCORE_SCHEMA["properties"]["scores"]["items"]["required"])
 
 
 def scored_for(found, info):
@@ -399,7 +419,7 @@ class Grounded(unittest.TestCase):
         self.assertIn("BAGGAGE", curate.SCORE_SYSTEM)
 
     def test_model_evidence_is_marked_confirmed_only_where_code_agrees(self):
-        answer = {"scores": [{"name": self.thief["name"], "M": 3, "T": 4, "R": 2, "D": 1, "jobs": [],
+        answer = {"scores": [{"name": self.thief["name"], "M": 3, "T": 4, "R": 2, "E": 1, "jobs": [],
                               "evidence": ["name", "lore", "set"], "reason": "r"}]}
         with tempfile.TemporaryDirectory() as d:
             out = curate.score_candidates(self.brief, [self.thief, dict(self.thief, name="x")][:1], "",
@@ -502,7 +522,7 @@ class FunctionsNotCards(unittest.TestCase):
 
     def boosted(self, pick):
         """The scored list with one candidate raised to M5 T5."""
-        return [dict(e, M=5, T=5, total=curate.total(5, 5, e["R"], e["D"])) if pick(e) else e for e in self.scored]
+        return [dict(e, M=5, T=5, total=curate.total(5, 5, e["E"], e["R"])) if pick(e) else e for e in self.scored]
 
     def test_a_better_themed_card_that_does_the_job_takes_a_role_slot(self, _):
         cdb = helpers.cdb()
