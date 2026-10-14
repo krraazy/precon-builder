@@ -112,6 +112,28 @@ limits. No API key needed. To use the API instead, put `PCB_CLAUDE_BACKEND=api` 
 .venv/bin/python scripts/judge.py --yes                                # blind 8-commander panel vs Precon, cap $15
 ```
 
+## Revisions and memory
+
+Every build saves its original to **☰ My decks**. Swap cards freely, press **Save revision** to keep a version, open
+any revision to keep swapping from it, star the best one, delete the rest. When you swap, the dialog shows what each
+alternative does to the precon numbers ("Removal 8 → 7, below the range") before you pick; this is plain code, free and
+always the same.
+
+The app remembers why you change things, in three layers:
+
+- **The foundation never moves.** The skeleton from 75 real precons, the bracket rules and the scoring are fixed.
+- **Deck memory starts fresh every build.** Step 2's optional questionnaire (what draws you, play style, how you like to
+  interact, mechanics to chase or avoid, pet cards, never-cards) plus the reasons you give after a swap. Pet cards go
+  in if they're legal; never-cards stay out. None of it leaks into another deck.
+- **Craft memory is for every build.** A reason like "prefer removal over counterspells" becomes a lesson once you give
+  it in decks for two different commanders. Lessons never name a card, creature type or mechanic, so an equipment
+  deck never pushes a tokens deck toward equipment. See and delete them under ☰ My decks → What I've learned.
+
+**Revise from a comment.** Under the deck, write what you'd change ("fewer counterspells, more theft") and press
+Revise: one Claude call makes at most 8 swaps, each checked by the same rules as the rest of the app, and saves the
+result as a new revision. The same comment on the same revision comes back from cache, so it stays consistent and
+costs nothing the second time. **Start over** runs a full rebuild with your comment added to the questionnaire.
+
 ## "Training": how the software learns from data
 
 The engine has no black-box model. It learns in three layers, each refreshable with one script:

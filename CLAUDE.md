@@ -77,6 +77,21 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
 - Judge: `.venv/bin/python scripts/judge.py --yes` (8-commander blind panel vs Precon Level 2, cap $15, results in
   `data/judge/`). Live builds and the judge use the plan's Opus limits (or API money): ask first.
 
+## Revisions and memory (built 2026-10-14, spec docs/superpowers/specs/2026-10-13-revisions-memory-design.md)
+- `pcb/revisions.py`: `data/user/builds/<id>.json` (full state, written once, ~0.75 MB) + `revisions/<id>.json` (deck
+  entries, source original/revised/manual/started_over, comment lineage). Every build auto-saves its original; ☰ My
+  decks opens, stars and deletes. Ids are 12 hex chars, checked before any file access.
+- Memory, three layers: the fixed skeleton (never learned); deck memory = the Step 2 questionnaire (`pcb/deckbrief.py`:
+  pets forced in, nevers out of the pool) + why-chip reasons for that build only; craft memory (`pcb/preferences.py`,
+  `data/user/memory.json`) = craft reasons seen for 2+ commanders, linted to never name a card/type/mechanic.
+  Card affinity in `taste.py` is per commander. `taste.summary()` no longer goes to Claude (it broke the cache on
+  every swap); `PREFS.prompt_block()` does, and is empty with no memory, so prompts stay byte-identical.
+- `pcb/impact.py`: code-only notes when a swap pushes a precon number out of range / to its edge / past a bracket rule;
+  shown per alternative and on swapped rows.
+- `pcb/revise.py`: a comment revises the current deck in one cached Opus call (≤8 swaps, validated like curation,
+  lands/pets/staples stay). The prompt holds the comment lineage, not comment-derived lessons, so the same comment on
+  the same revision is a cache hit. "Start over" is a confirmed full rebuild. Live revises use the plan: ask first.
+
 ## Gate
 - `.venv/bin/python -m unittest discover -s tests -t .` (offline except the first EDHREC fetch, which is cached).
   Designer tests use fake results: no key, no cost.
