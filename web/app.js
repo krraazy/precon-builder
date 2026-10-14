@@ -32,6 +32,8 @@ const DESIGN_STAGES = [
   ["curation", "Comparing cards for each job and writing the reasons"],
 ];
 const CLAIM_LABELS = { "card-data": "on the card", "model-recall": "from memory, unverified", interpretation: "interpretation" };
+const DIR_NAMES = { A: "A · Proven engine", B: "B · Thematic", C: "C · Hybrid" };
+const EVIDENCE_LABELS = { quoted: "card text quoted", inferred: "inferred", thematic: "thematic" };
 const SECTIONS = [
   ["ramp", "Ramp"], ["draw", "Card Draw"], ["removal", "Removal & Interaction"], ["wipe", "Board Wipes"],
   ["protection", "Protection"], ["tutor", "Tutors"], ["synergy", "Theme & Synergy"], ["land", "Lands"],
@@ -359,7 +361,14 @@ async function pollDesign(buildId) {
     const p = await api("/api/progress?build_id=" + encodeURIComponent(buildId));
     if (p.stage === "done") return p.build;
     if (p.stage === "error") throw new Error(p.error || "Design failed");
-    markStage(DESIGN_STAGES.findIndex(([id]) => id === p.stage), p.message);
+    let i = DESIGN_STAGES.findIndex(([id]) => id === p.stage);
+    if (i < 0 && p.stage === "reopen") {  // shown only when a check fails
+      if ($("#loadSteps").children.length === DESIGN_STAGES.length) {
+        $("#loadSteps").insertAdjacentHTML("beforeend", `<li>${esc(p.message)}</li>`);
+      }
+      i = DESIGN_STAGES.length;
+    }
+    markStage(i, p.message);
   }
 }
 
@@ -436,7 +445,8 @@ function renderRevise() {
     <div class="actions"><button class="primary" type="button" id="reviseBtn">Revise</button>
       <button class="ghost" type="button" id="startOver">Start over…</button></div>
     ${r ? `<div class="revise-out"><p class="eyebrow">Revised for “${esc(r.comment)}”${r.cached ? " · same as before, from cache" : ""}</p><p>${esc(r.reply)}</p>
-      <ul>${r.applied.map((a) => `<li><b>${esc(a.add)}</b> instead of ${esc(a.cut)}: ${esc(a.why)}${impactLines(a.impact)}</li>`).join("") || "<li>No swaps.</li>"}</ul>
+      <ul>${r.applied.map((a) => `<li><b>${esc(a.add)}</b>${a.self_scored ? ` <span class="claim model-recall">self-scored</span>` : ""} instead of ${esc(a.cut)}: ${esc(a.why)}${impactLines(a.impact)}</li>`).join("") || "<li>No swaps.</li>"}</ul>
+      ${r.self_scored ? `<p class="hint">${r.self_scored} add${r.self_scored === 1 ? " was" : "s were"} self-scored: Claude scored ${r.self_scored === 1 ? "it" : "them"} for the purpose check because the deck's scorer never rated ${r.self_scored === 1 ? "it" : "them"}.</p>` : ""}
       ${r.rejected.length ? `<details><summary>${r.rejected.length} suggestion${r.rejected.length === 1 ? "" : "s"} rejected by the rules check</summary><ul>${r.rejected.map((x) => `<li class="rej">${esc(x.add || "")}${x.cut ? ` for ${esc(x.cut)}` : ""}: ${esc(x.reason)}</li>`).join("")}</ul></details>` : ""}</div>` : ""}`;
   $("#comment").oninput = (e) => (state.commentDraft = e.target.value);
   $("#reviseBtn").onclick = runRevise;
@@ -488,8 +498,33 @@ function renderDesignPanel() {
   const el = $("#concept"), b = state.build, dm = b.design_mode, id = dm.identity, br = id.brief, c = dm.concept || {}, rep = dm.report;
   el.hidden = false;
   el.className = "concept design";
-  const dirName = { A: "A · Proven engine", B: "B · Thematic", C: "C · Hybrid" };
-  const dir = (k) => `<div class="${k === "C" ? "chosen" : ""}"><h4>${dirName[k]}${k === "C" ? ` <small>(${esc(id.directions.chosen)})</small>` : ""}</h4><p>${esc(id.directions[k].summary)}</p></div>`;
+  // Builds saved before 2026-10-14 have no grades, creative_brief, packages, closing_paths or reopen, keep string
+  // packages and always chose C: every new section checks for its data first.
+  const letter = (id.directions.chosen || "C").charAt(0), g = dm.grades || null, cb = dm.creative_brief || null;
+  const dir = (k) => {
+    const d = id.directions[k] || {}, gr = g && g[k], w = d.win_path || {};
+    return `<div class="${k === letter ? "chosen" : ""}"><h4>${DIR_NAMES[k]}${k === letter ? ` <small>(${esc(id.directions.chosen)})</small>` : ""}</h4><p>${esc(d.summary || "")}</p>` +
+      (gr ? `<p><small>${gr.feasible ? "Feasible" : "Not feasible"} · pool fill ${gr.fill == null ? "not measured" : Math.round(100 * gr.fill) + "%"}${gr.thin.length ? ` · thin: ${esc(gr.thin.join(", "))}` : ""}${gr.win_ok ? "" : " · no checkable win path"}${gr.twist ? " · has a twist package" : " · no twist package"}</small></p>` : "") +
+      (w.how ? `<p><small>Wins: ${esc(w.how)}</small></p>` : "") + `</div>`;
+  };
+  const conflicts = ((g && g.conflicts) || []).map((x) => ({ check: x.what, why: x.why }))
+    .concat((dm.reopen && dm.reopen.conflicts) || []);
+  const essLi = (e) => `<li><b>${esc(e.what)}</b> <span class="claim">${esc(e.kind)}</span> ` +
+    (e.expressed === true ? "in the deck" : e.expressed === false ? `<span class="rej">no card in the deck</span>` : "not code-checked") +
+    (e.status ? ` · ${dm.reopen && dm.reopen.ran ? "after the reopen" : "curation"}: ${esc(e.status)}${e.why ? ` (${esc(e.why)})` : ""}` : "") + `</li>`;
+  const relLi = (r) => `<li>${esc(r.cards.join(" + "))} <span class="claim ${r.evidence === "quoted" ? "card-data" : r.evidence === "inferred" ? "model-recall" : "interpretation"}">${esc(EVIDENCE_LABELS[r.evidence] || r.evidence)}</span>${r.how ? `: ${esc(r.how)}` : ""}` +
+    ((r.quotes || []).length ? `<br><small>${r.quotes.map((q) => `${esc(q.card)}: “${esc(q.text)}”${q.found ? "" : " (not found in its text)"}`).join(" · ")}</small>` : "") + `</li>`;
+  const pkgBlock = (p) => `<div><h4>${esc(p.name)}${p.essential ? " · essential" : ""}${p.twist ? " · twist" : ""}</h4><p>${esc(p.loop)}</p>
+    <p><small>${p.live === null ? "no jobs (not code-checked)" : p.live ? "live" : `<span class="rej">not live</span>`}${p.weak ? ` · <span class="rej">weakly connected</span>` : ""}${p.jobs.map((j) => ` · ${esc(j.id)} (${esc(j.part)}) ${j.have}/${j.min}`).join("")}${p.on_type != null ? ` · ${p.on_type} share the commander's creature types` : ""}</small></p>
+    ${p.relationships.length ? `<ul>${p.relationships.map(relLi).join("")}</ul>` : "<p><small>No relationships named.</small></p>"}</div>`;
+  const loose = (dm.relationships || []).filter((r) => !r.package);
+  const pathBlock = (title, p) => !p || !(p.how || p.cards.length) ? `<div><h4>${title}</h4><p class="rej">None named.</p></div>` :
+    `<div><h4>${title}</h4><p>${esc(p.how)}</p>` +
+    (p.cards.length ? `<p><small>Cards: ${esc(p.cards.join(", "))}</small></p>` : "") +
+    (p.missing.length ? `<p class="rej">Not in the deck: ${esc(p.missing.join(", "))}</p>` : "") +
+    (p.depends_on.length ? `<p><small>Depends on: ${esc(p.depends_on.join("; "))}</small></p>` : "") +
+    (p.vulnerable_to.length ? `<p><small>Vulnerable to: ${esc(p.vulnerable_to.join("; "))}</small></p>` : "") + `</div>`;
+  const ro = dm.reopen && dm.reopen.triggers.length ? dm.reopen : null;
   const chosen = (s) => `<b>${esc(s.chosen)}</b><br><small>${esc(s.why)} ${esc(s.tradeoff)}</small>` +
     (s.rejected ? `<br><small class="rej">⚠ Not in the deck: ${esc(s.rejected)}</small>` : "");
   // Up front: what the deck is and the cards that make it itself. Everything else folds away.
@@ -499,12 +534,25 @@ function renderDesignPanel() {
     ${dm.curated ? "" : `<p class="warn">Curation didn't run, so this is the code-built draft with the scorer's reasons.</p>`}
     <p class="pitch">${esc(c.design_identity || br.interpretation.claim)}</p>
     ${(c.caveats || []).map((x) => `<p class="warn">⚠ ${esc(x)}</p>`).join("")}
+    ${conflicts.map((x) => `<p class="warn">⚠ Conflict (${esc(x.check)}): ${esc(x.why)}</p>`).join("")}
     <div class="concept-grid two">
       <div><h4>Core loop</h4><p>${esc(c.core_loop || br.resource_loop)}</p>${c.win_plan ? `<h4>How it wins</h4><p>${esc(c.win_plan)}</p>` : ""}</div>
       <div><h4>Signature choices</h4>${dm.signature.length ? `<ul class="sig">${dm.signature.map((s) =>
-        `<li><b>${esc(s.name)}</b> <span class="role">${esc(s.role)}</span><br>${esc(s.concept_link)}${s.over ? ` <i>Over ${esc(s.over)}.</i>` : ""}</li>`).join("")}</ul>`
+        `<li><b>${esc(s.name)}</b> <span class="role">${esc(s.role)}</span>${s.purpose ? ` <span class="claim">${esc(s.purpose)}</span>` : ""}<br>${esc(s.concept_link)}${s.over ? ` <i>Over ${esc(s.over)}.</i>` : ""}</li>`).join("")}</ul>`
         : `<p>None listed.</p>`}</div>
     </div>
+    ${cb ? `<details open><summary>Creative brief: what must survive</summary><div class="concept-grid two">
+      <div><h4>Promise</h4><p>${esc(cb.promise)}</p><h4>Metaphor</h4><p>${esc(cb.metaphor)}</p><h4>Not the predictable list</h4><p>${esc(cb.distinction)}</p></div>
+      <div><h4>Essentials</h4><ul>${(dm.essentials || cb.essentials).map(essLi).join("")}</ul>${cb.interactions.length ? `<h4>Intended interactions</h4><ul>${cb.interactions.map((i) => `<li>${esc(i.how)}${i.cards.length ? ` <small>(${esc(i.cards.join(", "))})</small>` : ""}</li>`).join("")}</ul>` : ""}</div>
+    </div></details>` : ""}
+    ${dm.closing_paths ? `<details><summary>How it wins: primary and backup paths</summary><div class="concept-grid two">${pathBlock("Primary path", dm.closing_paths.primary)}${pathBlock("Backup path", dm.closing_paths.backup)}</div>
+      ${dm.closing_paths.short.length ? `<p class="rej">Win-path jobs under target: ${esc(dm.closing_paths.short.join(", "))}</p>` : ""}<p><small>${esc(dm.closing_paths.note)}</small></p></details>` : ""}
+    ${(dm.packages || []).length ? `<details><summary>Cohesion: packages and how the cards connect (${dm.packages.length})</summary>
+      <div class="concept-grid two">${dm.packages.map(pkgBlock).join("")}</div>
+      ${loose.length ? `<h4>Other relationships</h4><ul>${loose.map(relLi).join("")}</ul>` : ""}
+      ${(dm.isolated || []).length ? `<p class="rej">Theme cards tied to nothing: ${esc(dm.isolated.join(", "))}</p>` : ""}
+      ${dm.on_type ? `<p><small>${dm.on_type.cards} of ${dm.on_type.theme_slots} theme cards share the commander's creature types (descriptive, not a goal).</small></p>` : ""}
+      <p><small>Relationships are Claude's claims. “Card text quoted” means code found a quoted phrase from each card in its rules text: evidence, not a rules proof. “Tied to nothing” and “weakly connected” also count the scorer's links: name-only, inferred, not checked by code.</small></p></details>` : ""}
     <details><summary>Identity brief: what Claude read in the commander</summary>
       <div class="concept-grid two">
         <div><h4>Mechanics</h4><p>${esc(br.mechanical_thesis)}</p><ul>${br.tone.map(claimLi).join("")}${br.lore.map(claimLi).join("")}${claimLi(br.interpretation)}</ul></div>
@@ -521,12 +569,24 @@ function renderDesignPanel() {
       `<li><b>${esc(a.name)}</b> <span class="claim">${esc(a.kind.replace("_", " "))}</span> instead of ${esc(a.instead_of)}: ${esc(a.tradeoff)}</li>`).join("")}</ul></details>` : ""}
     ${(dm.custom_gaps || []).length ? `<details><summary>Custom-card gaps (${dm.custom_gaps.length}): not real cards</summary><ul>${dm.custom_gaps.map((g) =>
       `<li><span class="claim model-recall">CUSTOM</span> ${g.job ? `<b>${esc(g.job)}</b>: ` : ""}${esc(g.missing)}<br><i>Playtest idea: ${esc(g.idea)}</i></li>`).join("")}</ul></details>` : ""}
+    ${ro ? `<details><summary>Reopen: ${ro.ran ? `one repair pass, ${ro.applied.length} swap${ro.applied.length === 1 ? "" : "s"}` : "didn't run"}${ro.still_failing.length ? `, ${ro.still_failing.length} still failing` : ""}</summary><ul>
+      ${ro.triggers.map((f) => `<li>Check failed · ${esc(f.check)}: ${esc(f.detail)}</li>`).join("")}
+      ${ro.applied.map((a) => `<li>Swapped ${esc(a.cut)} for <b>${esc(a.add)}</b>: ${esc(a.why)}</li>`).join("")}
+      ${ro.package_edits.map((e) => `<li>Package edit (${esc(e.action)}) ${esc(e.package || e.job)}${e.into ? ` into ${esc(e.into)}` : ""}: ${esc(e.why)}</li>`).join("")}
+      ${ro.rejected.filter((r) => !r.add).map((r) => `<li class="rej">Package edit refused (${esc(r.action || "")}) ${esc(r.package || r.job || "")}: ${esc(r.reason)}</li>`).join("")}
+      ${(ro.essentials || []).map((e) => `<li>Essential ${esc(e.what)}: ${esc(e.before.status || "-")} → ${esc(e.status || "not stated")}${e.why ? ` (${esc(e.why)})` : ""}${e.expressed === false ? ` · <span class="rej">no card in the deck</span>` : ""}</li>`).join("")}
+      ${(ro.signature || []).map((s) => `<li${s.status === "cut" || s.status === "changed" ? ` class="rej"` : ""}>Signature ${esc(s.kind)} · ${esc(s.what)}: ${esc(s.status)}${s.why ? ` (${esc(s.why)})` : ""}</li>`).join("")}
+      ${ro.statuses.map((s) => `<li>${esc(s.check)}: ${esc(s.status)} · ${esc(s.why)}</li>`).join("")}
+      ${ro.still_failing.map((f) => `<li class="rej">Still failing · ${esc(f.check)}: ${esc(f.detail)}</li>`).join("")}
+    </ul></details>` : ""}
     <details><summary>Validation &amp; confidence${(() => { const n = rep.issues.length + rep.limitations.length + dm.rejected.length + (rep.baggage || []).length; return n ? ` (${n} notes)` : ""; })()}</summary><ul>
       <li>${rep.total} cards${rep.issues.length ? ": " + esc(rep.issues.join("; ")) : `, legal at bracket ${b.bracket}`}</li>
       <li>Roles: ${rep.roles.map((r) => `${esc(r.role)} ${r.have}/${r.target}`).join(" · ")}</li>
       <li>Jobs: ${rep.jobs.map((j) => `${esc(j.name)} ${j.have} (target ${j.min}–${j.max})`).join(" · ")}</li>
       <li>Combo check: ${esc(rep.combo_check)}</li>
-      ${rep.audit ? `<li>Flavor coverage ${Math.round(100 * rep.audit.coverage)}% (target ${Math.round(100 * rep.audit.coverage_target)}%) · a key card in the first 10 cards in ${Math.round(100 * rep.audit.consistency)}% of games${rep.audit.distinct_share != null ? ` · ${Math.round(100 * rep.audit.distinct_share)}% of the deck outside EDHREC's top 60` : ""}</li>` : ""}
+      ${(dm.creative_check || []).map((x) => `<li${x.ok ? "" : ` class="rej"`}>Self-check · ${esc(x.dimension || x.question || "")}: ${esc(x.answer)}</li>`).join("")}
+      ${dm.self_scored ? `<li>${dm.self_scored} added card${dm.self_scored === 1 ? " was" : "s were"} self-scored: Claude scored ${dm.self_scored === 1 ? "it" : "them"} when adding; the scorer never rated ${dm.self_scored === 1 ? "it" : "them"}.</li>` : ""}
+      ${rep.audit ? `<li>Flavor density ${Math.round(100 * rep.audit.coverage)}% (descriptive, not a goal) · a key card in the first 10 cards in ${Math.round(100 * rep.audit.consistency)}% of games${rep.audit.distinct_share != null ? ` · ${Math.round(100 * rep.audit.distinct_share)}% of the deck outside EDHREC's top 60` : ""}</li>` : ""}
       ${rep.audit ? rep.audit.reasons.map((x) => `<li class="rej">${esc(x)}</li>`).join("") : ""}
       ${rep.depth && Object.keys(rep.depth.jobs || {}).length ? `<li>Pool depth (legal cards each job's searches reach): ${Object.entries(rep.depth.jobs).map(([j, n]) => `${esc(j)} ${n}`).join(" · ")}</li>` : ""}
       ${(rep.baggage || []).map((x) => `<li class="rej">⚠ ${esc(x.name)} mentions ${esc(x.term)} (${esc(x.where.replace("_", " "))})${x.kept_why ? `: kept because ${esc(x.kept_why)}` : ""}</li>`).join("")}

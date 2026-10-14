@@ -1,5 +1,6 @@
 """Design mode through the web API: background job, progress, payload, alternatives, swaps. Offline."""
 import copy
+import json
 import os
 import tempfile
 import time
@@ -42,6 +43,42 @@ class DesignApi(unittest.TestCase):
                                  "max_price": 25, "signal": "art"})
             self.assertTrue(out["pending"])
             return out["build_id"], wait(out["build_id"])
+
+    def test_new_design_fields_reach_the_payload_as_plain_json(self):
+        _, p = self.start()
+        dm = p["build"]["design_mode"]
+        for k in ("creative_brief", "grades", "packages", "relationships", "isolated", "on_type", "closing_paths",
+                  "essentials", "reopen", "purpose_misses", "self_scored"):
+            self.assertIn(k, dm)
+        json.dumps(dm)  # the HTTP layer uses plain json.dumps
+
+    def test_a_saved_build_from_before_the_new_fields_still_opens(self):
+        old = copy.deepcopy(helpers.design_state())
+        dm = old["design_mode"]
+        for k in ("creative_brief", "grades", "relationships", "packages", "isolated", "on_type", "closing_paths",
+                  "essentials", "reopen", "purpose_misses", "self_scored"):
+            dm.pop(k)
+        d = dm["identity"]["directions"]
+        for k in "ABC":
+            d[k] = {"summary": d[k]["summary"], "packages": [p["name"] for p in d[k]["packages"]],
+                    "checks": d[k]["checks"]}
+        d.pop("ranking")
+        d["chosen"] = "C-light"
+        dm["identity"]["jobs"] = [{k: j[k] for k in ("id", "name", "description", "min", "max")}
+                                  for j in dm["identity"]["jobs"]]
+        dm["creative_check"] = [{"question": "Recognizable?", "answer": "Yes", "ok": True}]
+        for e in old["deck"] + old["pool"]:  # scored before rev 3: D, no E, no purpose
+            if "E" in e:
+                e["D"] = e.pop("E")
+            e.pop("purpose", None)
+            e.pop("purpose_ok", None)
+        _, p = self.start(lambda *a, **k: copy.deepcopy(old))
+        opened = app.api_revisions_open({"rev_id": p["build"]["revision"]["rev_id"]})
+        json.dumps(opened)
+        self.assertEqual(opened["design_mode"]["identity"]["directions"]["chosen"], "C-light")
+        self.assertNotIn("packages", opened["design_mode"])
+        scored = [e for e in opened["deck"] if e["scores"]]
+        self.assertTrue(scored and all(set(e["scores"]) == {"M", "T", "R", "D"} for e in scored))
 
     def test_design_build_finishes_with_design_payload(self):
         build_id, p = self.start()
