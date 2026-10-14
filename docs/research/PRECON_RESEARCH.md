@@ -59,8 +59,10 @@ mechanic: Kamigawa Spirits for Lorehold, Amonkhet -1/-1 for Blight Curse, multiv
 
 ## 2. Scope and method
 
-- **Products.** Every official Commander precon released 2024-10-13 to 2026-10-13. That is 35 distinct decklists:
-  34 in our data plus Secret Lair "Odds and Ends", which isn't catalogued yet. The 8 FINAL FANTASY and Marvel
+- **Products.** Every official Commander precon released 2024-10-13 to 2026-10-13. That is 36 distinct decklists:
+  35 in our data plus Secret Lair "Odds and Ends", which isn't catalogued yet (31 if the 4 catalogued Secret Lair
+  decks are left out; 43 DB ids including the Collector's Editions). Corrected 2026-10-14 by the design audit, which
+  lists every deck: docs/audits/2026-10-14-design-audit.md, appendix. The 8 FINAL FANTASY and Marvel
   Collector's Editions repeat their regular decks' cards, so they are not counted separately `[V: decklist pages]`.
 - **Card data.** Product printings come from MTGJSON deck files (`data/precon.db`, `data/arts.db`), with each
   printing's art, artist, flavor name and flavor text from Scryfall.

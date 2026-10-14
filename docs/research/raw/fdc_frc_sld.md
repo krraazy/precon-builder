@@ -95,7 +95,8 @@ Everyone's Invited! `[VERIFIED: S3, S6, S12-S15]`. Differences:
 | 2026-10-02 | Foundations Commander (FDC) | Calling All Angels, Keen Engineering, Wretched Ranks, Reign of Dragons, Tramplesaurus Rex | Yes | S6 |
 | 2026-10-02 | Reality Fracture Commander (FRC) | Multiverse Reforged | Yes | S3 |
 
-**Distinct decklists in the window: 35** (34 in our data + Odds and Ends). Our `--list` has 43 ids because the 8 Collector's
+**Distinct decklists in the window: 36** (35 in our data + Odds and Ends; corrected 2026-10-14, see
+docs/audits/2026-10-14-design-audit.md). Our `--list` has 43 ids because the 8 Collector's
 Edition ids duplicate 8 lists.
 
 Omissions and edge cases, both directions:
