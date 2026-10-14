@@ -1,9 +1,10 @@
 """Code-verified grounding for Design mode's flavor (requirements F1-F3 in docs/research/FLAVOR_FIRST_AGENT_SPEC.md).
 
   build_concept     the identity brief's concept words + the commander's world -> a pcb.flavor_eval concept
-  check_depth       F1: how many legal, in-budget cards each theme job's queries reach across the whole card pool.
-                    A job thinner than its own minimum lightens the direction to C-light and lowers that minimum to
-                    what exists, so job balancing never chases cards that aren't there.
+  grade_directions  F1, for all three directions in one pass: how many legal, in-budget cards each theme job's
+                    queries reach across the whole card pool, then the first feasible direction in Claude's ranking.
+                    Thin optional jobs lighten the chosen direction (their minimum drops to what exists); thin
+                    essential or win-path jobs keep their minimum and are reported as conflicts.
   attach_resonance  F2/F3: per candidate, the channels code can verify (home setting, name, type, flavor text,
                     quoted speaker) and baggage (an excluded term on the card).
   audit             F4/F6/F7, report only: flavor coverage vs a 60% target, the odds a key card is in the first 10
@@ -13,7 +14,7 @@ pcb.flavor_eval (another session's module) does the checking; this file only wir
 """
 import copy
 
-from . import discover, flavor_eval
+from . import directions, discover, flavor_eval
 
 
 THEME = {"name", "flavor_text", "speaker", "direct"}  # a concept word or story character printed on the card
@@ -37,8 +38,41 @@ def on_concept(channels, t=None):
     return bool(set(channels) & THEME) or (t is not None and t >= 3)
 
 
-def check_depth(cdb, info, brief, bracket, max_price, concept, printings=None, grade=None):
-    """Returns (brief, depth report, limitations). The brief is a copy, changed only when a job is too thin."""
+def _essential_packages(d):
+    return {p["id"] for p in d.get("packages") or [] if isinstance(p, dict) and p.get("essential")}
+
+
+def _grade(letter, d, jobs, depth):
+    """One direction against the pool depth: fill, thin jobs, hard jobs (thin and essential or on the win path),
+    whether its win path is checkable and covered, whether it has a twist package with a job, and the jobs no query
+    measured (never thin)."""
+    mine = [j for j in jobs if letter in (j.get("directions") or directions.LETTERS)]
+    ids = {j["id"] for j in mine}
+    graded = [j for j in mine if j["id"] in depth]
+    thin = [j for j in graded if depth[j["id"]] < j["min"]]
+    needs = (d.get("win_path") or {}).get("needs") or []
+    win_jobs = {n for n in needs if n != "commander"}
+    ess = _essential_packages(d)
+    hard = [j["id"] for j in thin if (j.get("package") or "") in ess or j["id"] in win_jobs]
+    checkable = bool(needs) and win_jobs <= ids  # names the commander or this direction's own jobs
+    win_ok = checkable and not win_jobs & {j["id"] for j in thin}
+    fill = (round(sum(min(1.0, depth[j["id"]] / j["min"]) if j["min"] else 1.0 for j in graded) / len(graded), 2)
+            if graded else None)
+    twist = any(p.get("twist") and any((j.get("package") or "") == p["id"] for j in mine)
+                for p in d.get("packages") or [] if isinstance(p, dict))
+    return {"summary": d.get("summary") or "", "fill": fill, "feasible": not hard and win_ok,
+            "thin": [j["name"] for j in thin], "hard": hard, "win_ok": win_ok, "checkable": checkable,
+            "twist": twist, "ungraded": [j["name"] for j in mine if j["id"] not in depth]}
+
+
+def grade_directions(cdb, info, brief, bracket, max_price, concept, printings=None, grade=None):
+    """Grade the three directions against the card pool in ONE pass, then pick. Returns (brief, depth report, grades,
+    limitations). The brief is a copy narrowed to the chosen direction's jobs (essential recomputed for it) and
+    queries; queries with no job (pure flavor searches) stay.
+
+    Feasible = no thin essential or win-path job, and a checkable win path (it names the commander or this
+    direction's own jobs). Code takes the first feasible direction in Claude's ranking, else the top-ranked one. A
+    job with no safe query has no depth and is never thin. A chosen direction without a twist package is noted."""
     grade = grade or flavor_eval.grade_direction
     job_ids = {j["id"] for j in brief["jobs"]}
     # Only queries that pass discover's checks (incl. the nested-repetition guard that prevents hangs) get graded.
@@ -46,24 +80,52 @@ def check_depth(cdb, info, brief, bracket, max_price, concept, printings=None, g
             discover.compile_filter(q.get("filter"))[1] is None]
     g = grade(cdb, info, safe, bracket, max_price, concept=concept, printings=printings)
     depth = {j: g["jobs"].get(j, {}).get("depth", 0) for j in {q["job"] for q in safe}}
-    # distinct_share is left out: it needs the EDHREC top list (F7), and without one every card counts as distinct.
-    report = {"jobs": depth, "pool_depth": g.get("pool_depth", 0), "baggage_share": g.get("baggage_share", 0.0)}
     limitations = list(g.get("limitations") or [])
-    thin = [j for j in brief["jobs"] if j["id"] in depth and depth[j["id"]] < j["min"]]
-    if not thin:
-        return brief, report, limitations
+    dirs = brief["directions"]
+    ranking = [k for k in dirs.get("ranking") or [] if k in directions.LETTERS] or ["C", "B", "A"]
+    grades = {k: _grade(k, dirs.get(k) or {}, brief["jobs"], depth) for k in directions.LETTERS}
+    letter = next((k for k in ranking if grades[k]["feasible"]), ranking[0])
     out = copy.deepcopy(brief)
+    ess = _essential_packages(out["directions"].get(letter) or {})
+    out["jobs"] = [dict(j, essential=(j.get("package") or "") in ess) for j in out["jobs"]
+                   if letter in (j.get("directions") or directions.LETTERS)]
+    keep = {j["id"] for j in out["jobs"]}
+    out["queries"] = [q for q in out.get("queries") or [] if q.get("job") in keep or not q.get("job")]
+    hard, lowered, conflicts = set(grades[letter]["hard"]), [], []
     for j in out["jobs"]:
-        if j["id"] in depth and depth[j["id"]] < j["min"]:
-            limitations.append("Only %d legal cards in the whole pool do the %s job (target %d), so the direction "
-                               "was lightened to C-light and the target lowered to %d."
-                               % (depth[j["id"]], j["name"], j["min"], depth[j["id"]]))
-            j["min"] = depth[j["id"]]
-            j["max"] = max(j["max"], j["min"])
-    out["directions"]["chosen"] = "C-light"
-    out["directions"]["why"] = (out["directions"].get("why") or "") + \
-        " Code lightened it: %s had too few legal cards." % ", ".join(j["name"] for j in thin)
-    return out, report, limitations
+        if j["id"] not in depth or depth[j["id"]] >= j["min"]:
+            continue
+        if j["id"] in hard:
+            conflicts.append({"what": j["name"], "why": "only %d legal cards in the whole pool do it (target %d), and "
+                              "it's an essential or win-path job, so its target stays" % (depth[j["id"]], j["min"])})
+            limitations.append("Conflict: only %d legal cards in the whole pool do the %s job (target %d), an "
+                               "essential or win-path job, so its target stays." % (depth[j["id"]], j["name"], j["min"]))
+            continue
+        limitations.append("Only %d legal cards in the whole pool do the %s job (target %d), so the direction "
+                           "was lightened to %s-light and the target lowered to %d."
+                           % (depth[j["id"]], j["name"], j["min"], letter, depth[j["id"]]))
+        j["min"] = depth[j["id"]]
+        j["max"] = max(j["max"], j["min"])
+        lowered.append(j["name"])
+    if not grades[letter]["checkable"]:  # a thin win-path job is already a conflict above
+        conflicts.append({"what": "win path", "why": "it names nothing code can check (the commander or this "
+                                                     "direction's own jobs)"})
+        limitations.append("Conflict: direction %s's win path names nothing code can check." % letter)
+    if not grades[letter]["twist"]:
+        limitations.append("Direction %s has no twist package (cards outside the commander's own type and keyword) "
+                           "with a job, so expect a predictable list." % letter)
+    d = out["directions"]
+    d["chosen"] = letter + ("-light" if lowered else "")
+    why = d.get("why") or ""
+    passed = ranking[:ranking.index(letter)]
+    if passed:
+        why += " Code chose %s: %s ranked higher but didn't pass the pool check." % (letter, " and ".join(passed))
+    if lowered:
+        why += " Code lightened it: %s had too few legal cards." % ", ".join(lowered)
+    d["why"] = why.strip()
+    report = {"jobs": {j: n for j, n in depth.items() if j in keep}, "pool_depth": g.get("pool_depth", 0),
+              "baggage_share": g.get("baggage_share", 0.0)}
+    return out, report, dict(grades, ranking=ranking, chosen=d["chosen"], conflicts=conflicts), limitations
 
 
 def attach_resonance(candidates, concept, printings=None, flavor=None):

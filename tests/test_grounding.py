@@ -19,9 +19,16 @@ class Grounding(unittest.TestCase):
         cls.printings = flavor_eval.Printings(NO_ARTS)
         cls.concept = grounding.build_concept(cls.info, cls.brief, discover.FlavorIndex(NO_ARTS))
 
-    def check(self, brief, grade=None):
-        return grounding.check_depth(helpers.cdb(), self.info, brief, 2, 25.0, self.concept, self.printings,
-                                     **({"grade": grade} if grade else {}))
+    def grade(self, brief, grade=None):
+        return grounding.grade_directions(helpers.cdb(), self.info, brief, 2, 25.0, self.concept, self.printings,
+                                          **({"grade": grade} if grade else {}))
+
+    @staticmethod
+    def depths(**jobs):
+        """A fake one-pass grader that reports these job depths."""
+        return mock.Mock(return_value={"jobs": {j: {"depth": n, "sample": []} for j, n in jobs.items()},
+                                       "pool_depth": 100, "baggage_share": 0.0, "distinct_share": 0.0,
+                                       "limitations": []})
 
     def test_concept_comes_from_the_brief_and_the_commanders_set(self):
         c = self.concept
@@ -35,7 +42,7 @@ class Grounding(unittest.TestCase):
     def test_a_thin_job_lightens_the_direction_and_its_target(self):
         brief = copy.deepcopy(self.brief)
         next(j for j in brief["jobs"] if j["id"] == "evasion")["min"] = 999
-        out, depth, limitations = self.check(brief)
+        out, depth, grades, limitations = self.grade(brief)
         evasion = next(j for j in out["jobs"] if j["id"] == "evasion")
         self.assertEqual(out["directions"]["chosen"], "C-light")
         self.assertEqual(evasion["min"], depth["jobs"]["evasion"])
@@ -45,23 +52,79 @@ class Grounding(unittest.TestCase):
         self.assertEqual(next(j for j in brief["jobs"] if j["id"] == "evasion")["min"], 999)  # input untouched
 
     def test_deep_jobs_change_nothing(self):
-        out, depth, limitations = self.check(self.brief)
+        out, depth, grades, limitations = self.grade(self.brief)
         self.assertEqual(out["directions"]["chosen"], "C")
         self.assertEqual(out["jobs"], self.brief["jobs"])
-        self.assertFalse(any("C-light" in x for x in limitations))
+        self.assertEqual(out["queries"], self.brief["queries"])  # the job-less flavor query stays
+        self.assertFalse(any("-light" in x for x in limitations))
         self.assertIn("evasion", depth["jobs"])
         self.assertNotIn("distinct_share", depth)  # needs the EDHREC top list (F7), which isn't passed: no fake 1.0
         self.assertNotIn("", depth["jobs"])  # a query with no job has nothing to check
+        self.assertEqual(grades["C"]["ungraded"], ["Mill payoffs"])  # no query: never thin
 
     def test_unsafe_regexes_never_reach_grading(self):
         brief = copy.deepcopy(self.brief)
         brief["queries"] = [{"job": "evasion", "pipeline": "interaction", "why": "x",
                              "filter": {"oracle": r"(\w+\s?)+:"}}]
-        grade = mock.Mock(return_value={"jobs": {}, "pool_depth": 0, "baggage_share": 0.0, "distinct_share": 0.0,
-                                        "limitations": []})
-        self.check(brief, grade)
+        grade = self.depths()
+        self.grade(brief, grade)
         passed = grade.call_args[0][2] if grade.called else []
         self.assertEqual(passed, [])
+
+    def test_a_lower_ranked_direction_wins_when_the_higher_ones_are_thin(self):
+        brief = copy.deepcopy(self.brief)
+        for k in "AC":  # evasion is essential in A and C; B has no evasion job
+            next(p for p in brief["directions"][k]["packages"] if p["id"] == "evasion")["essential"] = True
+        grade = self.depths(evasion=1, rogue_bodies=70)
+        out, depth, grades, limitations = self.grade(brief, grade)
+        self.assertEqual(grade.call_count, 1)  # one pool pass for all three directions
+        self.assertEqual(out["directions"]["chosen"], "B")
+        self.assertEqual([k for k in "ABC" if grades[k]["feasible"]], ["B"])
+        self.assertEqual({j["id"] for j in out["jobs"]}, {"rogue_bodies", "mill_payoffs"})
+        self.assertEqual({q["job"] for q in out["queries"]}, {"rogue_bodies", ""})
+        self.assertIn("Code chose B", out["directions"]["why"])
+
+    def test_none_feasible_keeps_essential_minimums_and_reports_a_conflict(self):
+        out, depth, grades, limitations = self.grade(copy.deepcopy(self.brief),
+                                                     self.depths(evasion=1, rogue_bodies=2))
+        jobs = {j["id"]: j for j in out["jobs"]}
+        self.assertEqual(out["directions"]["chosen"], "C-light")  # the top-ranked one; its optional evasion lightened
+        self.assertEqual((jobs["rogue_bodies"]["min"], jobs["evasion"]["min"]), (10, 1))
+        self.assertEqual([c["what"] for c in grades["conflicts"]], ["Rogue bodies"])
+        self.assertTrue(any(x.startswith("Conflict:") and "Rogue bodies" in x for x in limitations))
+
+    def test_a_thin_win_path_job_is_a_conflict_and_keeps_its_target(self):
+        brief = copy.deepcopy(self.brief)
+        for k in "ABC":
+            brief["directions"][k]["win_path"]["needs"] = ["evasion"]  # B has no evasion job: not checkable
+        out, depth, grades, limitations = self.grade(brief, self.depths(evasion=1, rogue_bodies=70))
+        self.assertEqual([k for k in "ABC" if grades[k]["feasible"]], [])
+        self.assertEqual((grades["C"]["checkable"], grades["B"]["checkable"]), (True, False))
+        self.assertEqual(next(j for j in out["jobs"] if j["id"] == "evasion")["min"], 4)
+        self.assertEqual([c["what"] for c in grades["conflicts"]], ["Evasion"])  # no false "names nothing" conflict
+        self.assertEqual(out["directions"]["chosen"], "C")
+
+    def test_a_win_path_needs_something_code_can_check(self):
+        out, depth, grades, limitations = self.grade(copy.deepcopy(self.brief),
+                                                     self.depths(evasion=50, rogue_bodies=70))
+        self.assertTrue(grades["C"]["win_ok"])  # needs ["commander"]: the engine is the threat
+        brief = copy.deepcopy(self.brief)
+        brief["directions"]["C"]["win_path"]["needs"] = ["no_such_job"]
+        out, depth, grades, limitations = self.grade(brief, self.depths(evasion=50, rogue_bodies=70))
+        self.assertFalse(grades["C"]["checkable"])
+        self.assertEqual(out["directions"]["chosen"], "A")  # ranking C, A, B
+
+    def test_a_direction_without_a_twist_package_is_flagged(self):
+        out, depth, grades, limitations = self.grade(copy.deepcopy(self.brief),
+                                                     self.depths(evasion=50, rogue_bodies=70))
+        self.assertTrue(grades["C"]["twist"])  # the theft package
+        brief = copy.deepcopy(self.brief)
+        for p in brief["directions"]["C"]["packages"]:
+            p["twist"] = False
+        out, depth, grades, limitations = self.grade(brief, self.depths(evasion=50, rogue_bodies=70))
+        self.assertFalse(grades["C"]["twist"])
+        self.assertEqual(out["directions"]["chosen"], "C")  # not a feasibility rule
+        self.assertTrue(any("no twist package" in x for x in limitations))
 
     def test_resonance_and_baggage_are_attached(self):
         cands = [discover.new_entry(helpers.cdb(), helpers.card("Master Thief")),

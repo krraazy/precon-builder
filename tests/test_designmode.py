@@ -1,5 +1,6 @@
 """Design mode end to end with fake Claude replies: stage order, draft fallback, failures. Offline."""
 import copy
+import json
 import unittest
 
 from pcb import claude, designmode
@@ -105,6 +106,21 @@ class Run(unittest.TestCase):
     def test_missing_art_is_a_limitation(self):
         st = helpers.run_fake_design(art=None)
         self.assertTrue(any("art" in x for x in st["design_mode"]["report"]["limitations"]))
+
+    def test_grades_and_creative_brief_reach_the_result(self):
+        dm = helpers.design_state()["design_mode"]
+        self.assertEqual((dm["grades"]["chosen"], dm["grades"]["ranking"]), ("C", ["C", "A", "B"]))
+        self.assertTrue(all(dm["grades"][k]["feasible"] for k in "ABC"))
+        self.assertEqual(dm["creative_brief"]["direction"], "C")
+        self.assertEqual([e["id"] for e in dm["creative_brief"]["essentials"]], ["heist", "mood"])
+        json.dumps(dm)  # the web layer sends it with plain json.dumps
+
+    def test_invented_cards_in_call_1_become_a_limitation(self):
+        ident = copy.deepcopy(helpers.FAKE_IDENTITY)
+        ident["directions"]["C"]["interactions"][0]["cards"].append("Grumbletooth the Imaginary")
+        dm = helpers.run_fake_design(identity_reply=ident)["design_mode"]
+        self.assertEqual(dm["creative_brief"]["interactions"][0]["cards"], ["Thieves' Guild Enforcer"])
+        self.assertTrue(any("Grumbletooth" in x for x in dm["report"]["limitations"]))
 
 
 if __name__ == "__main__":

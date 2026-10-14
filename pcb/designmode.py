@@ -1,7 +1,8 @@
 """Design mode: build a deck from the commander outward (docs/superpowers/specs/2026-10-13-design-mode-design.md).
 
   1 identity.interpret      Claude reads the commander: brief, directions, theme jobs, concept words, queries
-    grounding.check_depth   code counts each job's legal cards; a job thinner than its minimum lightens to C-light
+    grounding.grade_directions  code grades all three directions in one pool pass and takes the first feasible one
+                            in Claude's ranking; thin optional jobs lighten it, thin essential ones are conflicts
   2 discover.discover       six candidate pipelines; EDHREC is evidence, never a score
     grounding.attach_resonance  code-verified flavor evidence and baggage on every candidate
   3 curate.score_candidates Claude scores M/T/R/D; code computes the total
@@ -14,7 +15,8 @@ so the ClaudeError propagates.
 """
 import os
 
-from . import builder, claude, curate, deckbrief, discover, engine, flavor_eval, grounding, identity, net
+from . import (builder, claude, curate, deckbrief, directions, discover, engine, flavor_eval, grounding, identity,
+               net)
 
 CACHE_DIR = os.path.join(net.CACHE, "design")
 STAGES = ("identity", "discovery", "scoring", "assembly", "curation")
@@ -48,12 +50,15 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
                                craft=craft)
     calls["identity"] = ident["call"]
     brief, limitations = ident["identity"], list(ident["limitations"])
+    brief, lims = identity.drop_unknown_cards(cdb, brief)
+    limitations += lims
 
-    say("discovery", "Checking pool depth, then finding candidates through six pipelines")
+    say("discovery", "Grading the three directions against the card pool, then finding candidates")
     fconcept = grounding.build_concept(info, brief, flavor)  # what flavor_eval checks cards against
-    brief, depth, lims = grounding.check_depth(cdb, info, brief, bracket, max_price, fconcept, printings)
+    brief, depth, grades, lims = grounding.grade_directions(cdb, info, brief, bracket, max_price, fconcept, printings)
     brief = dict(brief, depth=depth)
     limitations += lims
+    cbrief = directions.creative_brief(brief)  # frozen: what the checks and the report hold the deck to
     found = discover.discover(cdb, model, info, brief, bracket, max_price, flavor, fetch_theme=fetch_theme)
     limitations += found["limitations"]
     never, notes = deckbrief.never_names(cdb, deck_brief)
@@ -99,7 +104,8 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
     return {"info": info, "skel": skel, "pool": pool, "deck": deck, "bracket": bracket, "theme": None,
             "combos": combos or [], "engine": engine.read_engine(info), "creativity": 0, "max_price": max_price,
             "mode": "design", "deck_brief": deckbrief.normalize(deck_brief),
-            "design_mode": {"identity": brief, "discovery": found["counts"], "moves": moves, "curated": curated,
+            "design_mode": {"identity": brief, "creative_brief": cbrief, "grades": grades,
+                            "discovery": found["counts"], "moves": moves, "curated": curated,
                             "applied": applied, "rejected": rejected, "concept": concept,
                             "selections": selections, "signature": signature,
                             "alternatives": result.get("alternatives") or [],
