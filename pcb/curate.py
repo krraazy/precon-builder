@@ -9,6 +9,7 @@
 """
 import collections
 import os
+import re
 
 from . import builder, claude, designer, edhrec, net
 
@@ -157,6 +158,36 @@ STAPLE = 0.5  # same bar as fill_deck's WotC auto-includes (Sol Ring, Arcane Sig
 DESIGN_KEYS = ("jobs", "M", "T", "R", "D", "total", "pipelines", "reason", "verified", "baggage", "confirmed")
 
 
+# A role slot needs a card whose own rules text does the job. Scryfall's tags alone aren't enough: the first judge run
+# found ramp slots holding cost reducers and Treasure-on-hit creatures. Reminder text is stripped first.
+ROLE_RX = {
+    "ramp": re.compile(r"\badd \{|\badd (one|two|three|x|that much) mana|\badd mana|search your library for "
+                       r"(a|an|up to \w+|\w+) (basic )?lands?|put (a|up to \w+|\w+) land cards? [^.]*onto the battlefield",
+                       re.I),
+    "draw": re.compile(r"\bdraws? (a|an|one|two|three|four|five|x|that many|\w+) cards?|draw cards? equal", re.I),
+    "removal": re.compile(r"(destroy|exile)( up to \w+| any number of| two| three)? (other )?target|counter target|"
+                          r"deals? [^.]* damage to (any target|target creature|target player or planeswalker|each creature)|"
+                          r"(target|each) (player|opponent) sacrifices|fights? (target|another|up to)|"
+                          r"return (target|up to \w+ target) (nonland )?(permanent|creature)s? to (its|their) owner", re.I),
+    "wipe": re.compile(r"(destroy|exile) (all|each) (other )?(creatures|nonland permanents|artifacts|enchantments|"
+                       r"permanents)|all (other )?creatures get -\d+/-\d+|each (player|opponent) sacrifices|"
+                       r"deals? \w+ damage to each creature", re.I),
+    "protection": re.compile(r"\b(gains?|ha(ve|s)) (hexproof|indestructible|shroud|protection|ward)|can't be (the )?"
+                             r"target|phase out|regenerate", re.I),
+    "tutor": re.compile(r"search your library for (a|an|up to \w+) (?!basic land)[^.]*card", re.I),
+}
+REMINDER_RX = re.compile(r"\([^)]*\)")
+BASE_M = 3  # assumed mechanics score of an unscored Precon pick
+
+
+def performs(cdb, card, role):
+    """Does this card actually do the role: tagged for it AND its own rules text (no reminder text) says so."""
+    if role not in cdb.roles(card):
+        return False
+    rx = ROLE_RX.get(role)
+    return bool(rx and rx.search(REMINDER_RX.sub("", card.get("oracle_text") or "")))
+
+
 def precon_roles(cdb, model, info, skel, base_pool, bracket=2):
     """Names the Precon builder puts in the skeleton's role slots on this pool. The first judge run showed why
     Design mode borrows them: scored by theme, role slots filled up with theme cards that are only tagged ramp or
@@ -238,13 +269,75 @@ def assemble(cdb, model, info, skel, scored, base_pool, jobs, bracket=2, max_pri
         deck, combos = builder.enforce_combos(cdb, model, info, skel, deck, pool, bracket)
     by_name = {e["name"]: e for e in pool}
     deck = [_carry(d, by_name) for d in deck]
+    deck, upgrades = upgrade_roles(cdb, info, deck, pool, bracket, max_price, base_pool)
     deck, moves = balance_jobs(cdb, info, deck, pool, jobs, bracket, max_price)
-    return deck, pool, combos, moves
+    return deck, pool, combos, upgrades + moves
+
+
+def upgrade_roles(cdb, info, deck, pool, bracket=2, max_price=25.0, base_pool=()):
+    """Functions are protected, cards aren't. For each role slot (staples and pets stay):
+      - a card that doesn't actually do its job (performs) is replaced by the best card that does;
+      - otherwise the slot's card gives way to a scored card that does the same job, is at least as strong
+        (M >= the card's M and >= BASE_M) and fits the theme better (higher T).
+    A replacement already sitting in a theme slot moves into the role slot, and the freed theme slot takes the best
+    unplayed scored theme card (or the displaced role card, as a fallback). Replaced entries keep "_was"."""
+    deck = [dict(d) for d in deck]
+    by_pool = {e["name"]: e for e in pool}
+    scored = sorted((e for e in pool if "total" in e and e.get("primary") != "land"),
+                    key=lambda e: (-e["T"], -e["M"], -e["total"]))
+    names = {e["name"] for e in pool}
+    proven = sorted([e for e in pool if "total" not in e and e.get("primary") != "land"]
+                    + [e for e in base_pool if e["name"] not in names and e.get("primary") != "land"],
+                    key=lambda e: -e["score"])
+    upgrades = []
+
+    def legal(e, without, slot):
+        return designer.why_not(cdb, e["card"], info, bracket, max_price, without, allow_wipe=slot == "wipe") is None
+
+    def entry(e, slot, old):
+        return dict(_carry({"name": e["name"], "qty": 1, "slot": slot, "card": e["card"],
+                            "score": round(e["score"], 2), "why": e.get("reason") or "; ".join(e.get("why") or [])},
+                           {e["name"]: e}), replaced=old["name"], _was=old)
+
+    for i in range(len(deck)):
+        d = deck[i]
+        slot = d["slot"]
+        if slot not in builder.ROLE_SLOTS or d.get("pet") or by_pool.get(d["name"], {}).get("staple_rate", 0) >= STAPLE:
+            continue
+        broken = not performs(cdb, d["card"], slot)
+        base_m, base_t = d.get("M", BASE_M), d.get("T", 1)
+        in_deck = {x["name"]: k for k, x in enumerate(deck)}
+        rest = deck[:i] + deck[i + 1:]
+        cand = None
+        for e in scored:
+            j = in_deck.get(e["name"])
+            if j is not None and deck[j]["slot"] != "synergy":
+                continue
+            if e["M"] < BASE_M or not (broken or (e["T"] > base_t and e["M"] >= base_m)):
+                continue
+            if performs(cdb, e["card"], slot) and (j is not None or legal(e, rest, slot)):
+                cand = e
+                break
+        if cand is None and broken:  # nothing scored does the job: best proven card that does
+            cand = next((e for e in proven if e["name"] not in in_deck and performs(cdb, e["card"], slot)
+                         and legal(e, rest, slot)), None)
+        if cand is None:
+            continue
+        j = in_deck.get(cand["name"])
+        deck[i] = entry(cand, slot, d)
+        if j is not None:  # it was a theme card: refill its theme slot
+            used = {x["name"] for x in deck}
+            others = deck[:j] + deck[j + 1:]
+            fill = next((e for e in sorted(scored, key=lambda e: -e["total"]) if e["name"] not in used
+                         and legal(e, others, "synergy")), None)
+            deck[j] = entry(fill, "synergy", deck[j]) if fill else dict(d, slot="synergy")
+        upgrades.append({"job": slot, "add": cand["name"], "cut": d["name"],
+                         "why": "%s didn't do the %s job" % (d["name"], slot) if broken else "better fit, same job"})
+    return deck, upgrades
 
 
 # ------------------------------------------------------------------------------------------ curation
 MAX_CHANGES = 15
-MAX_ROLE_SWAPS = 3  # role slots hold the Precon builder's proven picks; curation may trade only a few for compressors
 PER_JOB = 6
 NOTE = "Theorycrafted; not playtested or simulated."
 
@@ -395,10 +488,17 @@ def curate(cdb, info, brief, skel, deck, pool, bracket, max_price, memory="", cl
     return {"result": call["result"], "call": claude.call_meta(call)}
 
 
-def role_floor(cdb, old, card):
-    """A skeleton role slot keeps its role: the add must perform it."""
-    if old["slot"] in builder.ROLE_SLOTS and old["slot"] not in cdb.roles(card):
-        return "the deck needs this %s slot, and %s doesn't fill that role" % (old["slot"], card["name"])
+def role_floor(cdb, old, card, by_pool=None):
+    """A skeleton role slot keeps its function: the add must actually do the job (performs) and, when both are scored,
+    be at least as strong mechanically as the card it replaces."""
+    slot = old["slot"]
+    if slot not in builder.ROLE_SLOTS:
+        return None
+    if not performs(cdb, card, slot):
+        return "the deck needs this %s slot, and %s doesn't fill that role" % (slot, card["name"])
+    new_m = (by_pool or {}).get(card["name"], {}).get("M")
+    if new_m is not None and new_m < old.get("M", BASE_M):
+        return "%s is weaker at the %s job (mechanics %d vs %d)" % (card["name"], slot, new_m, old.get("M", BASE_M))
     return None
 
 
@@ -406,7 +506,7 @@ def apply_changes(cdb, info, deck, pool, result, jobs, bracket, max_price, never
     deck = [dict(d) for d in deck]
     by_pool = {e["name"]: e for e in pool}
     job_ids = {j["id"] for j in jobs}
-    applied, rejected, role_swaps = [], [], 0
+    applied, rejected = [], []
     for ch in result.get("changes") or []:
         if len(applied) >= MAX_CHANGES:
             rejected.append(dict(ch, reason="over the %d-change limit" % MAX_CHANGES))
@@ -427,14 +527,11 @@ def apply_changes(cdb, info, deck, pool, result, jobs, bracket, max_price, never
         if by_pool.get(old["name"], {}).get("staple_rate", 0) >= STAPLE:
             rejected.append(dict(ch, reason="%s is a WotC auto-include and stays" % old["name"]))
             continue
-        if old["slot"] in builder.ROLE_SLOTS and role_swaps >= MAX_ROLE_SWAPS:
-            rejected.append(dict(ch, reason="only %d role-slot swaps per deck; the rest of the skeleton's role cards "
-                                            "stay proven" % MAX_ROLE_SWAPS))
-            continue
         card = designer._lookup(cdb, ch.get("add"))
         reason = designer.NEVER if card and card["name"] in never else None
-        reason = reason or designer.why_not(cdb, card, info, bracket, max_price, deck[:i] + deck[i + 1:])
-        reason = reason or role_floor(cdb, old, card)
+        reason = reason or designer.why_not(cdb, card, info, bracket, max_price, deck[:i] + deck[i + 1:],
+                                            allow_wipe=old["slot"] == "wipe")
+        reason = reason or role_floor(cdb, old, card, by_pool)
         if reason:
             rejected.append(dict(ch, reason=reason))
             continue
@@ -446,7 +543,6 @@ def apply_changes(cdb, info, deck, pool, result, jobs, bracket, max_price, never
         if ch.get("job") in job_ids:
             new["jobs"] = sorted(set(new.get("jobs") or []) | {ch["job"]})
         deck[i] = new
-        role_swaps += old["slot"] in builder.ROLE_SLOTS
         applied.append({"cut": old["name"], "add": card["name"], "job": ch.get("job") or "", "why": new["why"]})
     return deck, applied, rejected
 

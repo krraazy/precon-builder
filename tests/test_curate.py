@@ -108,10 +108,14 @@ class Assembly(unittest.TestCase):
         for r in ("ramp", "draw", "removal"):
             self.assertEqual(slots[r], self.skel[r], r)
 
-    def test_role_slots_come_from_the_precon_builder(self, _):
-        deck, *_ = self.build()
+    def test_role_slots_hold_proven_picks_or_upgrades_that_do_the_job(self, _):
+        deck, pool, combos, moves = self.build()
         proven = curate.precon_roles(helpers.cdb(), helpers.model(), self.info, self.skel, self.found["base_pool"], 2)
-        self.assertEqual({d["name"] for d in deck if d["slot"] in builder.ROLE_SLOTS}, proven)
+        upgraded = {(m["add"], m["job"]) for m in moves}
+        for d in deck:
+            if d["slot"] in builder.ROLE_SLOTS and d["name"] not in proven:
+                self.assertIn((d["name"], d["slot"]), upgraded)
+                self.assertTrue(curate.performs(helpers.cdb(), d["card"], d["slot"]), d["name"])
 
     def test_role_tagged_theme_cards_compete_for_theme_slots(self, _):
         deck, pool, *_ = self.build()
@@ -119,7 +123,9 @@ class Assembly(unittest.TestCase):
         moved = [d for d in deck if d["slot"] != "land" and d["name"] not in proven
                  and set(helpers.cdb().roles(d["card"])) & {"ramp", "draw"}]
         self.assertTrue(moved)  # theme cards that also ramp/draw still make the deck...
-        self.assertTrue(all(d["slot"] == "synergy" for d in moved))  # ...but never as one of the ramp/draw slots
+        for d in moved:  # ...and take a ramp/draw slot only when their own text does that job
+            if d["slot"] in builder.ROLE_SLOTS:
+                self.assertTrue(curate.performs(helpers.cdb(), d["card"], d["slot"]), d["name"])
 
     def test_only_scored_cards_staples_and_lands_are_played(self, _):
         deck, pool, *_ = self.build()
@@ -135,8 +141,9 @@ class Assembly(unittest.TestCase):
         deck, pool, combos, moves = self.build(tight)
         after = curate.job_counts(deck, tight)["rogue_bodies"]
         self.assertGreater(after, before)
-        self.assertTrue(moves)
-        self.assertTrue(all(m["job"] == "rogue_bodies" for m in moves))
+        job_moves = [m for m in moves if m["job"] not in builder.ROLE_SLOTS]  # role upgrades are listed too
+        self.assertTrue(job_moves)
+        self.assertTrue(all(m["job"] == "rogue_bodies" for m in job_moves))
         self.assertEqual(sum(d["qty"] for d in deck), self.skel["slots"])
 
     def test_cold_commander_still_gets_100(self, _):
@@ -193,11 +200,14 @@ class Curation(unittest.TestCase):
                                                        helpers.FAKE_IDENTITY["jobs"])
         staples = {e["name"] for e in cls.pool if e.get("staple_rate", 0) >= curate.STAPLE}
         cls.theme = next(d["name"] for d in cls.deck if d["slot"] == "synergy" and d["name"] not in staples)
-        cls.ramp = next(d["name"] for d in cls.deck if d["slot"] == "ramp" and d["name"] not in staples)
+        cls.ramp = next(d["name"] for d in cls.deck if d["slot"] == "ramp" and d["name"] not in staples
+                        and "M" not in d)  # an unscored proven pick, so any real ramp card is "as strong"
         cls.staple = next((d["name"] for d in cls.deck if d["name"] in staples and d["slot"] != "land"), None)
 
-    def apply(self, changes):
-        return curate.apply_changes(helpers.cdb(), self.info, self.deck, self.pool, {"changes": changes},
+    def apply(self, changes, strong=()):
+        """strong: names whose pool score is raised to M5 (the fake scorer gives jobless cards M2)."""
+        pool = [dict(e, M=5) if e["name"] in strong else e for e in self.pool]
+        return curate.apply_changes(helpers.cdb(), self.info, self.deck, pool, {"changes": changes},
                                     helpers.FAKE_IDENTITY["jobs"], 2, 25.0)
 
     def test_valid_theme_swap_applies(self, _):
@@ -213,7 +223,7 @@ class Curation(unittest.TestCase):
     def test_role_floor_allows_a_role_card_and_blocks_a_vanilla_one(self, _):
         ramp_add = first_not_in(self.deck, ["Dimir Signet", "Talisman of Dominance", "Mind Stone", "Fellwar Stone",
                                             "Thought Vessel"])
-        _, applied, rejected = self.apply([change(self.ramp, ramp_add)])
+        _, applied, rejected = self.apply([change(self.ramp, ramp_add)], strong={ramp_add})
         self.assertEqual((len(applied), rejected), (1, []))
         vanilla = first_not_in(self.deck, ["Thieves' Guild Enforcer", "Fallen Shinobi", "Slither Blade",
                                            "Mist-Cloaked Herald", "Deathcult Rogue"])
@@ -239,17 +249,31 @@ class Curation(unittest.TestCase):
                 self.assertIn(why, rejected[0]["reason"])
                 self.assertEqual([d["name"] for d in deck], [d["name"] for d in self.deck])
 
-    def test_role_slot_swaps_are_capped(self, _):
+    def test_role_swaps_need_the_job_done_at_least_as_well(self, _):
+        cdb = helpers.cdb()
         staples = {e["name"] for e in self.pool if e.get("staple_rate", 0) >= curate.STAPLE}
-        cuts = [d["name"] for d in self.deck if d["slot"] == "ramp" and d["name"] not in staples]
+        cuts = [d for d in self.deck if d["slot"] == "ramp" and d["name"] not in staples]
         used = {d["name"] for d in self.deck}
-        adds = [e["name"] for e in self.pool if "ramp" in e["roles"] and e["name"] not in used
-                and e["primary"] != "land" and not e["card"].get("game_changer")]
-        n = curate.MAX_ROLE_SWAPS + 1
-        self.assertGreaterEqual(min(len(cuts), len(adds)), n)
-        _, applied, rejected = self.apply([change(c, a) for c, a in zip(cuts[:n], adds[:n])])
-        self.assertEqual(len(applied), curate.MAX_ROLE_SWAPS)
-        self.assertTrue(any("role-slot" in r["reason"] for r in rejected))
+        real = [e for e in self.pool if e["name"] not in used and e["primary"] != "land" and "M" in e
+                and curate.performs(cdb, e["card"], "ramp") and not e["card"].get("game_changer")]
+        cut = next(c for c in cuts if any(e["M"] >= c.get("M", curate.BASE_M) for e in real))
+        strong = next(e for e in real if e["M"] >= cut.get("M", curate.BASE_M))
+        _, applied, rejected = self.apply([change(cut["name"], strong["name"])])
+        self.assertEqual((len(applied), rejected), (1, []))
+        weaker = dict(cuts[0], M=5)
+        weak = next((e for e in real if e["M"] < 5), None)
+        if weak:
+            self.assertIn("weaker", curate.role_floor(cdb, weaker, weak["card"], {weak["name"]: weak}))
+        good = [e for e in real if e["M"] >= 5]
+        many = [change(c["name"], e["name"]) for c, e in zip(cuts, good)]
+        _, applied, _ = self.apply(many)
+        self.assertEqual(len(applied), len(many))  # no blanket cap: each swap is judged on the job
+
+    def test_a_wipe_can_replace_a_wipe(self, _):
+        wipe = next(d["name"] for d in self.deck if d["slot"] == "wipe")
+        add = first_not_in(self.deck, ["Damnation", "Crux of Fate", "Languish", "Extinction Event", "Decree of Pain"])
+        _, applied, rejected = self.apply([change(wipe, add)], strong={add})
+        self.assertEqual((len(applied), rejected), (1, []))
 
     def test_change_limit(self, _):
         theme = [d["name"] for d in self.deck if d["slot"] == "synergy" and "total" in d]
@@ -409,6 +433,70 @@ class Grounded(unittest.TestCase):
             return curate.assemble(helpers.cdb(), helpers.model(), self.info, self.skel,
                                    scored_for(self.found, self.info), self.found["base_pool"],
                                    helpers.FAKE_IDENTITY["jobs"])[0]
+
+
+class Performs(unittest.TestCase):
+    """P1: a card only fills a role slot if its own rules text does the job (reminder text doesn't count)."""
+
+    def test_role_text_check(self):
+        cases = [("Gilded Goose", "ramp", True), ("Arcane Signet", "ramp", True), ("Cultivate", "ramp", True),
+                 ("Prosperous Thief", "ramp", False),  # Treasure only appears in reminder text
+                 ("Frogtosser Banneret", "ramp", False),  # a cost reducer, tagged ramp
+                 ("Nature's Claim", "removal", True), ("Wear Down", "removal", True), ("Putrefy", "removal", True),
+                 ("Damnation", "wipe", True), ("Creeping Corrosion", "wipe", True), ("Harmonize", "draw", True),
+                 ("Ninja of the Deep Hours", "draw", True), ("Swiftfoot Boots", "protection", True),
+                 ("Demonic Tutor", "tutor", True), ("Harmonize", "removal", False)]
+        for name, role, want in cases:
+            with self.subTest(card=name, role=role):
+                self.assertEqual(curate.performs(helpers.cdb(), helpers.card(name), role), want)
+
+
+@mock.patch.object(builder, "find_combos", return_value=[])
+class FunctionsNotCards(unittest.TestCase):
+    """P1: role counts stay fixed; each role slot's card is replaceable by a better-themed card that does the job."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.info, cls.found = anowon_discovery()
+        cls.skel = builder.make_skeleton(helpers.model(), cls.info, None)
+        cls.scored = scored_for(cls.found, cls.info)
+        cls.proven = curate.precon_roles(helpers.cdb(), helpers.model(), cls.info, cls.skel, cls.found["base_pool"], 2)
+
+    def build(self, scored):
+        return curate.assemble(helpers.cdb(), helpers.model(), self.info, self.skel, scored, self.found["base_pool"],
+                               helpers.FAKE_IDENTITY["jobs"], 2, 25.0)
+
+    def boosted(self, pick):
+        """The scored list with one candidate raised to M5 T5."""
+        return [dict(e, M=5, T=5, total=curate.total(5, 5, e["R"], e["D"])) if pick(e) else e for e in self.scored]
+
+    def test_a_better_themed_card_that_does_the_job_takes_a_role_slot(self, _):
+        cdb = helpers.cdb()
+        cand = next(e for e in self.scored if e["name"] not in self.proven and curate.performs(cdb, e["card"], "removal")
+                    and not e["card"].get("game_changer"))
+        deck, pool, combos, moves = self.build(self.boosted(lambda e: e["name"] == cand["name"]))
+        hit = next(d for d in deck if d["name"] == cand["name"])
+        self.assertIn(hit["slot"], builder.ROLE_SLOTS)
+        self.assertTrue(curate.performs(cdb, hit["card"], hit["slot"]))
+        self.assertTrue(hit.get("_was"))  # the proven card it replaced, so the combo revert can restore it
+        slots = collections.Counter(d["slot"] for d in deck)
+        for r in builder.ROLE_SLOTS:
+            self.assertEqual(slots[r], self.skel[r], r)
+
+    def test_a_card_that_only_looks_like_ramp_never_takes_a_ramp_slot(self, _):
+        cdb = helpers.cdb()
+        fake = [e for e in self.scored if "ramp" in e["roles"] and not curate.performs(cdb, e["card"], "ramp")]
+        self.assertTrue(fake, "fixture should contain a card tagged ramp that doesn't ramp")
+        names = {e["name"] for e in fake}
+        deck, *_ = self.build(self.boosted(lambda e: e["name"] in names))
+        self.assertFalse([d["name"] for d in deck if d["slot"] == "ramp" and d["name"] in names])
+
+    def test_every_role_slot_card_does_its_job(self, _):
+        cdb = helpers.cdb()
+        deck, *_ = self.build(self.scored)
+        for d in deck:
+            if d["slot"] in builder.ROLE_SLOTS and d["name"] not in self.proven:
+                self.assertTrue(curate.performs(cdb, d["card"], d["slot"]), (d["name"], d["slot"]))
 
 
 if __name__ == "__main__":

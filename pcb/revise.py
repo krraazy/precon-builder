@@ -168,8 +168,9 @@ def apply(cdb, model, state, result):
             continue
         card = designer._lookup(cdb, ch.get("add"))
         reason = designer.NEVER if card and card["name"] in never else None
-        reason = reason or designer.why_not(cdb, card, info, bracket, max_price, deck[:i] + deck[i + 1:])
-        reason = reason or curate.role_floor(cdb, old, card)
+        reason = reason or designer.why_not(cdb, card, info, bracket, max_price, deck[:i] + deck[i + 1:],
+                                            allow_wipe=old["slot"] == "wipe")
+        reason = reason or curate.role_floor(cdb, old, card, by_pool)
         if reason:
             rejected.append(dict(ch, reason=reason))
             continue

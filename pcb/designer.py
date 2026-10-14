@@ -229,8 +229,9 @@ def call_claude(prompt, client=None):
 
 
 # ------------------------------------------------------------------------------------------ applying
-def why_not(cdb, card, info, bracket, max_price, deck):
-    """Reason a proposed add is illegal for this deck, or None."""
+def why_not(cdb, card, info, bracket, max_price, deck, allow_wipe=False):
+    """Reason a proposed add is illegal for this deck, or None. allow_wipe: the add replaces a wipe (a wipe for a
+    wipe keeps the skeleton's count)."""
     if card is None:
         return "not a real card name"
     if card["name"] in {d["name"] for d in deck}:
@@ -257,7 +258,7 @@ def why_not(cdb, card, info, bracket, max_price, deck):
     if max_price and (card["price_usd"] or 0) > max_price:
         return "costs $%.2f, over the $%.0f cap" % (card["price_usd"], max_price)
     role = roles.primary_role(cdb.roles(card))
-    if role == "wipe":
+    if role == "wipe" and not allow_wipe:
         return "a board wipe, and the wipe count is part of the fixed skeleton"
     if _is_tutor(cdb, card) and sum(1 for d in deck if _is_tutor(cdb, d["card"])) >= rules["max_tutors"]:
         return "a tutor, and bracket %d allows %d" % (bracket, rules["max_tutors"])
