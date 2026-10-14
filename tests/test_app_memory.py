@@ -1,6 +1,8 @@
 """Revisions, memory, swap impact and comment revisions through the web API. Offline; temp user data."""
 import os
 import tempfile
+import threading
+import time
 import unittest
 from unittest import mock
 
@@ -199,6 +201,78 @@ class Why(AppCase):
         names = app.api_cards("blackblade")["names"]
         self.assertIn("Blackblade Reforged", names)
         self.assertEqual(app.api_cards("b")["names"], [])
+
+
+
+def wait(build_id):
+    for _ in range(200):
+        p = app.api_progress(build_id)
+        if p["stage"] in ("done", "error"):
+            return p
+        time.sleep(0.02)
+    raise AssertionError("revise job never finished")
+
+
+class Revise(AppCase):
+    def fake(self, seen, gate=None):
+        def run(cdb, model, state, comment, memory="", earlier=(), **kw):
+            if gate:
+                gate.wait(5)
+            seen.append({"comment": comment, "memory": memory, "earlier": list(earlier)})
+            deck = [dict(d) for d in state["deck"]]
+            used = {d["name"] for d in deck}
+            i = next(k for k, d in enumerate(deck) if d["slot"] == "synergy")
+            new = next(e for e in state["pool"] if e["name"] not in used and e["primary"] == "synergy")
+            old = deck[i]["name"]
+            deck[i] = {"name": new["name"], "qty": 1, "slot": "synergy", "card": new["card"], "score": 1.0,
+                       "why": "x", "tag": "design", "replaced": old}
+            return {"deck": deck, "combos": [], "reply": "Done.", "learned": [{"text": "Wants theft", "scope": "deck"}],
+                    "applied": [{"cut": old, "add": new["name"], "why": "x", "impact": []}], "rejected": [],
+                    "call": {"cached": False, "usage": {}, "cost_usd": 0, "seconds": 1, "model": "m",
+                             "billing": "subscription"}}
+        return run
+
+    def test_revise_saves_a_revision_and_learns(self):
+        b, seen = self.build(), []
+        with mock.patch.object(app.revise, "revise", self.fake(seen)):
+            self.assertTrue(app.api_revise({"build_id": b["build_id"], "comment": "more theft"})["pending"])
+            p = wait(b["build_id"])
+            self.assertEqual(p["stage"], "done")
+            out = p["build"]
+            self.assertEqual((out["revision"]["source"], out["revision"]["comment"]), ("revised", "more theft"))
+            self.assertEqual(out["revise"]["reply"], "Done.")
+            self.assertFalse(out["revising"])
+            self.assertEqual([r["text"] for r in app.api_memory(b["build_id"])["deck"]], ["Wants theft"])
+            app.api_revise({"build_id": b["build_id"], "comment": "less lifegain"})
+            wait(b["build_id"])
+        self.assertEqual(seen[1]["earlier"], ["more theft"])  # the comment lineage travels with the revision
+        self.assertNotIn("Wants theft", seen[1]["memory"])  # comment lessons stay out of the prompt
+
+    def test_refuses_while_running_and_blocks_swaps(self):
+        b, seen, gate = self.build(), [], threading.Event()
+        with mock.patch.object(app.revise, "revise", self.fake(seen, gate)):
+            app.api_revise({"build_id": b["build_id"], "comment": "more theft"})
+            with self.assertRaises(ValueError):
+                app.api_revise({"build_id": b["build_id"], "comment": "again"})
+            card = self.synergy_card(b)
+            with self.assertRaises(ValueError):
+                app.api_swap({"build_id": b["build_id"], "old": card["name"], "new": "X", "tag": "proven"})
+            gate.set()
+            self.assertEqual(wait(b["build_id"])["stage"], "done")
+
+    def test_empty_comment_and_claude_errors(self):
+        b = self.build()
+        with self.assertRaises(ValueError):
+            app.api_revise({"build_id": b["build_id"], "comment": "  "})
+
+        def boom(*a, **k):
+            raise app.claude.ClaudeError("Your Claude plan's usage limit is reached.")
+        with mock.patch.object(app.revise, "revise", boom):
+            app.api_revise({"build_id": b["build_id"], "comment": "x"})
+            p = wait(b["build_id"])
+        self.assertEqual(p["stage"], "error")
+        self.assertIn("usage limit", p["error"])
+        self.assertFalse(app._state(b["build_id"]).get("revising"))
 
 
 if __name__ == "__main__":

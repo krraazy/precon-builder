@@ -29,7 +29,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer  # noqa: E40
 from urllib.parse import parse_qs, urlparse  # noqa: E402
 
 from pcb import (art, builder, claude, creative, deckbrief, designer, designmode, discover, impact,  # noqa: E402
-                 net, preferences, revisions, roles, taste)
+                 net, preferences, revise, revisions, roles, taste)
 
 designer.load_env(os.path.join(ROOT, ".env"))  # ANTHROPIC_API_KEY for the Claude designer; never logged
 
@@ -170,6 +170,7 @@ def build_payload(build_id, state):
             "mode": state.get("mode", "precon"), "design_mode": state.get("design_mode"),
             "revision": _rev_public(state), "max_price": state.get("max_price"),
             "deck_brief": state.get("deck_brief") or deckbrief.normalize(None),
+            "revise": state.get("revise"), "revising": bool(state.get("revising")),
             "decklist": builder.to_text({"info": state["info"], "deck": state["deck"]}, arts)}
 
 
@@ -428,8 +429,8 @@ def _alt_reason(e, tag, info):
 
 def api_swap(body):
     state = _state(body["build_id"])
-    if state.get("designing"):
-        raise ValueError("Claude is still designing this deck; swap once it's done.")
+    if state.get("designing") or state.get("revising"):
+        raise ValueError("Claude is still working on this deck; swap once it's done.")
     with state["lock"]:
         return _swap(body, state)
 
@@ -491,7 +492,7 @@ def api_revisions_save(body):
 
 def api_revisions_open(body):
     st = REVS.load_revision(CDB, body.get("rev_id"))
-    st.update(lock=threading.Lock(), arts={}, art_mine=set(), unsaved=False)
+    st.update(lock=threading.Lock(), arts={}, art_mine=set(), unsaved=False, revising=False)
     build_id = st["revision"]["build_id"]
     refresh_arts(st)
     prefetch_images(shown_images(st))
@@ -547,6 +548,53 @@ def api_cards(q):
     starts = [n for n in CARD_NAMES if n.lower().startswith(q)]
     contains = [n for n in CARD_NAMES if q in n.lower() and not n.lower().startswith(q)] if len(starts) < 12 else []
     return {"names": (starts + contains)[:12]}
+
+
+# ------------------------------------------------------------------------------------------ comment revisions
+def api_revise(body):
+    """Revise the deck from a comment in the background (one Claude call); the UI polls /api/progress."""
+    build_id = body["build_id"]
+    state = _state(build_id)
+    comment = " ".join((body.get("comment") or "").split())
+    if not comment:
+        raise ValueError("Write a comment first: what would you change?")
+    ok, why = designer.available()
+    if not ok:
+        raise ValueError("Revising needs Claude. " + why)
+    with state["lock"]:
+        if state.get("designing") or state.get("revising"):
+            raise ValueError("Claude is still working on this deck; try again when it's done.")
+        state["revising"] = True
+    prog = {"stage": "revising", "message": "Revising the deck for your comment", "error": None}
+    with BUILDS_LOCK:
+        PROGRESS[build_id] = prog
+
+    def work():
+        try:
+            memory = PREFS.prompt_block(build_id, state.get("deck_brief"))
+            earlier = (state.get("revision") or {}).get("comments") or []
+            out = revise.revise(CDB, MODEL, state, comment, memory, earlier)
+            with state["lock"]:
+                state["deck"], state["combos"] = out["deck"], out["combos"]
+                state["revise"] = {"comment": comment, "reply": out["reply"], "applied": out["applied"],
+                                   "rejected": out["rejected"], "cached": out["call"]["cached"], "call": out["call"]}
+                PREFS.add_learned(CDB, commander_key(state), build_id, out["learned"])
+                state["revision"] = REVS.save_revision(build_id, state, "revised", comment=comment)
+                state["unsaved"] = False
+                refresh_arts(state)
+            prefetch_images(shown_images(state))
+            state["revising"] = False
+            prog.update(stage="done", message="Done")
+        except (claude.ClaudeError, ValueError) as e:
+            state["revising"] = False
+            prog.update(stage="error", error=str(e))
+        except Exception as e:  # keep the server alive; show the error in the UI
+            traceback.print_exc()
+            state["revising"] = False
+            prog.update(stage="error", error="%s: %s" % (type(e).__name__, re.sub(r"\s+", " ", str(e))[:300]))
+
+    threading.Thread(target=work, daemon=True).start()
+    return {"build_id": build_id, "pending": True}
 
 
 # ------------------------------------------------------------------------------------------ card art
@@ -630,7 +678,7 @@ ROUTES_POST = {"/api/analyze": api_analyze, "/api/build": api_build, "/api/desig
                "/api/arts": api_arts, "/api/art": api_art,
                "/api/revisions/save": api_revisions_save, "/api/revisions/open": api_revisions_open,
                "/api/revisions/delete": api_revisions_delete, "/api/revisions/star": api_revisions_star,
-               "/api/why": api_why, "/api/memory/delete": api_memory_delete}
+               "/api/why": api_why, "/api/memory/delete": api_memory_delete, "/api/revise": api_revise}
 
 
 class Handler(BaseHTTPRequestHandler):
