@@ -333,6 +333,16 @@ main { max-width: 1280px; margin: 0 auto; padding: 32px; }
 .mem li span { flex: 1; }
 .mem li small { display: block; color: var(--muted); font-size: 11px; }
 .mem.plain li { border: none; padding: 2px 0; color: var(--muted); }
+.revise { margin-bottom: 24px; }
+.revise h3 { font-size: 16px; color: var(--gold2); margin-bottom: 4px; }
+.revise textarea { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg2); color: var(--text); font: inherit; resize: vertical; }
+.revise .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.revise.busy { display: flex; gap: 16px; align-items: center; color: var(--muted); }
+.revise.busy .spinner { margin: 0; flex: none; }
+.revise-out { margin-top: 14px; font-size: 13px; }
+.revise-out ul { padding-left: 18px; }
+.revise-out li { margin: 4px 0; }
+.revise-out .rej { color: var(--warn); }
 
 @media (max-width: 960px) {
   .deck-layout, .cmdr-layout { grid-template-columns: 1fr; }

@@ -39,7 +39,7 @@ const SECTIONS = [
 const BRACKET_COLORS = { 1: "#6f8f6a", 2: "#c9a45c", 3: "#d98b4a", 4: "#c95a4a", 5: "#8c4ab0" };
 
 const state = { commander: null, partner: null, info: null, theme: null, bracket: 2, creativity: 2, maxPrice: 25, build: null, swapped: new Set(),
-  mode: "precon", whyFor: null, source: null,
+  mode: "precon", whyFor: null, source: null, revising: false, commentDraft: "",
   designer: { available: false, reason: "" }, useDesigner: true, designing: false, designError: null, arts: { indexed: false },
   drawerTab: "revs" };
 
@@ -296,6 +296,7 @@ async function build() {
     state.whyFor = null;
     state.designError = null;
     state.designing = state.useDesigner && state.designer.available;
+    state.revising = false;
     renderStep3();
     goto(3);
   } catch (e) {
@@ -338,6 +339,7 @@ async function buildDesign() {
     state.swapped = new Set();
     state.whyFor = null;
     state.designing = false;
+    state.revising = false;
     state.designError = null;
     renderStep3();
     goto(3);
@@ -401,6 +403,79 @@ function renderConcept() {
       ${d.rejected.map((r) => `<li class="rej">Rejected <b>${esc(r.add)}</b>: ${esc(r.reason)}</li>`).join("")}
     </ul></details>
     <p class="meta">${esc(d.model)} · ${d.cached ? "from cache, no charge" : `${d.seconds}s · ${d.billing === "subscription" ? "your Claude plan" : "$" + d.cost_usd.toFixed(2)}`} · ${((u.input_tokens || 0) / 1000).toFixed(1)}k tokens in, ${((u.output_tokens || 0) / 1000).toFixed(1)}k out</p>`;
+}
+
+// ------------------------------------------------------------------ comment revisions
+function renderRevise() {
+  const el = $("#revise"), b = state.build;
+  clearInterval(renderRevise._t);
+  el.hidden = false;
+  el.className = "revise panel";
+  if (!state.designer.available) {
+    el.innerHTML = `<p class="hint">Revising from a comment needs Claude. ${esc(state.designer.reason || "")}</p>`;
+    return;
+  }
+  if (state.revising) {
+    el.classList.add("busy");
+    const t0 = Date.now();
+    const tick = () => {
+      el.innerHTML = `<div class="spinner"></div><div><b>Revising for your comment</b> · ${Math.round((Date.now() - t0) / 1000)}s<br>
+        Usually a minute or two. You can browse meanwhile; swaps unlock when it's done.</div>`;
+    };
+    tick();
+    renderRevise._t = setInterval(tick, 1000);
+    return;
+  }
+  const r = b.revise;
+  el.innerHTML = `
+    <h3>What would you change?</h3>
+    <p class="hint">Claude makes up to 8 checked swaps and keeps the rest of the deck. The same comment on the same revision gives the same answer.</p>
+    <textarea id="comment" rows="2" maxlength="1000" placeholder="e.g. fewer counterspells, more ways to steal their stuff">${esc(state.commentDraft)}</textarea>
+    <div class="actions"><button class="primary" type="button" id="reviseBtn">Revise</button>
+      <button class="ghost" type="button" id="startOver">Start over…</button></div>
+    ${r ? `<div class="revise-out"><p class="eyebrow">Revised for “${esc(r.comment)}”${r.cached ? " · same as before, from cache" : ""}</p><p>${esc(r.reply)}</p>
+      <ul>${r.applied.map((a) => `<li><b>${esc(a.add)}</b> instead of ${esc(a.cut)}: ${esc(a.why)}${impactLines(a.impact)}</li>`).join("") || "<li>No swaps.</li>"}</ul>
+      ${r.rejected.length ? `<details><summary>${r.rejected.length} suggestion${r.rejected.length === 1 ? "" : "s"} rejected by the rules check</summary><ul>${r.rejected.map((x) => `<li class="rej">${esc(x.add || "")}${x.cut ? ` for ${esc(x.cut)}` : ""}: ${esc(x.reason)}</li>`).join("")}</ul></details>` : ""}</div>` : ""}`;
+  $("#comment").oninput = (e) => (state.commentDraft = e.target.value);
+  $("#reviseBtn").onclick = runRevise;
+  $("#startOver").onclick = () => startOver($("#comment").value.trim());
+}
+
+async function runRevise() {
+  const comment = ($("#comment").value || "").trim();
+  if (!comment) return toast("Write what you'd change first", true);
+  const buildId = state.build.build_id;
+  state.revising = true;
+  renderRevise();
+  try {
+    await api("/api/revise", { build_id: buildId, comment });
+    const res = await pollDesign(buildId);
+    if (state.build.build_id !== buildId) return;
+    state.build = res;
+    state.revising = false;
+    state.commentDraft = "";
+    state.whyFor = null;
+    state.swapped = new Set(res.revise.applied.map((a) => a.add));
+    renderStep3();
+    const n = res.revise.applied.length;
+    toast(`${n} swap${n === 1 ? "" : "s"}; saved as a revision${res.revise.cached ? " (same as before)" : ""}`);
+  } catch (e) {
+    state.revising = false;
+    renderRevise();
+    toast(e.message, true);
+  }
+}
+
+function startOver(comment) {
+  const b = state.build, design = b.mode === "design";
+  const what = design ? "a full Design build: three Opus calls, about 8 minutes on your Claude plan"
+    : "a fresh build" + (state.useDesigner && state.designer.available ? " plus the Claude designer pass" : "");
+  if (!confirm(`Start over? This runs ${what}.${comment ? " Your comment is added to the questionnaire's “want”." : ""} The current deck stays in ☰ My decks.`)) return;
+  restoreSettings(b);
+  if (comment) state.brief.want = (state.brief.want ? state.brief.want + "; " : "") + comment;
+  state.commentDraft = "";
+  state.source = "started_over";
+  build();
 }
 
 const claimLi = (c) => c && c.claim ? `<li>${esc(c.claim)} <span class="claim ${esc(c.label)}">${esc(CLAIM_LABELS[c.label] || c.label)}</span></li>` : "";
@@ -492,12 +567,12 @@ function renderStep3() {
     <div class="spacer"></div>
     <div class="btns">
       <button class="ghost" id="saveRev">${b.revision && !b.revision.unsaved ? "Saved ✓" : "Save revision"}</button>
-      <button class="ghost" id="rebuild">↻ Rebuild</button>
+      <button class="ghost" id="rebuild">↻ Start over…</button>
       <button class="ghost" id="back2">← Theme &amp; power</button>
       <button class="ghost" id="dl">Download .txt</button>
       <button class="primary" id="copy">Copy decklist</button>
     </div>`;
-  $("#rebuild").onclick = build;
+  $("#rebuild").onclick = () => startOver("");
   $("#saveRev").onclick = async () => {
     if (b.revision && !b.revision.unsaved) return toast("Already saved: make a change first");
     try {
@@ -562,6 +637,7 @@ function renderStep3() {
   preload(b.deck.map((e) => img(e.image)));
 
   renderConcept();
+  renderRevise();
   // sidebar
   renderEngine(b.engine, b.design && b.design.engine);
   $("#compare").innerHTML = `<tr><th>Metric</th><th>This deck</th><th>Precon</th><th></th></tr>` + rep.comparison.map((r) => `
@@ -647,6 +723,7 @@ function renderEngine(eng, claude) {
 // ------------------------------------------------------------------ swaps
 async function openSwap(name) {
   if (state.designing) return toast("Claude is still designing this deck; swap once it's done.");
+  if (state.revising) return toast("Claude is still revising this deck; swap once it's done.");
   const entry = state.build.deck.find((e) => e.name === name);
   try {
     const data = await api("/api/alternatives", { build_id: state.build.build_id, name });
@@ -762,6 +839,7 @@ async function openRevision(revId) {
     state.swapped = new Set();
     state.whyFor = null;
     state.designing = false;
+    state.revising = false;
     state.designError = null;
     restoreSettings(res);
     renderStep3();
