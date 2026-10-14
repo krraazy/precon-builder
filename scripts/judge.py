@@ -1,24 +1,35 @@
 #!/usr/bin/env python3
-"""Blind panel judge for Design mode (docs/superpowers/specs/2026-10-13-design-mode-design.md, Testing).
+"""Blind panel judge for Design mode (docs/superpowers/specs/2026-10-14-concepts-packages-design.md, sections F, H).
 
 For each panel commander: build a Design-mode deck and a Precon Level-2 deck with the Claude designer, strip every
-explanation, and ask a separate Claude call to score both 1-5 on function, synergy, flavor, surprise and coherence.
+explanation, and ask a separate Claude call to score both 1-5 on function and synergy (the functional benchmark) and
+five creative dimensions: identity, expression, experience, cohesion, distinctiveness. The judge sees the commander's
+art (one image, the same for both decks) and the two lists, nothing else.
 
 Held out by default (audit P3, docs/audits/2026-10-14-design-audit.md): the panel is drawn at random from popular
 commanders that appear nowhere in the repo's code, tests, fixtures or docs and lead no precon in the card DB, so the
-system is never judged on commanders it was developed or tuned on. Each pair is judged --samples times with the deck
-order swapped between samples; scores are averaged and the spread reported. A commander counts as a creative win
-only if Design is better on average across flavor, surprise and coherence AND no worse than half a point on any of
-them; ties are not wins. Summaries are committed under docs/evals/.
+system is never judged on commanders it was developed or tuned on. The first held-out run's commanders are named in
+docs/evals, so they're never drawn again. The first draw is frozen in data/judge/held-out-panel.json (even a run
+without --yes freezes it); delete the file to draw again. With --baseline the panel is that summary's commanders.
+Each pair is judged --samples times with the deck order swapped between samples; scores are averaged and the spread
+reported. A commander counts as a creative win only if Design is better on average across the five creative
+dimensions AND no worse than half a point on any of them; ties are not wins. Summaries are committed under
+docs/evals/.
 
-    .venv/bin/python scripts/judge.py --yes [--samples 3] [--panel held-out|dev] [--only "<commander>"]
+--compare A B --commander NAME judges two decklist files ("1 Sol Ring" or "1 Sol Ring (FIC) 359" lines) on the same
+rubric: current vs revised Design mode, or either vs EDHREC's average deck.
+
+    .venv/bin/python scripts/judge.py --yes [--samples 3] [--panel held-out|dev] [--only "<commander>"] [--baseline F]
+    .venv/bin/python scripts/judge.py --yes --compare A.txt B.txt --commander "<commander>" [--samples 3]
 
 Known bias: the judge is the same model family as the designer. The user's own ratings break ties.
 """
 import argparse
+import base64
 import json
 import os
 import random
+import re
 import statistics
 import subprocess
 import sys
@@ -31,26 +42,33 @@ from pcb import builder, claude, db, designer, designmode, net, roles  # noqa: E
 # debugging, tuning decks), so it's kept only for comparison with those runs: --panel dev.
 DEV_PANEL = ["Ygra, Eater of All", "Anowon, the Ruin Thief", "Krenko, Mob Boss", "Kenrith, the Returned King",
              "Gyome, Master Chef", "Tifa Lockhart", "Hashaton, Scarab's Fist", "The Wise Mothman"]
-DIMS = ["function", "synergy", "flavor", "surprise", "coherence"]
-CREATIVE = ["flavor", "surprise", "coherence"]
-PANEL_SEED = "held-out 2026-10-14"
+DIMS = ["function", "synergy", "identity", "expression", "experience", "cohesion", "distinctiveness"]
+CREATIVE = ["identity", "expression", "experience", "cohesion", "distinctiveness"]
+PANEL_SEED = "judge-v2 2026-10-14"  # the first held-out run used "held-out 2026-10-14"; its 8 are now seen
 MAX_RANK = 2500  # popular enough to have real EDHREC data
 EST_PER_COMMANDER = 1.8
 OUT_DIR = os.path.join(net.DATA, "judge")
 EVAL_DIR = os.path.join(net.ROOT, "docs", "evals")
 CACHE_DIR = os.path.join(net.CACHE, "judge")
+PANEL_FILE = os.path.join(OUT_DIR, "held-out-panel.json")
 REPO_SOURCES = ("pcb", "tests", "docs", "scripts", "web", "README.md", "CLAUDE.md")
+LINE_RX = re.compile(r"^\s*(\d+)\s+(.+?)(?:\s+\([A-Za-z0-9]+\)\s+\S+)?\s*$")
 
 SYSTEM = """You judge two Commander decklists built for the same commander at the same power level (Bracket 2). \
-Score each deck 1-5 on: function (mana, curve, interaction, card flow: can it execute its plan and win), synergy \
-(cards work with the commander and with each other), flavor (the deck expresses the commander's identity and \
-character in how it plays, not only in names), surprise (interesting choices a player wouldn't find alone that still \
-do something), coherence (one clear plan; few cards that feel random). You see only the lists. Be strict and use the \
-whole scale."""
+You see the commander's art when it's available, and the two lists; nothing else. Score each deck 1-5 on: function \
+(mana, curve, interaction, card flow: can it execute its plan and win), synergy (cards work with the commander and \
+with each other), identity (the deck is clearly about THIS commander; its concept is clear and specific to it), \
+expression (the cards mechanically express the commander's fantasy in how the deck plays, not only in names), \
+experience (the play experience: meaningful decisions, memorable signature interactions, flexibility, satisfying \
+games), cohesion (one plan and one theme across the whole deck; few cards that feel random), distinctiveness \
+(meaningful choices a player wouldn't find alone that still do something, including fit with the art and atmosphere \
+where relevant). Judge the whole deck, not the share of on-theme cards: a card off the theme belongs when it makes \
+the deck play better. Be strict and use the whole scale."""
 
 SCHEMA = {"type": "object", "properties": {"decks": {"type": "array", "items": {"type": "object", "properties": dict(
     {"deck": {"type": "string", "enum": ["1", "2"]}, "notes": {"type": "string"}},
-    **{d: {"type": "integer"} for d in DIMS}), "required": ["deck"] + DIMS + ["notes"], "additionalProperties": False}}},
+    **{d: {"type": "integer"} for d in DIMS}), "required": ["deck"] + DIMS + ["notes"],
+    "additionalProperties": False}}},
     "required": ["decks"], "additionalProperties": False}
 
 
@@ -96,6 +114,41 @@ def held_out_panel(cdb, n=8, seed=PANEL_SEED):
                    "excluded": len(pool) - len(clean), "sources": list(REPO_SOURCES)}
 
 
+def frozen_panel(cdb, path=PANEL_FILE, seed=PANEL_SEED):
+    """The held-out panel, drawn once and then reused, so the before and after runs judge the same commanders even
+    after new docs name them (a fresh draw would exclude them). Delete the file to draw again."""
+    try:
+        with open(path) as f:
+            saved = json.load(f)
+        if saved.get("seed") == seed:
+            return saved["panel"], dict(saved["notes"], frozen=path)
+    except (OSError, ValueError, KeyError):
+        pass
+    panel, notes = held_out_panel(cdb, seed=seed)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as f:
+        json.dump({"seed": seed, "panel": panel, "notes": notes}, f, indent=2)
+    return panel, dict(notes, frozen=path)
+
+
+def choose_panel(cdb, a, base=None):
+    """(label, names, notes). With --baseline the panel is that summary's commanders: the after-run must judge the
+    same commanders as the run it's checked against, even if the freeze file is gone."""
+    if base:
+        if base.get("rubric") != CREATIVE:
+            raise SystemExit("%s isn't a judge v2 summary (another rubric), so it can't be a baseline." % a.baseline)
+        names = [r["commander"] for r in base["rows"]]
+        if a.only and sorted(a.only) != sorted(names):
+            raise SystemExit("--only doesn't match the baseline's commanders: " + ", ".join(names))
+        return base.get("panel", "held-out"), names, dict(base.get("panel_notes") or {}, baseline=a.baseline)
+    if a.only:
+        return "custom", a.only, {}
+    if a.panel == "dev":
+        return "dev", DEV_PANEL, {}
+    names, notes = frozen_panel(cdb)
+    return "held-out", names, notes
+
+
 def decklist(info, deck):
     """Plain list grouped by card type: no slots, tags, scores or reasons."""
     groups = {}
@@ -110,15 +163,49 @@ def decklist(info, deck):
     return "\n".join(lines)
 
 
-def blind_pair(design_text, precon_text, seed, sample=0):
-    """(prompt body, {"1": "design"|"precon", "2": ...}). The order is random per seed and flips on odd samples."""
-    order = ["design", "precon"]
+def read_decklist(cdb, path, commander_names):
+    """[{name, qty, card}] from a "1 Sol Ring" or "1 Sol Ring (FIC) 359" file. Comment (#) and blank lines are
+    skipped and the commander's own lines dropped. Unknown names raise ValueError listing them."""
+    skip = {n.lower() for n in commander_names}
+    entries, unknown = [], []
+    with open(path) as f:
+        for raw in f:
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            m = LINE_RX.match(line)
+            card = designer._lookup(cdb, m.group(2)) if m else None
+            if card is None:
+                unknown.append(m.group(2) if m else line)
+            elif card["name"].lower() not in skip:
+                entries.append({"name": card["name"], "qty": int(m.group(1)), "card": card})
+    if unknown:
+        raise ValueError("%s: unknown card lines: %s" % (path, "; ".join(unknown[:10])))
+    return entries
+
+
+def blind_texts(texts, seed, sample=0):
+    """(prompt body, {"1": side, "2": side}) for two named decklists. The order is random per seed and flips on odd
+    samples."""
+    order = sorted(texts)
     random.Random(seed).shuffle(order)
     if sample % 2:
         order.reverse()
-    texts = {"design": design_text, "precon": precon_text}
     body = "\n\n".join("# Deck %d\n%s" % (i + 1, texts[k]) for i, k in enumerate(order))
     return body, {str(i + 1): k for i, k in enumerate(order)}
+
+
+def blind_pair(design_text, precon_text, seed, sample=0):
+    return blind_texts({"design": design_text, "precon": precon_text}, seed, sample)
+
+
+def content_for(body, sample, art=None):
+    """The judge's user content: the commander's art (if any), then the sample number and both lists. The sample
+    number keeps samples 0 and 2 (same order, same body) apart in the cache."""
+    note = "The image above is the commander's art." if art else "The commander's art isn't available."
+    blocks = [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg",
+                                           "data": base64.b64encode(art).decode()}}] if art else []
+    return blocks + [{"type": "text", "text": "# Sample %d\n%s\n\n%s" % (sample + 1, note, body)}]
 
 
 def unblind(result, key):
@@ -129,18 +216,29 @@ def unblind(result, key):
     return out
 
 
-def average(samples):
-    """Mean score per side and dimension across samples, and the spread (population stdev) of design-minus-precon
-    per dimension. Samples missing a side are skipped."""
-    ok = [s for s in samples if "design" in s and "precon" in s]
-    means = {side: {d: round(statistics.mean(s[side][d] for s in ok), 2) for d in DIMS} for side in ("design", "precon")}
-    spread = {d: round(statistics.pstdev([s["design"][d] - s["precon"][d] for s in ok]), 2) if len(ok) > 1 else 0.0
-              for d in DIMS}
+def judge_pair(texts, seed, samples=3, art=None, client=None, cache_dir=CACHE_DIR):
+    """Blind-judge two decklists `samples` times, the order flipping between samples. Returns (samples, cost)."""
+    out, spent = [], 0.0
+    for s in range(samples):
+        body, key = blind_texts(texts, seed, s)
+        call = claude.call(SYSTEM, SCHEMA, content_for(body, s, art), cache_dir, client)
+        spent += 0.0 if call["cached"] else call["cost_usd"]
+        out.append(unblind(call["result"], key))
+    return out, spent
+
+
+def average(samples, sides=("design", "precon")):
+    """Mean score per side and dimension across samples, and the spread (population stdev) of first-minus-second
+    side per dimension. Samples missing a side are skipped."""
+    a, b = sides
+    ok = [s for s in samples if a in s and b in s]
+    means = {side: {d: round(statistics.mean(s[side][d] for s in ok), 2) for d in DIMS} for side in sides}
+    spread = {d: round(statistics.pstdev([s[a][d] - s[b][d] for s in ok]), 2) if len(ok) > 1 else 0.0 for d in DIMS}
     return means, spread
 
 
-def creative_win(design, precon):
-    diffs = [design[d] - precon[d] for d in CREATIVE]
+def creative_win(a, b):
+    diffs = [a[d] - b[d] for d in CREATIVE]
     return statistics.mean(diffs) > 0 and min(diffs) >= -0.5
 
 
@@ -158,10 +256,73 @@ def verdict(rows):
             "pass": bool(scored) and wins >= need and gap >= -0.5}
 
 
+def against_baseline(v, base):
+    """The spec's no-regression check against an earlier verdict on the same panel and rubric: the function gap may
+    drop by at most 0.25 and the creative wins by at most 1."""
+    drop = round(base["function_gap"] - v["function_gap"], 2)
+    fewer = base["creative_wins"] - v["creative_wins"]
+    return {"function_drop": drop, "fewer_wins": fewer, "ok": drop <= 0.25 and fewer <= 1}
+
+
 def precon_deck(cdb, model, name):
     res = builder.build(cdb, model, name, bracket=2, max_price=25.0, creativity=2)
     out = designer.design(cdb, dict(res, max_price=25.0), "")
     return res["info"], out["deck"], 0.0 if out["cached"] else out["cost_usd"]
+
+
+def _sha():
+    """HEAD's short sha, plus "+dirty" when pcb/ or web/ has uncommitted changes. Read when a run starts."""
+    sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True,
+                         cwd=net.ROOT).stdout.strip()
+    dirty = subprocess.run(["git", "status", "--porcelain", "--", "pcb", "web"], capture_output=True, text=True,
+                           cwd=net.ROOT).stdout.strip()
+    return sha + ("+dirty" if dirty else "")
+
+
+def _ready():
+    designer.load_env(os.path.join(net.ROOT, ".env"))
+    ok, why = designer.available()
+    if not ok:
+        raise SystemExit(why)
+
+
+def compare(cdb, a):
+    """--compare A B --commander NAME: blind-judge two decklist files on the same rubric."""
+    code = _sha()
+    if not a.commander:
+        raise SystemExit("--compare needs --commander")
+    cmd = designer._lookup(cdb, a.commander)
+    if cmd is None:
+        raise SystemExit("Unknown commander: %s" % a.commander)
+    info = {"names": [cmd["name"]], "card": cmd}
+    try:
+        decks = {side: read_decklist(cdb, path, info["names"]) for side, path in zip(("a", "b"), a.compare)}
+    except (OSError, ValueError) as e:
+        raise SystemExit(str(e))
+    texts = {side: decklist(info, deck) for side, deck in decks.items()}
+    for side, path in zip(("a", "b"), a.compare):
+        print("Deck %s: %s (%d cards)" % (side, path, sum(e["qty"] for e in decks[side])))
+    print("About %d Opus calls." % a.samples)
+    if not a.yes:
+        raise SystemExit("Re-run with --yes to run it.")
+    _ready()
+    samples, spent = judge_pair(texts, cmd["name"], a.samples, designmode._art(info, net.cached_image))
+    means, spread = average(samples, ("a", "b"))
+    result = {"commander": cmd["name"], "a": a.compare[0], "b": a.compare[1], "samples": a.samples,
+              "scores": means, "spread": spread, "a_creative_win": creative_win(means["a"], means["b"]),
+              "b_creative_win": creative_win(means["b"], means["a"]),
+              "function_diff": round(means["a"]["function"] - means["b"]["function"], 2), "rows": samples,
+              "code": code, "spent_usd": round(spent, 2)}
+    for side in ("a", "b"):
+        print("   %s       " % side + " ".join("%s %.2f" % (d, means[side][d]) for d in DIMS))
+    print("   spread  " + " ".join("%s %.2f" % (d, spread[d]) for d in DIMS))
+    print("Creative win: %s. Function a minus b: %+.2f." % (
+        "a" if result["a_creative_win"] else "b" if result["b_creative_win"] else "neither", result["function_diff"]))
+    os.makedirs(OUT_DIR, exist_ok=True)
+    path = os.path.join(OUT_DIR, "compare-%s.json" % time.strftime("%Y%m%d-%H%M%S"))
+    with open(path, "w") as f:
+        json.dump(result, f, indent=2)
+    print("Saved " + path)
 
 
 def main():
@@ -171,26 +332,29 @@ def main():
     ap.add_argument("--panel", choices=["held-out", "dev"], default="held-out")
     ap.add_argument("--max-usd", type=float, default=15.0, help="API backend only")
     ap.add_argument("--only", action="append", help="judge just this commander (repeatable)")
+    ap.add_argument("--baseline", help="an earlier docs/evals summary to check for regressions against")
+    ap.add_argument("--compare", nargs=2, metavar=("DECK_A", "DECK_B"), help="judge two decklist files instead")
+    ap.add_argument("--commander", help="the commander both --compare decks are for")
     a = ap.parse_args()
+    code = _sha()
     cdb, model = builder.CardDB(), builder.load_model()
-    notes = {}
-    if a.only:
-        panel = a.only
-    elif a.panel == "dev":
-        panel = DEV_PANEL
-    else:
-        panel, notes = held_out_panel(cdb)
-    print("Panel (%s): %s" % ("custom" if a.only else a.panel, ", ".join(panel)))
+    if a.compare:
+        return compare(cdb, a)
+    base = None
+    if a.baseline:
+        with open(a.baseline) as f:
+            base = json.load(f)
+    label, panel, notes = choose_panel(cdb, a, base)
+    print("Panel (%s): %s" % (label, ", ".join(panel)))
     if claude.backend() == "subscription":
-        print("On your Claude plan: about %d Opus calls; counts toward its usage limits." % (len(panel) * (4 + a.samples)))
+        print("On your Claude plan: about %d to %d Opus calls (a Design reopen adds one; a cached Precon designer "
+              "call saves one); counts toward its usage limits." % (len(panel) * (4 + a.samples),
+                                                                    len(panel) * (5 + a.samples)))
     else:
         print("Estimated $%.0f (cap $%.0f)." % (EST_PER_COMMANDER * len(panel), a.max_usd))
     if not a.yes:
         raise SystemExit("Re-run with --yes to run it.")
-    designer.load_env(os.path.join(net.ROOT, ".env"))
-    ok, why = designer.available()
-    if not ok:
-        raise SystemExit(why)
+    _ready()
     spent, rows = 0.0, []
     for name in panel:
         if claude.backend() != "subscription" and spent + EST_PER_COMMANDER > a.max_usd:
@@ -202,12 +366,9 @@ def main():
         pinfo, pdeck, pcost = precon_deck(cdb, model, name)
         spent += pcost
         dtext, ptext = decklist(st["info"], st["deck"]), decklist(pinfo, pdeck)
-        samples = []
-        for s in range(a.samples):
-            body, key = blind_pair(dtext, ptext, seed=name, sample=s)
-            call = claude.call(SYSTEM, SCHEMA, "# Sample %d\n%s" % (s + 1, body), CACHE_DIR)
-            spent += 0.0 if call["cached"] else call["cost_usd"]
-            samples.append(unblind(call["result"], key))
+        samples, cost = judge_pair({"design": dtext, "precon": ptext}, name, a.samples,
+                                   designmode._art(st["info"], net.cached_image))
+        spent += cost
         means, spread = average(samples)
         row = {"commander": name, "scores": means, "spread": spread, "samples": samples,
                "decklists": {"design": dtext, "precon": ptext}}
@@ -216,11 +377,11 @@ def main():
         print("   precon  " + " ".join("%s %.2f" % (d, means["precon"][d]) for d in DIMS))
         print("   spread  " + " ".join("%s %.2f" % (d, spread[d]) for d in DIMS))
     v = verdict(rows)
-    sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True,
-                         cwd=net.ROOT).stdout.strip()
     stamp = time.strftime("%Y%m%d-%H%M%S")
-    summary = {"code": sha, "panel": "custom" if a.only else a.panel, "panel_notes": notes, "samples": a.samples,
+    summary = {"code": code, "panel": label, "panel_notes": notes, "samples": a.samples, "rubric": CREATIVE,
                "verdict": v, "rows": [{k: r[k] for k in ("commander", "scores", "spread")} for r in rows]}
+    if base:
+        summary["against_baseline"] = against_baseline(v, base["verdict"])
     os.makedirs(OUT_DIR, exist_ok=True)
     with open(os.path.join(OUT_DIR, stamp + ".json"), "w") as f:
         json.dump(dict(summary, rows=rows, spent_usd=round(spent, 2)), f, indent=2)
@@ -231,6 +392,10 @@ def main():
     print("\nCreative wins %d/%d (need %d), function gap %+.2f: %s. Summary: %s"
           % (v["creative_wins"], v["commanders"], v["needed"], v["function_gap"], "PASS" if v["pass"] else "FAIL",
              path))
+    if base:
+        b = summary["against_baseline"]
+        print("Against the baseline: function gap dropped %+.2f, %d fewer creative wins: %s"
+              % (b["function_drop"], b["fewer_wins"], "OK" if b["ok"] else "REGRESSION"))
 
 
 if __name__ == "__main__":

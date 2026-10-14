@@ -646,6 +646,8 @@ def choose_panel(cdb, a, base=None):
     """(label, names, notes). With --baseline the panel is that summary's commanders: the after-run must judge the
     same commanders as the run it's checked against, even if the freeze file is gone."""
     if base:
+        if base.get("rubric") != CREATIVE:
+            raise SystemExit("%s isn't a judge v2 summary (another rubric), so it can't be a baseline." % a.baseline)
         names = [r["commander"] for r in base["rows"]]
         if a.only and sorted(a.only) != sorted(names):
             raise SystemExit("--only doesn't match the baseline's commanders: " + ", ".join(names))
@@ -853,8 +855,6 @@ def main():
     if a.baseline:
         with open(a.baseline) as f:
             base = json.load(f)
-        if base.get("rubric") != CREATIVE:
-            raise SystemExit("%s isn't a judge v2 summary (another rubric), so it can't be a baseline." % a.baseline)
     label, panel, notes = choose_panel(cdb, a, base)
     print("Panel (%s): %s" % (label, ", ".join(panel)))
     if claude.backend() == "subscription":
