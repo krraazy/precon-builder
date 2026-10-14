@@ -1,4 +1,5 @@
 """Shared fixtures: the card DB and model load once per test run (~1s)."""
+import copy
 import functools
 import json
 import os
@@ -173,3 +174,17 @@ def run_fake_design(name="Anowon, the Ruin Thief", identity_reply=None, curation
 @functools.lru_cache(maxsize=None)
 def design_state():
     return run_fake_design()
+
+
+@functools.lru_cache(maxsize=None)
+def precon(name="Anowon, the Ruin Thief"):
+    """A Level 0 precon build, no combo lookups. Cached: copy before mutating (precon_state does)."""
+    return builder.build(cdb(), model(), name, check_combos=False)
+
+
+def precon_state(name="Anowon, the Ruin Thief"):
+    """A fresh copy of a precon build, shaped like app.BUILDS state."""
+    r = precon(name)
+    return copy.deepcopy({"info": r["info"], "skel": r["skeleton"], "pool": r["pool"], "deck": r["deck"],
+                          "bracket": 2, "theme": None, "combos": [], "engine": r["engine"], "creativity": 0,
+                          "max_price": 25.0, "mode": "precon"})

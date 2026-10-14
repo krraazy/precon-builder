@@ -28,7 +28,7 @@ import uuid  # noqa: E402
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer  # noqa: E402
 from urllib.parse import parse_qs, urlparse  # noqa: E402
 
-from pcb import art, builder, claude, creative, designer, designmode, discover, net, roles, taste  # noqa: E402
+from pcb import art, builder, claude, creative, designer, designmode, discover, impact, net, roles, taste  # noqa: E402
 
 designer.load_env(os.path.join(ROOT, ".env"))  # ANTHROPIC_API_KEY for the Claude designer; never logged
 
@@ -145,11 +145,7 @@ def report_payload(state):
         rep["issues"] += ["2-card combo in deck: " + " + ".join(c["cards"])
                           for c in combos if c["size"] <= 2 and c["infinite"]]
     rep["combos"] = combos
-    curve = collections.Counter(min(int(e["card"].get("cmc") or 0), 7) for e in deck if e["slot"] != "land")
-    rep["curve"] = [{"mv": k, "count": curve[k], "target": round(skel["curve"].get(k, 0) *
-                                                                (skel["slots"] - skel["lands"]) /
-                                                                (sum(skel["curve"].values()) or 1), 1)}
-                    for k in range(8)]
+    rep["curve"] = impact.curve(skel, deck)
     weakest = sorted((e for e in deck if e["slot"] == "synergy" and e.get("tag", "proven") == "proven"),
                      key=lambda e: e["score"])[:10]
     rep["new_card_slots"] = [{"name": e["name"], "mv": int(e["card"].get("cmc") or 0),
