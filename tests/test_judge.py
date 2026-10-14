@@ -132,17 +132,23 @@ class Judge(unittest.TestCase):
     def test_a_baseline_run_fixes_the_panel(self):
         base = {"panel": "held-out", "rows": [{"commander": "A"}, {"commander": "B"}], "panel_notes": {"seed": "s"},
                 "rubric": judge.CREATIVE}
-        a = argparse.Namespace(only=None, panel="held-out", baseline="b.json")
+        a = argparse.Namespace(only=None, panel="held-out", baseline="b.json", samples=3)
         with mock.patch.object(judge, "frozen_panel", side_effect=AssertionError("drew")):
             label, names, notes = judge.choose_panel(helpers.cdb(), a, base)
         self.assertEqual((label, names, notes["baseline"]), ("held-out", ["A", "B"], "b.json"))
         with self.assertRaises(SystemExit):
-            judge.choose_panel(helpers.cdb(), argparse.Namespace(only=["C"], panel="held-out", baseline="b.json"), base)
+            judge.choose_panel(helpers.cdb(), argparse.Namespace(only=["C"], panel="held-out", baseline="b.json",
+                                                                 samples=3), base)
+        with self.assertRaises(SystemExit) as cm:  # a different sample count changes the noise: not comparable
+            judge.choose_panel(helpers.cdb(), argparse.Namespace(only=None, panel="held-out", baseline="b.json",
+                                                                 samples=1), dict(base, samples=3))
+        self.assertIn("--samples 1", str(cm.exception))
 
     def test_a_v1_summary_cant_be_a_baseline(self):
         base = {"panel": "held-out", "rows": [{"commander": "A"}], "rubric": ["flavor", "surprise", "coherence"]}
         with self.assertRaises(SystemExit) as cm:
-            judge.choose_panel(helpers.cdb(), argparse.Namespace(only=None, panel="held-out", baseline="v1.json"), base)
+            judge.choose_panel(helpers.cdb(), argparse.Namespace(only=None, panel="held-out", baseline="v1.json",
+                                                                 samples=3), base)
         self.assertIn("isn't a judge v2 summary", str(cm.exception))
 
     def test_compare_refuses_a_bad_decklist_in_plain_words(self):
@@ -178,10 +184,30 @@ class Judge(unittest.TestCase):
             self.assertIn("Not A Real Card Name", str(cm.exception))
 
     def test_against_baseline(self):
-        base = {"function_gap": 0.0, "creative_wins": 7}
-        self.assertTrue(judge.against_baseline({"function_gap": -0.25, "creative_wins": 6}, base)["ok"])
-        self.assertFalse(judge.against_baseline({"function_gap": -0.3, "creative_wins": 7}, base)["ok"])
-        self.assertFalse(judge.against_baseline({"function_gap": 0.0, "creative_wins": 5}, base)["ok"])
+        names = ["C%d" % i for i in range(8)]
+        base = {"verdict": {"function_gap": 0.0, "creative_wins": 7, "commanders": 8},
+                "rows": [{"commander": n} for n in names]}
+        v = {"function_gap": -0.25, "creative_wins": 6, "commanders": 8}
+        self.assertTrue(judge.against_baseline(v, base, names)["ok"])
+        self.assertFalse(judge.against_baseline(dict(v, function_gap=-0.3), base, names)["ok"])
+        self.assertFalse(judge.against_baseline(dict(v, creative_wins=5), base, names)["ok"])
+        short = judge.against_baseline(dict(v, creative_wins=6, commanders=7), base, names[:7])
+        self.assertEqual((short["same_panel"], short["ok"]), (False, False))  # 6/7 isn't comparable with 7/8
+
+    def test_compare_uses_an_even_number_of_samples(self):
+        with tempfile.TemporaryDirectory() as d:
+            deck = os.path.join(d, "deck.txt")
+            with open(deck, "w") as f:
+                f.write("1 Sol Ring\n")
+            a = argparse.Namespace(commander="Anowon, the Ruin Thief", compare=[deck, deck], samples=3, yes=True)
+            fake = [{"a": {k: 3 for k in judge.DIMS}, "b": {k: 3 for k in judge.DIMS}}] * 4
+            with mock.patch.object(judge, "_ready"), mock.patch.object(judge.designmode, "_art", return_value=None), \
+                    mock.patch.object(judge, "judge_pair", return_value=(fake, 0.0)) as jp, \
+                    mock.patch.object(judge, "OUT_DIR", d):
+                judge.compare(helpers.cdb(), a)
+        self.assertEqual(jp.call_args[0][2], 4)  # 3 rounds up: each deck is shown first twice
+        firsts = [judge.blind_texts({"a": "x", "b": "y"}, "Anowon, the Ruin Thief", s)[1]["1"] for s in range(4)]
+        self.assertEqual(sorted(firsts), ["a", "a", "b", "b"])
 
 
 if __name__ == "__main__":

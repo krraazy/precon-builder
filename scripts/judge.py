@@ -20,7 +20,7 @@ docs/evals/.
 rubric: current vs revised Design mode, or either vs EDHREC's average deck.
 
     .venv/bin/python scripts/judge.py --yes [--samples 3] [--panel held-out|dev] [--only "<commander>"] [--baseline F]
-    .venv/bin/python scripts/judge.py --yes --compare A.txt B.txt --commander "<commander>" [--samples 3]
+    .venv/bin/python scripts/judge.py --yes --compare A.txt B.txt --commander "<commander>" [--samples 4]
 
 Known bias: the judge is the same model family as the designer. The user's own ratings break ties.
 """
@@ -137,6 +137,9 @@ def choose_panel(cdb, a, base=None):
     if base:
         if base.get("rubric") != CREATIVE:
             raise SystemExit("%s isn't a judge v2 summary (another rubric), so it can't be a baseline." % a.baseline)
+        if base.get("samples") not in (None, a.samples):
+            raise SystemExit("--samples %d doesn't match the baseline's %d, so the runs can't be compared."
+                             % (a.samples, base["samples"]))
         names = [r["commander"] for r in base["rows"]]
         if a.only and sorted(a.only) != sorted(names):
             raise SystemExit("--only doesn't match the baseline's commanders: " + ", ".join(names))
@@ -256,12 +259,15 @@ def verdict(rows):
             "pass": bool(scored) and wins >= need and gap >= -0.5}
 
 
-def against_baseline(v, base):
-    """The spec's no-regression check against an earlier verdict on the same panel and rubric: the function gap may
-    drop by at most 0.25 and the creative wins by at most 1."""
-    drop = round(base["function_gap"] - v["function_gap"], 2)
-    fewer = base["creative_wins"] - v["creative_wins"]
-    return {"function_drop": drop, "fewer_wins": fewer, "ok": drop <= 0.25 and fewer <= 1}
+def against_baseline(v, base, names):
+    """The spec's no-regression check against an earlier summary on the same panel and rubric: the function gap may
+    drop by at most 0.25 and the creative wins by at most 1. names are the commanders this run scored; a run that
+    scored a different set (a skipped commander, the API cap) isn't comparable, so it is never ok."""
+    bv = base["verdict"]
+    drop = round(bv["function_gap"] - v["function_gap"], 2)
+    fewer = bv["creative_wins"] - v["creative_wins"]
+    same = sorted(names) == sorted(r["commander"] for r in base["rows"]) and v["commanders"] == bv["commanders"]
+    return {"function_drop": drop, "fewer_wins": fewer, "same_panel": same, "ok": same and drop <= 0.25 and fewer <= 1}
 
 
 def precon_deck(cdb, model, name):
@@ -302,13 +308,14 @@ def compare(cdb, a):
     texts = {side: decklist(info, deck) for side, deck in decks.items()}
     for side, path in zip(("a", "b"), a.compare):
         print("Deck %s: %s (%d cards)" % (side, path, sum(e["qty"] for e in decks[side])))
-    print("About %d Opus calls." % a.samples)
+    n = a.samples + a.samples % 2  # an even count, so each deck is shown first equally often
+    print("About %d Opus calls (%d samples: an even number, so each deck is shown first equally often)." % (n, n))
     if not a.yes:
         raise SystemExit("Re-run with --yes to run it.")
     _ready()
-    samples, spent = judge_pair(texts, cmd["name"], a.samples, designmode._art(info, net.cached_image))
+    samples, spent = judge_pair(texts, cmd["name"], n, designmode._art(info, net.cached_image))
     means, spread = average(samples, ("a", "b"))
-    result = {"commander": cmd["name"], "a": a.compare[0], "b": a.compare[1], "samples": a.samples,
+    result = {"commander": cmd["name"], "a": a.compare[0], "b": a.compare[1], "samples": n,
               "scores": means, "spread": spread, "a_creative_win": creative_win(means["a"], means["b"]),
               "b_creative_win": creative_win(means["b"], means["a"]),
               "function_diff": round(means["a"]["function"] - means["b"]["function"], 2), "rows": samples,
@@ -381,7 +388,7 @@ def main():
     summary = {"code": code, "panel": label, "panel_notes": notes, "samples": a.samples, "rubric": CREATIVE,
                "verdict": v, "rows": [{k: r[k] for k in ("commander", "scores", "spread")} for r in rows]}
     if base:
-        summary["against_baseline"] = against_baseline(v, base["verdict"])
+        summary["against_baseline"] = against_baseline(v, base, [r["commander"] for r in rows])
     os.makedirs(OUT_DIR, exist_ok=True)
     with open(os.path.join(OUT_DIR, stamp + ".json"), "w") as f:
         json.dump(dict(summary, rows=rows, spent_usd=round(spent, 2)), f, indent=2)
@@ -395,7 +402,8 @@ def main():
     if base:
         b = summary["against_baseline"]
         print("Against the baseline: function gap dropped %+.2f, %d fewer creative wins: %s"
-              % (b["function_drop"], b["fewer_wins"], "OK" if b["ok"] else "REGRESSION"))
+              % (b["function_drop"], b["fewer_wins"],
+                 "OK" if b["ok"] else "NOT COMPARABLE (the panel differs)" if not b["same_panel"] else "REGRESSION"))
 
 
 if __name__ == "__main__":
