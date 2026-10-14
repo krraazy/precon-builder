@@ -51,6 +51,7 @@ BUILDS_LOCK = threading.Lock()
 MAX_BUILDS = 30
 PROGRESS = collections.OrderedDict()  # build_id -> {"stage", "message", "error"} for Design-mode jobs
 FLAVOR = discover.FlavorIndex()  # flavor text + set families from data/arts.db, for Design mode's flavor pipeline
+CARD_NAMES = sorted({c["name"] for c in CDB.by_id.values() if c.get("legal_commander")})  # pet/never suggestions
 print("Ready: %d cards, %d possible commanders." % (len(CDB.by_id), len(COMMANDERS)))
 
 
@@ -455,7 +456,9 @@ def _swap(body, state):
                        + impact.combo_notes(combos_before, state["combos"], state["bracket"]))
     state["unsaved"] = True
     refresh_arts(state)
-    return build_payload(body["build_id"], state)
+    out = build_payload(body["build_id"], state)
+    out["why"] = {"cut": old["name"], "add": new["name"], "chips": preferences.chips_for(CDB, old["card"], new["card"])}
+    return out
 
 
 def api_vote(body):
@@ -508,6 +511,42 @@ def api_revisions_delete(body):
 
 def api_revisions_star(body):
     return {"starred": REVS.star(body.get("rev_id"))}
+
+
+# ------------------------------------------------------------------------------------------ memory
+def api_why(body):
+    """The reason the player gave for a swap they just made."""
+    state = _state(body["build_id"])
+    if body.get("add") not in {e["name"] for e in state["deck"]}:
+        raise ValueError("Card not in deck.")
+    before = {l["key"] for l in PREFS.craft_lessons()}
+    saved = PREFS.add_why(commander_key(state), body["build_id"], body.get("cut") or "", body["add"],
+                          chip=body.get("chip"), text=body.get("text"))
+    return {"saved": bool(saved), "promoted": [l["text"] for l in PREFS.craft_lessons() if l["key"] not in before]}
+
+
+def api_memory(build_id):
+    with BUILDS_LOCK:
+        state = BUILDS.get(build_id) if build_id else None
+    return {"craft": PREFS.craft_lessons(), "deck": PREFS.deck_reasons(build_id) if build_id else [],
+            "brief": deckbrief.lines((state or {}).get("deck_brief"), with_draws=True)}
+
+
+def api_memory_delete(body):
+    if body.get("craft_key"):
+        PREFS.dismiss(body["craft_key"])
+    elif not PREFS.delete_reason(body.get("reason_id")):
+        raise ValueError("That memory is already gone.")
+    return {"ok": True}
+
+
+def api_cards(q):
+    q = (q or "").strip().lower()
+    if len(q) < 3:
+        return {"names": []}
+    starts = [n for n in CARD_NAMES if n.lower().startswith(q)]
+    contains = [n for n in CARD_NAMES if q in n.lower() and not n.lower().startswith(q)] if len(starts) < 12 else []
+    return {"names": (starts + contains)[:12]}
 
 
 # ------------------------------------------------------------------------------------------ card art
@@ -590,7 +629,8 @@ ROUTES_POST = {"/api/analyze": api_analyze, "/api/build": api_build, "/api/desig
                "/api/alternatives": api_alternatives, "/api/swap": api_swap, "/api/vote": api_vote,
                "/api/arts": api_arts, "/api/art": api_art,
                "/api/revisions/save": api_revisions_save, "/api/revisions/open": api_revisions_open,
-               "/api/revisions/delete": api_revisions_delete, "/api/revisions/star": api_revisions_star}
+               "/api/revisions/delete": api_revisions_delete, "/api/revisions/star": api_revisions_star,
+               "/api/why": api_why, "/api/memory/delete": api_memory_delete}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -613,6 +653,10 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, api_status())
         if url.path == "/api/revisions":
             return self._send(200, api_revisions())
+        if url.path == "/api/memory":
+            return self._send(200, api_memory(parse_qs(url.query).get("build_id", [""])[0]))
+        if url.path == "/api/cards":
+            return self._send(200, api_cards(parse_qs(url.query).get("q", [""])[0]))
         if url.path == "/api/search":
             return self._send(200, api_search(parse_qs(url.query).get("q", [""])[0]))
         if url.path == "/api/progress":

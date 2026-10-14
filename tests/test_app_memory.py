@@ -141,5 +141,65 @@ class Brief(AppCase):
                          [e["name"] for e in self.build()["deck"]])
 
 
+
+class Why(AppCase):
+    def swap(self):
+        b = self.build()
+        card = self.synergy_card(b)
+        alt = app.api_alternatives({"build_id": b["build_id"], "name": card["name"]})["alternatives"][0]
+        return b, app.api_swap({"build_id": b["build_id"], "old": card["name"], "new": alt["name"], "tag": "proven"})
+
+    def test_swap_offers_chips(self):
+        _, out = self.swap()
+        self.assertEqual([c["id"] for c in out["why"]["chips"]][-4:], ["stronger", "flavor", "theme", "testing"])
+
+    def test_why_saves_to_this_deck_and_promotes_across_commanders(self):
+        b, out = self.swap()
+        w = out["why"]
+        r = app.api_why({"build_id": b["build_id"], "cut": w["cut"], "add": w["add"], "chip": "stronger"})
+        self.assertEqual(r, {"saved": True, "promoted": []})
+        mem = app.api_memory(b["build_id"])
+        self.assertEqual([x["text"] for x in mem["deck"]], ["Takes raw power over a weaker on-theme card"])
+        app.PREFS.add_why("Rhys the Exiled", "cccccccccccc", "X", "Y", chip="stronger")
+        b2, out2 = self.swap()
+        r2 = app.api_why({"build_id": b2["build_id"], "cut": out2["why"]["cut"], "add": out2["why"]["add"],
+                          "chip": "stronger"})
+        self.assertEqual(r2["promoted"], [])  # already promoted by Rhys + the first Anowon reason
+        self.assertEqual([l["text"] for l in app.api_memory("")["craft"]],
+                         ["Takes raw power over a weaker on-theme card"])
+
+    def test_promotion_is_reported(self):
+        app.PREFS.add_why("Rhys the Exiled", "cccccccccccc", "X", "Y", chip="cheaper")
+        b, out = self.swap()
+        r = app.api_why({"build_id": b["build_id"], "cut": out["why"]["cut"], "add": out["why"]["add"],
+                         "chip": "cheaper"})
+        self.assertEqual(r["promoted"], ["Prefers the cheaper card when the job is the same"])
+
+    def test_testing_chip_and_unknown_card(self):
+        b, out = self.swap()
+        self.assertFalse(app.api_why({"build_id": b["build_id"], "cut": out["why"]["cut"], "add": out["why"]["add"],
+                                      "chip": "testing"})["saved"])
+        with self.assertRaises(ValueError):
+            app.api_why({"build_id": b["build_id"], "cut": "X", "add": "Not In Deck", "chip": "stronger"})
+
+    def test_memory_delete(self):
+        b, out = self.swap()
+        app.api_why({"build_id": b["build_id"], "cut": out["why"]["cut"], "add": out["why"]["add"], "chip": "flavor"})
+        rid = app.api_memory(b["build_id"])["deck"][0]["id"]
+        self.assertEqual(app.api_memory_delete({"reason_id": rid}), {"ok": True})
+        self.assertEqual(app.api_memory(b["build_id"])["deck"], [])
+        with self.assertRaises(ValueError):
+            app.api_memory_delete({"reason_id": rid})
+
+    def test_memory_shows_the_brief(self):
+        b = self.build(deck_brief={"style": "wide"})
+        self.assertEqual(app.api_memory(b["build_id"])["brief"], ["Play style: go wide."])
+
+    def test_card_search(self):
+        names = app.api_cards("blackblade")["names"]
+        self.assertIn("Blackblade Reforged", names)
+        self.assertEqual(app.api_cards("b")["names"], [])
+
+
 if __name__ == "__main__":
     unittest.main()
