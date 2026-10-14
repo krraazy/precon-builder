@@ -421,6 +421,9 @@ def apply_changes(cdb, info, deck, pool, result, jobs, bracket, max_price):
         if old["slot"] == "land":
             rejected.append(dict(ch, reason="lands stay with the mana base"))
             continue
+        if old.get("pet"):
+            rejected.append(dict(ch, reason="%s is the player's pet card and stays" % old["name"]))
+            continue
         if by_pool.get(old["name"], {}).get("staple_rate", 0) >= STAPLE:
             rejected.append(dict(ch, reason="%s is a WotC auto-include and stays" % old["name"]))
             continue
