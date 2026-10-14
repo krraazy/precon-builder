@@ -95,6 +95,11 @@ never as points. Code builds the deck on the proven precon skeleton (lands, ramp
 curates it: per-job comparisons, swaps that code checks (a ramp slot stays ramp), signature picks and alternatives. A
 confidence report says what was verified and what wasn't. It's theorycraft, not playtesting.
 
+Code also checks Claude's flavor claims: before scoring it counts how many legal cards each theme job can draw on
+(a job that's too thin gets a lighter target instead of forced filler), it hands the scorer evidence it verified on
+the card itself (first printed in the commander's world, a concept word in the name or flavor text, a story character
+quoted), and it flags cards that clash with the concept, such as a Phyrexian card in a deck set before Phyrexia.
+
 One build is three Claude calls (about 8 minutes on Opus), cached by prompt. In the web app, pick **Design from the commander**
 on step 2.
 

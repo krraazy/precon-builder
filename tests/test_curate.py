@@ -327,5 +327,59 @@ class ComboRevert(unittest.TestCase):
         self.assertIn(builder.COMBO_CHECK_SKIPPED, combos)
 
 
+class Grounded(unittest.TestCase):
+    """F1-F3 evidence through scoring, curation and the report."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.info, cls.found = anowon_discovery()
+        cls.skel = builder.make_skeleton(helpers.model(), cls.info, None)
+        a, b = cls.found["candidates"][:2]
+        cls.thief = dict(a, verified=[{"channel": "name", "match": "thief"}], baggage=[])
+        cls.bad = dict(b, verified=[], baggage=[{"term": "Phyrexian", "where": "flavor_text", "why": "w"}])
+        cls.brief = dict(helpers.FAKE_IDENTITY, depth={"jobs": {"evasion": 42}, "pool_depth": 300})
+
+    def test_score_prompt_carries_verified_evidence_baggage_and_depth(self):
+        p = curate.score_prompt(self.brief, [self.thief, self.bad])
+        self.assertIn("verified: name=thief", p)
+        self.assertIn("BAGGAGE: Phyrexian (flavor_text)", p)
+        self.assertIn("evasion: 42", p)
+        self.assertIn("BAGGAGE", curate.SCORE_SYSTEM)
+
+    def test_model_evidence_is_marked_confirmed_only_where_code_agrees(self):
+        answer = {"scores": [{"name": self.thief["name"], "M": 3, "T": 4, "R": 2, "D": 1, "jobs": [],
+                              "evidence": ["name", "lore"], "reason": "r"}]}
+        with tempfile.TemporaryDirectory() as d:
+            out = curate.score_candidates(self.brief, [self.thief], "",
+                                          FakeClient([block("text", json.dumps(answer))]), d)
+        s = out["scored"][0]
+        self.assertEqual(s["confirmed"], ["name"])
+        self.assertEqual(s["verified"], self.thief["verified"])
+        self.assertIn("verified", curate.DESIGN_KEYS)
+        self.assertIn("baggage", curate.DESIGN_KEYS)
+
+    def test_curation_sees_baggage_and_can_keep_with_a_reason(self):
+        self.assertIn("kept_despite_baggage", curate.CURATE_SCHEMA["required"])
+        deck = [dict(d) for d in self._deck()]
+        i = next(k for k, d in enumerate(deck) if d["slot"] == "synergy")
+        deck[i] = dict(deck[i], baggage=[{"term": "Phyrexian", "where": "flavor_text", "why": "w"}])
+        p = curate.curate_prompt(helpers.cdb(), self.info, self.brief, self.skel, deck, self.found["candidates"], 2,
+                                 25.0)
+        self.assertIn("[BAGGAGE: Phyrexian]", p)
+        self.assertIn("kept_despite_baggage", curate.CURATE_SYSTEM)
+        rep = curate.report(helpers.cdb(), helpers.model(), self.info, self.skel, deck, 2, self.brief, [], [], [], {},
+                            kept=[{"name": deck[i]["name"], "why": "it's the only 1-drop outlet"}])
+        flagged = [b for b in rep["baggage"] if b["name"] == deck[i]["name"]]
+        self.assertEqual(flagged, [{"name": deck[i]["name"], "term": "Phyrexian", "where": "flavor_text",
+                                    "kept_why": "it's the only 1-drop outlet"}])
+        self.assertEqual(rep["depth"]["jobs"], {"evasion": 42})
+
+    def _deck(self):
+        with mock.patch.object(builder, "find_combos", return_value=[]):
+            return curate.assemble(helpers.cdb(), helpers.model(), self.info, self.skel,
+                                   scored_for(self.found, self.info), self.found["base_pool"],
+                                   helpers.FAKE_IDENTITY["jobs"])[0]
+
+
 if __name__ == "__main__":
     unittest.main()

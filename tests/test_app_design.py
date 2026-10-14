@@ -51,6 +51,8 @@ class DesignApi(unittest.TestCase):
         self.assertTrue(scored)
         self.assertEqual(len(scored[0]["mtrd"]), 4)
         self.assertTrue(scored[0]["found_by"])
+        self.assertTrue(all(isinstance(e["verified"], list) and isinstance(e["baggage"], list) for e in scored))
+        self.assertIn("depth", b["design_mode"]["report"])
 
     def test_signal_and_options_reach_the_run(self):
         seen, state = {}, helpers.design_state()

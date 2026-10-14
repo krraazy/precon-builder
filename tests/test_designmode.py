@@ -1,4 +1,5 @@
 """Design mode end to end with fake Claude replies: stage order, draft fallback, failures. Offline."""
+import copy
 import unittest
 
 from pcb import claude, designmode
@@ -56,6 +57,20 @@ class Run(unittest.TestCase):
     def test_no_caveats_when_nothing_was_rejected(self):
         dm = helpers.design_state()["design_mode"]
         self.assertEqual(dm["concept"]["caveats"], [])
+
+    def test_grounding_reaches_the_report(self):
+        dm = helpers.design_state()["design_mode"]
+        self.assertIn("evasion", dm["report"]["depth"]["jobs"])
+        self.assertIsInstance(dm["report"]["baggage"], list)
+        self.assertEqual(dm["excluded"][0]["term"], "Phyrexian")
+
+    def test_a_thin_job_is_lightened_before_scoring(self):
+        ident = copy.deepcopy(helpers.FAKE_IDENTITY)  # the evasion query reaches one card; the job wants 4+
+        ident["queries"][0]["filter"] = {"name": "^Slither Blade$"}
+        dm = helpers.run_fake_design(identity_reply=ident)["design_mode"]
+        self.assertEqual(dm["identity"]["directions"]["chosen"], "C-light")
+        self.assertEqual(next(j for j in dm["identity"]["jobs"] if j["id"] == "evasion")["min"], 1)
+        self.assertTrue(any("C-light" in x for x in dm["report"]["limitations"]))
 
     def test_identity_failure_raises(self):
         with self.assertRaises(claude.ClaudeError):

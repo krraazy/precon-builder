@@ -61,6 +61,11 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   `discover.py` (6 pipelines, round-robin cap 220, provenance) -> `curate.py` (call 2: M/T/R/D scores, total =
   8 x (.40M+.35T+.15R+.10D), no popularity term; assembly on the precon skeleton + job balancing; call 3: per-job
   comparisons and swaps, validated with role floor; confidence report). `pcb/claude.py` is the shared call/cache.
+- Grounding (F1-F3 of docs/research/FLAVOR_FIRST_AGENT_SPEC.md, `pcb/grounding.py`, wraps the other session's
+  `pcb/flavor_eval.py`, which we don't edit): call 1 also returns concept words + `excluded` terms. Before scoring,
+  code counts each job's legal cards (`grade_direction`); a job thinner than its min lightens the direction to
+  C-light and lowers the min. Every candidate gets code-verified flavor channels and baggage flags into call 2;
+  curation swaps baggage or keeps it with a reason (`kept_despite_baggage`); the report lists depth and baggage.
 - Cache: `data/cache/design/` by prompt hash. About 8 min per new build: three Opus calls on the Claude plan (or ~$1 on the API). Web: background job +
   `GET /api/progress`. CLI: `.venv/bin/python precon.py "<commander>" --design [--signal art]`.
 - Judge: `.venv/bin/python scripts/judge.py --yes` (8-commander blind panel vs Precon Level 2, cap $15, results in

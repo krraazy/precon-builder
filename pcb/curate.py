@@ -38,7 +38,13 @@ never as a reason by themselves; a low-inclusion card is not worse for being rar
 jobs: the theme job ids this card performs (none is fine). evidence: what the thematic link rests on: rules (its rules \
 text), gameplay (how it plays in this deck), name, flavor_text, art (only the commander's art, which was seen in an \
 earlier step; you have not seen these cards' art), lore (story knowledge: say so in the reason), set. reason: one \
-short sentence on what the card does for this deck. Score every candidate exactly once, by its exact name."""
+short sentence on what the card does for this deck. Score every candidate exactly once, by its exact name.
+
+Some lines carry "verified:" evidence that code checked on the card itself: home_setting (first printed in the \
+commander's setting), name / type / flavor_text / rules (a concept word on the card), speaker (a story character \
+quoted in its flavor text), direct (it names the commander). Treat it as fact, but it is only evidence: you still \
+judge T. "BAGGAGE:" means the card names something this concept excludes; give it T 0-1 unless your reason says \
+plainly why it still fits. "Pool depth" is how many legal cards each job's searches reach across the whole pool."""
 
 SCORE_SCHEMA = {
     "type": "object",
@@ -69,6 +75,19 @@ def _edhrec(e):
     return "EDHREC: no data"
 
 
+CONFIRMS = {"name": {"name"}, "flavor_text": {"flavor_text", "speaker", "direct"}, "set": {"home_setting"},
+            "rules": {"rules"}, "art": {"art_tag"}}  # model evidence label -> flavor_eval channels that confirm it
+
+
+def _grounding(e):
+    parts = []
+    if e.get("verified"):
+        parts.append("verified: " + ", ".join("%s=%s" % (c["channel"], c["match"]) for c in e["verified"]))
+    if e.get("baggage"):
+        parts.append("BAGGAGE: " + ", ".join("%s (%s)" % (b["term"], b["where"]) for b in e["baggage"]))
+    return "".join(" | " + p for p in parts)
+
+
 def _identity_lines(brief):
     b, d = brief["brief"], brief["directions"]
     return ["Mechanical thesis: " + b["mechanical_thesis"],
@@ -82,11 +101,15 @@ def score_prompt(brief, candidates, taste_summary=""):
     lines.append("\n# Theme jobs (id: name, target count: what it means)")
     lines += ["%s: %s, %d-%d: %s" % (j["id"], j["name"], j["min"], j["max"], j["description"]) for j in brief["jobs"]]
     lines.append("Skeleton roles are filled separately: ramp, card draw, removal, board wipes, protection.")
-    lines.append("\n# Candidates (card | roles | found by | EDHREC evidence)")
+    depth = (brief.get("depth") or {}).get("jobs")
+    if depth:
+        lines.append("Pool depth per job (legal cards its searches reach): "
+                     + ", ".join("%s: %d" % kv for kv in sorted(depth.items())))
+    lines.append("\n# Candidates (card | roles | found by | EDHREC evidence | code-verified evidence)")
     for e in candidates:
         found = ", ".join(dict.fromkeys(p["name"] for p in e.get("pipelines") or [])) or "-"
-        lines.append("%s | roles %s | found by %s | %s" % (_card_line(e["card"]), ",".join(sorted(e["roles"])),
-                                                           found, _edhrec(e)))
+        lines.append("%s | roles %s | found by %s | %s%s" % (_card_line(e["card"]), ",".join(sorted(e["roles"])),
+                                                             found, _edhrec(e), _grounding(e)))
     if taste_summary:
         lines.append("\n# This player's taste (from their past swaps and votes)\n" + taste_summary)
     lines.append("\nScore every candidate.")
@@ -111,9 +134,12 @@ def score_candidates(brief, candidates, taste_summary="", client=None, cache_dir
             continue
         seen.add(e["name"])
         m, t, r, d = (_clamp(s.get(k)) for k in ("M", "T", "R", "D"))
+        evidence = [x for x in s.get("evidence") or [] if x in EVIDENCE]
+        channels = {c["channel"] for c in e.get("verified") or []}
         scored.append(dict(e, M=m, T=t, R=r, D=d, total=total(m, t, r, d),
-                           jobs=[j for j in s.get("jobs") or [] if j in job_ids],
-                           evidence=[x for x in s.get("evidence") or [] if x in EVIDENCE],
+                           jobs=[j for j in s.get("jobs") or [] if j in job_ids], evidence=evidence,
+                           confirmed=[x for x in evidence if CONFIRMS.get(x, set()) & channels],
+                           verified=e.get("verified") or [], baggage=e.get("baggage") or [],
                            reason=s.get("reason") or ""))
     limitations = []
     if unknown:
@@ -127,7 +153,7 @@ def score_candidates(brief, candidates, taste_summary="", client=None, cache_dir
 
 # ------------------------------------------------------------------------------------------ assembly
 STAPLE = 0.5  # same bar as fill_deck's WotC auto-includes (Sol Ring, Arcane Signet, Command Tower)
-DESIGN_KEYS = ("jobs", "M", "T", "R", "D", "total", "pipelines", "reason")
+DESIGN_KEYS = ("jobs", "M", "T", "R", "D", "total", "pipelines", "reason", "verified", "baggage", "confirmed")
 
 
 def design_pool(scored, base_pool):
@@ -239,7 +265,9 @@ choices support the intended play experience? Did popularity displace better-fit
 distinctive choices? Is any weak flavor pick unjustified? Is the identity recognizable across games, even without the \
 marquee card?
 - notes: one for every nonland card in the final deck: a one-or-two-word label (enabler, payoff, ramp, interaction, \
-protection, finisher, value engine, flavor...) and one or two sentences on what it does for THIS deck."""
+protection, finisher, value engine, flavor...) and one or two sentences on what it does for THIS deck.
+- kept_despite_baggage: cards marked [BAGGAGE: term] name something the concept excludes. Swap each for an \
+equivalent, or keep it and list it here with the reason it still belongs."""
 
 _STR = {"type": "string"}
 CURATE_SCHEMA = {
@@ -267,8 +295,11 @@ CURATE_SCHEMA = {
             "required": ["question", "answer", "ok"], "additionalProperties": False}},
         "notes": {"type": "array", "items": {"type": "object", "properties": {"name": _STR, "label": _STR, "why": _STR},
                                              "required": ["name", "label", "why"], "additionalProperties": False}},
+        "kept_despite_baggage": {"type": "array", "items": {"type": "object", "properties": {"name": _STR, "why": _STR},
+                                                            "required": ["name", "why"], "additionalProperties": False}},
     },
-    "required": ["identity", "changes", "selections", "signature", "alternatives", "creative_check", "notes"],
+    "required": ["identity", "changes", "selections", "signature", "alternatives", "creative_check", "notes",
+                 "kept_despite_baggage"],
     "additionalProperties": False,
 }
 
@@ -308,8 +339,9 @@ def curate_prompt(cdb, info, brief, skel, deck, pool, bracket, max_price, taste_
             lines.append("land | %dx %s" % (d["qty"], d["name"]))
             continue
         staple = " [staple]" if by_name.get(d["name"], {}).get("staple_rate", 0) >= STAPLE else ""
-        lines.append("%s | %s | %s | %s%s" % (d["slot"], ",".join(d.get("jobs") or []) or "-", _scores(d),
-                                              _card_line(d["card"]), staple))
+        bag = " [BAGGAGE: %s]" % ", ".join(b["term"] for b in d["baggage"]) if d.get("baggage") else ""
+        lines.append("%s | %s | %s | %s%s%s" % (d["slot"], ",".join(d.get("jobs") or []) or "-", _scores(d),
+                                                _card_line(d["card"]), staple, bag))
     used = {d["name"] for d in deck}
     unplayed = sorted((e for e in pool if e["name"] not in used and "total" in e), key=lambda e: -e["total"])
     lines.append("\n# Best unplayed candidates by job (card | M/T/R/D total | scorer's reason)")
@@ -317,7 +349,8 @@ def curate_prompt(cdb, info, brief, skel, deck, pool, bracket, max_price, taste_
         cands = [e for e in unplayed if j["id"] in e["jobs"]][:PER_JOB]
         if cands:
             lines.append("## " + j["id"])
-            lines += ["%s | %s | %s" % (_card_line(e["card"]), _scores(e), e["reason"]) for e in cands]
+            lines += ["%s | %s | %s%s" % (_card_line(e["card"]), _scores(e), e["reason"], _grounding(e))
+                      for e in cands]
     comp = [e for e in unplayed if e["jobs"] and set(e["roles"]) & set(builder.ROLE_SLOTS)][:8]
     if comp:
         lines.append("\n# Role compressors: unplayed cards that do a theme job AND a skeleton role")
@@ -455,7 +488,7 @@ def revert_combos(info, deck, bracket, combos):
     return deck, again, rejected
 
 
-def report(cdb, model, info, skel, deck, bracket, brief, combos, rejected, limitations, calls):
+def report(cdb, model, info, skel, deck, bracket, brief, combos, rejected, limitations, calls, kept=None):
     rep = builder.validate(cdb, model, info, skel, deck, bracket)
     issues = list(rep["issues"])
     if combos and not builder.BRACKET_RULES[bracket]["two_card_combos"]:
@@ -477,6 +510,10 @@ def report(cdb, model, info, skel, deck, bracket, brief, combos, rejected, limit
             "jobs": [{"id": j["id"], "name": j["name"], "have": counts[j["id"]], "min": j["min"], "max": j["max"]}
                      for j in brief["jobs"]],
             "combo_check": combo_check, "rejected": rejected, "limitations": limitations,
+            "baggage": [{"name": d["name"], "term": b["term"], "where": b["where"],
+                         "kept_why": {k["name"]: k["why"] for k in kept or []}.get(d["name"])}
+                        for d in deck for b in d.get("baggage") or []],
+            "depth": brief.get("depth"),
             "claims": len(claims), "recall_claims": sum(1 for c in claims if c.get("label") == "model-recall"),
             "edhrec_date": net.cached_at(edhrec.BASE + "commanders/%s.json" % info["slug"]),
             "calls": {k: {"cost_usd": v["cost_usd"], "seconds": v.get("seconds"), "cached": v["cached"],

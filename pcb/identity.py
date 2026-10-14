@@ -53,6 +53,12 @@ Python regexes: oracle (rules text), type (type line), name, flavor (flavor text
 cards that do a skeleton role (ramp, draw, removal, protection) while also serving the theme; "flavor" = cards that \
 express the identity through name, type, flavor text or behaviour. Keep each regex under 200 characters and specific \
 enough to match tens of cards, not thousands.
+5. Concept words that a program checks against every candidate's name, type line and flavor text: terms (objects, \
+places, actions and tones that belong, as single words or short phrases the cards would print: "Food", "feast", \
+"meadow"), types (creature types that belong; a shared type alone is never a link), characters (story characters tied \
+to the commander), and excluded: entities, settings or tones this concept contradicts, each with why ("Phyrexian" in \
+a deck set before Phyrexia arrives; a dragonlord in a deck about rebelling against her). Cards that mention an \
+excluded term get flagged as baggage. Leave excluded empty if nothing clashes.
 
 When the player says what draws them to this commander, shift emphasis: ability -> mechanical interactions and \
 unusual readings of the text; art -> visual and tonal identity and mechanically expressive cards; lore -> story \
@@ -70,6 +76,12 @@ _DIRECTION = {"type": "object", "properties": {
     "checks": {"type": "object", "properties": {k: _CHECK for k in CHECK_KEYS}, "required": CHECK_KEYS,
                "additionalProperties": False}},
     "required": ["summary", "packages", "checks"], "additionalProperties": False}
+_TERM = {"type": "object", "properties": {"term": {"type": "string"}, "kind": {"type": "string",
+          "enum": ["object", "character", "place", "action", "tone"]}}, "required": ["term", "kind"],
+          "additionalProperties": False}
+_EXCLUDED = {"type": "object", "properties": {"term": {"type": "string"}, "why": {"type": "string"}},
+             "required": ["term", "why"], "additionalProperties": False}
+CONCEPT_KEYS = ["terms", "types", "characters", "excluded"]
 _BRIEF_KEYS = ["mechanical_thesis", "verbs", "enablers", "payoffs", "resource_loop", "secondary_themes", "tone", "lore",
                "interpretation", "risks"]
 SCHEMA = {
@@ -89,6 +101,10 @@ SCHEMA = {
             "id": {"type": "string"}, "name": {"type": "string"}, "description": {"type": "string"},
             "min": {"type": "integer"}, "max": {"type": "integer"}},
             "required": ["id", "name", "description", "min", "max"], "additionalProperties": False}},
+        "concept": {"type": "object", "properties": {
+            "terms": {"type": "array", "items": _TERM}, "types": _STR_LIST, "characters": _STR_LIST,
+            "excluded": {"type": "array", "items": _EXCLUDED}},
+            "required": CONCEPT_KEYS, "additionalProperties": False},
         "queries": {"type": "array", "items": {"type": "object", "properties": {
             "job": {"type": "string"}, "pipeline": {"type": "string", "enum": PIPELINES}, "why": {"type": "string"},
             "filter": {"type": "object", "properties": {
@@ -97,7 +113,7 @@ SCHEMA = {
                 "additionalProperties": False}},
             "required": ["job", "pipeline", "why", "filter"], "additionalProperties": False}},
     },
-    "required": ["brief", "directions", "jobs", "queries"],
+    "required": ["brief", "directions", "jobs", "concept", "queries"],
     "additionalProperties": False,
 }
 
@@ -134,7 +150,7 @@ def build_content(info, bracket=2, max_price=25.0, signal=None, art=None, flavor
         bracket, builder.BRACKET_NAMES[bracket], "$%.0f" % max_price if max_price else "none"))
     lines.append("\n# The player\n" + (SIGNAL_TEXT["theme"] % theme if kind == "theme" else SIGNAL_TEXT[kind]))
     lines.append("\n" + ("The image above is the commander's art." if art else "The commander's art isn't available."))
-    lines.append("Write the brief, the three directions, the theme jobs and the queries.")
+    lines.append("Write the brief, the three directions, the theme jobs, the concept words and the queries.")
     content = []
     if art:
         content.append({"type": "image", "source": {"type": "base64", "media_type": "image/jpeg",
@@ -170,6 +186,8 @@ def normalize(result):
             break
     known = {j["id"] for j in jobs}
     out["jobs"] = jobs
+    concept = result.get("concept") or {}
+    out["concept"] = {k: list(concept.get(k) or []) for k in CONCEPT_KEYS}
     out["queries"] = [dict(q, job=_slug(q.get("job")) if _slug(q.get("job")) in known else "",
                            filter=q.get("filter") or {})
                       for q in (result.get("queries") or [])[:MAX_QUERIES]]

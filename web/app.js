@@ -377,7 +377,8 @@ function renderDesignPanel() {
     <details><summary>Identity brief: what Claude read in the commander</summary>
       <div class="concept-grid two">
         <div><h4>Mechanics</h4><p>${esc(br.mechanical_thesis)}</p><ul>${br.tone.map(claimLi).join("")}${br.lore.map(claimLi).join("")}${claimLi(br.interpretation)}</ul></div>
-        <div><h4>Risks</h4><ul>${br.risks.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+        <div><h4>Risks</h4><ul>${br.risks.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+          ${(dm.excluded || []).length ? `<h4>Clashes to avoid</h4><ul>${dm.excluded.map((x) => `<li><b>${esc(x.term)}</b>: ${esc(x.why || "")}</li>`).join("")}</ul>` : ""}</div>
       </div></details>
     <details><summary>Directions considered (chose ${esc(id.directions.chosen)})</summary>
       <div class="concept-grid">${["A", "B", "C"].map(dir).join("")}</div><p>${esc(id.directions.why)}</p></details>
@@ -387,11 +388,13 @@ function renderDesignPanel() {
         <td>${chosen(s)}</td></tr>`).join("")}</table></details>` : ""}
     ${dm.alternatives.length ? `<details><summary>Alternatives worth considering (${dm.alternatives.length})</summary><ul>${dm.alternatives.map((a) =>
       `<li><b>${esc(a.name)}</b> <span class="claim">${esc(a.kind.replace("_", " "))}</span> instead of ${esc(a.instead_of)}: ${esc(a.tradeoff)}</li>`).join("")}</ul></details>` : ""}
-    <details><summary>Validation &amp; confidence${rep.issues.length || rep.limitations.length || dm.rejected.length ? ` (${rep.issues.length + rep.limitations.length + dm.rejected.length} notes)` : ""}</summary><ul>
+    <details><summary>Validation &amp; confidence${(() => { const n = rep.issues.length + rep.limitations.length + dm.rejected.length + (rep.baggage || []).length; return n ? ` (${n} notes)` : ""; })()}</summary><ul>
       <li>${rep.total} cards${rep.issues.length ? ": " + esc(rep.issues.join("; ")) : `, legal at bracket ${b.bracket}`}</li>
       <li>Roles: ${rep.roles.map((r) => `${esc(r.role)} ${r.have}/${r.target}`).join(" · ")}</li>
       <li>Jobs: ${rep.jobs.map((j) => `${esc(j.name)} ${j.have} (target ${j.min}–${j.max})`).join(" · ")}</li>
       <li>Combo check: ${esc(rep.combo_check)}</li>
+      ${rep.depth && Object.keys(rep.depth.jobs || {}).length ? `<li>Pool depth (legal cards each job's searches reach): ${Object.entries(rep.depth.jobs).map(([j, n]) => `${esc(j)} ${n}`).join(" · ")}</li>` : ""}
+      ${(rep.baggage || []).map((x) => `<li class="rej">⚠ ${esc(x.name)} mentions ${esc(x.term)} (${esc(x.where.replace("_", " "))})${x.kept_why ? `: kept because ${esc(x.kept_why)}` : ""}</li>`).join("")}
       <li>${rep.recall_claims} of ${rep.claims} identity claims come from Claude's memory and aren't verified.</li>
       ${rep.edhrec_date ? `<li>EDHREC data fetched ${esc(rep.edhrec_date)}.</li>` : ""}
       ${rep.limitations.map((l) => `<li class="rej">${esc(l)}</li>`).join("")}
@@ -403,8 +406,10 @@ function renderDesignPanel() {
 function designChip(e) {
   const [m, t, r, d] = e.mtrd || [];
   const tip = `Mechanics ${m}/5 · Theme ${t}/5 · Role ${r}/5 · Distinctive ${d}/5` +
-    (e.jobs.length ? `\nJobs: ${e.jobs.join(", ")}` : "") + (e.found_by.length ? `\nFound by: ${e.found_by.join(", ")}` : "");
-  return `<span class="mtrd" title="${esc(tip)}">${Math.round(e.total)}</span>`;
+    (e.jobs.length ? `\nJobs: ${e.jobs.join(", ")}` : "") + (e.found_by.length ? `\nFound by: ${e.found_by.join(", ")}` : "") +
+    ((e.verified || []).length ? `\nVerified by code: ${e.verified.join(", ")}` : "") +
+    ((e.baggage || []).length ? `\n⚠ Clashes with the concept: ${e.baggage.join(", ")}` : "");
+  return `<span class="mtrd${(e.baggage || []).length ? " bag" : ""}" title="${esc(tip)}">${Math.round(e.total)}${(e.baggage || []).length ? " ⚠" : ""}</span>`;
 }
 
 function renderStep3() {

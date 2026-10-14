@@ -111,6 +111,9 @@ FAKE_IDENTITY = {
              {"id": "evasion", "name": "Evasion", "description": "ways to connect", "min": 4, "max": 8},
              {"id": "mill_payoffs", "name": "Mill payoffs", "description": "cards that use milling", "min": 3,
               "max": 6}],
+    "concept": {"terms": [{"term": "thief", "kind": "character"}, {"term": "ruin", "kind": "place"}],
+                "types": ["Rogue", "Vampire"], "characters": ["Nissa"],
+                "excluded": [{"term": "Phyrexian", "why": "Zendikar's story here has no Phyrexians"}]},
     "queries": [{"job": "evasion", "pipeline": "interaction", "why": "unblockable Rogues",
                  "filter": {"oracle": "can't be blocked", "type": "Rogue"}},
                 {"job": "rogue_bodies", "pipeline": "alternative", "why": "Rogues that draw",
@@ -140,6 +143,7 @@ FAKE_CURATION = {
                  "win_plan": "Mill out or beat down."},
     "changes": [], "selections": [], "signature": [], "alternatives": [],
     "creative_check": [{"question": "Recognizable?", "answer": "Yes", "ok": True}], "notes": [],
+    "kept_despite_baggage": [],
 }
 
 
@@ -148,7 +152,7 @@ def run_fake_design(name="Anowon, the Ruin Thief", identity_reply=None, curation
     """designmode.run end to end with fake Claude replies, no combo lookups, no theme pages, no arts.db.
     The scoring reply is fake_scores over the real candidates (captured from discovery). Pass "refusal" as a reply
     to make that call fail."""
-    from pcb import designmode, discover
+    from pcb import designmode, discover, flavor_eval
     captured = {}
     real = discover.discover
 
@@ -162,6 +166,7 @@ def run_fake_design(name="Anowon, the Ruin Thief", identity_reply=None, curation
             mock.patch.object(discover, "discover", spy):
         return designmode.run(cdb(), model(), name, client=SequenceClient(replies),
                               flavor=discover.FlavorIndex("/nonexistent"), art_loader=lambda url: art,
+                              printings=flavor_eval.Printings("/nonexistent"),
                               progress=progress, cache_dir=d, fetch_theme=lambda s, t: None)
 
 

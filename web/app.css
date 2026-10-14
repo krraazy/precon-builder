@@ -343,3 +343,4 @@ main { max-width: 1280px; margin: 0 auto; padding: 32px; }
 .concept ul.sig .role { color: var(--gold); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
 .concept .rej { color: var(--spice); }
 @media (max-width: 640px) { .concept-grid.two { grid-template-columns: 1fr; } }
+.mtrd.bag { border-color: var(--spice); color: var(--spice); }

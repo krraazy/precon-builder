@@ -1,7 +1,9 @@
 """Design mode: build a deck from the commander outward (docs/superpowers/specs/2026-10-13-design-mode-design.md).
 
-  1 identity.interpret      Claude reads the commander: brief, directions, theme jobs, card-pool queries
+  1 identity.interpret      Claude reads the commander: brief, directions, theme jobs, concept words, queries
+    grounding.check_depth   code counts each job's legal cards; a job thinner than its minimum lightens to C-light
   2 discover.discover       six candidate pipelines; EDHREC is evidence, never a score
+    grounding.attach_resonance  code-verified flavor evidence and baggage on every candidate
   3 curate.score_candidates Claude scores M/T/R/D; code computes the total
   4 curate.assemble         the precon skeleton filled by design score, then job balancing
   5 curate.curate           Claude compares and swaps; code validates and writes the confidence report
@@ -11,7 +13,7 @@ so the ClaudeError propagates.
 """
 import os
 
-from . import builder, claude, curate, discover, engine, identity, net
+from . import builder, claude, curate, discover, engine, flavor_eval, grounding, identity, net
 
 CACHE_DIR = os.path.join(net.CACHE, "design")
 STAGES = ("identity", "discovery", "scoring", "assembly", "curation")
@@ -28,10 +30,12 @@ def _art(info, loader):
 
 
 def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=None, taste_summary="", client=None,
-        flavor=None, art_loader=net.cached_image, progress=None, check_combos=True, cache_dir=None, fetch_theme=None):
+        flavor=None, art_loader=net.cached_image, progress=None, check_combos=True, cache_dir=None, fetch_theme=None,
+        printings=None):
     say = progress or (lambda stage, message: None)
     cache_dir = cache_dir or CACHE_DIR
     flavor = flavor if flavor is not None else discover.FlavorIndex()
+    printings = printings if printings is not None else flavor_eval.Printings()
     info = builder.analyze_commander(cdb, commander, partner)
     builder.resolve_theme(cdb, info, None)
     skel = builder.make_skeleton(model, info, None)
@@ -43,12 +47,17 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
     calls["identity"] = ident["call"]
     brief, limitations = ident["identity"], list(ident["limitations"])
 
-    say("discovery", "Finding candidates through six pipelines")
+    say("discovery", "Checking pool depth, then finding candidates through six pipelines")
+    fconcept = grounding.build_concept(info, brief, flavor)  # what flavor_eval checks cards against
+    brief, depth, lims = grounding.check_depth(cdb, info, brief, bracket, max_price, fconcept, printings)
+    brief = dict(brief, depth=depth)
+    limitations += lims
     found = discover.discover(cdb, model, info, brief, bracket, max_price, flavor, fetch_theme=fetch_theme)
     limitations += found["limitations"]
+    candidates = grounding.attach_resonance(found["candidates"], fconcept, printings)
 
     say("scoring", "Scoring %d candidates on mechanics, theme, role and distinctiveness" % len(found["candidates"]))
-    scored = curate.score_candidates(brief, found["candidates"], taste_summary, client, cache_dir)
+    scored = curate.score_candidates(brief, candidates, taste_summary, client, cache_dir)
     calls["scoring"] = scored["call"]
     limitations += scored["limitations"]
 
@@ -75,7 +84,8 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
     signature, dropped = curate.keep_signature(cdb, deck, result.get("signature") or [])
     limitations += ["Signature pick %s was dropped: it's not in the final deck." % n for n in dropped]
     concept, selections = curate.flag_rejected(deck, rejected, result.get("identity"), result.get("selections") or [])
-    rep = curate.report(cdb, model, info, skel, deck, bracket, brief, combos, rejected, limitations, calls)
+    rep = curate.report(cdb, model, info, skel, deck, bracket, brief, combos, rejected, limitations, calls,
+                        kept=result.get("kept_despite_baggage"))
     return {"info": info, "skel": skel, "pool": pool, "deck": deck, "bracket": bracket, "theme": None,
             "combos": combos or [], "engine": engine.read_engine(info), "creativity": 0, "max_price": max_price,
             "mode": "design",
@@ -84,4 +94,4 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
                             "selections": selections, "signature": signature,
                             "alternatives": result.get("alternatives") or [],
                             "creative_check": result.get("creative_check") or [], "report": rep,
-                            "signal": signal or "none"}}
+                            "signal": signal or "none", "depth": depth, "excluded": fconcept["excluded"]}}

@@ -53,6 +53,16 @@ class Normalize(unittest.TestCase):
         self.assertEqual(len(out["queries"]), identity.MAX_QUERIES)
         self.assertEqual(out["queries"][0]["job"], "food_makers")
 
+    def test_concept_is_required_and_defaults_when_missing(self):
+        self.assertIn("concept", identity.SCHEMA["required"])
+        self.assertIn("excluded", identity.SCHEMA["properties"]["concept"]["required"])
+        raw = copy.deepcopy(helpers.FAKE_IDENTITY)
+        del raw["concept"]
+        self.assertEqual(identity.normalize(raw)["concept"],
+                         {"terms": [], "types": [], "characters": [], "excluded": []})
+        self.assertEqual(identity.normalize(helpers.FAKE_IDENTITY)["concept"]["excluded"][0]["term"], "Phyrexian")
+        self.assertIn("excluded", identity.SYSTEM)
+
     def test_query_with_unknown_job_keeps_running(self):
         out = identity.normalize(helpers.FAKE_IDENTITY)
         self.assertEqual(out["queries"][2]["job"], "")

@@ -100,7 +100,9 @@ def deck_entry(e, arts=None, mine=()):
             "label": e.get("label") or creative.label_for(e), "lever": e.get("lever"), "replaced": e.get("replaced"),
             "vote": e.get("vote", 0),
             "jobs": e.get("jobs") or [], "mtrd": [e[k] for k in ("M", "T", "R", "D")] if "M" in e else None,
-            "total": e.get("total"), "found_by": list(dict.fromkeys(p["name"] for p in e.get("pipelines") or []))}
+            "total": e.get("total"), "found_by": list(dict.fromkeys(p["name"] for p in e.get("pipelines") or [])),
+            "verified": ["%s: %s" % (v["channel"].replace("_", " "), v["match"]) for v in e.get("verified") or []],
+            "baggage": [b["term"] for b in e.get("baggage") or []]}
 
 
 def theme_options(info):
