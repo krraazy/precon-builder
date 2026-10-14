@@ -81,6 +81,7 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
                                                 brief["jobs"], bracket, max_price, check_combos)
 
     cmdrs = [c for c in (info["card"], info.get("partner")) if c]  # the commander counts as a deck card
+    refill = curate.refill_from(cdb, info, pool, bracket, max_price, never)  # keeps combo reverts singleton
     say("curation", "Comparing cards for each job and writing the reasons")
     applied, rejected, result, curated = [], [], {}, True
     try:
@@ -96,7 +97,7 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
     deck, notes = deckbrief.force_pets(cdb, info, deck, pool, deck_brief, bracket, max_price)
     limitations += notes
     if check_combos:  # job balancing and curation both add cards after enforce_combos ran
-        deck, combos, reverted = curate.revert_combos(info, deck, bracket, combos)
+        deck, combos, reverted = curate.revert_combos(info, deck, bracket, combos, refill)
         rejected += reverted
         applied = [a for a in applied if a["add"] not in {r["add"] for r in reverted}]
 
@@ -123,7 +124,7 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
                                                               bracket, max_price, never)
             deck = curate.apply_notes(cdb, deck, fix)
             if check_combos:  # may also undo a curation or balancing add that the repair's add completes a combo with
-                deck, combos, reverted = curate.revert_combos(info, deck, bracket, combos)
+                deck, combos, reverted = curate.revert_combos(info, deck, bracket, combos, refill)
                 refused += reverted
                 gone = {r["add"] for r in reverted}
                 fixed = [a for a in fixed if a["add"] not in gone]

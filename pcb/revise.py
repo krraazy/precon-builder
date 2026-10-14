@@ -152,7 +152,7 @@ def apply(cdb, model, state, result):
     deck = [{k: v for k, v in d.items() if k != "_was"} for d in state["deck"]]  # only this revise's adds revert
     by_pool = {e["name"]: e for e in state["pool"]}
     never = designer.never_set(cdb, state)
-    applied, rejected = [], []
+    applied, rejected, cuts = [], [], set()
     for ch in result.get("changes") or []:
         if len(applied) >= MAX_CHANGES:
             rejected.append(dict(ch, reason="over the %d-swap limit" % MAX_CHANGES))
@@ -175,6 +175,8 @@ def apply(cdb, model, state, result):
             continue
         card = designer._lookup(cdb, ch.get("add"))
         reason = designer.NEVER if card and card["name"] in never else None
+        if card and card["name"] in cuts:  # reverting that cut later would put a second copy in the deck
+            reason = "%s was cut earlier in this batch" % card["name"]
         reason = reason or designer.why_not(cdb, card, info, bracket, max_price, deck[:i] + deck[i + 1:],
                                             allow_wipe=old["slot"] == "wipe")
         reason = reason or curate.role_floor(cdb, old, card, by_pool, claimed=ch, gate=design)
@@ -190,6 +192,7 @@ def apply(cdb, model, state, result):
         if design:
             curate.attach_self_scores(new, curate.add_scores(card, by_pool, ch))
         deck[i] = new
+        cuts.add(old["name"])
         new["impact"] = impact.notes(before, impact.stats(cdb, model, info, state["skel"], deck, bracket), bracket)
         applied.append({"cut": old["name"], "add": card["name"], "why": new["why"], "impact": new["impact"],
                         "self_scored": bool(new.get("self_scored"))})

@@ -667,7 +667,7 @@ def apply_changes(cdb, info, deck, pool, result, jobs, bracket, max_price, never
     deck = [dict(d) for d in deck]
     by_pool = {e["name"]: e for e in pool}
     job_ids = {j["id"] for j in jobs}
-    applied, rejected, added = [], [], set()
+    applied, rejected, added, cuts = [], [], set(), set()
     for ch in result.get("changes") or []:
         if len(applied) >= max_changes:
             rejected.append(dict(ch, reason="over the %d-change limit" % max_changes))
@@ -694,6 +694,8 @@ def apply_changes(cdb, info, deck, pool, result, jobs, bracket, max_price, never
             continue
         card = designer._lookup(cdb, ch.get("add"))
         reason = designer.NEVER if card and card["name"] in never else None
+        if card and card["name"] in cuts:  # undoing that cut later would put a second copy in the deck
+            reason = "%s was cut earlier in this batch" % card["name"]
         reason = reason or designer.why_not(cdb, card, info, bracket, max_price, deck[:i] + deck[i + 1:],
                                             allow_wipe=old["slot"] == "wipe")
         reason = reason or role_floor(cdb, old, card, by_pool, claimed=ch, gate=True)
@@ -710,6 +712,7 @@ def apply_changes(cdb, info, deck, pool, result, jobs, bracket, max_price, never
             new["jobs"] = sorted(set(new.get("jobs") or []) | {ch["job"]})
         deck[i] = new
         added.add(card["name"])
+        cuts.add(old["name"])
         applied.append({"cut": old["name"], "add": card["name"], "job": ch.get("job") or "", "why": new["why"]})
     return deck, applied, rejected
 
@@ -775,9 +778,31 @@ def flag_rejected(deck, rejected, concept, selections):
     return concept, rows
 
 
-def revert_combos(info, deck, bracket, combos):
+def refill_from(cdb, info, pool, bracket, max_price, never=()):
+    """A refill(slot, rest) for revert_combos: the best-scoring unplayed pool card that is legal next to rest, does the
+    slot's role (a role slot) or has a defensible purpose (a theme slot). None if nothing fits."""
+    ranked = sorted((e for e in pool if e.get("primary") != "land" and e["name"] not in never),
+                    key=lambda e: -e.get("score", 0))
+
+    def refill(slot, rest):
+        used = {d["name"] for d in rest}
+        for e in ranked:
+            if e["name"] in used or (slot in builder.ROLE_SLOTS and not performs(cdb, e["card"], slot)):
+                continue
+            if slot == "synergy" and defensible(e) is False:
+                continue
+            if designer.why_not(cdb, e["card"], info, bracket, max_price, rest, allow_wipe=slot == "wipe") is None:
+                return _carry({"name": e["name"], "qty": 1, "slot": slot, "card": e["card"],
+                               "score": round(e.get("score", 0.0), 2),
+                               "why": e.get("reason") or "; ".join(e.get("why") or [])}, {e["name"]: e})
+        return None
+    return refill
+
+
+def revert_combos(info, deck, bracket, combos, refill=None):
     """Undo curation and job-balancing adds (entries with "_was") that complete a 2-card infinite the bracket bans.
-    Returns (deck, combos, rejected)."""
+    Commander is singleton: when the card an add replaced is still in the deck elsewhere (upgrade_roles moved it into a
+    role slot), the slot takes refill(slot, rest) instead. Returns (deck, combos, rejected)."""
     if builder.BRACKET_RULES[bracket]["two_card_combos"]:
         return deck, combos, []
     found = builder.find_combos(info, deck)
@@ -789,7 +814,18 @@ def revert_combos(info, deck, bracket, combos):
         return deck, found, []
     rejected = [{"add": n, "cut": added[n]["_was"]["name"], "reason": "completes a 2-card infinite combo"}
                 for n in sorted(bad)]
-    deck = [d["_was"] if d["name"] in bad else d for d in deck]
+    out = list(deck)
+    for k, d in enumerate(deck):
+        if d["name"] not in bad:
+            continue
+        others = {x["name"] for m, x in enumerate(out) if m != k}
+        back = d["_was"]
+        while back["name"] in others and back.get("_was"):
+            back = back["_was"]
+        if back["name"] in others and refill:
+            back = refill(d["slot"], out[:k] + out[k + 1:]) or back
+        out[k] = back
+    deck = out
     again = builder.find_combos(info, deck)
     if again is None:  # Spellbook went down mid-check: keep what we know, minus the combos just undone
         again = [c for c in found if not set(c["cards"]) & bad] + [builder.COMBO_CHECK_SKIPPED]

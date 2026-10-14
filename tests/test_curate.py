@@ -356,6 +356,28 @@ class Curation(unittest.TestCase):
         self.assertIn("## rogue_bodies", p)
         self.assertIn("Skeleton roles", p)
 
+    def test_a_card_cut_in_this_batch_cant_come_back(self, _):
+        adds = [n for n in (e["name"] for e in self.pool if "total" in e) if n not in {d["name"] for d in self.deck}]
+        other = next(d["name"] for d in self.deck if d["slot"] == "synergy" and d["name"] != self.theme
+                     and self.pool and d["name"] not in {e["name"] for e in self.pool
+                                                         if e.get("staple_rate", 0) >= curate.STAPLE})
+        deck, applied, rejected = self.apply([change(self.theme, adds[0]), change(other, self.theme)],
+                                             strong={adds[0], self.theme})
+        self.assertEqual([x["add"] for x in applied], [adds[0]])
+        self.assertIn("was cut earlier in this batch", rejected[0]["reason"])
+        self.assertEqual(len({d["name"] for d in deck}), len(deck))
+
+    def test_refill_finds_a_legal_unplayed_card_for_a_slot(self, _):
+        refill = curate.refill_from(helpers.cdb(), self.info, self.pool, 2, 25.0)
+        names = {d["name"] for d in self.deck}
+        theme = refill("synergy", self.deck)
+        self.assertEqual(theme["slot"], "synergy")
+        self.assertNotIn(theme["name"], names)
+        self.assertIsNot(curate.defensible(theme), False)
+        ramp = refill("ramp", self.deck)
+        self.assertTrue(curate.performs(helpers.cdb(), ramp["card"], "ramp"))
+        self.assertNotIn(ramp["name"], names)
+
     def test_a_card_added_in_this_batch_cant_be_cut_again(self, _):
         adds = [n for n in (e["name"] for e in self.pool if "total" in e) if n not in {d["name"] for d in self.deck}]
         a, b = adds[0], adds[1]
@@ -401,6 +423,19 @@ class ComboRevert(unittest.TestCase):
         rep = curate.report(helpers.cdb(), helpers.model(), self.info, self.skel, deck, 2, helpers.FAKE_IDENTITY,
                             combos, rejected, [], {})
         self.assertTrue(rep["legal"], rep["issues"])
+
+    def test_a_revert_never_duplicates_a_card_that_moved(self, combo):
+        """upgrade_roles moves a theme card into a role slot and refills its theme slot; the refill's _was is the card
+        that moved. Reverting the refill must not put that card back a second time (Commander is singleton)."""
+        nexus = {"name": "Nexus of Becoming", "slot": "synergy", "qty": 1}
+        deck = [dict(nexus, slot="draw", _was={"name": "Thopter Spy Network", "slot": "draw", "qty": 1}),
+                {"name": "Saheeli, the Sun's Brilliance", "slot": "synergy", "qty": 1, "_was": nexus}]
+        bad = [{"cards": ["Saheeli, the Sun's Brilliance", "Sol Ring"], "size": 2, "infinite": True, "produces": []}]
+        combo.side_effect = [bad, []]
+        out, _, rejected = curate.revert_combos(self.info, deck, 2, [],
+                                                refill=lambda slot, rest: {"name": "Fresh Card", "slot": slot, "qty": 1})
+        self.assertEqual([d["name"] for d in out], ["Nexus of Becoming", "Fresh Card"])
+        self.assertEqual(rejected[0]["add"], "Saheeli, the Sun's Brilliance")
 
     def test_balancing_adds_are_reverted_when_they_complete_a_combo(self, combo):
         m = self.moves[0]

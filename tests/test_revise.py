@@ -46,6 +46,16 @@ class Prompt(Fixture):
 
 
 class Apply(Fixture):
+    def test_a_card_cut_in_this_batch_cant_come_back(self):
+        other = next(e["name"] for e in self.st["deck"] if e["slot"] == "synergy" and e["name"] != self.theme
+                     and self.pool.get(e["name"], {}).get("staple_rate", 0) < curate.STAPLE)
+        changes = [{"cut": self.theme, "add": self.unplayed[0], "why": "w"},
+                   {"cut": other, "add": self.theme, "why": "w"}]
+        deck, applied, rejected = revise.apply(self.cdb, self.model, self.st, {"changes": changes})
+        self.assertEqual([a["add"] for a in applied], [self.unplayed[0]])
+        self.assertIn("was cut earlier in this batch", rejected[0]["reason"])
+        self.assertEqual(len({d["name"] for d in deck}), len(deck))
+
     def test_legal_theme_swap_is_applied_with_impact(self):
         deck, applied, rejected = revise.apply(self.cdb, self.model, self.st, reply(
             [{"cut": self.theme, "add": self.unplayed[0], "why": "steals more"}]))
