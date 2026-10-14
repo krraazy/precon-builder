@@ -33,8 +33,8 @@ def check_depth(cdb, info, brief, bracket, max_price, concept, printings=None, g
             discover.compile_filter(q.get("filter"))[1] is None]
     g = grade(cdb, info, safe, bracket, max_price, concept=concept, printings=printings)
     depth = {j: g["jobs"].get(j, {}).get("depth", 0) for j in {q["job"] for q in safe}}
-    report = {"jobs": depth, "pool_depth": g.get("pool_depth", 0), "baggage_share": g.get("baggage_share", 0.0),
-              "distinct_share": g.get("distinct_share", 0.0)}
+    # distinct_share is left out: it needs the EDHREC top list (F7), and without one every card counts as distinct.
+    report = {"jobs": depth, "pool_depth": g.get("pool_depth", 0), "baggage_share": g.get("baggage_share", 0.0)}
     limitations = list(g.get("limitations") or [])
     thin = [j for j in brief["jobs"] if j["id"] in depth and depth[j["id"]] < j["min"]]
     if not thin:

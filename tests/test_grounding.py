@@ -48,6 +48,7 @@ class Grounding(unittest.TestCase):
         self.assertEqual(out["jobs"], self.brief["jobs"])
         self.assertFalse(any("C-light" in x for x in limitations))
         self.assertIn("evasion", depth["jobs"])
+        self.assertNotIn("distinct_share", depth)  # needs the EDHREC top list (F7), which isn't passed: no fake 1.0
         self.assertNotIn("", depth["jobs"])  # a query with no job has nothing to check
 
     def test_unsafe_regexes_never_reach_grading(self):
