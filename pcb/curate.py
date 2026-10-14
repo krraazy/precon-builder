@@ -1,7 +1,7 @@
 """Steps 3-5 of Design mode: score candidates, assemble the draft, curate it.
 
   score_candidates  Claude scores every candidate 0-5 on Mechanics, Theme, Experience, Role; code computes
-                    total = 8 x (0.40M + 0.35T + 0.15R + 0.10D). No popularity term: EDHREC figures are evidence.
+                    total = 8 x (0.35M + 0.30T + 0.20E + 0.15R). No popularity term: EDHREC figures are evidence.
   assemble          the precon skeleton: lands and role slots (ramp, draw, removal...) are the Precon builder's own
                     picks; theme slots are filled by design score, then job balancing
   curate            Claude compares cards per job, proposes swaps and writes the reasons; code validates every

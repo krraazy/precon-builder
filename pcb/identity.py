@@ -244,12 +244,13 @@ def _clean_direction(d):
         seen.add(pid)
         pkgs.append({"id": pid, "name": p.get("name") or pid, "loop": p.get("loop") or "",
                      "essential": bool(p.get("essential")), "twist": bool(p.get("twist"))})
+    names = {_slug(p["name"]): p["id"] for p in pkgs}  # an essential may name its package by display name
     ess = []
     for e in (d.get("essentials") or [])[:MAX_ESSENTIALS]:
         pid = _slug(e.get("package")) if e.get("package") else ""
         ess.append({"id": _slug(e.get("id") or e.get("what")), "what": e.get("what") or "",
                     "kind": e.get("kind") if e.get("kind") in ESSENTIAL_KINDS else "tone",
-                    "package": pid if pid in seen else ""})
+                    "package": pid if pid in seen else names.get(pid, "")})
     named = {e["package"] for e in ess if e["package"]}
     for p in pkgs:  # an essential that lives in a package makes that package essential
         p["essential"] = p["essential"] or p["id"] in named

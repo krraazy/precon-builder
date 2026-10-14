@@ -119,6 +119,14 @@ class Normalize(unittest.TestCase):
         self.assertTrue(next(p for p in out["directions"]["C"]["packages"] if p["id"] == "evasion")["essential"])
         self.assertTrue({j["id"]: j for j in out["jobs"]}["evasion"]["essential"])
 
+    def test_an_essential_may_name_its_package_by_display_name(self):
+        raw = copy.deepcopy(helpers.FAKE_IDENTITY)
+        raw["directions"]["C"]["essentials"].append({"id": "steal", "what": "stealing", "kind": "package",
+                                                     "package": "theft"})  # C's package "mill" is named "theft"
+        out = identity.normalize(raw)
+        self.assertEqual(out["directions"]["C"]["essentials"][-1]["package"], "mill")
+        self.assertTrue(next(p for p in out["directions"]["C"]["packages"] if p["id"] == "mill")["essential"])
+
     def test_unknown_job_letters_parts_and_packages_are_dropped_and_names_resolve(self):
         raw = copy.deepcopy(helpers.FAKE_IDENTITY)
         raw["jobs"] += [{"id": "odd", "name": "Odd", "description": "d", "min": 1, "max": 2,
