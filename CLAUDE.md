@@ -13,7 +13,9 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
 ## Decisions so far
 - Skeleton = medians of 75 modern (2023+) precons. Bracket 2 default: 0 Game Changers, no MLD/extra turns,
   no 2-card infinites (Commander Spellbook check), ≤1 non-land tutor, no Reserved List cards.
-- Scoring weights in `pcb/builder.py` `WEIGHTS` were tuned by the cold backtest (holdout 38% → 47% reprint recall).
+- Scoring weights in `pcb/builder.py` `WEIGHTS` were tuned by the cold backtest (holdout 38% → 47% reprint recall,
+  measured with a leak; leak-free since the 2026-10-14 audit: 42.1% all 71, 45.5% ± 3.7 holdout, staples-only floor
+  25.6%; not re-tuned since).
 - Role priority: wipe > removal > ramp > draw (Path to Exile etc. are tagged ramp too).
 - Card images are proxied/cached via `/img?u=` in app.py (Scryfall CDN is slow cold).
 

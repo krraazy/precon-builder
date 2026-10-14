@@ -151,17 +151,25 @@ The engine has no black-box model. It learns in three layers, each refreshable w
    - Plus how often WotC reprints the card.
    - Plus whether the card's text matches the commander's mechanics.
 3. **Weight tuning** (`scripts/backtest.py --cold --tune N`)
-   - Rebuilds real precons *without* the commander's own EDHREC data, so the answer can't leak in.
+   - Rebuilds real precons *without* the commander's own EDHREC data, and with each test deck held out of the
+     precon-derived features.
    - Scores how many of WotC's actual reprints we picked.
    - Random-searches the scoring `WEIGHTS` on a train split and reports results on a held-out split.
 
-**Current accuracy.** These numbers come from the leak-free cold backtest on 71 precons from 2023–26. It measures the share of WotC's
-reprinted cards our deck also picked, with no data about the commander itself.
+**Current accuracy (corrected 2026-10-14, audit P3).** The cold backtest on 71 precons from 2023–26 measures how
+many of WotC's reprinted cards our deck also picked. That is *imitation of WotC*, not deck quality. It hides each
+commander's own EDHREC page, and since the audit each test deck is also held out of the features built from precons
+(it no longer counts toward "has appeared in a precon" or the staple rates). Before that fix the numbers were
+inflated.
 
-| Weights | All 71 precons | Held-out third |
-|---|---|---|
-| Hand-set | 35.8% | 38.3% |
-| Tuned | **43.7%** | **47.3%** |
+| Tuned weights | All 71 precons | Held-out third (24 decks) | Staples-only floor |
+|---|---|---|---|
+| Before the leak fix | 43.7% | 47.3% | — |
+| **Leak-free** | **42.1%** | **45.5% ± 3.7** (95% interval) | **25.6%** |
+
+The staples-only floor is a "deck" of nothing but WotC's usual staples, so tuning adds about 16–20 points on top of
+it. The weights were tuned before the leak fix and haven't been re-tuned, and the held-out third is a single split.
+Treat these as comparisons between settings, not an absolute grade.
 
 The skeleton error is ~4.4 cards per category. What the tuning learned:
 - WotC's own reprint habits are the strongest signal: staple-rate weight went ×5.
