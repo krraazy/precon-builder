@@ -47,13 +47,27 @@ class Checks(unittest.TestCase):
         self.assertEqual(self.fired(lambda d, v, c, e, s: e[0].update(expressed=False)), ["essentials"])
         self.assertEqual(self.fired(lambda d, v, c, e, s: s[0].update(ok=False)), ["self-check"])
 
-    def test_conflicts_come_from_the_repair_and_from_protected_refusals(self):
+    def test_conflicts_come_from_the_repair_and_from_refusals_that_blocked_that_check(self):
+        still = [{"check": "package", "detail": "Rogues is not live"},
+                 {"check": "isolated", "detail": "3 of 10 theme cards are isolated"},
+                 {"check": "essentials", "detail": "essential heist has no card in the deck"}]
         statuses = [{"check": "package", "status": "conflict", "why": "no card"},
-                    {"check": "win path", "status": "fixed", "why": ""}]
-        still = [{"check": "isolated", "detail": "3 of 10 theme cards are isolated"}]
-        refused = [{"add": "X", "cut": "Y", "reason": reopen.PROTECT + "Y is a signature card"}]
-        self.assertEqual([c["check"] for c in reopen.conflicts(statuses, still, refused)], ["package", "isolated"])
-        self.assertEqual(reopen.conflicts(statuses, still, []), [{"check": "package", "why": "no card"}])
+                    {"check": "win path", "status": "conflict", "why": "it passes now"}]  # not still failing: not shown
+        sig = [{"add": "X", "cut": "Y", "reason": reopen.PROTECT + "Y is a signature card", "blocks": []}]
+        ess = [{"action": "drop", "package": "rogues", "reason": reopen.PROTECT + "rogues is essential",
+                "blocks": ["essentials", "package"]}]
+        self.assertEqual(reopen.conflicts(statuses, still, sig), [{"check": "package", "why": "no card"}])
+        self.assertEqual([c["check"] for c in reopen.conflicts(statuses, still, ess)], ["package", "essentials"])
+        self.assertEqual(reopen.conflicts([], [{"check": "win path", "detail": "there's no backup path"}], ess), [])
+
+    def test_every_check_has_a_stable_key(self):
+        deck, view, closing, essentials, sc = self.clean()
+        closing.update(no_backup=True)
+        view["packages"][0].update(id="rogues", weak=True)
+        essentials[0].update(expressed=False)
+        sc[0].update(ok=False)
+        self.assertEqual([f["key"] for f in reopen.checks(deck, view, closing, essentials, sc)],
+                         ["win path:no_backup", "package:rogues", "essentials:e", "self-check:identity"])
 
     def test_signature_status_says_what_the_repair_did(self):
         before, after = [{"name": "A"}, {"name": "B"}], [{"name": "Z"}, {"name": "B"}]
@@ -186,6 +200,15 @@ class Apply(unittest.TestCase):
             self.assertEqual(applied, [], e["action"])
             self.assertTrue(rejected[0]["reason"].startswith(reopen.PROTECT), e["action"])
             self.assertIn("evasion", {j.get("package") for j in brief["jobs"]})
+
+    def test_nothing_merges_or_moves_into_an_essential_package(self):
+        for e in (edit("merge", "evasion", "rogues"), edit("move_job", into="rogues", job="evasion")):
+            brief = copy.deepcopy(self.brief)
+            before = {j["id"]: j.get("package") for j in brief["jobs"]}
+            applied, rejected = reopen.edit_packages(brief, self.cb, [e])
+            self.assertEqual(applied, [], e["action"])
+            self.assertTrue(rejected[0]["reason"].startswith(reopen.PROTECT), e["action"])
+            self.assertEqual({j["id"]: j.get("package") for j in brief["jobs"]}, before)  # nothing else counts for it
 
     def test_a_package_an_essential_names_is_protected_by_its_flag(self):
         raw = copy.deepcopy(helpers.FAKE_IDENTITY)

@@ -128,8 +128,14 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
                 gone = {r["add"] for r in reverted}
                 fixed = [a for a in fixed if a["add"] not in gone]
                 applied = [a for a in applied if a["add"] not in gone]
-            rels, dropped_rels = packages.verify_relationships(
-                cdb, deck, fix.get("relationships") or result.get("relationships") or [], brief, cmdrs)
+            # The repair's relationships add to curation's (its prompt shows only the signature ones); curation's
+            # are checked again against the repaired deck, and the repair's win when both name the same cards.
+            new_rels, dropped_rels = packages.verify_relationships(cdb, deck, fix.get("relationships") or [], brief,
+                                                                   cmdrs)
+            kept, gone = packages.verify_relationships(cdb, deck, result.get("relationships") or [], brief, cmdrs)
+            seen = {frozenset(r["cards"]) for r in new_rels}
+            rels = new_rels + [r for r in kept if frozenset(r["cards"]) not in seen]
+            dropped_rels = list(dict.fromkeys(dropped_rels + gone))
             if dropped_rels:
                 limitations.append("Relationships that named cards outside the repaired deck were dropped: %s."
                                    % ", ".join(dropped_rels))
@@ -144,6 +150,12 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
             if not said or any(x != "fixed" for x in said):  # ...so it stays listed unless the repair says it's fixed
                 still += [dict(f, detail=f["detail"] + " (not re-asked after the repair)")
                           for f in failing if f["check"] == "self-check"]
+            was = {f["key"] for f in failing}  # a check the deck passed before the repair is new: the repair broke it
+            still = [dict(f, new=f["key"] not in was) for f in still]
+            broke = [f["detail"] for f in still if f["new"]]
+            if broke:
+                limitations.append("The reopen broke %d check%s the deck passed before it: %s."
+                                   % (len(broke), "" if len(broke) == 1 else "s", "; ".join(broke)))
             twists = {p["id"] for p in cbrief["packages"] if p.get("twist")}
             limitations += ["The reopen %s the twist package %s, so expect a more predictable list."
                             % ("dropped" if x["action"] == "drop" else "merged away", x["package"])
@@ -164,6 +176,7 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
     signature, dropped = curate.keep_signature(cdb, deck, result.get("signature") or [])
     limitations += ["Signature pick %s was dropped: it's not in the final deck." % n for n in dropped]
     concept, selections = curate.flag_rejected(deck, rejected, result.get("identity"), result.get("selections") or [])
+    deck = curate.mark_purpose(deck)  # pets, combo reverts and the reopen ran after assembly marked it
     misses = curate.purpose_misses(deck)
     if misses:
         limitations.append("%d theme cards have no defensible purpose: too few candidates passed the purpose gate, so "

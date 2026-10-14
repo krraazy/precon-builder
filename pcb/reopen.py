@@ -18,7 +18,8 @@ from . import claude, curate, designer, directions, identity, net, packages
 CACHE_DIR = os.path.join(net.CACHE, "design")
 MAX_CHANGES = 8
 ISOLATED_SHARE = 0.25  # hypothesis: a bigger share of isolated theme cards fails the check
-PROTECT = "protected: "  # rejections that kept the concept intact; a check still failing after one is a conflict
+PROTECT = "protected: "  # rejections that kept the concept intact
+ESSENTIAL_CHECKS = ["essentials", "package"]  # the checks a refusal that protected an essential may have blocked
 ACTIONS = ["drop", "merge", "move_job", "set_target"]
 
 SYSTEM = """You are the lead designer fixing a finished Commander deck after code checked it. The direction and its \
@@ -29,8 +30,9 @@ You may:
 - swap up to 8 cards, adding only cards from the candidate lists below (already scored for this deck). A card in a \
 skeleton role slot (ramp, draw, removal, wipe, protection, tutor) may only be replaced by a card that does the same \
 role. Lands, [staple] cards and [keep] cards stay.
-- edit optional packages: drop or merge one that isn't essential and holds no essential, move an optional job out of \
-a package that holds no essential, or set an optional job's target.
+- edit optional packages: drop one that isn't essential and holds no essential, merge it into another optional \
+package, move an optional job from a package that holds no essential into an optional package, or set an optional \
+job's target.
 
 You may not:
 - change the direction or its concept, drop or merge an essential package, or change the target of an essential or \
@@ -46,7 +48,8 @@ Don't weaken either standard quietly.
 Writing: changes with a one-sentence why each, plus M, T, E, R and the purpose of each card you add; package_edits \
 (action, package, into, job, min, why; leave unused fields "" or 0); relationships and closing_paths for the deck \
 after your changes (same rules as curation: the commander counts as a deck card; quote rules text word for word, code \
-checks it; return none to keep curation's); essentials: kept, changed or lost with why; notes for the cards you add, \
+checks it; curation's relationships stay unless their cards leave the deck, so return only new or changed ones; \
+return no closing paths to keep curation's); essentials: kept, changed or lost with why; notes for the cards you add, \
 with their purpose; checks: one status per failing check (fixed, not fixed, conflict) and why. Plain, specific \
 language."""
 SYSTEM += "\n\nThe scoring rubric (code uses the scorer's own scores for these candidates):\n" + curate.SCORE_RUBRIC
@@ -75,32 +78,37 @@ SCHEMA = {
 
 
 def checks(deck, view, closing, essentials, creative_check=()):
-    """The failing checks, as [{"check", "detail"}]. A package without jobs (live None) isn't checked for liveness."""
+    """The failing checks, as [{"check", "key", "detail"}]. key names the exact failure, so the runs before and after
+    the repair can be compared. A package without jobs (live None) isn't checked for liveness."""
     out = []
     if closing["primary"]["missing"]:
-        out.append({"check": "win path", "detail": "the primary path names cards that aren't in the deck: %s"
+        out.append({"check": "win path", "key": "win path:missing",
+                    "detail": "the primary path names cards that aren't in the deck: %s"
                                                    % ", ".join(closing["primary"]["missing"])})
     if closing["short"]:
-        out.append({"check": "win path", "detail": "win-path jobs under their target: %s" % ", ".join(closing["short"])})
+        out.append({"check": "win path", "key": "win path:short",
+                    "detail": "win-path jobs under their target: %s" % ", ".join(closing["short"])})
     if closing["no_backup"]:
-        out.append({"check": "win path", "detail": "there's no backup path"})
+        out.append({"check": "win path", "key": "win path:no_backup", "detail": "there's no backup path"})
     for p in view["packages"]:
         bad = [x for x, b in (("not live (a job is under its target)", p["live"] is False),
                               ("weakly connected (few relationships among its cards)", p["weak"])) if b]
         if bad:
-            out.append({"check": "package", "detail": "%s is %s" % (p["name"], " and ".join(bad))})
+            out.append({"check": "package", "key": "package:" + (p.get("id") or p["name"]),
+                        "detail": "%s is %s" % (p["name"], " and ".join(bad))})
     theme = [d for d in deck if d["slot"] == "synergy"]
     if theme and len(view["isolated"]) / len(theme) > ISOLATED_SHARE:
-        out.append({"check": "isolated", "detail": "%d of %d theme cards are isolated: %s"
+        out.append({"check": "isolated", "key": "isolated", "detail": "%d of %d theme cards are isolated: %s"
                                                    % (len(view["isolated"]), len(theme), ", ".join(view["isolated"]))})
     for e in essentials:
         if e.get("expressed") is False:
-            out.append({"check": "essentials", "detail": "essential %s (%s) has no card in the deck"
-                                                         % (e["id"], e["what"])})
+            out.append({"check": "essentials", "key": "essentials:" + e["id"],
+                        "detail": "essential %s (%s) has no card in the deck" % (e["id"], e["what"])})
     for c in creative_check or []:
         if c.get("ok") is False:
-            out.append({"check": "self-check", "detail": "%s: %s" % (c.get("dimension") or c.get("question") or "?",
-                                                                    c.get("answer") or "")})
+            dim = c.get("dimension") or c.get("question") or "?"
+            out.append({"check": "self-check", "key": "self-check:" + dim,
+                        "detail": "%s: %s" % (dim, c.get("answer") or "")})
     return out
 
 
@@ -199,27 +207,36 @@ def edit_packages(brief, cbrief, edits):
         act, pid, into, jid = e.get("action"), e.get("package") or "", e.get("into") or "", e.get("job") or ""
         jobs = {j["id"]: j for j in brief["jobs"]}
         members = [j for j in brief["jobs"] if (j.get("package") or "") == pid]
-        reason = None
+        reason, blocks = None, []
         if act in ("drop", "merge"):
             if pid not in by_id:
                 reason = "there's no package %s" % pid
             elif by_id[pid].get("essential") or pid in held:
-                reason = PROTECT + "%s is an essential package or holds an essential" % pid
+                reason, blocks = PROTECT + "%s is an essential package or holds an essential" % pid, ESSENTIAL_CHECKS
             elif any(j["id"] in win for j in members):
-                reason = PROTECT + "%s holds a win-path job" % pid
+                reason, blocks = PROTECT + "%s holds a win-path job" % pid, ["win path"]
             elif act == "merge" and (into not in by_id or into == pid):
                 reason = "can't merge %s into %s" % (pid, into or "nothing")
+            elif act == "merge" and (by_id[into].get("essential") or into in held):
+                reason, blocks = (PROTECT + "%s is an essential package or holds an essential: merging into it would "
+                                  "count other cards as its expression" % into), ESSENTIAL_CHECKS
         elif act in ("move_job", "set_target"):
             if jid not in jobs:
                 reason = "there's no job %s" % jid
             elif jobs[jid].get("essential") or jid in win or (jobs[jid].get("package") or "") in held:
                 reason = PROTECT + "%s is an essential or win-path job" % jid
+                blocks = (["win path"] if jid in win else []) + \
+                    (ESSENTIAL_CHECKS if jobs[jid].get("essential") or (jobs[jid].get("package") or "") in held
+                     else [])
             elif act == "move_job" and into not in by_id:
                 reason = "there's no package %s" % into
+            elif act == "move_job" and (by_id[into].get("essential") or into in held):
+                reason, blocks = (PROTECT + "%s is an essential package or holds an essential: moving a job into it "
+                                  "would count other cards as its expression" % into), ESSENTIAL_CHECKS
         else:
             reason = "unknown edit %s" % act
         if reason:
-            rejected.append(dict(e, reason=reason))
+            rejected.append(dict(e, reason=reason, **({"blocks": blocks} if reason.startswith(PROTECT) else {})))
             continue
         if act == "drop":
             brief["jobs"] = [j for j in brief["jobs"] if (j.get("package") or "") != pid]
@@ -253,11 +270,11 @@ def _protect(cdb, info, new, old, brief, cbrief, rels, signature, new_rels, appl
     index = {d["name"]: i for i, d in enumerate(new)}
     undone = []
 
-    def undo(a, why):
+    def undo(a, why, blocks=()):
         i = index.pop(a["add"], None)
         if i is not None:
             new[i] = new[i]["_was"]
-            undone.append(dict(a, reason=PROTECT + why))
+            undone.append(dict(a, reason=PROTECT + why, blocks=list(blocks)))
 
     for a in applied:
         if a["cut"] in protected and a["add"] not in covered:
@@ -271,7 +288,7 @@ def _protect(cdb, info, new, old, brief, cbrief, rels, signature, new_rels, appl
                 i = index.get(a["add"])
                 if i is not None and ((set(new[i]["_was"].get("jobs") or []) & jobs)
                                       or (not jobs and a["cut"] in named)):
-                    undo(a, "it would leave essential %s with no card in the deck" % e["id"])
+                    undo(a, "it would leave essential %s with no card in the deck" % e["id"], ESSENTIAL_CHECKS)
     return new, undone
 
 
@@ -297,15 +314,21 @@ def apply(cdb, info, deck, pool, brief, cbrief, rels, signature, result, bracket
 
 
 def conflicts(statuses, still, rejected):
-    """The repair's declared conflicts, plus each check still failing after a fix was refused to protect the
-    concept. Neither standard is weakened quietly: these go to the top of the report."""
+    """Conflicts, for the top of the report (spec E): checks that still fail and that the repair declared a conflict,
+    plus checks that still fail because a change was refused to protect an essential or a win-path target (a refusal's
+    blocks name the checks it could have fixed). Neither standard is weakened quietly; an unrelated refusal blames
+    nothing."""
+    failing = {f["check"] for f in still}
     out = [{"check": s.get("check") or "", "why": s.get("why") or ""} for s in statuses or []
-           if s.get("status") == "conflict"]
-    refused = [r["reason"][len(PROTECT):] for r in rejected if str(r.get("reason") or "").startswith(PROTECT)]
-    if refused:
-        seen = {c["check"] for c in out}
-        out += [{"check": f["check"], "why": "%s; the fix was refused: %s" % (f["detail"], refused[0])}
-                for f in still if f["check"] not in seen]
+           if s.get("status") == "conflict" and any(str(s.get("check") or "").startswith(c) for c in failing)]
+    seen = {c for c in failing for x in out if x["check"].startswith(c)}
+    refused = [r for r in rejected if str(r.get("reason") or "").startswith(PROTECT)]
+    for f in still:
+        hit = next((r for r in refused if f["check"] in (r.get("blocks") or ())), None)
+        if hit and f["check"] not in seen:
+            seen.add(f["check"])
+            out.append({"check": f["check"], "why": "%s; the fix was refused: %s" % (f["detail"],
+                                                                                  hit["reason"][len(PROTECT):])})
     return out
 
 

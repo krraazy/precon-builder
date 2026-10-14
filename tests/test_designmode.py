@@ -188,6 +188,27 @@ class Run(unittest.TestCase):
         self.assertEqual(dm["reopen"]["conflicts"], [{"check": "win path", "why": "no backup without breaking the heist"}])
         self.assertEqual([f["check"] for f in dm["reopen"]["still_failing"]], ["win path"])
         self.assertEqual((len(calls), stages.count("reopen")), (4, 1))  # still failing, yet never a second reopen
+        self.assertFalse(dm["reopen"]["still_failing"][0]["new"])  # it failed before the repair too
+
+    FIXED = {"primary": {"how": "Rogues connect.", "cards": [], "depends_on": [], "vulnerable_to": []},
+             "backup": {"how": "Beat down with evasive Rogues.", "cards": [], "depends_on": [], "vulnerable_to": []}}
+
+    def test_a_repair_adds_relationships_without_dropping_curations(self):
+        base = helpers.design_state()["design_mode"]["relationships"]
+        fix = dict(helpers.FAKE_REOPEN, closing_paths=self.FIXED,
+                   relationships=[{"cards": base[0]["cards"], "package": base[0]["package"], "type": "synergy",
+                                   "how": "the repair's reading", "quotes": []}])
+        dm = helpers.run_fake_design(curation_reply={"closing_paths": self.NO_BACKUP}, reopen_reply=fix)["design_mode"]
+        self.assertEqual(dm["reopen"]["still_failing"], [])
+        self.assertEqual(len(dm["relationships"]), len(base))  # the repair's one replaces its twin, the rest stay
+        self.assertIn("the repair's reading", [r["how"] for r in dm["relationships"]])
+
+    def test_a_check_the_repair_broke_is_marked_new(self):
+        tighten = {"action": "set_target", "package": "", "into": "", "job": "mill_payoffs", "min": 9, "why": "w"}
+        fix = dict(helpers.FAKE_REOPEN, closing_paths=self.FIXED, package_edits=[tighten])
+        dm = helpers.run_fake_design(curation_reply={"closing_paths": self.NO_BACKUP}, reopen_reply=fix)["design_mode"]
+        self.assertEqual([(f["check"], f["new"]) for f in dm["reopen"]["still_failing"]], [("package", True)])
+        self.assertTrue(any("The reopen broke 1 check" in x for x in dm["report"]["limitations"]))
 
     def test_a_failed_reopen_call_keeps_the_deck(self):
         dm = helpers.run_fake_design(curation_reply={"closing_paths": self.NO_BACKUP},
