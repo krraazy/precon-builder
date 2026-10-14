@@ -6,7 +6,7 @@ from unittest import mock
 
 os.environ.setdefault("PCB_NO_VENV", "1")
 import app  # noqa: E402  (loads the card DB once, ~1s)
-from pcb import revisions, taste  # noqa: E402
+from pcb import preferences, revisions, taste  # noqa: E402
 
 WARN = [{"text": "Removal 8 → 7, below the range (precons 8–10)", "level": "warn"}]
 
@@ -24,7 +24,8 @@ class AppCase(unittest.TestCase):
                 mock.patch.object(app, "TASTE", taste.Taste(os.path.join(self.tmp.name, "taste.jsonl"))),
                 mock.patch.object(app.builder, "find_combos", return_value=[]),
                 mock.patch.object(app.designer, "available", lambda: (True, None)),
-                mock.patch.object(app, "REVS", revisions.Store(os.path.join(self.tmp.name, "user")))]
+                mock.patch.object(app, "REVS", revisions.Store(os.path.join(self.tmp.name, "user"))),
+                mock.patch.object(app, "PREFS", preferences.Memory(os.path.join(self.tmp.name, "user", "memory.json")))]
 
     def build(self, **kw):
         body = {"commander": "Anowon, the Ruin Thief", "bracket": 2, "max_price": 25, "creativity": 0}
@@ -119,6 +120,25 @@ class Revisions(AppCase):
         self.assertEqual((out["revision"]["rev_id"], out["revision"]["name"]),
                          (b["revision"]["rev_id"], "Library Heist"))
         self.assertEqual(len(app.api_revisions()["groups"][0]["revisions"]), 1)
+
+
+
+class Brief(AppCase):
+    def test_precon_build_applies_never_and_pets_and_keeps_the_brief(self):
+        plain = self.build()
+        never = self.synergy_card(plain)["name"]
+        pet = "Thieves' Guild Enforcer"
+        b = self.build(deck_brief={"never": [never], "pets": [pet, "Not A Real Card"]})
+        names = {e["name"] for e in b["deck"]}
+        self.assertNotIn(never, names)
+        self.assertIn(pet, names)
+        self.assertEqual(sum(e["qty"] for e in b["deck"]), sum(e["qty"] for e in plain["deck"]))
+        self.assertEqual(b["deck_brief"]["pets"], [pet, "Not A Real Card"])
+        self.assertTrue(any("Not A Real Card" in n for n in b["skeleton"]["notes"]))
+
+    def test_blank_brief_changes_nothing(self):
+        self.assertEqual([e["name"] for e in self.build(deck_brief={})["deck"]],
+                         [e["name"] for e in self.build()["deck"]])
 
 
 if __name__ == "__main__":

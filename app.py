@@ -28,8 +28,8 @@ import uuid  # noqa: E402
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer  # noqa: E402
 from urllib.parse import parse_qs, urlparse  # noqa: E402
 
-from pcb import (art, builder, claude, creative, designer, designmode, discover, impact, net, revisions,  # noqa: E402
-                 roles, taste)
+from pcb import (art, builder, claude, creative, deckbrief, designer, designmode, discover, impact,  # noqa: E402
+                 net, preferences, revisions, roles, taste)
 
 designer.load_env(os.path.join(ROOT, ".env"))  # ANTHROPIC_API_KEY for the Claude designer; never logged
 
@@ -44,6 +44,7 @@ COMMANDERS = sorted((c for c in CDB.by_id.values() if c["can_be_commander"] and 
                     key=lambda c: c["edhrec_rank"] or 999999)
 TASTE = taste.Taste()  # data/user/taste.jsonl: swaps, votes and art picks, learned into future builds
 REVS = revisions.Store()  # data/user/builds + revisions: saved decks for the My decks menu
+PREFS = preferences.Memory()  # data/user/memory.json: deck reasons and craft lessons
 ARTS = art.ArtIndex()  # data/arts.db from scripts/fetch_arts.py; without it the art picker asks Scryfall live
 BUILDS = collections.OrderedDict()  # build_id -> state needed for swaps (pool, skeleton, ...)
 BUILDS_LOCK = threading.Lock()
@@ -167,6 +168,7 @@ def build_payload(build_id, state):
             else creative.LEVELS[state["creativity"]][0],
             "mode": state.get("mode", "precon"), "design_mode": state.get("design_mode"),
             "revision": _rev_public(state), "max_price": state.get("max_price"),
+            "deck_brief": state.get("deck_brief") or deckbrief.normalize(None),
             "decklist": builder.to_text({"info": state["info"], "deck": state["deck"]}, arts)}
 
 
@@ -198,18 +200,23 @@ def api_build(body):
     bracket = int(body.get("bracket") or 2)
     theme = body.get("theme") or None
     max_price = float(body.get("max_price") or 0) or None
+    brief = deckbrief.normalize(body.get("deck_brief"))
     info = builder.analyze_commander(CDB, body["commander"], body.get("partner") or None)
     builder.resolve_theme(CDB, info, theme)
     skel = builder.make_skeleton(MODEL, info, theme)
     pool = builder.candidate_pool(CDB, MODEL, info, theme, bracket, max_price)
+    never, notes = deckbrief.never_names(CDB, brief)
+    pool = [e for e in pool if e["name"] not in never]
     level = creative.parse_level(body.get("creativity"))
     deck = builder.fill_deck(CDB, MODEL, info, skel, pool, bracket)
     deck, combos = builder.enforce_combos(CDB, MODEL, info, skel, deck, pool, bracket)
     deck, eng, combos = builder.add_creativity(CDB, info, deck, pool, bracket, level, combos,
                                                TASTE.scoped(" + ".join(info["names"])))
+    deck, pet_notes = deckbrief.force_pets(CDB, info, deck, pool, brief, bracket, max_price)
+    skel["notes"] = skel["notes"] + notes + pet_notes
     state = {"info": info, "skel": skel, "pool": pool, "deck": deck, "bracket": bracket, "theme": theme,
              "combos": combos, "engine": eng, "creativity": level, "max_price": max_price, "lock": threading.Lock(),
-             "arts": {}, "art_mine": set()}
+             "arts": {}, "art_mine": set(), "deck_brief": brief}
     refresh_arts(state)
     build_id = uuid.uuid4().hex[:12]
     prefetch_images(shown_images(state))
@@ -242,7 +249,8 @@ def start_design(body):
     def work():
         try:
             st = designmode.run(CDB, MODEL, body["commander"], body.get("partner") or None, bracket, max_price,
-                                signal=body.get("signal"), taste_summary=TASTE.summary(), flavor=FLAVOR,
+                                signal=body.get("signal"), memory=PREFS.prompt_block(build_id, body.get("deck_brief")),
+                                craft=PREFS.craft_block(), deck_brief=body.get("deck_brief"), flavor=FLAVOR,
                                 progress=lambda stage, message: prog.update(stage=stage, message=message))
             st.update(lock=threading.Lock(), arts={}, art_mine=set())
             refresh_arts(st)
@@ -328,7 +336,7 @@ def api_design(body):
             return build_payload(body["build_id"], state)
         state["designing"] = True
         try:
-            out = designer.design(CDB, state, TASTE.summary())
+            out = designer.design(CDB, state, PREFS.prompt_block(body["build_id"], state.get("deck_brief")))
         except designer.DesignerError as e:
             raise ValueError(str(e))
         finally:

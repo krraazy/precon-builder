@@ -8,7 +8,7 @@ from unittest import mock
 
 os.environ.setdefault("PCB_NO_VENV", "1")
 import app  # noqa: E402  (loads the card DB once, ~1s)
-from pcb import claude, revisions, taste  # noqa: E402
+from pcb import claude, preferences, revisions, taste  # noqa: E402
 from tests import helpers  # noqa: E402
 
 
@@ -29,6 +29,7 @@ class DesignApi(unittest.TestCase):
                   mock.patch.object(app, "TASTE", taste.Taste(os.path.join(self.tmp.name, "t.jsonl"))),
                   mock.patch.object(app.designer, "available", lambda: (True, None)),
                   mock.patch.object(app, "REVS", revisions.Store(os.path.join(self.tmp.name, "user"))),
+                  mock.patch.object(app, "PREFS", preferences.Memory(os.path.join(self.tmp.name, "user", "m.json"))),
                   mock.patch.object(app.builder, "find_combos", return_value=[])):
             p.start()
             self.addCleanup(p.stop)

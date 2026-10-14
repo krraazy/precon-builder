@@ -188,3 +188,11 @@ def precon_state(name="Anowon, the Ruin Thief"):
     return copy.deepcopy({"info": r["info"], "skel": r["skeleton"], "pool": r["pool"], "deck": r["deck"],
                           "bracket": 2, "theme": None, "combos": [], "engine": r["engine"], "creativity": 0,
                           "max_price": 25.0, "mode": "precon"})
+
+
+def run_fake_design_with(**run_kw):
+    """run_fake_design with extra designmode.run keyword arguments (deck_brief, memory, craft)."""
+    from pcb import designmode
+    real = designmode.run
+    with mock.patch.object(designmode, "run", lambda *a, **k: real(*a, **dict(k, **run_kw))):
+        return run_fake_design()

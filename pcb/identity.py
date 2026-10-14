@@ -9,7 +9,7 @@ import base64
 import os
 import re
 
-from . import builder, claude, engine, net
+from . import builder, claude, deckbrief, engine, net
 
 CACHE_DIR = os.path.join(net.CACHE, "design")
 LABELS = ["card-data", "model-recall", "interpretation"]
@@ -127,8 +127,18 @@ def parse_signal(signal):
     return (s, "") if s in ("ability", "art", "lore") else ("none", "")
 
 
-def build_content(info, bracket=2, max_price=25.0, signal=None, art=None, flavor_text=""):
-    kind, theme = parse_signal(signal)
+def player_text(signal=None, brief=None):
+    """The '# The player' section. An empty brief gives exactly the old one-line signal text."""
+    b = deckbrief.normalize(brief)
+    kind, theme = parse_signal(b["draws"] or signal)
+    first = SIGNAL_TEXT["theme"] % theme if kind == "theme" else SIGNAL_TEXT[kind]
+    extra = deckbrief.lines(b)
+    if extra and kind == "none":
+        first = "The player isn't drawn to one thing in particular."
+    return "\n".join([first] + extra)
+
+
+def build_content(info, bracket=2, max_price=25.0, signal=None, art=None, flavor_text="", brief=None, craft=""):
     eng = engine.read_engine(info)["summary"]
     lines = ["# Commander"]
     for c in (info["card"], info.get("partner")):
@@ -148,7 +158,9 @@ def build_content(info, bracket=2, max_price=25.0, signal=None, art=None, flavor
                  else "No EDHREC data for this commander.")
     lines.append("\n# Constraints\nBracket %d (%s). Price cap: %s per card." % (
         bracket, builder.BRACKET_NAMES[bracket], "$%.0f" % max_price if max_price else "none"))
-    lines.append("\n# The player\n" + (SIGNAL_TEXT["theme"] % theme if kind == "theme" else SIGNAL_TEXT[kind]))
+    lines.append("\n# The player\n" + player_text(signal, brief))
+    if craft:
+        lines.append("\n" + craft)
     lines.append("\n" + ("The image above is the commander's art." if art else "The commander's art isn't available."))
     lines.append("Write the brief, the three directions, the theme jobs, the concept words and the queries.")
     content = []
@@ -194,8 +206,9 @@ def normalize(result):
     return out
 
 
-def interpret(info, bracket=2, max_price=25.0, signal=None, art=None, flavor_text="", client=None, cache_dir=None):
-    content = build_content(info, bracket, max_price, signal, art, flavor_text)
+def interpret(info, bracket=2, max_price=25.0, signal=None, art=None, flavor_text="", client=None, cache_dir=None,
+              brief=None, craft=""):
+    content = build_content(info, bracket, max_price, signal, art, flavor_text, brief=brief, craft=craft)
     call = claude.call(SYSTEM, SCHEMA, content, cache_dir or CACHE_DIR, client, cutoff_hint="Try again.")
     limitations = [] if art else ["The commander's art couldn't be loaded, so tone claims rest on its name and text."]
     return {"identity": normalize(call["result"]), "call": claude.call_meta(call), "limitations": limitations}

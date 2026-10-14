@@ -97,7 +97,7 @@ def _identity_lines(brief):
             "Tone: " + "; ".join(c["claim"] for c in b.get("tone") or [])]
 
 
-def score_prompt(brief, candidates, taste_summary=""):
+def score_prompt(brief, candidates, memory=""):
     lines = ["# Deck identity"] + _identity_lines(brief)
     lines.append("\n# Theme jobs (id: name, target count: what it means)")
     lines += ["%s: %s, %d-%d: %s" % (j["id"], j["name"], j["min"], j["max"], j["description"]) for j in brief["jobs"]]
@@ -111,14 +111,14 @@ def score_prompt(brief, candidates, taste_summary=""):
         found = ", ".join(dict.fromkeys(p["name"] for p in e.get("pipelines") or [])) or "-"
         lines.append("%s | roles %s | found by %s | %s%s" % (_card_line(e["card"]), ",".join(sorted(e["roles"])),
                                                              found, _edhrec(e), _grounding(e)))
-    if taste_summary:
-        lines.append("\n# This player's taste (from their past swaps and votes)\n" + taste_summary)
+    if memory:
+        lines.append("\n" + memory)
     lines.append("\nScore every candidate.")
     return "\n".join(lines)
 
 
-def score_candidates(brief, candidates, taste_summary="", client=None, cache_dir=None):
-    prompt = score_prompt(brief, candidates, taste_summary)
+def score_candidates(brief, candidates, memory="", client=None, cache_dir=None):
+    prompt = score_prompt(brief, candidates, memory)
     call = claude.call(SCORE_SYSTEM, SCORE_SCHEMA, prompt, cache_dir or CACHE_DIR, client, cutoff_hint="Try again.")
     by_name = {}
     for e in candidates:
@@ -332,7 +332,7 @@ def _scores(e):
     return "%d/%d/%d/%d %.0f" % (e["M"], e["T"], e["R"], e["D"], e["total"]) if "total" in e else "unscored"
 
 
-def curate_prompt(cdb, info, brief, skel, deck, pool, bracket, max_price, taste_summary=""):
+def curate_prompt(cdb, info, brief, skel, deck, pool, bracket, max_price, memory=""):
     rules = builder.BRACKET_RULES[bracket]
     by_name = {e["name"]: e for e in pool}
     counts = job_counts(deck, brief["jobs"])
@@ -381,15 +381,15 @@ def curate_prompt(cdb, info, brief, skel, deck, pool, bracket, max_price, taste_
         lines += ["%s | roles %s | jobs %s | total %.0f" % (
             _card_line(e["card"]), ",".join(sorted(set(e["roles"]) & set(builder.ROLE_SLOTS))), ",".join(e["jobs"]),
             e["total"]) for e in comp]
-    if taste_summary:
-        lines.append("\n# This player's taste (from their past swaps and votes)\n" + taste_summary)
+    if memory:
+        lines.append("\n" + memory)
     lines.append("\nCurate the deck. Return identity, changes, selections, signature, alternatives, creative_check "
                  "and a note for every nonland card in the final deck.")
     return "\n".join(lines)
 
 
-def curate(cdb, info, brief, skel, deck, pool, bracket, max_price, taste_summary="", client=None, cache_dir=None):
-    prompt = curate_prompt(cdb, info, brief, skel, deck, pool, bracket, max_price, taste_summary)
+def curate(cdb, info, brief, skel, deck, pool, bracket, max_price, memory="", client=None, cache_dir=None):
+    prompt = curate_prompt(cdb, info, brief, skel, deck, pool, bracket, max_price, memory)
     call = claude.call(CURATE_SYSTEM, CURATE_SCHEMA, prompt, cache_dir or CACHE_DIR, client,
                        refusal_hint="The draft stays as code built it.", cutoff_hint="Try again.")
     return {"result": call["result"], "call": claude.call_meta(call)}

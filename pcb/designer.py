@@ -167,7 +167,7 @@ def shortlist(info, deck, pool, n=60, taste=None):
     return picks[:n]
 
 
-def build_prompt(cdb, state, taste_summary=""):
+def build_prompt(cdb, state, memory=""):
     info, deck = state["info"], state["deck"]
     level = state["creativity"]
     bracket = state["bracket"]
@@ -196,8 +196,8 @@ def build_prompt(cdb, state, taste_summary=""):
     lines.append("\n# The builder's rules-text read of the engine (improve on it)")
     lines.append("Trigger: %s. Scales with: %s. Payoff: %s." % (s.get("trigger") or "?", s.get("scaling") or "?",
                                                                 s.get("payoff") or "?"))
-    if taste_summary:
-        lines.append("\n# This player's taste (from their past swaps and votes)\n" + taste_summary)
+    if memory:
+        lines.append("\n" + memory)
     lines.append("\n# Current deck (tag | role | card). [cuttable] = theme slot you may cut")
     for d in sorted(deck, key=lambda d: (d["slot"] == "land", d["slot"], d["card"].get("cmc") or 0, d["name"])):
         if "Basic" in (d["card"].get("type_line") or ""):
@@ -326,9 +326,9 @@ def apply_design(cdb, state, result):
     return deck, applied, rejected
 
 
-def design(cdb, state, taste_summary="", client=None):
+def design(cdb, state, memory="", client=None):
     """Full pass: prompt -> Claude -> validated deck. Returns a dict for the API (deck not serialized)."""
-    prompt = build_prompt(cdb, state, taste_summary)
+    prompt = build_prompt(cdb, state, memory)
     call = call_claude(prompt, client)
     deck, applied, rejected = apply_design(cdb, state, call["result"])
     r = call["result"]

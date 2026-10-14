@@ -86,6 +86,18 @@ class Run(unittest.TestCase):
         self.assertIn("coverage", audit)
         self.assertIn("consistency", audit)
 
+    def test_never_cards_never_appear_and_pets_go_in(self):
+        base = helpers.design_state()
+        never = next(e["name"] for e in base["deck"] if e["slot"] == "synergy" and e.get("tag") != "pick")
+        pet = "Thieves' Guild Enforcer"
+        st = helpers.run_fake_design_with(deck_brief={"never": [never], "pets": [pet]})
+        names = {e["name"] for e in st["deck"]}
+        self.assertNotIn(never, names)
+        self.assertNotIn(never, {e["name"] for e in st["pool"]})
+        self.assertIn(pet, names)
+        self.assertTrue(next(e for e in st["deck"] if e["name"] == pet)["pet"])
+        self.assertEqual(st["deck_brief"]["never"], [never])
+
     def test_identity_failure_raises(self):
         with self.assertRaises(claude.ClaudeError):
             helpers.run_fake_design(identity_reply="refusal")

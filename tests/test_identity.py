@@ -30,6 +30,23 @@ class Prompt(unittest.TestCase):
         self.assertEqual([b["type"] for b in content], ["text"])
         self.assertIn("art isn't available", content[0]["text"])
 
+    def test_player_text_matches_the_old_signal_line_when_the_brief_is_empty(self):
+        for sig in (None, "art", "theme:Dragons"):
+            kind, theme = identity.parse_signal(sig)
+            old = identity.SIGNAL_TEXT["theme"] % theme if kind == "theme" else identity.SIGNAL_TEXT[kind]
+            self.assertEqual(identity.player_text(sig, None), old)
+            self.assertEqual(identity.player_text(sig, {}), old)
+
+    def test_player_text_with_a_brief(self):
+        text = identity.player_text(None, {"draws": "lore", "style": "grind", "avoid": "stax"})
+        self.assertEqual(text.split("\n"), [identity.SIGNAL_TEXT["lore"], "Play style: grind for value.", "Avoid: stax"])
+        text = identity.player_text(None, {"style": "wide"})
+        self.assertEqual(text.split("\n")[0], "The player isn't drawn to one thing in particular.")
+
+    def test_craft_block_follows_the_player(self):
+        text = identity.build_content(self.info, 2, 25.0, "art", None, "", craft="# Craft lessons\n- x")[-1]["text"]
+        self.assertIn(identity.SIGNAL_TEXT["art"] + "\n\n# Craft lessons\n- x", text)
+
     def test_parse_signal(self):
         cases = {"art": ("art", ""), "theme:Dragons": ("theme", "Dragons"), "theme:": ("none", ""),
                  "bogus": ("none", ""), None: ("none", "")}

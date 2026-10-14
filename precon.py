@@ -167,7 +167,7 @@ def review_loop(cdb, model, info, skel, deck, pool, bracket):
 
 
 def design_cli(cdb, model, a):
-    from pcb import designer, designmode, taste
+    from pcb import designer, designmode, preferences
     designer.load_env(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
     ok, why = designer.available()
     if not ok:
@@ -175,8 +175,9 @@ def design_cli(cdb, model, a):
     name = a.commander or ask("Commander name", None, False)
     if not name:
         sys.exit("No commander given.")
+    craft = preferences.Memory().craft_block()
     st = designmode.run(cdb, model, name, a.partner, a.bracket or 2, a.max_price or None, signal=a.signal,
-                        taste_summary=taste.Taste().summary(), progress=lambda s, m: print("  [%s] %s" % (s, m)))
+                        memory=craft, craft=craft, progress=lambda s, m: print("  [%s] %s" % (s, m)))
     dm, br = st["design_mode"], st["design_mode"]["identity"]["brief"]
     c = dm["concept"] or {}
     print("\n" + BAR + "\n" + (c.get("name") or st["info"]["names"][0]) + "\n" + BAR)

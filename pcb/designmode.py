@@ -7,13 +7,14 @@
   3 curate.score_candidates Claude scores M/T/R/D; code computes the total
   4 curate.assemble         the precon skeleton filled by design score, then job balancing
   5 curate.curate           Claude compares and swaps; code validates and writes the confidence report
+    deckbrief.force_pets    the player's pet cards go in last; never-cards left the pool after discovery
 
 If step 5 fails the code-built draft is returned with a limitation; if step 1 or 3 fails there is no deck to show,
 so the ClaudeError propagates.
 """
 import os
 
-from . import builder, claude, curate, discover, engine, flavor_eval, grounding, identity, net
+from . import builder, claude, curate, deckbrief, discover, engine, flavor_eval, grounding, identity, net
 
 CACHE_DIR = os.path.join(net.CACHE, "design")
 STAGES = ("identity", "discovery", "scoring", "assembly", "curation")
@@ -29,9 +30,9 @@ def _art(info, loader):
         return None
 
 
-def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=None, taste_summary="", client=None,
-        flavor=None, art_loader=net.cached_image, progress=None, check_combos=True, cache_dir=None, fetch_theme=None,
-        printings=None):
+def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=None, memory="", craft="",
+        deck_brief=None, client=None, flavor=None, art_loader=net.cached_image, progress=None, check_combos=True,
+        cache_dir=None, fetch_theme=None, printings=None):
     say = progress or (lambda stage, message: None)
     cache_dir = cache_dir or CACHE_DIR
     flavor = flavor if flavor is not None else discover.FlavorIndex()
@@ -43,7 +44,8 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
 
     say("identity", "Reading the commander: rules text, art and story")
     ident = identity.interpret(info, bracket, max_price, signal, _art(info, art_loader),
-                               flavor.flavor_text(info["card"]["oracle_id"]), client, cache_dir)
+                               flavor.flavor_text(info["card"]["oracle_id"]), client, cache_dir, brief=deck_brief,
+                               craft=craft)
     calls["identity"] = ident["call"]
     brief, limitations = ident["identity"], list(ident["limitations"])
 
@@ -54,10 +56,15 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
     limitations += lims
     found = discover.discover(cdb, model, info, brief, bracket, max_price, flavor, fetch_theme=fetch_theme)
     limitations += found["limitations"]
+    never, notes = deckbrief.never_names(cdb, deck_brief)
+    limitations += notes
+    if never:
+        found["candidates"] = [c for c in found["candidates"] if c["name"] not in never]
+        found["base_pool"] = [e for e in found["base_pool"] if e["name"] not in never]
     candidates = grounding.attach_resonance(found["candidates"], fconcept, printings)
 
     say("scoring", "Scoring %d candidates on mechanics, theme, role and distinctiveness" % len(found["candidates"]))
-    scored = curate.score_candidates(brief, candidates, taste_summary, client, cache_dir)
+    scored = curate.score_candidates(brief, candidates, memory, client, cache_dir)
     calls["scoring"] = scored["call"]
     limitations += scored["limitations"]
 
@@ -68,7 +75,7 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
     say("curation", "Comparing cards for each job and writing the reasons")
     applied, rejected, result, curated = [], [], {}, True
     try:
-        cur = curate.curate(cdb, info, brief, skel, deck, pool, bracket, max_price, taste_summary, client, cache_dir)
+        cur = curate.curate(cdb, info, brief, skel, deck, pool, bracket, max_price, memory, client, cache_dir)
         calls["curation"], result = cur["call"], cur["result"]
         deck, applied, rejected = curate.apply_changes(cdb, info, deck, pool, result, brief["jobs"], bracket,
                                                        max_price)
@@ -76,6 +83,8 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
     except claude.ClaudeError as e:
         curated = False
         limitations.append("Curation didn't run (%s), so this is the code-built draft." % e)
+    deck, notes = deckbrief.force_pets(cdb, info, deck, pool, deck_brief, bracket, max_price)
+    limitations += notes
     if check_combos:  # job balancing and curation both add cards after enforce_combos ran
         deck, combos, reverted = curate.revert_combos(info, deck, bracket, combos)
         rejected += reverted
@@ -89,7 +98,7 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
     rep["audit"] = grounding.audit(deck, fconcept, [s["name"] for s in signature], found["base_pool"], printings)
     return {"info": info, "skel": skel, "pool": pool, "deck": deck, "bracket": bracket, "theme": None,
             "combos": combos or [], "engine": engine.read_engine(info), "creativity": 0, "max_price": max_price,
-            "mode": "design",
+            "mode": "design", "deck_brief": deckbrief.normalize(deck_brief),
             "design_mode": {"identity": brief, "discovery": found["counts"], "moves": moves, "curated": curated,
                             "applied": applied, "rejected": rejected, "concept": concept,
                             "selections": selections, "signature": signature,
