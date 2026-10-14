@@ -82,11 +82,23 @@
           <h3>Mode</h3>
           <div class="levels modes" id="modes"></div>
           <p class="hint" id="modeHint"></p>
-          <div id="designOpts" hidden>
-            <h3>What draws you to this commander? <small class="hint">(optional)</small></h3>
-            <div class="levels" id="signals"></div>
-            <input id="signalTheme" type="text" placeholder="e.g. a hungry cat eating the whole world" hidden>
-          </div>
+          <details class="quiz" id="quiz">
+            <summary>Tell me what you like <small class="hint">(optional, this deck only)</small></summary>
+            <p class="hint">Leave anything blank. Pet cards go in if they're legal; never-cards stay out.</p>
+            <h4>What draws you to this commander?</h4><div class="levels" id="qDraws"></div>
+            <h4>Play style</h4><div class="levels" id="qStyle"></div>
+            <h4>How you like to interact <small class="hint">(pick any)</small></h4><div class="levels" id="qInteraction"></div>
+            <h4>Mechanics or flavor you want</h4>
+            <input id="qWant" type="text" maxlength="300" placeholder="e.g. a hungry cat eating the whole world; equipment">
+            <h4>Mechanics or flavor to avoid</h4>
+            <input id="qAvoid" type="text" maxlength="300" placeholder="e.g. infinite lifegain, stax">
+            <h4>Pet cards to include</h4>
+            <div class="cardpick" data-field="pets"><input type="text" list="cardNames" placeholder="Card name, then Enter"><div class="picked"></div></div>
+            <h4>Cards to never play</h4>
+            <div class="cardpick" data-field="never"><input type="text" list="cardNames" placeholder="Card name, then Enter"><div class="picked"></div></div>
+            <datalist id="cardNames"></datalist>
+            <p class="hint" id="craftInUse"></p>
+          </details>
           <div id="preconOpts">
           <h3>Creativity</h3>
           <p class="hint">Proven cards come from EDHREC and WotC's reprint habits. <b class="t-engine">Engine</b> cards
@@ -173,7 +185,7 @@
     <div class="drawer-head">
       <div class="tabs">
         <button type="button" class="tab sel" data-tab="revs">Revisions</button>
-        <button type="button" class="tab" data-tab="memory" hidden>What I've learned</button>
+        <button type="button" class="tab" data-tab="memory">What I've learned</button>
       </div>
       <button class="close" id="drawerClose" aria-label="Close">×</button>
     </div>

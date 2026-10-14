@@ -24,10 +24,6 @@ const MODES = [
   { id: "precon", name: "Precon", small: "instant", desc: "Build it the way Wizards would ship it: EDHREC staples and reprint habits, then optional creative swaps." },
   { id: "design", name: "Design from the commander", small: "Claude · ~8 min", desc: "Claude reads the commander first (rules text, art, story), then finds, scores and compares cards for its identity on a proven skeleton." },
 ];
-const SIGNALS = [
-  { id: "none", name: "Nothing in particular" }, { id: "ability", name: "Its ability" },
-  { id: "art", name: "Its art or vibe" }, { id: "lore", name: "Its character or lore" }, { id: "theme", name: "A theme…" },
-];
 const DESIGN_STAGES = [
   ["identity", "Reading the commander: rules text, art and story"],
   ["discovery", "Finding candidates through six pipelines"],
@@ -43,7 +39,7 @@ const SECTIONS = [
 const BRACKET_COLORS = { 1: "#6f8f6a", 2: "#c9a45c", 3: "#d98b4a", 4: "#c95a4a", 5: "#8c4ab0" };
 
 const state = { commander: null, partner: null, info: null, theme: null, bracket: 2, creativity: 2, maxPrice: 25, build: null, swapped: new Set(),
-  mode: "precon", signal: "none", signalTheme: "",
+  mode: "precon", whyFor: null, source: null,
   designer: { available: false, reason: "" }, useDesigner: true, designing: false, designError: null, arts: { indexed: false },
   drawerTab: "revs" };
 
@@ -142,6 +138,7 @@ async function analyze() {
   try {
     state.info = await api("/api/analyze", { commander: state.commander, partner: state.partner });
     state.theme = state.info.themes[0]?.slug ?? null;
+    state.brief = emptyBrief();
     renderStep2();
     goto(2);
   } catch (e) {
@@ -202,18 +199,18 @@ function renderStep2() {
     ? " Runs on your Claude plan (three Opus calls, counted toward its usage limits)."
     : " Roughly $1 a deck on the API (the exact cost is shown).";
   $("#modeHint").textContent = MODES.find((m) => m.id === state.mode).desc + (!design ? "" : billing +
-    " Rebuilding with the same settings comes from cache, unless a swap or vote since then changed your taste profile.") +
+    " Rebuilding with the same settings comes from cache unless your memory or questionnaire changed.") +
     (state.designer.available ? "" : " Design mode is off: " + (state.designer.reason || "Claude isn't set up."));
-  $("#designOpts").hidden = !design;
   $("#preconOpts").hidden = design;
   $("#themeOpts").hidden = design;
-  $("#signals").innerHTML = SIGNALS.map((s) => `
-    <button type="button" class="level ${s.id === state.signal ? "sel" : ""}" data-id="${s.id}"><b>${esc(s.name)}</b></button>`).join("");
-  $("#signals").querySelectorAll(".level").forEach((b) => (b.onclick = () => { state.signal = b.dataset.id; renderStep2(); }));
-  $("#signalTheme").hidden = state.signal !== "theme";
-  $("#signalTheme").value = state.signalTheme;
   $("#buildBtn").textContent = design ? "Design my deck" : "Build my precon";
   renderPrice();
+  renderQuiz();
+  api("/api/memory").then((m) => {
+    $("#craftInUse").textContent = m.craft.length
+      ? `Craft memory in use: ${m.craft.length} lesson${m.craft.length === 1 ? "" : "s"} from all your decks (☰ My decks → What I've learned).`
+      : "No craft lessons yet: a reason you give in decks for two different commanders becomes one.";
+  }).catch(() => {});
 }
 
 function renderPrice() {
@@ -223,8 +220,58 @@ function renderPrice() {
 }
 $("#price").oninput = renderPrice;
 $("#useDesigner").onchange = (e) => (state.useDesigner = e.target.checked);
-$("#signalTheme").oninput = (e) => (state.signalTheme = e.target.value);
 $("#buildBtn").onclick = build;
+
+// ------------------------------------------------------------------ questionnaire (this deck only)
+const DRAWS = [["", "Nothing in particular"], ["ability", "Its ability"], ["art", "Its art or vibe"], ["lore", "Its character or lore"]];
+const STYLES = [["", "No preference"], ["wide", "Go wide"], ["big", "Big threats"], ["grind", "Grind for value"], ["combo", "Combo-ish"]];
+const INTERACTION = [["removal", "Removal"], ["counters", "Counterspells"], ["wipes", "Board wipes"], ["politics", "Politics"]];
+const emptyBrief = () => ({ draws: "", style: "", interaction: [], want: "", avoid: "", pets: [], never: [] });
+state.brief = emptyBrief();
+
+function renderQuiz() {
+  const b = state.brief;
+  const one = (el, opts, key) => {
+    $(el).innerHTML = opts.map(([id, name]) => `<button type="button" class="level ${b[key] === id ? "sel" : ""}" data-id="${id}"><b>${esc(name)}</b></button>`).join("");
+    $(el).querySelectorAll(".level").forEach((x) => (x.onclick = () => { b[key] = x.dataset.id; renderQuiz(); }));
+  };
+  one("#qDraws", DRAWS, "draws");
+  one("#qStyle", STYLES, "style");
+  $("#qInteraction").innerHTML = INTERACTION.map(([id, name]) => `<button type="button" class="level ${b.interaction.includes(id) ? "sel" : ""}" data-id="${id}"><b>${esc(name)}</b></button>`).join("");
+  $("#qInteraction").querySelectorAll(".level").forEach((x) => (x.onclick = () => {
+    const id = x.dataset.id;
+    b.interaction = b.interaction.includes(id) ? b.interaction.filter((v) => v !== id) : [...b.interaction, id];
+    renderQuiz();
+  }));
+  $("#qWant").value = b.want;
+  $("#qAvoid").value = b.avoid;
+  document.querySelectorAll(".cardpick").forEach((box) => {
+    const field = box.dataset.field;
+    box.querySelector(".picked").innerHTML = b[field].map((n, i) => `<span class="chip">${esc(n)}<button type="button" data-i="${i}" aria-label="Remove ${esc(n)}">×</button></span>`).join("");
+    box.querySelectorAll(".picked button").forEach((x) => (x.onclick = () => { b[field].splice(+x.dataset.i, 1); renderQuiz(); }));
+  });
+}
+$("#qWant").oninput = (e) => (state.brief.want = e.target.value);
+$("#qAvoid").oninput = (e) => (state.brief.avoid = e.target.value);
+document.querySelectorAll(".cardpick input").forEach((input) => {
+  const field = input.closest(".cardpick").dataset.field;
+  input.addEventListener("input", async () => {
+    const q = input.value.trim();
+    if (q.length < 3) return;
+    try {
+      const r = await api("/api/cards?q=" + encodeURIComponent(q));
+      $("#cardNames").innerHTML = r.names.map((n) => `<option value="${esc(n)}">`).join("");
+    } catch { /* suggestions are optional */ }
+  });
+  input.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    const n = input.value.trim();
+    if (n && !state.brief[field].includes(n)) state.brief[field].push(n);
+    input.value = "";
+    renderQuiz();
+  });
+});
 
 // ------------------------------------------------------------------ step 3: build
 async function build() {
@@ -242,8 +289,11 @@ async function build() {
     state.build = await api("/api/build", {
       commander: state.commander, partner: state.partner, theme: state.theme,
       bracket: state.bracket, max_price: state.maxPrice, creativity: state.creativity,
+      deck_brief: state.brief, source: state.source || "original",
     });
+    state.source = null;
     state.swapped = new Set();
+    state.whyFor = null;
     state.designError = null;
     state.designing = state.useDesigner && state.designer.available;
     renderStep3();
@@ -277,15 +327,16 @@ async function runDesigner() {
 }
 
 async function buildDesign() {
-  const theme = state.signalTheme.trim();
-  const signal = state.signal === "theme" ? (theme ? "theme:" + theme : "none") : state.signal;
   showStages(DESIGN_STAGES.map(([, label]) => label));
   try {
     const start = await api("/api/build", { mode: "design", commander: state.commander, partner: state.partner,
-      bracket: state.bracket, max_price: state.maxPrice, signal });
+      bracket: state.bracket, max_price: state.maxPrice, signal: state.brief.draws || "none", deck_brief: state.brief,
+      source: state.source || "original" });
+    state.source = null;
     const res = await pollDesign(start.build_id);
     state.build = res;
     state.swapped = new Set();
+    state.whyFor = null;
     state.designing = false;
     state.designError = null;
     renderStep3();
@@ -482,12 +533,31 @@ function renderStep3() {
         <span class="name">${esc(e.name)}${tagChip(e.tag)}${e.total != null ? designChip(e) : ""}${e.game_changer ? '<span class="gc">GC</span>' : ""}${artBits(e.name, e.art)}${["engine", "spice", "design"].includes(e.tag) ? voteButtons(e) : ""}</span>
         ${mana(e.mana_cost)}
         ${e.qty === 1 ? `<span class="why">${e.label && e.slot === "synergy" ? `<span class="lbl">${esc(e.label)}</span>` : ""}${esc(e.why)}${e.replaced && e.tag !== "proven" ? ` <i>(instead of ${esc(e.replaced)})</i>` : ""}${impactLines(e.impact)}</span>` : ""}
-      </div>`).join("")}</div>`;
+      </div>${whyAsk(e)}`).join("")}</div>`;
   }).join("");
   $("#decklist").querySelectorAll(".row[data-name]").forEach((r) => (r.onclick = () => openSwap(r.dataset.name)));
   $("#decklist").querySelectorAll(".row[data-art-name]").forEach((r) => (r.onclick = () => openArt(r.dataset.artName)));
   $("#decklist").querySelectorAll(".artbtn").forEach((btn) => (btn.onclick = (ev) => { ev.stopPropagation(); openArt(btn.dataset.art); }));
   $("#decklist").querySelectorAll(".vote").forEach((v) => (v.onclick = (ev) => { ev.stopPropagation(); vote(v.dataset.name, +v.dataset.v); }));
+  $("#decklist").querySelectorAll(".whyask").forEach((box) => {
+    const send = async (body) => {
+      const w = state.whyFor;
+      state.whyFor = null;
+      renderStep3();
+      if (!body) return;
+      try {
+        const r = await api("/api/why", { build_id: state.build.build_id, cut: w.cut, add: w.add, ...body });
+        toast(r.promoted.length ? `New craft lesson for all decks: ${r.promoted[0]}` : r.saved ? "Got it" : "Nothing saved");
+      } catch (err) { toast(err.message, true); }
+    };
+    box.querySelectorAll("[data-chip]").forEach((b) => (b.onclick = (ev) => {
+      ev.stopPropagation();
+      if (b.dataset.chip === "other") { const t = box.querySelector(".whytext"); t.hidden = false; t.focus(); return; }
+      send({ chip: b.dataset.chip });
+    }));
+    box.querySelector(".whytext").onkeydown = (ev) => { if (ev.key === "Enter" && ev.target.value.trim()) send({ text: ev.target.value.trim() }); };
+    box.querySelector(".skip").onclick = (ev) => { ev.stopPropagation(); send(null); };
+  });
   bindPreview($("#decklist"));
   preload(b.deck.map((e) => img(e.image)));
 
@@ -521,6 +591,16 @@ function renderStep3() {
   $("#briefs").innerHTML = rep.new_card_slots.map((s) => `<li><b>${esc(s.name)}</b><span>${esc(s.brief)}</span></li>`).join("");
   $("#notes").innerHTML = b.skeleton.notes.map((n) => `<li>${esc(n)}</li>`).join("") +
     `<li>Targets: ${b.skeleton.lands} lands (${b.skeleton.basics} basic) · ${b.skeleton.ramp} ramp · ${b.skeleton.draw} draw · ${b.skeleton.removal} removal · ${b.skeleton.wipe} wipes · ${b.skeleton.creatures} creatures</li>`;
+}
+
+function whyAsk(e) {
+  const w = state.whyFor;
+  if (!w || w.add !== e.name) return "";
+  return `<div class="whyask"><small>Why ${esc(w.cut)} → ${esc(w.add)}? It helps the next build.</small>
+    ${w.chips.map((c) => `<button type="button" class="chip" data-chip="${esc(c.id)}">${esc(c.label)}</button>`).join("")}
+    <button type="button" class="chip" data-chip="other">Something else…</button>
+    <input type="text" class="whytext" placeholder="Say why, then Enter" maxlength="200" hidden>
+    <button type="button" class="linkish skip" aria-label="Skip">✕</button></div>`;
 }
 
 function voteButtons(e) {
@@ -591,6 +671,7 @@ async function openSwap(name) {
       toast(`Swapping in ${alt.name}… re-checking combos`);
       try {
         state.build = await api("/api/swap", { build_id: state.build.build_id, old: name, new: alt.name, tag: alt.tag });
+        state.whyFor = state.build.why || null;
         state.swapped.add(alt.name);
         $("#modal").hidden = true;
         renderStep3();
@@ -671,6 +752,7 @@ function restoreSettings(b) {
   if (b.mode !== "design") state.creativity = b.creativity;
   state.maxPrice = b.max_price || 0;
   $("#price").value = state.maxPrice;
+  state.brief = Object.assign(emptyBrief(), b.deck_brief || {});
 }
 
 async function openRevision(revId) {
@@ -678,6 +760,7 @@ async function openRevision(revId) {
     const res = await api("/api/revisions/open", { rev_id: revId });
     state.build = res;
     state.swapped = new Set();
+    state.whyFor = null;
     state.designing = false;
     state.designError = null;
     restoreSettings(res);
@@ -686,6 +769,23 @@ async function openRevision(revId) {
     $("#drawer").hidden = true;
     toast(`Opened “${res.revision.name}”`);
   } catch (e) { toast(e.message, true); }
+}
+
+function renderMemory(m) {
+  const craft = m.craft.length
+    ? `<ul class="mem">${m.craft.map((l) => `<li><span>${esc(l.text)}<small>from ${esc(l.commanders.join(", "))}</small></span><button type="button" class="del" data-craft="${esc(l.key)}" title="Forget" aria-label="Forget this lesson">🗑</button></li>`).join("")}</ul>`
+    : `<p class="hint">No craft lessons yet. When you give the same reason in decks for two different commanders, it becomes a lesson for every build.</p>`;
+  const deck = !state.build ? `<p class="hint">Open a deck to see what it remembers.</p>` : `
+    ${m.brief.length ? `<ul class="mem plain">${m.brief.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="hint">No questionnaire answers for this deck.</p>`}
+    ${m.deck.length ? `<ul class="mem">${m.deck.map((r) => `<li><span>${esc(r.text)}<small>${r.source === "comment" ? "from a comment" : `${esc(r.cut)} → ${esc(r.add)}`} · ${r.scope === "craft" ? "craft" : "this deck"}</small></span><button type="button" class="del" data-reason="${esc(r.id)}" title="Forget" aria-label="Forget">🗑</button></li>`).join("")}</ul>`
+      : `<p class="hint">No reasons yet: swap a card and say why.</p>`}`;
+  $("#drawerBody").innerHTML = `<h4>Craft memory · all decks</h4>${craft}<h4>This deck</h4>${deck}`;
+  $("#drawerBody").querySelectorAll("[data-craft],[data-reason]").forEach((b) => (b.onclick = async () => {
+    try {
+      await api("/api/memory/delete", b.dataset.craft ? { craft_key: b.dataset.craft } : { reason_id: b.dataset.reason });
+      openDrawer("memory");
+    } catch (e) { toast(e.message, true); }
+  }));
 }
 
 $("#menuBtn").onclick = () => ($("#drawer").hidden ? openDrawer() : ($("#drawer").hidden = true));
