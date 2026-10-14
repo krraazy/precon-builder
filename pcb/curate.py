@@ -415,6 +415,25 @@ def keep_signature(cdb, deck, signature):
     return kept, dropped
 
 
+def flag_rejected(deck, rejected, concept, selections):
+    """Claude writes its prose before code checks its swaps. Mark selection rows whose chosen card didn't make the
+    deck, and add a caveat for each rejected card the concept text still names. Returns (concept, selections)."""
+    names = {d["name"] for d in deck}
+    why = {}
+    for r in rejected:
+        n = r.get("add")
+        if n and n not in names:
+            why.setdefault(n, r["reason"])
+    rows = []
+    for s in selections:  # "chosen" is often a list of cards ("Shadowspear, Campsite Cuisine, ...")
+        hits = [n for n in why if n in (s.get("chosen") or "")]
+        rows.append(dict(s, rejected="; ".join("%s: %s" % (n, why[n]) for n in hits)) if hits else s)
+    concept = dict(concept or {})
+    text = " ".join(str(concept.get(k) or "") for k in ("design_identity", "core_loop", "win_plan"))
+    concept["caveats"] = ["Mentions %s, which isn't in the deck: %s." % (n, r) for n, r in why.items() if n in text]
+    return concept, rows
+
+
 def revert_combos(info, deck, bracket, combos):
     """Undo curation and job-balancing adds (entries with "_was") that complete a 2-card infinite the bracket bans.
     Returns (deck, combos, rejected)."""

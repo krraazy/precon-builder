@@ -359,27 +359,35 @@ function renderDesignPanel() {
   el.className = "concept design";
   const dirName = { A: "A · Proven engine", B: "B · Thematic", C: "C · Hybrid" };
   const dir = (k) => `<div class="${k === "C" ? "chosen" : ""}"><h4>${dirName[k]}${k === "C" ? ` <small>(${esc(id.directions.chosen)})</small>` : ""}</h4><p>${esc(id.directions[k].summary)}</p></div>`;
+  const chosen = (s) => `<b>${esc(s.chosen)}</b><br><small>${esc(s.why)} ${esc(s.tradeoff)}</small>` +
+    (s.rejected ? `<br><small class="rej">⚠ Not in the deck: ${esc(s.rejected)}</small>` : "");
+  // Up front: what the deck is and the cards that make it itself. Everything else folds away.
   el.innerHTML = `
     <p class="eyebrow">Design mode · built from the commander outward</p>
     <h3>${esc(c.name || b.info.names[0])}</h3>
     ${dm.curated ? "" : `<p class="warn">Curation didn't run, so this is the code-built draft with the scorer's reasons.</p>`}
     <p class="pitch">${esc(c.design_identity || br.interpretation.claim)}</p>
-    <div class="concept-grid">
-      <div><h4>Core loop</h4><p>${esc(c.core_loop || br.resource_loop)}</p>${c.win_plan ? `<p>${esc(c.win_plan)}</p>` : ""}</div>
-      <div><h4>Identity</h4><p>${esc(br.mechanical_thesis)}</p><ul>${br.tone.map(claimLi).join("")}${br.lore.map(claimLi).join("")}${claimLi(br.interpretation)}</ul></div>
-      <div><h4>Risks</h4><ul>${br.risks.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    ${(c.caveats || []).map((x) => `<p class="warn">⚠ ${esc(x)}</p>`).join("")}
+    <div class="concept-grid two">
+      <div><h4>Core loop</h4><p>${esc(c.core_loop || br.resource_loop)}</p>${c.win_plan ? `<h4>How it wins</h4><p>${esc(c.win_plan)}</p>` : ""}</div>
+      <div><h4>Signature choices</h4>${dm.signature.length ? `<ul class="sig">${dm.signature.map((s) =>
+        `<li><b>${esc(s.name)}</b> <span class="role">${esc(s.role)}</span><br>${esc(s.concept_link)}${s.over ? ` <i>Over ${esc(s.over)}.</i>` : ""}</li>`).join("")}</ul>`
+        : `<p>None listed.</p>`}</div>
     </div>
+    <details><summary>Identity brief: what Claude read in the commander</summary>
+      <div class="concept-grid two">
+        <div><h4>Mechanics</h4><p>${esc(br.mechanical_thesis)}</p><ul>${br.tone.map(claimLi).join("")}${br.lore.map(claimLi).join("")}${claimLi(br.interpretation)}</ul></div>
+        <div><h4>Risks</h4><ul>${br.risks.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      </div></details>
     <details><summary>Directions considered (chose ${esc(id.directions.chosen)})</summary>
       <div class="concept-grid">${["A", "B", "C"].map(dir).join("")}</div><p>${esc(id.directions.why)}</p></details>
-    ${dm.signature.length ? `<details open><summary>Signature choices (${dm.signature.length})</summary><ul>${dm.signature.map((s) =>
-      `<li><b>${esc(s.name)}</b> · ${esc(s.role)}: ${esc(s.concept_link)}${s.over ? ` <i>Chosen over ${esc(s.over)}.</i>` : ""}</li>`).join("")}</ul></details>` : ""}
     ${dm.selections.length ? `<details><summary>Choices by job (${dm.selections.length})</summary><table class="compare sel">
       <tr><th>Job</th><th>Strongest</th><th>Most thematic</th><th>Balanced</th><th>Chosen</th></tr>
       ${dm.selections.map((s) => `<tr><td>${esc(s.job)}<br><small>${esc(s.function)}</small></td><td>${esc(s.strongest)}</td><td>${esc(s.most_thematic)}</td><td>${esc(s.balanced)}</td>
-        <td><b>${esc(s.chosen)}</b><br><small>${esc(s.why)} ${esc(s.tradeoff)}</small></td></tr>`).join("")}</table></details>` : ""}
-    ${dm.alternatives.length ? `<details><summary>Alternatives worth considering</summary><ul>${dm.alternatives.map((a) =>
+        <td>${chosen(s)}</td></tr>`).join("")}</table></details>` : ""}
+    ${dm.alternatives.length ? `<details><summary>Alternatives worth considering (${dm.alternatives.length})</summary><ul>${dm.alternatives.map((a) =>
       `<li><b>${esc(a.name)}</b> <span class="claim">${esc(a.kind.replace("_", " "))}</span> instead of ${esc(a.instead_of)}: ${esc(a.tradeoff)}</li>`).join("")}</ul></details>` : ""}
-    <details><summary>Validation &amp; confidence</summary><ul>
+    <details><summary>Validation &amp; confidence${rep.issues.length || rep.limitations.length || dm.rejected.length ? ` (${rep.issues.length + rep.limitations.length + dm.rejected.length} notes)` : ""}</summary><ul>
       <li>${rep.total} cards${rep.issues.length ? ": " + esc(rep.issues.join("; ")) : `, legal at bracket ${b.bracket}`}</li>
       <li>Roles: ${rep.roles.map((r) => `${esc(r.role)} ${r.have}/${r.target}`).join(" · ")}</li>
       <li>Jobs: ${rep.jobs.map((j) => `${esc(j.name)} ${j.have} (target ${j.min}–${j.max})`).join(" · ")}</li>

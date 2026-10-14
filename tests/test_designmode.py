@@ -35,6 +35,28 @@ class Run(unittest.TestCase):
         self.assertEqual([s["name"] for s in dm["signature"]], [in_deck])
         self.assertTrue(any("Shadowspear" in x and "not in the final deck" in x for x in dm["report"]["limitations"]))
 
+    def test_text_naming_a_rejected_card_is_flagged(self):
+        in_deck = next(d["name"] for d in helpers.design_state()["deck"] if d["slot"] == "synergy")
+        reply = dict(helpers.FAKE_CURATION,
+                     identity=dict(helpers.FAKE_CURATION["identity"], core_loop="Connect, then Lightning Bolt them."),
+                     changes=[{"cut": in_deck, "add": "Lightning Bolt", "job": "evasion", "why": "burn"}],
+                     selections=[{"job": "evasion", "function": "f", "strongest": "Lightning Bolt",
+                                  "most_thematic": "x", "balanced": "y", "chosen": "Lightning Bolt, Sol Ring", "why": "w",
+                                  "tradeoff": "t"},
+                                 {"job": "mill_payoffs", "function": "f", "strongest": "a", "most_thematic": "b",
+                                  "balanced": "c", "chosen": in_deck, "why": "w", "tradeoff": "t"}])
+        dm = helpers.run_fake_design(curation_reply=reply)["design_mode"]
+        self.assertIn("Lightning Bolt", dm["selections"][0]["rejected"])
+        self.assertIn("outside the color identity", dm["selections"][0]["rejected"])
+        self.assertNotIn("rejected", dm["selections"][1])
+        self.assertEqual(len(dm["concept"]["caveats"]), 1)
+        self.assertIn("Lightning Bolt", dm["concept"]["caveats"][0])
+        self.assertIn("outside the color identity", dm["concept"]["caveats"][0])
+
+    def test_no_caveats_when_nothing_was_rejected(self):
+        dm = helpers.design_state()["design_mode"]
+        self.assertEqual(dm["concept"]["caveats"], [])
+
     def test_identity_failure_raises(self):
         with self.assertRaises(claude.ClaudeError):
             helpers.run_fake_design(identity_reply="refusal")

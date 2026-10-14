@@ -74,13 +74,14 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
 
     signature, dropped = curate.keep_signature(cdb, deck, result.get("signature") or [])
     limitations += ["Signature pick %s was dropped: it's not in the final deck." % n for n in dropped]
+    concept, selections = curate.flag_rejected(deck, rejected, result.get("identity"), result.get("selections") or [])
     rep = curate.report(cdb, model, info, skel, deck, bracket, brief, combos, rejected, limitations, calls)
     return {"info": info, "skel": skel, "pool": pool, "deck": deck, "bracket": bracket, "theme": None,
             "combos": combos or [], "engine": engine.read_engine(info), "creativity": 0, "max_price": max_price,
             "mode": "design",
             "design_mode": {"identity": brief, "discovery": found["counts"], "moves": moves, "curated": curated,
-                            "applied": applied, "rejected": rejected, "concept": result.get("identity"),
-                            "selections": result.get("selections") or [], "signature": signature,
+                            "applied": applied, "rejected": rejected, "concept": concept,
+                            "selections": selections, "signature": signature,
                             "alternatives": result.get("alternatives") or [],
                             "creative_check": result.get("creative_check") or [], "report": rep,
                             "signal": signal or "none"}}
