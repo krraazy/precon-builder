@@ -211,11 +211,13 @@ FAKE_REOPEN = {"changes": [], "package_edits": [], "relationships": [],
 
 
 def run_fake_design(name="Anowon, the Ruin Thief", identity_reply=None, curation_reply=None, art=b"jpeg",
-                    progress=None):
+                    progress=None, reopen_reply=None, calls_out=None):
     """designmode.run end to end with fake Claude replies, no combo lookups, no theme pages, no arts.db.
     The scoring reply is fake_scores over the real candidates (captured from discovery). curation_reply: None for
     fake_curation over the assembled draft (it passes every deck check), a dict of overrides on top of that,
-    "refusal" to make that call fail, or a callable(request) -> dict."""
+    "refusal" to make that call fail, or a callable(request) -> dict.
+    reopen_reply: the fourth reply, used only when a check fails (default FAKE_REOPEN, which changes nothing).
+    calls_out: a list that receives every request the fake client saw."""
     from pcb import curate, designmode, discover, flavor_eval
     captured = {}
     real, real_assemble = discover.discover, curate.assemble
@@ -234,13 +236,18 @@ def run_fake_design(name="Anowon, the Ruin Thief", identity_reply=None, curation
         return dict(base, **curation_reply) if isinstance(curation_reply, dict) else base
 
     cur = curation_reply if curation_reply == "refusal" or callable(curation_reply) else curation
-    replies = [identity_reply or FAKE_IDENTITY, lambda kw: fake_scores(captured["candidates"]), cur]
+    replies = [identity_reply or FAKE_IDENTITY, lambda kw: fake_scores(captured["candidates"]), cur,
+               FAKE_REOPEN if reopen_reply is None else reopen_reply]
+    client = SequenceClient(replies)
     with tempfile.TemporaryDirectory() as d, mock.patch.object(builder, "find_combos", return_value=[]), \
             mock.patch.object(discover, "discover", spy), mock.patch.object(curate, "assemble", spy_assemble):
-        return designmode.run(cdb(), model(), name, client=SequenceClient(replies),
-                              flavor=discover.FlavorIndex("/nonexistent"), art_loader=lambda url: art,
-                              printings=flavor_eval.Printings("/nonexistent"),
-                              progress=progress, cache_dir=d, fetch_theme=lambda s, t: None)
+        st = designmode.run(cdb(), model(), name, client=client,
+                            flavor=discover.FlavorIndex("/nonexistent"), art_loader=lambda url: art,
+                            printings=flavor_eval.Printings("/nonexistent"),
+                            progress=progress, cache_dir=d, fetch_theme=lambda s, t: None)
+    if calls_out is not None:
+        calls_out.extend(client.calls)
+    return st
 
 
 @functools.lru_cache(maxsize=None)

@@ -3,15 +3,15 @@ import copy
 import json
 import unittest
 
-from pcb import claude, designmode, packages
+from pcb import claude, designer, designmode, packages
 from tests import helpers
 
 
 class Run(unittest.TestCase):
     def test_full_run_reports_stages_in_order_and_totals_100(self):
-        stages = []
-        st = helpers.run_fake_design(progress=lambda s, m: stages.append(s))
-        self.assertEqual(stages, list(designmode.STAGES))
+        stages, calls = [], []
+        st = helpers.run_fake_design(progress=lambda s, m: stages.append(s), calls_out=calls)
+        self.assertEqual(stages, [s for s in designmode.STAGES if s != "reopen"])  # no check failed
         self.assertEqual(st["mode"], "design")
         self.assertEqual(1 + sum(d["qty"] for d in st["deck"]), 100)
         dm = st["design_mode"]
@@ -20,6 +20,8 @@ class Run(unittest.TestCase):
         self.assertEqual(dm["report"]["total"], 100)
         self.assertEqual(set(dm["report"]["calls"]), {"identity", "scoring", "curation"})
         self.assertIn("A", dm["discovery"])
+        self.assertEqual((dm["reopen"]["triggers"], dm["reopen"]["ran"], len(calls)), ([], False, 3))
+        self.assertEqual(dm["reopen"]["essentials"], [])
 
     def test_curation_failure_keeps_the_draft(self):
         st = helpers.run_fake_design(curation_reply="refusal")
@@ -149,6 +151,84 @@ class Run(unittest.TestCase):
         dm = helpers.run_fake_design(curation_reply={"relationships": [rel]})["design_mode"]
         self.assertIn(["Anowon, the Ruin Thief", "Slither Blade"], [r["cards"] for r in dm["relationships"]])
         self.assertFalse(any("Anowon" in x for x in dm["report"]["limitations"]))
+
+    NO_BACKUP = {"primary": {"how": "Rogues connect.", "cards": [], "depends_on": [], "vulnerable_to": []},
+                 "backup": {"how": "", "cards": [], "depends_on": [], "vulnerable_to": []}}
+
+    def test_a_failing_check_reopens_the_deck_once(self):
+        fixed = dict(self.NO_BACKUP, backup={"how": "Beat down with evasive Rogues.", "cards": [], "depends_on": [],
+                                             "vulnerable_to": []})
+        fix = dict(helpers.FAKE_REOPEN, closing_paths=fixed,
+                   essentials=[{"id": "heist", "status": "changed", "why": "named a backup"}],
+                   checks=[{"check": "win path", "status": "fixed", "why": "named a backup"}])
+        stages, calls = [], []
+        st = helpers.run_fake_design(curation_reply={"closing_paths": self.NO_BACKUP}, reopen_reply=fix,
+                                     progress=lambda s, m: stages.append(s), calls_out=calls)
+        dm = st["design_mode"]
+        self.assertEqual([f["check"] for f in dm["reopen"]["triggers"]], ["win path"])
+        self.assertTrue(dm["reopen"]["ran"])
+        self.assertEqual((dm["reopen"]["still_failing"], dm["reopen"]["conflicts"]), ([], []))
+        self.assertFalse(dm["closing_paths"]["no_backup"])
+        self.assertEqual([(e["id"], e["before"]["status"], e["status"]) for e in dm["reopen"]["essentials"]],
+                         [("heist", "kept", "changed"), ("mood", "kept", "")])
+        self.assertEqual(dm["essentials"][0]["status"], "changed")
+        self.assertTrue(all(s["status"] in ("kept", "not code-checked") for s in dm["reopen"]["signature"]))
+        self.assertIn("reopen", dm["report"]["calls"])
+        self.assertEqual(stages[-1], "reopen")
+        self.assertEqual(len(calls), 4)  # one repair call
+        self.assertEqual(dm["report"]["total"], 100)
+        json.dumps(dm)
+
+    def test_an_unfixable_check_is_reported_as_a_conflict(self):
+        fix = dict(helpers.FAKE_REOPEN, checks=[{"check": "win path", "status": "conflict",
+                                                 "why": "no backup without breaking the heist"}])
+        stages, calls = [], []
+        dm = helpers.run_fake_design(curation_reply={"closing_paths": self.NO_BACKUP}, reopen_reply=fix,
+                                     progress=lambda s, m: stages.append(s), calls_out=calls)["design_mode"]
+        self.assertEqual(dm["reopen"]["conflicts"], [{"check": "win path", "why": "no backup without breaking the heist"}])
+        self.assertEqual([f["check"] for f in dm["reopen"]["still_failing"]], ["win path"])
+        self.assertEqual((len(calls), stages.count("reopen")), (4, 1))  # still failing, yet never a second reopen
+
+    def test_a_failed_reopen_call_keeps_the_deck(self):
+        dm = helpers.run_fake_design(curation_reply={"closing_paths": self.NO_BACKUP},
+                                     reopen_reply="refusal")["design_mode"]
+        self.assertFalse(dm["reopen"]["ran"])
+        self.assertTrue(any("reopen didn't run" in x for x in dm["report"]["limitations"]))
+        self.assertEqual(dm["report"]["total"], 100)
+
+    def test_a_self_check_miss_triggers_the_reopen_and_stays_listed_unless_fixed(self):
+        miss = [dict(c) for c in helpers.FIVE_OK]
+        miss[0]["ok"] = False
+        dm = helpers.run_fake_design(curation_reply={"creative_check": miss})["design_mode"]
+        self.assertEqual([f["check"] for f in dm["reopen"]["triggers"]], ["self-check"])
+        self.assertTrue(dm["reopen"]["ran"])
+        self.assertEqual([f["check"] for f in dm["reopen"]["still_failing"]], ["self-check"])  # nothing changed
+        self.assertIn("not re-asked", dm["reopen"]["still_failing"][0]["detail"])
+        ok = dict(helpers.FAKE_REOPEN, checks=[{"check": "self-check", "status": "fixed", "why": "w"}])
+        dm = helpers.run_fake_design(curation_reply={"creative_check": miss}, reopen_reply=ok)["design_mode"]
+        self.assertEqual(dm["reopen"]["still_failing"], [])
+
+    def test_dropping_the_twist_package_is_reported(self):
+        drop = {"action": "drop", "package": "mill", "into": "", "job": "", "min": 0, "why": "w"}
+        fix = dict(helpers.FAKE_REOPEN, package_edits=[drop])
+        dm = helpers.run_fake_design(curation_reply={"closing_paths": self.NO_BACKUP}, reopen_reply=fix)["design_mode"]
+        self.assertEqual([e["package"] for e in dm["reopen"]["package_edits"]], ["mill"])
+        self.assertTrue(any("twist package mill" in x for x in dm["report"]["limitations"]))
+
+    def test_pets_forced_in_after_curation_never_break_the_checks(self):
+        base = helpers.design_state()
+        names = {d["name"] for d in base["deck"]}
+        pet = next(e["name"] for e in base["pool"] if "total" in e and e["name"] not in names and
+                   designer.why_not(helpers.cdb(), e["card"], base["info"], 2, 25.0, base["deck"]) is None)
+        st = helpers.run_fake_design_with(deck_brief={"pets": [pet]})
+        self.assertIn(pet, {d["name"] for d in st["deck"]})
+        self.assertEqual(st["design_mode"]["report"]["total"], 100)
+        cut = names - {d["name"] for d in st["deck"]}
+        named = {n for r in base["design_mode"]["relationships"] for n in r["cards"]}
+        self.assertTrue(cut & named)  # the pet displaced a card curation's relationships named
+        self.assertTrue(any("outside the final deck were dropped" in x
+                            for x in st["design_mode"]["report"]["limitations"]))
+        json.dumps(st["design_mode"])
 
 
 if __name__ == "__main__":

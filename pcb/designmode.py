@@ -9,17 +9,20 @@
   4 curate.assemble         the precon skeleton filled by design score, then job balancing
   5 curate.curate           Claude compares and swaps; code validates and writes the confidence report
     deckbrief.force_pets    the player's pet cards go in last; never-cards left the pool after discovery
+    packages.*              code checks relationships, cohesion, closing paths and essentials (report only)
+  6 reopen.checks / repair  if a check or curation's self-check fails: ONE repair call, validated in code, then the
+                            checks once more; what still fails is reported, conflicts first. Never a second reopen.
 
 If step 5 fails the code-built draft is returned with a limitation; if step 1 or 3 fails there is no deck to show,
-so the ClaudeError propagates.
+so the ClaudeError propagates. If step 6's call fails, the curated deck stays.
 """
 import os
 
 from . import (builder, claude, curate, deckbrief, directions, discover, engine, flavor_eval, grounding, identity,
-               net, packages)
+               net, packages, reopen)
 
 CACHE_DIR = os.path.join(net.CACHE, "design")
-STAGES = ("identity", "discovery", "scoring", "assembly", "curation")
+STAGES = ("identity", "discovery", "scoring", "assembly", "curation", "reopen")
 
 
 def _art(info, loader):
@@ -104,6 +107,60 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
     view = packages.evaluate(deck, pool, brief, rels, cmdrs)
     closing = packages.closing_check(cdb, deck, brief, result.get("closing_paths") or {}, cmdrs)
     essentials = packages.essentials_status(deck, brief, cbrief, result.get("essentials") or [], cmdrs)
+    failing = reopen.checks(deck, view, closing, essentials, result.get("creative_check") or [])
+    reopened = {"triggers": failing, "ran": False, "applied": [], "rejected": [], "package_edits": [],
+                "essentials": [], "statuses": [], "signature": [], "still_failing": failing, "conflicts": []}
+    if failing and curated:
+        say("reopen", "Fixing what the checks found: %s" % ", ".join(dict.fromkeys(f["check"] for f in failing)))
+        sig = [s["name"] for s in curate.keep_signature(cdb, deck, result.get("signature") or [])[0]]
+        ess_before = essentials
+        try:
+            rp = reopen.repair(info, brief, cbrief, deck, pool, rels, sig, failing, bracket, max_price, client,
+                               cache_dir)
+            calls["reopen"], fix = rp["call"], rp["result"]
+            before = deck
+            deck, brief, fixed, refused, edits = reopen.apply(cdb, info, deck, pool, brief, cbrief, rels, sig, fix,
+                                                              bracket, max_price, never)
+            deck = curate.apply_notes(cdb, deck, fix)
+            if check_combos:  # may also undo a curation or balancing add that the repair's add completes a combo with
+                deck, combos, reverted = curate.revert_combos(info, deck, bracket, combos)
+                refused += reverted
+                gone = {r["add"] for r in reverted}
+                fixed = [a for a in fixed if a["add"] not in gone]
+                applied = [a for a in applied if a["add"] not in gone]
+            rels, dropped_rels = packages.verify_relationships(
+                cdb, deck, fix.get("relationships") or result.get("relationships") or [], brief, cmdrs)
+            if dropped_rels:
+                limitations.append("Relationships that named cards outside the repaired deck were dropped: %s."
+                                   % ", ".join(dropped_rels))
+            paths = fix.get("closing_paths") if ((fix.get("closing_paths") or {}).get("primary") or {}).get("how") \
+                else result.get("closing_paths")
+            view = packages.evaluate(deck, pool, brief, rels, cmdrs)
+            closing = packages.closing_check(cdb, deck, brief, paths or {}, cmdrs)
+            essentials = packages.essentials_status(deck, brief, cbrief, fix.get("essentials") or [], cmdrs)
+            still = reopen.checks(deck, view, closing, essentials)  # the self-check isn't re-asked...
+            said = [s.get("status") for s in fix.get("checks") or []
+                    if str(s.get("check") or "").startswith("self-check")]
+            if not said or any(x != "fixed" for x in said):  # ...so it stays listed unless the repair says it's fixed
+                still += [dict(f, detail=f["detail"] + " (not re-asked after the repair)")
+                          for f in failing if f["check"] == "self-check"]
+            twists = {p["id"] for p in cbrief["packages"] if p.get("twist")}
+            limitations += ["The reopen %s the twist package %s, so expect a more predictable list."
+                            % ("dropped" if x["action"] == "drop" else "merged away", x["package"])
+                            for x in edits if x["action"] in ("drop", "merge") and x["package"] in twists]
+            # Both essentials lists follow cbrief["essentials"]; curation's claims stay under "before".
+            reopened.update(ran=True, applied=fixed, rejected=refused, package_edits=edits,
+                            essentials=[dict(x, before={k: b[k] for k in ("expressed", "status", "why")})
+                                        for x, b in zip(essentials, ess_before)],
+                            statuses=fix.get("checks") or [],
+                            signature=reopen.signature_status(before, deck, sig, cbrief, fixed),
+                            still_failing=still, conflicts=reopen.conflicts(fix.get("checks") or [], still, refused))
+            applied += fixed
+            rejected += [r for r in refused if r.get("add")]  # package-edit refusals stay under reopen
+        except claude.ClaudeError as e:
+            limitations.append("The reopen didn't run (%s), so the deck stays as curation left it." % e)
+    elif failing:
+        limitations.append("Some checks failed, but curation didn't run, so there was nothing to reopen.")
     signature, dropped = curate.keep_signature(cdb, deck, result.get("signature") or [])
     limitations += ["Signature pick %s was dropped: it's not in the final deck." % n for n in dropped]
     concept, selections = curate.flag_rejected(deck, rejected, result.get("identity"), result.get("selections") or [])
@@ -121,6 +178,7 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
                             "purpose_misses": misses, "self_scored": sum(1 for d in deck if d.get("self_scored")),
                             "relationships": rels, "packages": view["packages"], "isolated": view["isolated"],
                             "on_type": view["on_type"], "closing_paths": closing, "essentials": essentials,
+                            "reopen": reopened,
                             "discovery": found["counts"], "moves": moves, "curated": curated,
                             "applied": applied, "rejected": rejected, "concept": concept,
                             "selections": selections, "signature": signature,
