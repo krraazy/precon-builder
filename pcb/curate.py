@@ -267,7 +267,12 @@ marquee card?
 - notes: one for every nonland card in the final deck: a one-or-two-word label (enabler, payoff, ramp, interaction, \
 protection, finisher, value engine, flavor...) and one or two sentences on what it does for THIS deck.
 - kept_despite_baggage: cards marked [BAGGAGE: term] name something the concept excludes. Swap each for an \
-equivalent, or keep it and list it here with the reason it still belongs."""
+equivalent, or keep it and list it here with the reason it still belongs.
+- custom_gaps: up to 3 places where no real card captures what the concept needs (a job still under its target, or a \
+signature moment nothing prints). For each: the job id (or ""), what's missing, and a playtest-card idea. These are \
+labelled CUSTOM in the app: they are not real cards and never take a deck slot. Leave empty if real cards cover it.
+- If the chosen direction is "C-light" because code found a job's card pool too thin, keep the original concept alive \
+anyway: in the deck name, in 2-3 signature picks, and say so in identity."""
 
 _STR = {"type": "string"}
 CURATE_SCHEMA = {
@@ -297,9 +302,12 @@ CURATE_SCHEMA = {
                                              "required": ["name", "label", "why"], "additionalProperties": False}},
         "kept_despite_baggage": {"type": "array", "items": {"type": "object", "properties": {"name": _STR, "why": _STR},
                                                             "required": ["name", "why"], "additionalProperties": False}},
+        "custom_gaps": {"type": "array", "items": {"type": "object", "properties": {
+            "job": _STR, "missing": _STR, "idea": _STR},
+            "required": ["job", "missing", "idea"], "additionalProperties": False}},
     },
     "required": ["identity", "changes", "selections", "signature", "alternatives", "creative_check", "notes",
-                 "kept_despite_baggage"],
+                 "kept_despite_baggage", "custom_gaps"],
     "additionalProperties": False,
 }
 
@@ -431,6 +439,16 @@ def apply_notes(cdb, deck, result):
                      designer=True)
         out.append(d)
     return out
+
+
+MAX_CUSTOM = 3
+
+
+def custom_gaps(result, jobs):
+    """Curation's custom-card ideas, capped, each tied to a known job id or none. Marked custom: never a deck slot."""
+    ids = {j["id"] for j in jobs}
+    return [{"job": g.get("job") if g.get("job") in ids else "", "missing": g.get("missing") or "",
+             "idea": g.get("idea") or "", "custom": True} for g in (result.get("custom_gaps") or [])[:MAX_CUSTOM]]
 
 
 def keep_signature(cdb, deck, signature):

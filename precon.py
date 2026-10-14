@@ -194,8 +194,19 @@ def design_cli(cdb, model, a):
     print("\n  %d cards. Roles: %s. Jobs: %s." % (
         rep["total"], ", ".join("%s %d/%d" % (r["role"], r["have"], r["target"]) for r in rep["roles"]),
         ", ".join("%s %d (%d-%d)" % (j["id"], j["have"], j["min"], j["max"]) for j in rep["jobs"])))
-    for line in rep["issues"] + rep["limitations"] + ["rejected %s: %s" % (r.get("add"), r["reason"])
-                                                      for r in rep["rejected"]]:
+    a = rep.get("audit")
+    if a:
+        print("  Flavor coverage %d%% (target %d%%), a key card in the first 10 cards in %d%% of games%s."
+              % (100 * a["coverage"], 100 * a["coverage_target"], 100 * a["consistency"],
+                 ", %d%% outside EDHREC's top 60" % (100 * a["distinct_share"]) if a["distinct_share"] is not None
+                 else ""))
+    for g in dm.get("custom_gaps") or []:
+        print("  CUSTOM (not a real card) %s: %s -> %s" % (g["job"] or "-", g["missing"], g["idea"]))
+    for line in (rep["issues"] + rep["limitations"] + (a["reasons"] if a else [])
+                 + ["%s mentions %s (%s)%s" % (b["name"], b["term"], b["where"],
+                                               ": kept, " + b["kept_why"] if b["kept_why"] else "")
+                    for b in rep.get("baggage") or []]
+                 + ["rejected %s: %s" % (r.get("add"), r["reason"]) for r in rep["rejected"]]):
         print("  ! " + line)
     paid = "Billed to your Claude plan" if rep.get("billing") == "subscription" else "Cost: $%.2f" % rep["cost_usd"]
     print("  %s. %s" % (paid, rep["note"]))

@@ -388,11 +388,15 @@ function renderDesignPanel() {
         <td>${chosen(s)}</td></tr>`).join("")}</table></details>` : ""}
     ${dm.alternatives.length ? `<details><summary>Alternatives worth considering (${dm.alternatives.length})</summary><ul>${dm.alternatives.map((a) =>
       `<li><b>${esc(a.name)}</b> <span class="claim">${esc(a.kind.replace("_", " "))}</span> instead of ${esc(a.instead_of)}: ${esc(a.tradeoff)}</li>`).join("")}</ul></details>` : ""}
+    ${(dm.custom_gaps || []).length ? `<details><summary>Custom-card gaps (${dm.custom_gaps.length}): not real cards</summary><ul>${dm.custom_gaps.map((g) =>
+      `<li><span class="claim model-recall">CUSTOM</span> ${g.job ? `<b>${esc(g.job)}</b>: ` : ""}${esc(g.missing)}<br><i>Playtest idea: ${esc(g.idea)}</i></li>`).join("")}</ul></details>` : ""}
     <details><summary>Validation &amp; confidence${(() => { const n = rep.issues.length + rep.limitations.length + dm.rejected.length + (rep.baggage || []).length; return n ? ` (${n} notes)` : ""; })()}</summary><ul>
       <li>${rep.total} cards${rep.issues.length ? ": " + esc(rep.issues.join("; ")) : `, legal at bracket ${b.bracket}`}</li>
       <li>Roles: ${rep.roles.map((r) => `${esc(r.role)} ${r.have}/${r.target}`).join(" · ")}</li>
       <li>Jobs: ${rep.jobs.map((j) => `${esc(j.name)} ${j.have} (target ${j.min}–${j.max})`).join(" · ")}</li>
       <li>Combo check: ${esc(rep.combo_check)}</li>
+      ${rep.audit ? `<li>Flavor coverage ${Math.round(100 * rep.audit.coverage)}% (target ${Math.round(100 * rep.audit.coverage_target)}%) · a key card in the first 10 cards in ${Math.round(100 * rep.audit.consistency)}% of games${rep.audit.distinct_share != null ? ` · ${Math.round(100 * rep.audit.distinct_share)}% of the deck outside EDHREC's top 60` : ""}</li>` : ""}
+      ${rep.audit ? rep.audit.reasons.map((x) => `<li class="rej">${esc(x)}</li>`).join("") : ""}
       ${rep.depth && Object.keys(rep.depth.jobs || {}).length ? `<li>Pool depth (legal cards each job's searches reach): ${Object.entries(rep.depth.jobs).map(([j, n]) => `${esc(j)} ${n}`).join(" · ")}</li>` : ""}
       ${(rep.baggage || []).map((x) => `<li class="rej">⚠ ${esc(x.name)} mentions ${esc(x.term)} (${esc(x.where.replace("_", " "))})${x.kept_why ? `: kept because ${esc(x.kept_why)}` : ""}</li>`).join("")}
       <li>${rep.recall_claims} of ${rep.claims} identity claims come from Claude's memory and aren't verified.</li>

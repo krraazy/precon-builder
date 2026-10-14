@@ -66,6 +66,9 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   code counts each job's legal cards (`grade_direction`); a job thinner than its min lightens the direction to
   C-light and lowers the min. Every candidate gets code-verified flavor channels and baggage flags into call 2;
   curation swaps baggage or keeps it with a reason (`kept_despite_baggage`); the report lists depth and baggage.
+  F4/F6/F7 (report only, `grounding.audit`): flavor coverage vs 60%, odds a signature card is in the first 10
+  cards, share outside EDHREC's top 60. F8: curation's `custom_gaps` (max 3, labelled CUSTOM, never a slot).
+  F10: a C-light deck keeps its original concept in the name and 2-3 signature picks.
 - Cache: `data/cache/design/` by prompt hash. About 8 min per new build: three Opus calls on the Claude plan (or ~$1 on the API). Web: background job +
   `GET /api/progress`. CLI: `.venv/bin/python precon.py "<commander>" --design [--signal art]`.
 - Judge: `.venv/bin/python scripts/judge.py --yes` (8-commander blind panel vs Precon Level 2, cap $15, results in

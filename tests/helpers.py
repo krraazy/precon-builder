@@ -143,7 +143,7 @@ FAKE_CURATION = {
                  "win_plan": "Mill out or beat down."},
     "changes": [], "selections": [], "signature": [], "alternatives": [],
     "creative_check": [{"question": "Recognizable?", "answer": "Yes", "ok": True}], "notes": [],
-    "kept_despite_baggage": [],
+    "kept_despite_baggage": [], "custom_gaps": [],
 }
 
 

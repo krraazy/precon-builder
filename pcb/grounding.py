@@ -6,6 +6,8 @@
                     what exists, so job balancing never chases cards that aren't there.
   attach_resonance  F2/F3: per candidate, the channels code can verify (home setting, name, type, flavor text,
                     quoted speaker) and baggage (an excluded term on the card).
+  audit             F4/F6/F7, report only: flavor coverage vs a 60% target, the odds a key card is in the first 10
+                    cards, and the share of the deck outside EDHREC's top 60. Never fed back into scoring.
 
 pcb.flavor_eval (another session's module) does the checking; this file only wires it in.
 """
@@ -59,4 +61,21 @@ def attach_resonance(candidates, concept, printings=None):
     for e in candidates:
         r = flavor_eval.resonance(e["card"], concept, printings=printings)
         out.append(dict(e, verified=r["channels"], baggage=r["baggage"]))
+    return out
+
+
+EDHREC_TOP = 60
+
+
+def audit(deck, concept, key_names, base_pool, printings=None, coverage_target=0.6):
+    """Deck-level flavor metrics. key_names = the signature picks, or the five best-themed scored cards without them."""
+    t = {d["name"]: d["T"] for d in deck if "T" in d}
+    keys = list(key_names) or [d["name"] for d in sorted((d for d in deck if "T" in d), key=lambda d: -d["T"])[:5]]
+    top = [e["name"] for e in sorted((e for e in base_pool if e.get("primary") != "land" and e.get("incl_best")),
+                                     key=lambda e: -e["incl_best"])[:EDHREC_TOP]]
+    a = flavor_eval.audit_deck(deck, concept, keys, edhrec_top=top, coverage_target=coverage_target, t_scores=t,
+                               printings=printings or flavor_eval.Printings())
+    out = {k: a[k] for k in ("coverage", "coverage_target", "consistency", "distinct_share", "pass", "reasons")}
+    out["reasons"] = [r for r in out["reasons"] if "baggage" not in r]  # the report lists baggage per card
+    out["key_cards"] = keys
     return out

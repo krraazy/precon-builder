@@ -86,6 +86,7 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
     concept, selections = curate.flag_rejected(deck, rejected, result.get("identity"), result.get("selections") or [])
     rep = curate.report(cdb, model, info, skel, deck, bracket, brief, combos, rejected, limitations, calls,
                         kept=result.get("kept_despite_baggage"))
+    rep["audit"] = grounding.audit(deck, fconcept, [s["name"] for s in signature], found["base_pool"], printings)
     return {"info": info, "skel": skel, "pool": pool, "deck": deck, "bracket": bracket, "theme": None,
             "combos": combos or [], "engine": engine.read_engine(info), "creativity": 0, "max_price": max_price,
             "mode": "design",
@@ -94,4 +95,5 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
                             "selections": selections, "signature": signature,
                             "alternatives": result.get("alternatives") or [],
                             "creative_check": result.get("creative_check") or [], "report": rep,
-                            "signal": signal or "none", "depth": depth, "excluded": fconcept["excluded"]}}
+                            "signal": signal or "none", "depth": depth, "excluded": fconcept["excluded"],
+                            "custom_gaps": curate.custom_gaps(result, brief["jobs"])}}

@@ -374,6 +374,11 @@ class Grounded(unittest.TestCase):
                                     "kept_why": "it's the only 1-drop outlet"}])
         self.assertEqual(rep["depth"]["jobs"], {"evasion": 42})
 
+    def test_curation_asks_for_custom_gaps_and_keeps_a_lightened_concept(self):
+        self.assertIn("custom_gaps", curate.CURATE_SCHEMA["required"])
+        self.assertIn("CUSTOM", curate.CURATE_SYSTEM)
+        self.assertIn("C-light", curate.CURATE_SYSTEM)
+
     def _deck(self):
         with mock.patch.object(builder, "find_combos", return_value=[]):
             return curate.assemble(helpers.cdb(), helpers.model(), self.info, self.skel,

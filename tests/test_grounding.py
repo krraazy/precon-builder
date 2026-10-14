@@ -71,5 +71,30 @@ class Grounding(unittest.TestCase):
         self.assertNotIn("verified", cands[0])  # inputs untouched
 
 
+class Audit(unittest.TestCase):
+    """F4/F6/F7: report-only deck metrics from flavor_eval.audit_deck."""
+
+    def test_audit_reports_coverage_consistency_and_distinctness(self):
+        st = helpers.design_state()
+        concept = grounding.build_concept(st["info"], st["design_mode"]["identity"], discover.FlavorIndex(NO_ARTS))
+        sig = [d["name"] for d in st["deck"] if d["slot"] == "synergy"][:4]
+        base = [e for e in st["pool"] if e["primary"] != "land"]
+        out = grounding.audit(st["deck"], concept, sig, base, flavor_eval.Printings(NO_ARTS))
+        self.assertEqual(set(out), {"coverage", "coverage_target", "consistency", "distinct_share", "pass", "reasons",
+                                    "key_cards"})
+        self.assertEqual(out["coverage_target"], 0.6)
+        self.assertGreater(out["consistency"], 0)
+        self.assertIsNotNone(out["distinct_share"])  # the EDHREC top list is passed this time
+        self.assertEqual(out["key_cards"], sig)
+        self.assertFalse(any("baggage" in r for r in out["reasons"]))  # the report lists baggage per card already
+
+    def test_audit_falls_back_to_the_best_themed_cards_without_signature_picks(self):
+        st = helpers.design_state()
+        concept = grounding.build_concept(st["info"], st["design_mode"]["identity"], discover.FlavorIndex(NO_ARTS))
+        out = grounding.audit(st["deck"], concept, [], st["pool"], flavor_eval.Printings(NO_ARTS))
+        self.assertEqual(len(out["key_cards"]), 5)
+        self.assertGreater(out["consistency"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

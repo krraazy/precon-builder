@@ -72,6 +72,20 @@ class Run(unittest.TestCase):
         self.assertEqual(next(j for j in dm["identity"]["jobs"] if j["id"] == "evasion")["min"], 1)
         self.assertTrue(any("C-light" in x for x in dm["report"]["limitations"]))
 
+    def test_custom_gaps_are_capped_and_tied_to_known_jobs(self):
+        gaps = [{"job": "evasion", "missing": "a Rogue that mills on block", "idea": "2U Rogue, mills 2 when blocked"},
+                {"job": "not_a_job", "missing": "m", "idea": "i"},
+                {"job": "mill_payoffs", "missing": "m", "idea": "i"}, {"job": "evasion", "missing": "m", "idea": "i"}]
+        dm = helpers.run_fake_design(curation_reply=dict(helpers.FAKE_CURATION, custom_gaps=gaps))["design_mode"]
+        self.assertEqual(len(dm["custom_gaps"]), 3)
+        self.assertEqual([g["job"] for g in dm["custom_gaps"]], ["evasion", "", "mill_payoffs"])
+        self.assertTrue(all(g["custom"] for g in dm["custom_gaps"]))  # never a real card, never a deck slot
+
+    def test_audit_reaches_the_report(self):
+        audit = helpers.design_state()["design_mode"]["report"]["audit"]
+        self.assertIn("coverage", audit)
+        self.assertIn("consistency", audit)
+
     def test_identity_failure_raises(self):
         with self.assertRaises(claude.ClaudeError):
             helpers.run_fake_design(identity_reply="refusal")
