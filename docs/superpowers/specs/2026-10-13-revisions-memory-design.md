@@ -76,7 +76,7 @@ Lessons about building a good precon, never about which mechanics or flavors to 
 ### 1d. Taste log changes (`pcb/taste.py`)
 
 - Swaps, votes and art picks keep being logged as today.
-- New event `why`: `{type, commander, build_id, cut, add, chip, text, scope: "craft"|"deck"}`.
+- Why-answers are stored only in `memory.json` (section 2), not in `taste.jsonl`: one source, and deletable.
 - `card_scores(commander)` / `affinity(name, commander)` count only events for that commander. Callers in
   `creative.py` and `designer.shortlist` pass the commander. Art picks stay global (they're about printings).
 - `summary()` is no longer sent to Claude. Its replacement is `preferences.prompt_block(build)`, built from the deck
@@ -133,14 +133,18 @@ One structured-output call through `claude.call()` (same backends, same cache, c
 
 **Validation (code):** reuse `designer.why_not` / `curate.apply_changes` rules: real card, Commander-legal, color
 identity, bracket (Game Changers, tutors, MLD, extra turns), price cap, singleton, role floor (a cut role card must be
-replaced by one with the same role), no lands cut unless replaced by a land, no 2-card infinites at brackets 1–3.
+replaced by one with the same role), lands stay with the mana base (as in the designer and curation), pet cards and WotC staples stay, no 2-card
+infinites at brackets 1–3.
 Cards outside the shortlist are allowed and checked the same way. More than 8 changes: the first 8 are used.
 Rejected changes are listed with the reason.
 
 **Impact:** each applied change gets `impact.notes()` (section 5); notes are written by code, not by Claude.
 
-**Learned preferences:** `deck` scope items go to deck memory; `craft` items run through `lint_craft` and become
-craft reasons (deck-only if the lint fails).
+**Learned preferences:** `deck` scope items go to deck memory (shown in the drawer); `craft` items run through
+`lint_craft` and become craft reasons (deck-only if the lint fails). Comment-derived reasons are *not* put back into
+the revise prompt: the comments themselves are, as the revision's lineage (`comments`: the comments that led to this
+revision, oldest first). That keeps "same comment on the same revision" a cache hit: the first run's learned items
+don't change the second run's prompt.
 
 **Result:** saved automatically as a `revised` revision. The same comment on the same revision with the same memory
 hits the cache and is labelled "(same as before)".
@@ -191,7 +195,8 @@ source) and per-row `impact`.
   start over" link) and its reasons (🗑 each).
 
 **Step 2:** a collapsible "Tell me what you like (optional)" block in both modes with the questionnaire fields
-(chips for draws/style/interaction, two text fields, card autocomplete for pets/nevers), and a line
+(chips for draws/style/interaction, two text fields, card-name fields with suggestions from `GET /api/cards`
+for pets/nevers; unknown names are reported in the deck's notes), and a line
 "Craft memory in use: n lessons".
 
 **Step 3:**
@@ -199,7 +204,8 @@ source) and per-row `impact`.
   dialog), current revision name by the title.
 - Comment box under the concept panel: "What would you change?" + **Revise**. Shows progress, then the reply,
   applied swaps with reasons and impact notes, rejected swaps folded, "Saved as revision …".
-- Swap dialog: an impact line under each alternative (amber if out of range, grey otherwise).
+- Swap dialog: impact lines under each alternative (amber for a stat leaving the range or a bracket rule, grey for
+  "at the edge" and allowed combos). An alternative that moves nothing important shows no line.
 - Why chips: inline under the row just swapped. 4–5 chips chosen by code from the change (role shift → e.g.
   "Prefer removal over counters"; MV drop → "Cheaper"; MV rise → "Want a bigger threat"; always "Stronger",
   "Better flavor", "Fits the theme better", "Just testing") + "Something else…" + ✕. Each chip carries its scope
