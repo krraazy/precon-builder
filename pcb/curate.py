@@ -42,11 +42,13 @@ text), gameplay (how it plays in this deck), name, flavor_text, art (only the co
 earlier step; you have not seen these cards' art), lore (story knowledge: say so in the reason), set. reason: one \
 short sentence on what the card does for this deck. Score every candidate exactly once, by its exact name.
 
-Some lines carry "verified:" evidence that code checked on the card itself: home_setting (first printed in the \
-commander's setting), name / type / flavor_text / rules (a concept word on the card), speaker (a story character \
-quoted in its flavor text), direct (it names the commander). Treat it as fact, but it is only evidence: you still \
-judge T. "BAGGAGE:" means the card names something this concept excludes; give it T 0-1 unless your reason says \
-plainly why it still fits. "Pool depth" is how many legal cards each job's searches reach across the whole pool."""
+Some lines carry "string match:" evidence: code found one of the concept's words printed on the card. name and \
+flavor_text are the word in the name or flavor text, speaker is a story character quoted in the flavor text, direct \
+means it names the commander, type is a creature type, rules_keyword is the word somewhere in the rules text (a \
+keyword hit, not a mechanical metaphor). These are real but shallow: you still judge T. "world: first printed in X" \
+means the card debuted in the commander's world; like a shared creature type, it is not a theme link on its own. \
+"BAGGAGE:" means the card names something this concept excludes; give it T 0-1 unless your reason says plainly why \
+it still fits. "Pool depth" is how many legal cards each job's searches reach across the whole pool."""
 
 SCORE_SCHEMA = {
     "type": "object",
@@ -77,14 +79,16 @@ def _edhrec(e):
     return "EDHREC: no data"
 
 
-CONFIRMS = {"name": {"name"}, "flavor_text": {"flavor_text", "speaker", "direct"}, "set": {"home_setting"},
-            "rules": {"rules"}, "art": {"art_tag"}}  # model evidence label -> flavor_eval channels that confirm it
+CONFIRMS = {"name": {"name"}, "flavor_text": {"flavor_text", "speaker", "direct"}, "set": {"world"},
+            "rules": {"rules_keyword"}, "art": {"art_tag"}}  # model evidence label -> code evidence that confirms it
 
 
 def _grounding(e):
     parts = []
     if e.get("verified"):
-        parts.append("verified: " + ", ".join("%s=%s" % (c["channel"], c["match"]) for c in e["verified"]))
+        parts.append("string match: " + ", ".join("%s=%s" % (c["channel"], c["match"]) for c in e["verified"]))
+    if e.get("world"):
+        parts.append("world: first printed in %s" % e["world"])
     if e.get("baggage"):
         parts.append("BAGGAGE: " + ", ".join("%s (%s)" % (b["term"], b["where"]) for b in e["baggage"]))
     return "".join(" | " + p for p in parts)
@@ -137,11 +141,11 @@ def score_candidates(brief, candidates, memory="", client=None, cache_dir=None):
         seen.add(e["name"])
         m, t, r, d = (_clamp(s.get(k)) for k in ("M", "T", "R", "D"))
         evidence = [x for x in s.get("evidence") or [] if x in EVIDENCE]
-        channels = {c["channel"] for c in e.get("verified") or []}
+        channels = {c["channel"] for c in e.get("verified") or []} | ({"world"} if e.get("world") else set())
         scored.append(dict(e, M=m, T=t, R=r, D=d, total=total(m, t, r, d),
                            jobs=[j for j in s.get("jobs") or [] if j in job_ids], evidence=evidence,
                            confirmed=[x for x in evidence if CONFIRMS.get(x, set()) & channels],
-                           verified=e.get("verified") or [], baggage=e.get("baggage") or [],
+                           verified=e.get("verified") or [], baggage=e.get("baggage") or [], world=e.get("world"),
                            reason=s.get("reason") or ""))
     limitations = []
     if unknown:
@@ -155,7 +159,8 @@ def score_candidates(brief, candidates, memory="", client=None, cache_dir=None):
 
 # ------------------------------------------------------------------------------------------ assembly
 STAPLE = 0.5  # same bar as fill_deck's WotC auto-includes (Sol Ring, Arcane Signet, Command Tower)
-DESIGN_KEYS = ("jobs", "M", "T", "R", "D", "total", "pipelines", "reason", "verified", "baggage", "confirmed")
+DESIGN_KEYS = ("jobs", "M", "T", "R", "D", "total", "pipelines", "reason", "verified", "baggage", "confirmed",
+               "world")
 
 
 # A role slot needs a card whose own rules text does the job. Scryfall's tags alone aren't enough: the first judge run

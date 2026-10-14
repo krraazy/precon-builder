@@ -61,7 +61,7 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
     if never:
         found["candidates"] = [c for c in found["candidates"] if c["name"] not in never]
         found["base_pool"] = [e for e in found["base_pool"] if e["name"] not in never]
-    candidates = grounding.attach_resonance(found["candidates"], fconcept, printings)
+    candidates = grounding.attach_resonance(found["candidates"], fconcept, printings, flavor)
 
     say("scoring", "Scoring %d candidates on mechanics, theme, role and distinctiveness" % len(found["candidates"]))
     scored = curate.score_candidates(brief, candidates, memory, client, cache_dir)

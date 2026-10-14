@@ -106,7 +106,7 @@ def deck_entry(e, arts=None, mine=()):
             "jobs": e.get("jobs") or [], "mtrd": [e[k] for k in ("M", "T", "R", "D")] if "M" in e else None,
             "total": e.get("total"), "found_by": list(dict.fromkeys(p["name"] for p in e.get("pipelines") or [])),
             "verified": ["%s: %s" % (v["channel"].replace("_", " "), v["match"]) for v in e.get("verified") or []],
-            "baggage": [b["term"] for b in e.get("baggage") or []], "impact": e.get("impact") or []}
+            "baggage": [b["term"] for b in e.get("baggage") or []], "world": e.get("world"), "impact": e.get("impact") or []}
 
 
 def theme_options(info):

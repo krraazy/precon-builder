@@ -70,7 +70,10 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
 - Grounding (F1-F3 of docs/research/FLAVOR_FIRST_AGENT_SPEC.md, `pcb/grounding.py`, wraps the other session's
   `pcb/flavor_eval.py`, which we don't edit): call 1 also returns concept words + `excluded` terms. Before scoring,
   code counts each job's legal cards (`grade_direction`); a job thinner than its min lightens the direction to
-  C-light and lowers the min. Every candidate gets code-verified flavor channels and baggage flags into call 2;
+  C-light and lowers the min. Every candidate gets code-found flavor evidence and baggage flags into call 2 (audit
+  P2: shown as "string match:" + a separate "world: first printed in X"; world = the card's first printing in an
+  expansion or an expansion's Commander set, `discover.FlavorIndex.origin`, never the card DB's default printing;
+  world, creature type and `rules_keyword` alone never count as a theme link or toward coverage);
   curation swaps baggage or keeps it with a reason (`kept_despite_baggage`); the report lists depth and baggage.
   F4/F6/F7 (report only, `grounding.audit`): flavor coverage vs 60%, odds a signature card is in the first 10
   cards, share outside EDHREC's top 60. F8: curation's `custom_gaps` (max 3, labelled CUSTOM, never a slot).

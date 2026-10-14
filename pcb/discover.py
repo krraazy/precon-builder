@@ -28,30 +28,58 @@ NESTED = re.compile(r"\((?:\?:)?[^()]*[+*][^()]*\)[+*{]")
 
 
 class FlavorIndex:
-    """Flavor text and set families from data/arts.db (scripts/fetch_arts.py); empty but usable without it."""
+    """Flavor text and each card's world from data/arts.db (scripts/fetch_arts.py); empty but usable without it.
+
+    A card's world is the set family of its first printing in an expansion, or in a Commander set that belongs to an
+    expansion (ZNC -> ZNR). Core sets, masters, Secret Lair, promos and standalone Commander products (C15) are not
+    worlds, so a reprint product never becomes a commander's home and Sol Ring belongs to no world."""
 
     def __init__(self, path=ARTS_DB):
         self.available = os.path.exists(path)
         self.flavor, self.family_of_set, self.families = {}, {}, {}
+        self._origin, self._world_members = {}, {}
         if not self.available:
             return
         con = sqlite3.connect(path)
+        first = {}
         try:
-            for oid, text, set_code, fam in con.execute("SELECT oracle_id, flavor_text, set_code, set_family FROM arts"):
+            for oid, text, set_code, fam, set_type, released in con.execute(
+                    "SELECT oracle_id, flavor_text, set_code, set_family, set_type, released_at FROM arts"):
                 if text:
                     self.flavor.setdefault(oid, set()).add(text)
                 if set_code and fam:
                     self.family_of_set[set_code.upper()] = fam.upper()
                     self.families.setdefault(fam.upper(), set()).add(oid)
+                if not oid:
+                    continue
+                when = released or "9999"
+                if oid not in first or when < first[oid][0]:
+                    first[oid] = (when, set_code, fam, set_type)
+                if is_world(set_code, fam, set_type) and (oid not in self._origin or when < self._origin[oid][0]):
+                    self._origin[oid] = (when, (fam or "").upper())
         finally:
             con.close()
+        # a world only if the card's very first printing was in one (a later Commander reprint doesn't count)
+        self._origin = {oid: w for oid, (when, w) in self._origin.items() if first[oid][0] >= when}
+        for oid, w in self._origin.items():
+            self._world_members.setdefault(w, set()).add(oid)
+
+    def origin(self, oid):
+        """The card's world (a set family code), or None."""
+        return self._origin.get(oid)
+
+    def world_members(self, family):
+        return self._world_members.get((family or "").upper(), set())
 
     def flavor_text(self, oid):
         return " / ".join(sorted(self.flavor.get(oid, ())))
 
-    def family_members(self, set_code):
-        fam = self.family_of_set.get((set_code or "").upper())
-        return self.families.get(fam, set()) if fam else set()
+
+def is_world(set_code, family, set_type):
+    """Expansions are worlds; a Commander set is one only when it belongs to an expansion's family."""
+    if set_type == "expansion":
+        return True
+    return set_type == "commander" and bool(family) and (family or "").upper() != (set_code or "").upper()
 
 
 def compile_filter(f):
@@ -203,11 +231,15 @@ def discover(cdb, model, info, brief, bracket=2, max_price=25.0, flavor=None, ba
                           else "%s option" % role) for c in picked])
     lists["E"] = _interleave(per_role)
 
-    set_code = (info["card"].get("set_code") or "").upper()
-    fam = flavor.family_members(set_code) or None
-    family = [c for c in legal if (c["oracle_id"] in fam if fam else (c.get("set_code") or "").upper() == set_code)]
+    world = flavor.origin(info["card"]["oracle_id"]) if flavor.available else None
+    if world:  # cards first printed in the commander's world (one definition, shared with grounding)
+        members = flavor.world_members(world)
+        family = [c for c in legal if c["oracle_id"] in members]
+    else:  # no arts.db: the card DB's own set, as before
+        world = (info["card"].get("set_code") or "").upper()
+        family = [c for c in legal if (c.get("set_code") or "").upper() == world] if flavor.available is False else []
     lists["F"] = _interleave([run(q, f, legal) for q, f in compiled["flavor"]]
-                             + [[(entry(c), "from the commander's world (%s)" % set_code)
+                             + [[(entry(c), "from the commander's world (%s)" % world)
                                  for c in family[:QUOTA["F"]]]])[:QUOTA["F"]]
 
     return {"candidates": merge(lists), "limitations": limitations, "base_pool": base,

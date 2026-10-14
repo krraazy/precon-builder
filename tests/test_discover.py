@@ -1,5 +1,6 @@
 """Discovery stage: six pipelines, provenance, quotas, eligibility, logged failures. Offline."""
 import copy
+import os
 import unittest
 
 from pcb import builder, discover, roles
@@ -118,6 +119,21 @@ class Merge(unittest.TestCase):
         card = {"name": "X"}
         out = discover.merge({"A": [(card, "in 40% of decks")], "F": [(card, "flavor")]})
         self.assertEqual([p["pipeline"] for p in out[0]["pipelines"]], ["A", "F"])
+
+
+@unittest.skipUnless(os.path.exists(discover.ARTS_DB), "needs data/arts.db")
+class WorldPipeline(unittest.TestCase):
+    def test_world_picks_are_first_printed_in_the_commanders_world(self):
+        cdb, model = helpers.cdb(), helpers.model()
+        info = builder.analyze_commander(cdb, "Ygra, Eater of All")
+        flavor = discover.FlavorIndex()
+        out = discover.discover(cdb, model, info, helpers.FAKE_IDENTITY, 2, 25.0, flavor, fetch_theme=no_theme)
+        world = [e for e in out["candidates"]
+                 if any("commander's world" in p["detail"] for p in e["pipelines"])]
+        self.assertTrue(world)
+        for e in world:
+            self.assertEqual(flavor.origin(e["card"]["oracle_id"]), "BLB", e["name"])
+        self.assertNotIn("Sol Ring", {e["name"] for e in world})
 
 
 if __name__ == "__main__":

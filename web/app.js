@@ -540,7 +540,8 @@ function designChip(e) {
   const [m, t, r, d] = e.mtrd || [];
   const tip = `Mechanics ${m}/5 · Theme ${t}/5 · Role ${r}/5 · Distinctive ${d}/5` +
     (e.jobs.length ? `\nJobs: ${e.jobs.join(", ")}` : "") + (e.found_by.length ? `\nFound by: ${e.found_by.join(", ")}` : "") +
-    ((e.verified || []).length ? `\nVerified by code: ${e.verified.join(", ")}` : "") +
+    ((e.verified || []).length ? `\nConcept words on the card: ${e.verified.join(", ")}` : "") +
+    (e.world ? `\nFirst printed in the commander's world (${e.world}); not a theme link by itself` : "") +
     ((e.baggage || []).length ? `\n⚠ Clashes with the concept: ${e.baggage.join(", ")}` : "");
   return `<span class="mtrd${(e.baggage || []).length ? " bag" : ""}" title="${esc(tip)}">${Math.round(e.total)}${(e.baggage || []).length ? " ⚠" : ""}</span>`;
 }

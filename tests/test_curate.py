@@ -389,20 +389,26 @@ class Grounded(unittest.TestCase):
         cls.brief = dict(helpers.FAKE_IDENTITY, depth={"jobs": {"evasion": 42}, "pool_depth": 300})
 
     def test_score_prompt_carries_verified_evidence_baggage_and_depth(self):
-        p = curate.score_prompt(self.brief, [self.thief, self.bad])
-        self.assertIn("verified: name=thief", p)
+        p = curate.score_prompt(self.brief, [dict(self.thief, world="ZNR"), self.bad])
+        self.assertIn("string match: name=thief", p)
+        self.assertIn("world: first printed in ZNR", p)
+        self.assertNotIn("treat it as fact", curate.SCORE_SYSTEM.lower())
+        self.assertIn("not a theme link", curate.SCORE_SYSTEM)
         self.assertIn("BAGGAGE: Phyrexian (flavor_text)", p)
         self.assertIn("evasion: 42", p)
         self.assertIn("BAGGAGE", curate.SCORE_SYSTEM)
 
     def test_model_evidence_is_marked_confirmed_only_where_code_agrees(self):
         answer = {"scores": [{"name": self.thief["name"], "M": 3, "T": 4, "R": 2, "D": 1, "jobs": [],
-                              "evidence": ["name", "lore"], "reason": "r"}]}
+                              "evidence": ["name", "lore", "set"], "reason": "r"}]}
         with tempfile.TemporaryDirectory() as d:
-            out = curate.score_candidates(self.brief, [self.thief], "",
+            out = curate.score_candidates(self.brief, [self.thief, dict(self.thief, name="x")][:1], "",
                                           FakeClient([block("text", json.dumps(answer))]), d)
+            world = curate.score_candidates(self.brief, [dict(self.thief, world="ZNR")], "",
+                                            FakeClient([block("text", json.dumps(answer))]), d + "w")
         s = out["scored"][0]
-        self.assertEqual(s["confirmed"], ["name"])
+        self.assertEqual(s["confirmed"], ["name"])  # "set" isn't confirmed without a world
+        self.assertEqual(world["scored"][0]["confirmed"], ["name", "set"])
         self.assertEqual(s["verified"], self.thief["verified"])
         self.assertIn("verified", curate.DESIGN_KEYS)
         self.assertIn("baggage", curate.DESIGN_KEYS)

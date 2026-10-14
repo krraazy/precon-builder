@@ -1,6 +1,7 @@
 """Code-verified grounding for Design mode: the concept, pool depth per job (F1), resonance and baggage (F2, F3).
 Offline: no arts.db, no Claude."""
 import copy
+import os
 import unittest
 from unittest import mock
 
@@ -25,7 +26,8 @@ class Grounding(unittest.TestCase):
     def test_concept_comes_from_the_brief_and_the_commanders_set(self):
         c = self.concept
         self.assertEqual(c["commander"], "Anowon, the Ruin Thief")
-        self.assertEqual(c["setting"]["sets"], [self.info["card"]["set_code"].upper()])
+        self.assertEqual(c["setting"], {"sets": [], "families": []})
+        self.assertIsNone(c["world"])  # no arts.db in this test
         self.assertEqual([x["term"] for x in c["excluded"]], ["Phyrexian"])
         self.assertIn("thief", [t["term"] for t in c["terms"]])
         self.assertEqual(c["types"], ["Rogue", "Vampire"])
@@ -64,7 +66,7 @@ class Grounding(unittest.TestCase):
     def test_resonance_and_baggage_are_attached(self):
         cands = [discover.new_entry(helpers.cdb(), helpers.card("Master Thief")),
                  discover.new_entry(helpers.cdb(), helpers.card("Phyrexian Rager"))]
-        out = grounding.attach_resonance(cands, self.concept, self.printings)
+        out = grounding.attach_resonance(cands, self.concept, self.printings, discover.FlavorIndex(NO_ARTS))
         self.assertIn({"channel": "name", "match": "thief"}, out[0]["verified"])
         self.assertEqual(out[0]["baggage"], [])
         self.assertEqual(out[1]["baggage"][0]["term"], "Phyrexian")
@@ -94,6 +96,58 @@ class Audit(unittest.TestCase):
         out = grounding.audit(st["deck"], concept, [], st["pool"], flavor_eval.Printings(NO_ARTS))
         self.assertEqual(len(out["key_cards"]), 5)
         self.assertGreater(out["consistency"], 0)
+
+
+@unittest.skipUnless(os.path.exists(discover.ARTS_DB), "needs data/arts.db (scripts/fetch_arts.py)")
+class World(unittest.TestCase):
+    """P2: "the commander's world" = the family of its first printing in an expansion (or an expansion's Commander
+    set). Core sets, masters, Secret Lair, promos and standalone Commander products are not worlds."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.flavor = discover.FlavorIndex()
+
+    def world(self, name):
+        return self.flavor.origin(helpers.card(name)["oracle_id"])
+
+    def test_first_real_printing_decides_the_world(self):
+        self.assertEqual(self.world("Rashmi, Eternities Crafter"), "KLD")  # the card DB says DSC
+        self.assertEqual(self.world("Anowon, the Ruin Thief"), "ZNR")      # ZNC belongs to ZNR
+        self.assertEqual(self.world("Ygra, Eater of All"), "BLB")
+        self.assertIsNone(self.world("Meren of Clan Nel Toth"))            # C15 is a product, not a world
+        self.assertIsNone(self.world("Sol Ring"))                          # first printed in a core set
+
+    def test_concept_uses_the_commanders_world(self):
+        info = builder.analyze_commander(helpers.cdb(), "Rashmi, Eternities Crafter")
+        c = grounding.build_concept(info, identity.normalize(helpers.FAKE_IDENTITY), self.flavor)
+        self.assertEqual(c["world"], "KLD")
+        self.assertEqual(c["setting"], {"sets": [], "families": []})  # flavor_eval's own home_setting stays off
+
+    def test_world_cards_are_first_printed_there(self):
+        members = self.flavor.world_members("BLB")
+        self.assertIn(helpers.card("Ygra, Eater of All")["oracle_id"], members)
+        self.assertNotIn(helpers.card("Sol Ring")["oracle_id"], members)
+
+
+class Evidence(unittest.TestCase):
+    """P2: theme evidence (name, flavor text, quoted speaker, names the commander) is kept apart from weak signals
+    (world, creature type, a keyword in rules text)."""
+
+    def test_only_real_theme_channels_count_as_on_concept(self):
+        self.assertTrue(grounding.on_concept(["name"], None))
+        self.assertTrue(grounding.on_concept(["flavor_text", "type"], None))
+        self.assertFalse(grounding.on_concept(["type"], None))
+        self.assertFalse(grounding.on_concept(["rules_keyword", "type"], None))
+        self.assertFalse(grounding.on_concept([], None))
+        self.assertTrue(grounding.on_concept([], 3))  # the scorer's own theme judgment still counts
+
+    def test_rules_hits_are_labelled_as_keyword_matches(self):
+        concept = flavor_eval.make_concept("Ygra, Eater of All", terms=["Food"])
+        out = grounding.attach_resonance([discover.new_entry(helpers.cdb(), helpers.card("Gilded Goose"))], concept,
+                                         flavor_eval.Printings(NO_ARTS), discover.FlavorIndex(NO_ARTS))
+        self.assertIn("rules_keyword", [c["channel"] for c in out[0]["verified"]])
+        self.assertNotIn("rules", [c["channel"] for c in out[0]["verified"]])
+        self.assertIsNone(out[0]["world"])
 
 
 if __name__ == "__main__":

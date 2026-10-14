@@ -1,6 +1,6 @@
 """Code-verified grounding for Design mode's flavor (requirements F1-F3 in docs/research/FLAVOR_FIRST_AGENT_SPEC.md).
 
-  build_concept     the identity brief's concept words + the commander's home set -> a pcb.flavor_eval concept
+  build_concept     the identity brief's concept words + the commander's world -> a pcb.flavor_eval concept
   check_depth       F1: how many legal, in-budget cards each theme job's queries reach across the whole card pool.
                     A job thinner than its own minimum lightens the direction to C-light and lowers that minimum to
                     what exists, so job balancing never chases cards that aren't there.
@@ -16,14 +16,25 @@ import copy
 from . import discover, flavor_eval
 
 
+THEME = {"name", "flavor_text", "speaker", "direct"}  # a concept word or story character printed on the card
+WEAK = {"type", "rules_keyword", "art_tag"}  # real string matches, but not a theme link on their own
+
+
 def build_concept(info, brief, flavor=None):
+    """The world is the commander's first real printing's family (discover.FlavorIndex.origin), not the card DB's
+    default printing, which is often a reprint product (Rashmi's would be Duskmourn). flavor_eval's own home_setting
+    stays off (empty setting): world is reported separately by attach_resonance, never as theme evidence."""
     c = brief.get("concept") or {}
-    set_code = (info["card"].get("set_code") or "").upper()
-    family = (flavor.family_of_set.get(set_code) if flavor else None)
-    return flavor_eval.make_concept(info["card"]["name"], sets=[set_code] if set_code else [],
-                                    families=[family] if family else [], terms=c.get("terms") or [],
-                                    types=c.get("types") or [], excluded=c.get("excluded") or [],
-                                    characters=c.get("characters") or [])
+    concept = flavor_eval.make_concept(info["card"]["name"], terms=c.get("terms") or [], types=c.get("types") or [],
+                                       excluded=c.get("excluded") or [], characters=c.get("characters") or [])
+    concept["world"] = flavor.origin(info["card"]["oracle_id"]) if flavor and flavor.available else None
+    return concept
+
+
+def on_concept(channels, t=None):
+    """A card counts toward flavor coverage only with real theme evidence or the scorer's T >= 3. World, creature
+    type and a keyword in rules text alone don't count."""
+    return bool(set(channels) & THEME) or (t is not None and t >= 3)
 
 
 def check_depth(cdb, info, brief, bracket, max_price, concept, printings=None, grade=None):
@@ -55,12 +66,19 @@ def check_depth(cdb, info, brief, bracket, max_price, concept, printings=None, g
     return out, report, limitations
 
 
-def attach_resonance(candidates, concept, printings=None):
+def attach_resonance(candidates, concept, printings=None, flavor=None):
+    """verified = string matches code found on the card (rules hits renamed rules_keyword: a word in rules text is
+    not a mechanical metaphor); world = the card's world when it is the commander's, else None; baggage = excluded
+    terms on the card."""
     printings = printings or flavor_eval.Printings()
+    world = concept.get("world")
     out = []
     for e in candidates:
         r = flavor_eval.resonance(e["card"], concept, printings=printings)
-        out.append(dict(e, verified=r["channels"], baggage=r["baggage"]))
+        verified = [dict(c, channel="rules_keyword") if c["channel"] == "rules" else c for c in r["channels"]
+                    if c["channel"] != "home_setting"]
+        mine = flavor.origin(e["card"]["oracle_id"]) if flavor and world else None
+        out.append(dict(e, verified=verified, baggage=r["baggage"], world=world if mine and mine == world else None))
     return out
 
 
@@ -76,6 +94,13 @@ def audit(deck, concept, key_names, base_pool, printings=None, coverage_target=0
     a = flavor_eval.audit_deck(deck, concept, keys, edhrec_top=top, coverage_target=coverage_target, t_scores=t,
                                printings=printings or flavor_eval.Printings())
     out = {k: a[k] for k in ("coverage", "coverage_target", "consistency", "distinct_share", "pass", "reasons")}
-    out["reasons"] = [r for r in out["reasons"] if "baggage" not in r]  # the report lists baggage per card
+    rows = a.get("cards") or []  # coverage recounted: only real theme evidence or T >= 3 (on_concept)
+    out["coverage"] = round(sum(on_concept([c if c != "rules" else "rules_keyword" for c in r["channels"]], r["t"])
+                                for r in rows) / (len(rows) or 1), 3)
+    out["reasons"] = [r for r in out["reasons"] if "baggage" not in r and not r.startswith("coverage")]
+    if out["coverage"] < coverage_target - 0.15:
+        out["reasons"].insert(0, "coverage %.0f%% is more than 15 points under the %.0f%% target"
+                              % (100 * out["coverage"], 100 * coverage_target))
+    out["pass"] = not out["reasons"]
     out["key_cards"] = keys
     return out
