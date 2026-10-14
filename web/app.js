@@ -22,7 +22,7 @@ const LEVELS = [
 ];
 const MODES = [
   { id: "precon", name: "Precon", small: "instant", desc: "Build it the way Wizards would ship it: EDHREC staples and reprint habits, then optional creative swaps." },
-  { id: "design", name: "Design from the commander", small: "Claude · ~8 min", desc: "Claude reads the commander first (rules text, art, story), then finds, scores and compares cards for its identity on a proven skeleton." },
+  { id: "design", name: "Design from the commander", small: "Claude · ~8–10 min", desc: "Claude reads the commander first (rules text, art, story), then finds, scores and compares cards for its identity on a proven skeleton." },
 ];
 const DESIGN_STAGES = [
   ["identity", "Reading the commander: rules text, art and story"],
@@ -198,7 +198,7 @@ function renderStep2() {
   $("#modes").querySelectorAll(".level").forEach((b) => (b.onclick = () => { state.mode = b.dataset.id; renderStep2(); }));
   const design = state.mode === "design";
   const billing = state.designer.backend === "subscription"
-    ? " Runs on your Claude plan (three Opus calls, counted toward its usage limits)."
+    ? " Runs on your Claude plan (three Opus calls, four if a check fails and the deck is reopened; counted toward its usage limits)."
     : " Roughly $1 a deck on the API (the exact cost is shown).";
   $("#modeHint").textContent = MODES.find((m) => m.id === state.mode).desc + (!design ? "" : billing +
     " Rebuilding with the same settings comes from cache unless your memory or questionnaire changed.") +
@@ -480,7 +480,7 @@ async function runRevise() {
 
 function startOver(comment) {
   const b = state.build, design = b.mode === "design";
-  const what = design ? "a full Design build: three Opus calls, about 8 minutes on your Claude plan"
+  const what = design ? "a full Design build: three Opus calls (four if a check fails and the deck is reopened), about 8–10 minutes on your Claude plan"
     : "a fresh build" + (state.useDesigner && state.designer.available ? " plus the Claude designer pass" : "");
   const keep = hasUnsaved() ? " Your unsaved changes will be lost: press Save revision first to keep them."
     : " The current deck stays in ☰ My decks.";
@@ -525,6 +525,8 @@ function renderDesignPanel() {
     (p.depends_on.length ? `<p><small>Depends on: ${esc(p.depends_on.join("; "))}</small></p>` : "") +
     (p.vulnerable_to.length ? `<p><small>Vulnerable to: ${esc(p.vulnerable_to.join("; "))}</small></p>` : "") + `</div>`;
   const ro = dm.reopen && dm.reopen.triggers.length ? dm.reopen : null;
+  // The checks below were computed when the deck was built; a swap or a comment revision since then can make them stale.
+  const asBuilt = !b.revision || b.revision.unsaved || !["original", "started_over"].includes(b.revision.source);
   const chosen = (s) => `<b>${esc(s.chosen)}</b><br><small>${esc(s.why)} ${esc(s.tradeoff)}</small>` +
     (s.rejected ? `<br><small class="rej">⚠ Not in the deck: ${esc(s.rejected)}</small>` : "");
   // Up front: what the deck is and the cards that make it itself. Everything else folds away.
@@ -532,6 +534,7 @@ function renderDesignPanel() {
     <p class="eyebrow">Design mode · built from the commander outward</p>
     <h3>${esc(c.name || b.info.names[0])}</h3>
     ${dm.curated ? "" : `<p class="warn">Curation didn't run, so this is the code-built draft with the scorer's reasons.</p>`}
+    ${asBuilt ? `<p class="warn">These checks describe the deck as Design mode built it. Swaps and comment revisions since then aren't reflected: cards named below may have left the deck, and new cards aren't checked.</p>` : ""}
     <p class="pitch">${esc(c.design_identity || br.interpretation.claim)}</p>
     ${(c.caveats || []).map((x) => `<p class="warn">⚠ ${esc(x)}</p>`).join("")}
     ${conflicts.map((x) => `<p class="warn">⚠ Conflict (${esc(x.check)}): ${esc(x.why)}</p>`).join("")}
@@ -577,7 +580,7 @@ function renderDesignPanel() {
       ${(ro.essentials || []).map((e) => `<li>Essential ${esc(e.what)}: ${esc(e.before.status || "-")} → ${esc(e.status || "not stated")}${e.why ? ` (${esc(e.why)})` : ""}${e.expressed === false ? ` · <span class="rej">no card in the deck</span>` : ""}</li>`).join("")}
       ${(ro.signature || []).map((s) => `<li${s.status === "cut" || s.status === "changed" ? ` class="rej"` : ""}>Signature ${esc(s.kind)} · ${esc(s.what)}: ${esc(s.status)}${s.why ? ` (${esc(s.why)})` : ""}</li>`).join("")}
       ${ro.statuses.map((s) => `<li>${esc(s.check)}: ${esc(s.status)} · ${esc(s.why)}</li>`).join("")}
-      ${ro.still_failing.map((f) => `<li class="rej">Still failing · ${esc(f.check)}: ${esc(f.detail)}</li>`).join("")}
+      ${ro.still_failing.map((f) => `<li class="rej">${f.new ? "New after the repair" : "Still failing"} · ${esc(f.check)}: ${esc(f.detail)}</li>`).join("")}
     </ul></details>` : ""}
     <details><summary>Validation &amp; confidence${(() => { const n = rep.issues.length + rep.limitations.length + dm.rejected.length + (rep.baggage || []).length; return n ? ` (${n} notes)` : ""; })()}</summary><ul>
       <li>${rep.total} cards${rep.issues.length ? ": " + esc(rep.issues.join("; ")) : `, legal at bracket ${b.bracket}`}</li>

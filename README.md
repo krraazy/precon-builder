@@ -90,17 +90,22 @@ commander. Claude reads its rules text, its art and its story into an identity b
 printed on the card, recalled from memory (unverified), or interpretation. It weighs three directions (proven engine,
 thematic, hybrid) and names the theme jobs the deck has to fill. Code then gathers candidates through six pipelines
 (EDHREC inclusion, lift and theme pages, plus Claude's rules-text, role and flavor searches over the local card DB).
-Claude scores each candidate 0–5 on mechanics, theme, role and distinctiveness. EDHREC numbers count as evidence,
-never as points. Code builds the deck on the proven precon skeleton (lands, ramp, draw, removal, curve), and Claude
+Claude scores each candidate 0–5 on mechanics, theme, experience and role, and names its purpose (mechanical,
+thematic, experiential or role). A theme card needs a defensible purpose: a generic staple or a weak look-alike doesn't
+qualify. EDHREC numbers count as evidence, never as points. Code builds the deck on the proven precon skeleton (lands, ramp, draw, removal, curve), and Claude
 curates it: per-job comparisons, swaps that code checks (a ramp slot stays ramp), signature picks and alternatives. A
-confidence report says what was verified and what wasn't. It's theorycraft, not playtesting.
+confidence report says what was verified and what wasn't. Curation also names the packages and the relationships
+between cards and the deck's primary and backup ways to win, and code checks them (membership and quotes, not whether
+the deck actually wins). It's theorycraft, not playtesting.
 
 Code also checks Claude's flavor claims: before scoring it counts how many legal cards each theme job can draw on
 (a job that's too thin gets a lighter target instead of forced filler), it hands the scorer evidence it verified on
 the card itself (first printed in the commander's world, a concept word in the name or flavor text, a story character
 quoted), and it flags cards that clash with the concept, such as a Phyrexian card in a deck set before Phyrexia.
 
-One build is three Claude calls (about 8 minutes on Opus), cached by prompt. In the web app, pick **Design from the commander**
+One build is three Claude calls (about 8 minutes on Opus), cached by prompt. When a code check or curation's own
+self-check fails, a fourth call reopens the deck once: code validates the repair, protects what must survive, and
+reports whatever still fails. In the web app, pick **Design from the commander**
 on step 2.
 
 **Which Claude account pays.** By default every Claude call (Design mode and the Precon designer) goes through the
@@ -109,7 +114,8 @@ limits. No API key needed. To use the API instead, put `PCB_CLAUDE_BACKEND=api` 
 `.env`; then a Design build costs about $1 and the app shows the exact cost.
 ```bash
 .venv/bin/python precon.py "Ygra, Eater of All" --design --signal art   # terminal
-.venv/bin/python scripts/judge.py --yes                                # blind 8-commander panel vs Precon, cap $15
+.venv/bin/python scripts/judge.py --yes [--baseline docs/evals/judge-<stamp>.json]   # frozen held-out panel vs Precon
+.venv/bin/python scripts/judge.py --yes --compare A.txt B.txt --commander "<name>"     # judge two decklist files
 ```
 
 ## Revisions and memory
