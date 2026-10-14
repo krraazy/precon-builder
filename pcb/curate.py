@@ -2,7 +2,8 @@
 
   score_candidates  Claude scores every candidate 0-5 on Mechanics, Theme, Role, Distinctiveness; code computes
                     total = 8 x (0.40M + 0.35T + 0.15R + 0.10D). No popularity term: EDHREC figures are evidence.
-  assemble          the precon skeleton (lands, role counts, curve) filled by design score, then job balancing
+  assemble          the precon skeleton: lands and role slots (ramp, draw, removal...) are the Precon builder's own
+                    picks; theme slots are filled by design score, then job balancing
   curate            Claude compares cards per job, proposes swaps and writes the reasons; code validates every
                     swap (legality, bracket, role floor) and writes the confidence report
 """
@@ -156,12 +157,26 @@ STAPLE = 0.5  # same bar as fill_deck's WotC auto-includes (Sol Ring, Arcane Sig
 DESIGN_KEYS = ("jobs", "M", "T", "R", "D", "total", "pipelines", "reason", "verified", "baggage", "confirmed")
 
 
-def design_pool(scored, base_pool):
-    """Scored cards at total/10 (0-4, the scale fill_deck's curve and creature nudges expect) + the precon pool's
-    lands and staples, which keep their precon scores. Unscored nonland cards are left out on purpose."""
-    pool = [dict(e, score=e["total"] / 10) for e in scored]
-    have = {e["name"] for e in pool}
-    pool += [e for e in base_pool if e["name"] not in have and (e["primary"] == "land" or e["staple_rate"] >= STAPLE)]
+def precon_roles(cdb, model, info, skel, base_pool, bracket=2):
+    """Names the Precon builder puts in the skeleton's role slots on this pool. The first judge run showed why
+    Design mode borrows them: scored by theme, role slots filled up with theme cards that are only tagged ramp or
+    removal (cost reducers, Treasure-on-hit creatures), and every deck read as short on ramp and answers."""
+    return {d["name"] for d in builder.fill_deck(cdb, model, info, skel, base_pool, bracket)
+            if d["slot"] in builder.ROLE_SLOTS}
+
+
+def design_pool(scored, base_pool, role_names=()):
+    """The pool fill_deck assembles from. Role slots: only the Precon builder's role picks (role_names) are
+    role-primary, so fill_deck puts exactly those there. Theme slots: scored cards at total/10 (0-4, the scale
+    fill_deck's curve and creature nudges expect); one that also ramps or draws is marked a theme card, so it
+    competes for a theme slot instead of a ramp slot. Plus the precon pool's lands. Unscored theme cards stay out."""
+    role_names = set(role_names)
+    by_scored = {e["name"]: e for e in scored}
+    pool = [dict(by_scored.get(e["name"], e), primary=e["primary"], score=e["score"])
+            for e in base_pool if e["name"] in role_names]
+    pool += [dict(e, score=e["total"] / 10, primary="synergy" if e["primary"] in builder.ROLE_SLOTS else e["primary"])
+             for e in scored if e["name"] not in role_names]
+    pool += [e for e in base_pool if e["primary"] == "land" and e["name"] not in by_scored]
     return sorted(pool, key=lambda e: -e["score"])
 
 
@@ -216,7 +231,7 @@ def balance_jobs(cdb, info, deck, pool, jobs, bracket=2, max_price=25.0):
 
 
 def assemble(cdb, model, info, skel, scored, base_pool, jobs, bracket=2, max_price=25.0, check_combos=True):
-    pool = design_pool(scored, base_pool)
+    pool = design_pool(scored, base_pool, precon_roles(cdb, model, info, skel, base_pool, bracket))
     deck = builder.fill_deck(cdb, model, info, skel, pool, bracket)
     combos = None
     if check_combos:
@@ -229,6 +244,7 @@ def assemble(cdb, model, info, skel, scored, base_pool, jobs, bracket=2, max_pri
 
 # ------------------------------------------------------------------------------------------ curation
 MAX_CHANGES = 15
+MAX_ROLE_SWAPS = 3  # role slots hold the Precon builder's proven picks; curation may trade only a few for compressors
 PER_JOB = 6
 NOTE = "Theorycrafted; not playtested or simulated."
 
@@ -390,7 +406,7 @@ def apply_changes(cdb, info, deck, pool, result, jobs, bracket, max_price):
     deck = [dict(d) for d in deck]
     by_pool = {e["name"]: e for e in pool}
     job_ids = {j["id"] for j in jobs}
-    applied, rejected = [], []
+    applied, rejected, role_swaps = [], [], 0
     for ch in result.get("changes") or []:
         if len(applied) >= MAX_CHANGES:
             rejected.append(dict(ch, reason="over the %d-change limit" % MAX_CHANGES))
@@ -408,6 +424,10 @@ def apply_changes(cdb, info, deck, pool, result, jobs, bracket, max_price):
         if by_pool.get(old["name"], {}).get("staple_rate", 0) >= STAPLE:
             rejected.append(dict(ch, reason="%s is a WotC auto-include and stays" % old["name"]))
             continue
+        if old["slot"] in builder.ROLE_SLOTS and role_swaps >= MAX_ROLE_SWAPS:
+            rejected.append(dict(ch, reason="only %d role-slot swaps per deck; the rest of the skeleton's role cards "
+                                            "stay proven" % MAX_ROLE_SWAPS))
+            continue
         card = designer._lookup(cdb, ch.get("add"))
         reason = designer.why_not(cdb, card, info, bracket, max_price, deck[:i] + deck[i + 1:])
         reason = reason or role_floor(cdb, old, card)
@@ -422,6 +442,7 @@ def apply_changes(cdb, info, deck, pool, result, jobs, bracket, max_price):
         if ch.get("job") in job_ids:
             new["jobs"] = sorted(set(new.get("jobs") or []) | {ch["job"]})
         deck[i] = new
+        role_swaps += old["slot"] in builder.ROLE_SLOTS
         applied.append({"cut": old["name"], "add": card["name"], "job": ch.get("job") or "", "why": new["why"]})
     return deck, applied, rejected
 

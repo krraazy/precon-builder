@@ -60,7 +60,10 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   labelled claims card-data / model-recall / interpretation, directions A/B/C, theme jobs, pool queries) ->
   `discover.py` (6 pipelines, round-robin cap 220, provenance) -> `curate.py` (call 2: M/T/R/D scores, total =
   8 x (.40M+.35T+.15R+.10D), no popularity term; assembly on the precon skeleton + job balancing; call 3: per-job
-  comparisons and swaps, validated with role floor; confidence report). `pcb/claude.py` is the shared call/cache.
+  comparisons and swaps, validated with role floor; confidence report). Role slots (ramp/draw/removal/wipe/
+  protection/tutor) hold the Precon builder's own picks (`curate.precon_roles`); design score fills theme slots only,
+  and curation may swap at most 3 role slots. Reason: first judge run (memory: design-mode-judge-baseline) scored
+  Design 1.00 lower on function because theme cards merely tagged ramp/removal filled those slots. `pcb/claude.py` is the shared call/cache.
 - Grounding (F1-F3 of docs/research/FLAVOR_FIRST_AGENT_SPEC.md, `pcb/grounding.py`, wraps the other session's
   `pcb/flavor_eval.py`, which we don't edit): call 1 also returns concept words + `excluded` terms. Before scoring,
   code counts each job's legal cards (`grade_direction`); a job thinner than its min lightens the direction to

@@ -108,11 +108,23 @@ class Assembly(unittest.TestCase):
         for r in ("ramp", "draw", "removal"):
             self.assertEqual(slots[r], self.skel[r], r)
 
+    def test_role_slots_come_from_the_precon_builder(self, _):
+        deck, *_ = self.build()
+        proven = curate.precon_roles(helpers.cdb(), helpers.model(), self.info, self.skel, self.found["base_pool"], 2)
+        self.assertEqual({d["name"] for d in deck if d["slot"] in builder.ROLE_SLOTS}, proven)
+
+    def test_role_tagged_theme_cards_compete_for_theme_slots(self, _):
+        deck, pool, *_ = self.build()
+        proven = curate.precon_roles(helpers.cdb(), helpers.model(), self.info, self.skel, self.found["base_pool"], 2)
+        moved = [d for d in deck if d["slot"] != "land" and d["name"] not in proven
+                 and set(helpers.cdb().roles(d["card"])) & {"ramp", "draw"}]
+        self.assertTrue(moved)  # theme cards that also ramp/draw still make the deck...
+        self.assertTrue(all(d["slot"] == "synergy" for d in moved))  # ...but never as one of the ramp/draw slots
+
     def test_only_scored_cards_staples_and_lands_are_played(self, _):
         deck, pool, *_ = self.build()
-        staples = {e["name"] for e in self.found["base_pool"] if e["staple_rate"] >= curate.STAPLE}
-        for d in deck:
-            if d["slot"] != "land" and d["name"] not in staples:
+        for d in deck:  # role slots are the Precon builder's proven picks; every theme slot is a scored card
+            if d["slot"] == "synergy":
                 self.assertIn("total", d, d["name"])
                 self.assertEqual(d["tag"], "design")
 
@@ -203,7 +215,8 @@ class Curation(unittest.TestCase):
                                             "Thought Vessel"])
         _, applied, rejected = self.apply([change(self.ramp, ramp_add)])
         self.assertEqual((len(applied), rejected), (1, []))
-        vanilla = first_not_in(self.deck, ["Thieves' Guild Enforcer", "Dimir Infiltrator", "Fallen Shinobi"])
+        vanilla = first_not_in(self.deck, ["Thieves' Guild Enforcer", "Fallen Shinobi", "Slither Blade",
+                                           "Mist-Cloaked Herald", "Deathcult Rogue"])
         _, applied, rejected = self.apply([change(self.ramp, vanilla)])
         self.assertEqual(applied, [])
         self.assertIn("ramp slot", rejected[0]["reason"])
@@ -225,6 +238,18 @@ class Curation(unittest.TestCase):
                 self.assertEqual(applied, [])
                 self.assertIn(why, rejected[0]["reason"])
                 self.assertEqual([d["name"] for d in deck], [d["name"] for d in self.deck])
+
+    def test_role_slot_swaps_are_capped(self, _):
+        staples = {e["name"] for e in self.pool if e.get("staple_rate", 0) >= curate.STAPLE}
+        cuts = [d["name"] for d in self.deck if d["slot"] == "ramp" and d["name"] not in staples]
+        used = {d["name"] for d in self.deck}
+        adds = [e["name"] for e in self.pool if "ramp" in e["roles"] and e["name"] not in used
+                and e["primary"] != "land" and not e["card"].get("game_changer")]
+        n = curate.MAX_ROLE_SWAPS + 1
+        self.assertGreaterEqual(min(len(cuts), len(adds)), n)
+        _, applied, rejected = self.apply([change(c, a) for c, a in zip(cuts[:n], adds[:n])])
+        self.assertEqual(len(applied), curate.MAX_ROLE_SWAPS)
+        self.assertTrue(any("role-slot" in r["reason"] for r in rejected))
 
     def test_change_limit(self, _):
         theme = [d["name"] for d in self.deck if d["slot"] == "synergy" and "total" in d]
