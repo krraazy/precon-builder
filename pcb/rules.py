@@ -16,7 +16,8 @@ enforce()  swaps cards until the deck passes, then checks again; what it can't f
              (creatures plus cards that make creature tokens for you), the 25th percentile of WotC's modern precons
              for such commanders (29). Under it, the best body replaces the weakest non-body theme card, unless one
              of the commander's own WotC precons ran fewer: then it's a warning, not a swap.
-           Pets and forced picks (the player's) and the commander are never cut; WotC staples go last.
+           Pets, brief picks and cards the player swapped in (tag "pick") and the commander are never cut; WotC
+           staples go last. Cards a fix adds go through Commander Spellbook again at the end.
 """
 import collections
 import functools
@@ -254,7 +255,9 @@ def enforce(cdb, model, info, deck, candidates, bracket=2, max_price=None, never
     fixes = []
 
     def protected(e):
-        return bool(e.get("pet") or e.get("forced")) or e["name"] in keep or e["name"] in cmd
+        """The player's (pets, brief picks, cards swapped in by hand), keep, and the commander."""
+        return bool(e.get("pet") or e.get("forced")) or e.get("tag") == "pick" or e["name"] in keep \
+            or e["name"] in cmd
 
     def staple(e):
         return (by_name.get(e["name"]) or {}).get("staple_rate", 0) >= STAPLE
@@ -365,26 +368,32 @@ def enforce(cdb, model, info, deck, candidates, bracket=2, max_price=None, never
             i = next(k for k, x in enumerate(deck) if x is d)
             like_for_like(i, rule, "%s over the bracket's limit: %s" % (rule, d["name"]))
 
-    # 2. 2-card infinite combos: cut the weakest piece that isn't the commander or a pet, ask again.
-    for _ in range(3):
-        bad = _bad_combos(info, deck, bracket, combos)
-        if not bad:
-            break
-        banned = {n for c in bad for n in c["cards"]}
-        moved = False
-        for c in bad:
-            pieces = [i for i, e in enumerate(deck) if e["name"] in c["cards"] and not protected(e)]
-            if pieces and all(n in {e["name"] for e in deck} | cmd for n in c["cards"]):
-                i = min(pieces, key=lambda i: strength(deck[i]))
-                moved = like_for_like(i, "2-card combo", "2-card infinite combo: %s" % " + ".join(c["cards"]),
-                                      banned) or moved
-        if not moved:
-            break
-        if recheck:
+    # 2. 2-card infinite combos: cut the weakest piece that isn't the commander or a pet (a card a rule fix added
+    # goes first), ask again. Runs once more at the end, since later fixes add cards too.
+    banned = set()
+
+    def fix_combos():
+        nonlocal combos
+        for _ in range(3):
+            bad = _bad_combos(info, deck, bracket, combos)
+            if not bad:
+                return
+            banned.update(n for c in bad for n in c["cards"])
+            moved = False
+            for c in bad:
+                pieces = [i for i, e in enumerate(deck) if e["name"] in c["cards"] and not protected(e)]
+                if pieces and all(n in {e["name"] for e in deck} | cmd for n in c["cards"]):
+                    i = min(pieces, key=lambda i: (not deck[i].get("rule_fix"), strength(deck[i])))
+                    moved = like_for_like(i, "2-card combo", "2-card infinite combo: %s" % " + ".join(c["cards"]),
+                                          banned) or moved
+            if not moved or not recheck:
+                return
             found = recheck(deck)
             if found is None:
-                break
+                return
             combos = found
+    fix_combos()
+    combo_fixes = len(fixes)
 
     # 3. 100 cards.
     while total(info, deck) < 100:
@@ -442,6 +451,12 @@ def enforce(cdb, model, info, deck, candidates, bracket=2, max_price=None, never
             break
         swap(i, add, "synergy", "bodies", _body_detail(bodies(deck), floor))
 
+    # 6. Cards the steps above added haven't been through Commander Spellbook yet.
+    if recheck and not rules["two_card_combos"] and any(f["add"] for f in fixes[combo_fixes:]):
+        found = recheck(deck)
+        if found is not None:
+            combos = found
+            fix_combos()
     return deck, fixes, check(cdb, model, info, deck, bracket, combos), combos
 
 

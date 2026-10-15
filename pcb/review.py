@@ -166,12 +166,13 @@ def find(root, ident):
 
 
 def write(cdb, model, state, ident, root=None, date=None):
-    """Write the review (always) and the feedback form (only if it isn't there yet). Returns both paths."""
+    """Write the review (always) and the feedback form (only if it isn't there yet). Returns both paths. A revision
+    saved again on a later day (the designer pass re-saves the original) keeps its first files, so notes never split."""
     root = root or ROOT
     date = date or time.strftime("%Y-%m-%d")
     os.makedirs(root, exist_ok=True)
     base = os.path.join(root, "%s-%s-%s" % (date, slug(state), re.sub(r"[^A-Za-z0-9]+", "", ident or "deck")))
-    paths = {"review": base + ".md", "feedback": base + "-feedback.md"}
+    paths = find(root, ident) or {"review": base + ".md", "feedback": base + "-feedback.md"}  # same id, same files
     with open(paths["review"], "w") as f:
         f.write(render(cdb, model, state, ident, date))
     if not os.path.exists(paths["feedback"]):

@@ -33,6 +33,18 @@ class Normalize(unittest.TestCase):
         self.assertEqual(b["anchors"][0]["lore"], {"claim": "a plain string reason", "label": "player"})
         self.assertLessEqual(len(b["anchors"]), designbrief.MAX_ANCHORS)
 
+    def test_hand_written_shapes_from_the_cli_are_accepted_or_noted(self):
+        b, notes = designbrief.normalize({"main_plan": "p", "big_moments": ["Sol Ring", 7],
+                                          "anchors": ["Guul Draz Assassin"],
+                                          "twists": [{"how": "Mill them out.", "cards": "Maddening Cacophony, Sol Ring"},
+                                                     {"how": "", "cards": ["Mind Stone"]}]}, helpers.cdb())
+        self.assertEqual([m["card"] for m in b["big_moments"]], ["Sol Ring"])
+        self.assertEqual(b["anchors"][0]["card"], "Guul Draz Assassin")
+        self.assertEqual(b["twists"][0]["cards"], ["Maddening Cacophony", "Sol Ring"])
+        self.assertEqual(len(b["twists"]), 1)
+        self.assertTrue(any("twist" in n.lower() and "how" in n for n in notes), notes)
+        self.assertTrue(any("7" in n for n in notes), notes)
+
     def test_garbage_gives_an_empty_brief(self):
         b, notes = designbrief.normalize("nope", helpers.cdb())
         self.assertEqual(b, designbrief.empty())

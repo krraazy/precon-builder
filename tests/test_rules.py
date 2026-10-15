@@ -124,6 +124,37 @@ class EnforceRoles(unittest.TestCase):
         added = next(e for e in out if e["name"] == weakest["name"])
         self.assertEqual((added["total"], added["tag"]), (31, "design"))
 
+    def ramp_heavy(self):
+        info, deck, pool = base()
+        theme_ramp = unused(deck, pool, "ramp", 6)
+        victims = [i for i, e in enumerate(deck) if e["slot"] == "synergy" and prim(e) == "synergy"][:6]
+        for i, e in zip(victims, theme_ramp):
+            deck[i] = entry(e["card"], "synergy", 2.0)
+        return info, deck, pool
+
+    def test_a_card_a_rule_fix_adds_is_checked_for_combos_too(self):
+        info, deck, pool = self.ramp_heavy()
+        anchor = next(e["name"] for e in deck if e["slot"] == "synergy")
+
+        def spellbook(d):  # any card the ramp trim added makes an infinite with the anchor
+            added = [e["name"] for e in d if e.get("rule_fix") == "ramp"]
+            return [{"cards": [added[0], anchor], "produces": ["Infinite mana"], "size": 2, "infinite": True}] \
+                if added else []
+        out, fixes, warnings, combos = rules.enforce(helpers.cdb(), helpers.model(), info, deck, pool, 2,
+                                                     combos=[], recheck=spellbook)
+        self.assertEqual(warnings, [])
+        self.assertEqual(combos, [])
+        self.assertIn("2-card combo", {f["rule"] for f in fixes})
+        self.assertIn(anchor, {e["name"] for e in out})
+
+    def test_the_players_own_swaps_are_never_trimmed(self):
+        info, deck, pool = self.ramp_heavy()
+        plain = [e for e in deck if e["slot"] == "ramp" and not e.get("jobs")]
+        for e in plain:
+            e["tag"] = "pick"  # swapped in by hand
+        out, fixes, _ = enforce(info, deck, pool)
+        self.assertFalse({f["cut"] for f in fixes} & {e["name"] for e in plain})
+
     def test_pets_are_never_cut(self):
         info, deck, pool = base()
         filler = [e for e in pool if prim(e) == "synergy" and e["name"] not in {d["name"] for d in deck}]

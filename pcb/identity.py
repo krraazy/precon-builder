@@ -352,7 +352,7 @@ def drop_unknown_cards(cdb, brief):
         if any(d.get(x) for x in designbrief.empty()):
             clean, notes = designbrief.normalize({x: d.get(x) for x in designbrief.empty()}, cdb)
             d.update(clean)
-            gone += [n.split("“", 1)[1].split("”", 1)[0] for n in notes if "“" in n]
+            gone += [n.split("“", 1)[1].split("”", 1)[0] for n in notes if "isn't a card name I know" in n]
     if not gone:
         return out, []
     return out, ["Call 1 named cards that don't exist (dropped): %s." % ", ".join(dict.fromkeys(gone))]

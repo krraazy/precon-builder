@@ -56,26 +56,42 @@ def normalize(raw, cdb=None):
             return None
         return c["name"]
 
+    def entry(x, where, text_key):
+        """A {card, text_key} entry; a bare card name (a hand-edited brief) is accepted, anything else is noted."""
+        if isinstance(x, str):
+            x = {"card": x}
+        if not isinstance(x, dict):
+            notes.append("%s %r isn't a card entry; dropped." % (where, x))
+            return None, None
+        return card(x.get("card"), where), x.get(text_key)
+
     out = empty()
     out["main_plan"] = _text(raw.get("main_plan"))
-    for t in _list(raw.get("twists"))[:MAX_TWISTS]:
+    for t in _list(raw.get("twists")):
         if not isinstance(t, dict) or not _text(t.get("how")):
+            if t:
+                notes.append("A twist with no “how” (how it wins) was dropped.")
             continue
-        names = [card(n, "Twist card") for n in _list(t.get("cards"))[:MAX_TWIST_CARDS]]
+        if len(out["twists"]) == MAX_TWISTS:
+            notes.append("Only %d twists are kept; “%s” was dropped." % (MAX_TWISTS, _text(t.get("how"))))
+            continue
+        cards = t.get("cards")
+        cards = cards.split(",") if isinstance(cards, str) else _list(cards)
+        names = [card(n, "Twist card") for n in cards[:MAX_TWIST_CARDS]]
         out["twists"].append({"how": _text(t.get("how")), "story": _claim(t.get("story")),
                               "reuses": [_text(x) for x in _list(t.get("reuses")) if _text(x)],
                               "cards": list(dict.fromkeys(n for n in names if n))})
     for m in _list(raw.get("big_moments")):
-        n = card(m.get("card"), "Big moment") if isinstance(m, dict) else None
+        n, why = entry(m, "Big moment", "why")
         if n and n not in seen and len(out["big_moments"]) < MAX_MOMENTS:
             seen.add(n)
-            out["big_moments"].append({"card": n, "why": _text(m.get("why"))})
+            out["big_moments"].append({"card": n, "why": _text(why)})
     seen = set()
     for a in _list(raw.get("anchors")):
-        n = card(a.get("card"), "Flavor anchor") if isinstance(a, dict) else None
+        n, lore = entry(a, "Flavor anchor", "lore")
         if n and n not in seen and len(out["anchors"]) < MAX_ANCHORS:
             seen.add(n)
-            out["anchors"].append({"card": n, "lore": _claim(a.get("lore"))})
+            out["anchors"].append({"card": n, "lore": _claim(lore)})
     return out, notes
 
 

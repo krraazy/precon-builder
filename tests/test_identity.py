@@ -173,11 +173,13 @@ class Normalize(unittest.TestCase):
     def test_invented_brief_cards_are_dropped(self):
         brief = identity.normalize(helpers.FAKE_IDENTITY)
         brief["directions"]["C"]["big_moments"].append({"card": "Grumbletooth the Imaginary", "why": "w"})
+        brief["directions"]["C"]["twists"].append({"how": "", "cards": []})  # its note names no card
         brief["directions"]["C"]["anchors"][0]["card"] = "guul draz assassin"
         out, lims = identity.drop_unknown_cards(helpers.cdb(), brief)
         self.assertEqual([m["card"] for m in out["directions"]["C"]["big_moments"]], ["Thieves' Guild Enforcer"])
         self.assertEqual(out["directions"]["C"]["anchors"][0]["card"], "Guul Draz Assassin")
         self.assertTrue(any("Grumbletooth" in x for x in lims))
+        self.assertFalse(any("how" in x for x in lims), lims)
 
     def test_invented_interaction_cards_are_dropped(self):
         brief = identity.normalize(helpers.FAKE_IDENTITY)

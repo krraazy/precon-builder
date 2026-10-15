@@ -81,6 +81,9 @@ class Write(unittest.TestCase):
             with open(paths["review"]) as f:
                 self.assertIn("## Decklist", f.read())
             self.assertEqual(review.find(d, "0123456789ab"), paths)
+            later = review.write(helpers.cdb(), helpers.model(), st, "0123456789ab", root=d, date="2026-10-16")
+            self.assertEqual(later, paths)  # the same revision saved again on a later day keeps its files
+            self.assertEqual(len(os.listdir(d)), 2)
             self.assertIsNone(review.find(d, "ffffffffffff"))
 
 
