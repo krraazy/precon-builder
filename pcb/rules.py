@@ -235,8 +235,9 @@ def check(cdb, model, info, deck, bracket=2, combos=None):
 
 def enforce(cdb, model, info, deck, candidates, bracket=2, max_price=None, never=(), keep=(), jobs=None, combos=None,
             recheck=None):
-    """Fix what check() finds. candidates: pool entries ({name, card, score, ...}); the best-scored legal one is
-    used. jobs: Design mode's theme jobs; a card holding a job at or under its minimum is cut last. recheck(deck):
+    """Fix what check() finds. candidates: pool entries ({name, card, score, ...}), best first: the first legal one
+    is used (Precon passes its pool by score; Design mode passes Claude-scored, gate-passing cards first, so a fix
+    never prefers an unscored EDHREC favourite). jobs: Design mode's theme jobs; a card holding a job at or under its minimum is cut last. recheck(deck):
     asks Commander Spellbook again after a combo fix (None when it can't). Returns (deck, fixes, warnings, combos)."""
     deck = [dict(e) for e in deck]
     rules = builder.BRACKET_RULES[bracket]
@@ -245,7 +246,7 @@ def enforce(cdb, model, info, deck, candidates, bracket=2, max_price=None, never
     by_name, pool = {}, []
     text_hit = {c["name"] for c in candidates if c.get("text_match")}  # the precon pool: matches the commander's text
     trig = engine.read_trigger(info)
-    for c in sorted(candidates, key=lambda c: -(c.get("score") or 0)):
+    for c in candidates:
         if c["name"] not in by_name and c["name"] not in cmd and c["name"] not in never:
             by_name[c["name"]] = c
             pool.append(c)

@@ -108,6 +108,22 @@ class EnforceRoles(unittest.TestCase):
         self.assertTrue(all(f["add"] and prim({"card": helpers.card(f["add"])}) == "draw" for f in fixes), fixes)
         self.assertEqual(warnings, [])
 
+    def test_candidates_are_tried_in_the_order_given(self):
+        """Design mode lists Claude-scored, gate-passing cards first: a rule fix adds one of those, not the
+        candidate with the highest EDHREC-driven score."""
+        info, deck, pool = base()
+        theme_ramp = unused(deck, pool, "ramp", 6)
+        victims = [i for i, e in enumerate(deck) if e["slot"] == "synergy" and prim(e) == "synergy"][:6]
+        for i, e in zip(victims, theme_ramp):
+            deck[i] = entry(e["card"], "synergy", 2.0)
+        used = {e["name"] for e in deck}
+        weakest = [e for e in pool if prim(e) == "synergy" and e["name"] not in used][-1]
+        scored = dict(weakest, score=0.1, total=31, jobs=["mill_payoffs"], purpose="thematic")
+        out, fixes, _ = enforce(info, deck, [scored] + pool)
+        self.assertEqual(fixes[0]["add"], weakest["name"])
+        added = next(e for e in out if e["name"] == weakest["name"])
+        self.assertEqual((added["total"], added["tag"]), (31, "design"))
+
     def test_pets_are_never_cut(self):
         info, deck, pool = base()
         filler = [e for e in pool if prim(e) == "synergy" and e["name"] not in {d["name"] for d in deck}]

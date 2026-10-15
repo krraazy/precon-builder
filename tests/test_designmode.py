@@ -4,7 +4,7 @@ import json
 import tempfile
 import unittest
 
-from pcb import claude, designer, designmode, discover, flavor_eval, packages, rules
+from pcb import claude, curate, designer, designmode, discover, flavor_eval, packages, rules
 from tests import helpers
 
 
@@ -265,6 +265,8 @@ class Run(unittest.TestCase):
         self.assertEqual(rules.check(helpers.cdb(), helpers.model(), st["info"], st["deck"], st["bracket"]), [])
         fixed = next(d for d in st["deck"] if d.get("rule_fix"))
         self.assertEqual(fixed["replaced"], st["rules"]["fixed"][0]["cut"])
+        self.assertIn("total", fixed)  # a card Claude scored, not an unscored EDHREC favourite
+        self.assertIsNot(curate.defensible(fixed), False)
 
     def test_an_old_cached_self_check_is_ignored(self):
         miss = [{"dimension": "identity", "answer": "No.", "ok": False}]

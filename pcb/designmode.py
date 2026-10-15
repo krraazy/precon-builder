@@ -211,8 +211,10 @@ def finish(cdb, model, plan, design_brief=None, client=None, flavor=None, progre
             limitations.append("The reopen didn't run (%s), so the deck stays as curation left it." % e)
     elif failing:
         limitations.append("Some checks failed, but curation didn't run, so there was nothing to reopen.")
+    scored = sorted((e for e in pool if "total" in e), key=lambda e: (curate.defensible(e) is False, -e["total"]))
+    unscored = sorted((e for e in pool + found["base_pool"] if "total" not in e), key=lambda e: -e.get("score", 0))
     deck, fixes, _, found_combos = rules.enforce(
-        cdb, model, info, deck, pool + found["base_pool"], bracket, max_price, never, jobs=brief["jobs"],
+        cdb, model, info, deck, scored + unscored, bracket, max_price, never, jobs=brief["jobs"],
         combos=combos, recheck=(lambda d: builder.find_combos(info, d)) if check_combos else None)
     combos = found_combos
     deck = engine.credit_jobs(deck, brief["jobs"], trig)
