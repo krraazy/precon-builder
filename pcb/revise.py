@@ -119,14 +119,12 @@ def build_prompt(cdb, model, state, comment, memory="", earlier=()):
     lines.append("Engine (rules-based read): trigger %s; scales with %s; payoff %s." % (
         s.get("trigger") or "?", s.get("scaling") or "?", s.get("payoff") or "?"))
     lands = sum(d["qty"] for d in state["deck"] if d["slot"] == "land")
-    floor = curate.body_floor(info) if state.get("mode") == "design" else None
     lines.append("\n# Current deck (slot | role | tag | card). [keep] = pet card or WotC staple: don't cut")
     lines.append("%d lands (fixed)." % lands)
     for d in sorted((d for d in state["deck"] if d["slot"] != "land"),
                     key=lambda d: (d["slot"], d["card"].get("cmc") or 0, d["name"])):
-        lines.append("%s | %s | %s | %s%s%s" % (d["slot"], roles.primary_role(cdb.roles(d["card"])), d.get("tag", "proven"),
-                                                designer._card_line(d["card"]), " [keep]" if _keep(by_pool, d) else "",
-                                                curate.body_tag(floor, d["card"])))
+        lines.append("%s | %s | %s | %s%s" % (d["slot"], roles.primary_role(cdb.roles(d["card"])), d.get("tag", "proven"),
+                                              designer._card_line(d["card"]), " [keep]" if _keep(by_pool, d) else ""))
     st = impact.stats(cdb, model, info, state["skel"], state["deck"], bracket)
     lines.append("\n# The numbers vs real precons")
     lines += ["%s %s (precons %s–%s)" % (m, impact._num(r["value"]), impact._num(r["precon_range"][0]),
@@ -135,8 +133,6 @@ def build_prompt(cdb, model, state, comment, memory="", earlier=()):
         "%s: %d (≈%s)" % ("7+" if c["mv"] == 7 else c["mv"], c["count"], impact._num(c["target"])) for c in st["curve"]))
     lines.append("Game Changers %d (bracket allows %s); non-land tutors %d (allows %s)." % (
         st["game_changers"], _limit(rules["max_gc"]), st["tutors"], _limit(rules["max_tutors"])))
-    if floor:
-        lines.append("\n" + curate.body_line(floor, state["deck"]))
     if memory:
         lines.append("\n" + memory)
     if earlier:
@@ -156,7 +152,6 @@ def apply(cdb, model, state, result):
     """Validate Claude's swaps against the deck. Returns (deck, applied, rejected)."""
     info, bracket, max_price = state["info"], state["bracket"], state.get("max_price")
     design = state.get("mode") == "design"  # the purpose gate is Design-only; Precon revisions validate as before
-    floor = curate.body_floor(info) if design else None  # so is the bodies floor
     deck = [{k: v for k, v in d.items() if k != "_was"} for d in state["deck"]]  # only this revise's adds revert
     by_pool = {e["name"]: e for e in state["pool"]}
     never = designer.never_set(cdb, state)
@@ -188,7 +183,6 @@ def apply(cdb, model, state, result):
         reason = reason or designer.why_not(cdb, card, info, bracket, max_price, deck[:i] + deck[i + 1:],
                                             allow_wipe=old["slot"] == "wipe")
         reason = reason or curate.role_floor(cdb, old, card, by_pool, claimed=ch, gate=design)
-        reason = reason or curate.body_refusal(floor, deck, old, card)
         if reason:
             rejected.append(dict(ch, reason=reason))
             continue

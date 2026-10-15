@@ -109,9 +109,7 @@ class Apply(unittest.TestCase):
 
     def test_at_most_eight_swaps_and_slots_never_move(self):
         self.assertGreaterEqual(min(len(self.theme), len(self.adds)), 10)
-        with mock.patch.object(curate, "BODY_FLOOR", 0):  # Anowon's bodies floor would refuse some swaps first
-            deck, _, applied, rejected, _ = self.apply([change(c, a) for c, a in zip(self.theme[:10],
-                                                                                     self.adds[:10])])
+        deck, _, applied, rejected, _ = self.apply([change(c, a) for c, a in zip(self.theme[:10], self.adds[:10])])
         self.assertEqual(len(applied), reopen.MAX_CHANGES)
         self.assertEqual([r["reason"] for r in rejected], ["over the 8-change limit"] * 2)
         slots = lambda dk: collections.Counter(d["slot"] for d in dk)  # noqa: E731
@@ -268,9 +266,6 @@ class Prompt(unittest.TestCase):
         self.assertIn("# Candidates you may add", p)
         self.assertIn("name-only, inferred, unverified", p)
         self.assertIn("rogue_bodies | rogues | enabler", p)
-        self.assertIn("# Bodies (creatures and creature-token makers, marked [body] in the deck): %d, floor %d"
-                      % (curate.bodies(st["deck"]), curate.BODY_FLOOR), p)  # Anowon's Rogues must connect
-        self.assertIn("[body]", p)
         used = {d["name"] for d in st["deck"]}
         top = next(e for e in sorted(st["pool"], key=lambda e: -e.get("total", 0))
                    if "total" in e and e["jobs"] and e["name"] not in used and curate.defensible(e) is not False)

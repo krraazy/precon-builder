@@ -162,14 +162,10 @@ def prompt(info, brief, cbrief, deck, pool, rels, signature, failing, bracket, m
                                        "essential" if p.get("essential") or p["id"] in held else "optional",
                                        ", twist" if p.get("twist") else "", p.get("loop") or "-")
               for p in directions.chosen(brief["directions"]).get("packages") or [] if isinstance(p, dict)]
-    floor = curate.body_floor(info)
-    if floor:
-        lines.append("\n" + curate.body_line(floor, deck))
     lines.append("\n# Deck (slot | jobs | card). [staple] stays, [keep] = pet card, [sig] = signature card")
     for d in sorted((d for d in deck if d["slot"] != "land"), key=lambda d: (d["slot"], d["name"])):
         tags = "".join((" [staple]" if by_pool.get(d["name"], {}).get("staple_rate", 0) >= curate.STAPLE else "",
-                        " [keep]" if d.get("pet") else "", " [sig]" if d["name"] in protected else "",
-                        curate.body_tag(floor, d["card"])))
+                        " [keep]" if d.get("pet") else "", " [sig]" if d["name"] in protected else ""))
         lines.append("%s | %s | %s%s" % (d["slot"], ",".join(d.get("jobs") or []) or "-",
                                          designer._card_line(d["card"]), tags))
     lines.append("\n# Signature relationships")

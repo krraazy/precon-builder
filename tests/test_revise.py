@@ -154,7 +154,6 @@ class DesignGate(unittest.TestCase):
         self.unscored = next(c["name"] for c in self.cdb.by_id.values() if c["name"] not in taken
                              and not c.get("game_changer") and roles.primary_role(self.cdb.roles(c)) == "synergy"
                              and not designer._is_tutor(self.cdb, c)
-                             and curate.is_body(c)  # a body, so Anowon's bodies floor stays out of these tests
                              and designer.why_not(self.cdb, c, self.st["info"], 2, 25.0, self.st["deck"]) is None)
 
     def apply(self, add, scores, state=None):
@@ -221,42 +220,6 @@ class DesignGate(unittest.TestCase):
             if e["name"] == first:
                 e.update(M=1, T=1, E=1)
         self.assertIn(first, [e["name"] for e in revise.shortlist(precon)])
-
-    def swap(self, state, body_cut):
-        pool = {e["name"]: e for e in state["pool"]}
-        cut = next(d["name"] for d in state["deck"] if d["slot"] == "synergy" and not d.get("pet")
-                   and curate.is_body(d["card"]) == body_cut and pool.get(d["name"], {}).get("staple_rate", 0) < curate.STAPLE)
-        used = {d["name"] for d in state["deck"]}
-        add = next(e["name"] for e in state["pool"] if e["name"] not in used and e["primary"] == "synergy"
-                   and not curate.is_body(e["card"]) and curate.defensible(e) is not False
-                   and designer.why_not(self.cdb, e["card"], state["info"], 2, 25.0, state["deck"]) is None)
-        return {"changes": [{"cut": cut, "add": add, "why": "w", "M": 4, "T": 4, "E": 3, "R": 3,
-                             "purpose": "thematic"}]}
-
-    def test_a_design_revision_cant_cut_a_body_for_a_non_body_at_the_floor(self):
-        have = curate.bodies(self.st["deck"])
-        with mock.patch.object(curate, "BODY_FLOOR", have):
-            _, applied, rejected = revise.apply(self.cdb, self.model, self.st, self.swap(self.st, True))
-        self.assertEqual(applied, [])
-        self.assertIn("needs %d bodies" % have, rejected[0]["reason"])
-        with mock.patch.object(curate, "BODY_FLOOR", have - 1):  # above the floor, it's fine
-            _, applied, rejected = revise.apply(self.cdb, self.model, self.st, self.swap(self.st, True))
-        self.assertEqual((len(applied), rejected), (1, []))
-
-    def test_precon_revisions_have_no_bodies_floor(self):
-        st = helpers.precon_state()
-        with mock.patch.object(curate, "BODY_FLOOR", 99), \
-                mock.patch.object(curate.engine, "needs_bodies", return_value=["attack"]):
-            _, applied, rejected = revise.apply(self.cdb, self.model, st, self.swap(st, True))
-            self.assertNotIn("# Bodies", revise.build_prompt(self.cdb, self.model, st, "more removal"))
-        self.assertEqual((len(applied), rejected), (1, []))
-
-    def test_the_design_prompt_states_the_floor(self):
-        p = revise.build_prompt(self.cdb, self.model, self.st, "more removal")
-        self.assertIn("# Bodies (creatures and creature-token makers, marked [body] in the deck): %d, floor %d"
-                      % (curate.bodies(self.st["deck"]), curate.BODY_FLOOR), p)
-        self.assertIn("[body]", p)
-        self.assertNotIn("[body]", revise.build_prompt(self.cdb, self.model, helpers.precon_state(), "more removal"))
 
     def test_the_prompt_and_schema_ask_for_scores(self):
         self.assertTrue(set("MTER") <= set(revise.SCHEMA["properties"]["changes"]["items"]["required"]))

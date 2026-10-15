@@ -2,9 +2,8 @@
 import copy
 import json
 import unittest
-from unittest import mock
 
-from pcb import claude, curate, designer, designmode, packages
+from pcb import claude, designer, designmode, packages
 from tests import helpers
 
 
@@ -251,22 +250,6 @@ class Run(unittest.TestCase):
         self.assertTrue(any("outside the final deck were dropped" in x
                             for x in st["design_mode"]["report"]["limitations"]))
         json.dumps(st["design_mode"])
-
-    def test_bodies_reach_the_result(self):
-        st = helpers.run_fake_design()  # Anowon's Rogues have to connect: his decks keep a bodies floor
-        dm = st["design_mode"]
-        self.assertEqual(dm["bodies"]["have"], curate.bodies(st["deck"]))
-        self.assertGreaterEqual(dm["bodies"]["have"], dm["bodies"]["floor"])
-        self.assertIn("attack", dm["bodies"]["why"])
-        self.assertFalse(any("bodies" in x for x in dm["report"]["limitations"]))
-        with mock.patch.object(curate, "BODY_FLOOR", 0):
-            self.assertIsNone(helpers.run_fake_design()["design_mode"]["bodies"])
-
-    def test_a_deck_left_under_the_floor_says_so(self):
-        with mock.patch.object(curate, "BODY_FLOOR", 80):  # more than the theme slots can hold
-            dm = helpers.run_fake_design()["design_mode"]
-        self.assertLess(dm["bodies"]["have"], 80)
-        self.assertTrue(any("bodies" in x and "under the floor of 80" in x for x in dm["report"]["limitations"]))
 
 
 if __name__ == "__main__":

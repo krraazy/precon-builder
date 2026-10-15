@@ -182,12 +182,6 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
     if misses:
         limitations.append("%d theme cards have no defensible purpose: too few candidates passed the purpose gate, so "
                            "the best of the rest fill those slots (%s)." % (len(misses), ", ".join(misses)))
-    floor = curate.body_floor(info)  # assembly tops it up and curation can't cut below it; pets and reverts can
-    bodies = {"have": curate.bodies(deck), "floor": floor["n"], "why": floor["why"]} if floor else None
-    if bodies and bodies["have"] < bodies["floor"]:
-        limitations.append("This deck has %d bodies (creatures and creature-token makers), under the floor of %d, "
-                           "and the commander %s." % (bodies["have"], bodies["floor"],
-                                                      floor["why"].replace("it ", "", 1)))
     rep = curate.report(cdb, model, info, skel, deck, bracket, brief, combos, rejected, limitations, calls,
                         kept=result.get("kept_despite_baggage"))
     rep["audit"] = grounding.audit(deck, fconcept, [s["name"] for s in signature], found["base_pool"], printings)
@@ -197,8 +191,7 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
             "design_mode": {"identity": brief, "creative_brief": cbrief, "grades": grades,
                             "purpose_misses": misses, "self_scored": sum(1 for d in deck if d.get("self_scored")),
                             "relationships": rels, "packages": view["packages"], "isolated": view["isolated"],
-                            "on_type": view["on_type"], "bodies": bodies,
-                            "closing_paths": closing, "essentials": essentials,
+                            "on_type": view["on_type"], "closing_paths": closing, "essentials": essentials,
                             "reopen": reopened,
                             "discovery": found["counts"], "moves": moves, "curated": curated,
                             "applied": applied, "rejected": rejected, "concept": concept,

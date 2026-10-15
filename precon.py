@@ -196,9 +196,6 @@ def design_cli(cdb, model, a):
     print("\n  %d cards. Roles: %s. Jobs: %s." % (
         rep["total"], ", ".join("%s %d/%d" % (r["role"], r["have"], r["target"]) for r in rep["roles"]),
         ", ".join("%s %d (%d-%d)" % (j["id"], j["have"], j["min"], j["max"]) for j in rep["jobs"])))
-    if dm.get("bodies"):
-        print("  Bodies (creatures and creature-token makers): %d, floor %d: %s." % (
-            dm["bodies"]["have"], dm["bodies"]["floor"], dm["bodies"]["why"]))
     a = rep.get("audit")
     if a:
         print("  Flavor density %d%% (descriptive, not a goal), a key card in the first 10 cards in %d%% of games%s."
