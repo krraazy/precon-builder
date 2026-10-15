@@ -120,6 +120,19 @@ class Judge(unittest.TestCase):
         self.assertFalse(seen & set(panel))
         self.assertNotEqual(judge.PANEL_SEED, "held-out 2026-10-14")
 
+    def test_a_fresh_panel_holds_commanders_that_need_bodies(self):
+        cdb = helpers.cdb()
+        panel, notes = judge.held_out_panel(cdb, n=8)
+        hungry = [nm for nm in panel if judge.needs_bodies(cdb, nm)]
+        self.assertGreaterEqual(len(hungry), judge.PANEL_MIN_BODIES)  # a random 8 often holds none (11% of the pool)
+        self.assertEqual((notes["bodies"], notes["min_bodies"]), (len(hungry), judge.PANEL_MIN_BODIES))
+        self.assertEqual(len(set(panel)), 8)
+        self.assertNotEqual(judge.PANEL_SEED, "judge-v2 2026-10-14")  # that panel's results led to the bodies floor
+        plain, notes = judge.held_out_panel(cdb, n=8, min_bodies=0)  # no quota: the plain seeded draw
+        self.assertEqual((len(plain), notes["min_bodies"]), (8, 0))
+        self.assertTrue(judge.needs_bodies(cdb, "Adeline, Resplendent Cathar"))
+        self.assertFalse(judge.needs_bodies(cdb, "Kenrith, the Returned King"))
+
     def test_the_panel_is_frozen_after_the_first_draw(self):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "panel.json")

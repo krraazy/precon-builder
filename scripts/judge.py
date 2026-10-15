@@ -36,7 +36,7 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from pcb import builder, claude, db, designer, designmode, net, roles  # noqa: E402
+from pcb import builder, claude, db, designer, designmode, engine, net, roles  # noqa: E402
 
 # The first two runs' panel. Every one of these was used during development (prompt examples, test fixtures,
 # debugging, tuning decks), so it's kept only for comparison with those runs: --panel dev.
@@ -44,7 +44,10 @@ DEV_PANEL = ["Ygra, Eater of All", "Anowon, the Ruin Thief", "Krenko, Mob Boss",
              "Gyome, Master Chef", "Tifa Lockhart", "Hashaton, Scarab's Fist", "The Wise Mothman"]
 DIMS = ["function", "synergy", "identity", "expression", "experience", "cohesion", "distinctiveness"]
 CREATIVE = ["identity", "expression", "experience", "cohesion", "distinctiveness"]
-PANEL_SEED = "judge-v2 2026-10-14"  # the first held-out run used "held-out 2026-10-14"; its 8 are now seen
+# Earlier seeds' panels are seen: "held-out 2026-10-14" (the first run) and "judge-v2 2026-10-14" (its results led to
+# the bodies floor, docs/superpowers/specs/2026-10-15-bodies-floor-proposal.md).
+PANEL_SEED = "judge-v2 2026-10-15"
+PANEL_MIN_BODIES = 3  # commanders whose text needs many creatures are 11% of the pool: a random 8 often holds none
 MAX_RANK = 2500  # popular enough to have real EDHREC data
 EST_PER_COMMANDER = 1.8
 OUT_DIR = os.path.join(net.DATA, "judge")
@@ -93,28 +96,38 @@ def precon_commanders(con):
     return names
 
 
-def held_out_panel(cdb, n=8, seed=PANEL_SEED):
+def needs_bodies(cdb, name):
+    """engine.needs_bodies from the card's own text (no EDHREC fetch): does Design mode give it a bodies floor?"""
+    card = cdb.by_name[name.lower()]
+    tribes = builder.text_tribes(cdb, (card["oracle_text"] or "").replace(card["name"], ""))
+    return bool(engine.needs_bodies({"card": card, "mechanics": ["tribal:" + t for t in tribes]}))
+
+
+def held_out_panel(cdb, n=8, seed=PANEL_SEED, min_bodies=PANEL_MIN_BODIES):
     """n commanders never used in development: not named anywhere in the repo, not leading any precon, not on the
-    dev panel. Drawn at random (repeatable seed), at most two per color count while the other counts still have
-    candidates, then topped up from the rest: the more the repo names, the fewer multicolor ones are left.
-    Returns (names, notes)."""
+    dev panel. Drawn at random (repeatable seed), the first min_bodies from commanders whose text needs many
+    creatures (needs_bodies), at most two per color count while the other counts still have candidates, then topped
+    up from the rest: the more the repo names, the fewer multicolor ones are left. Returns (names, notes)."""
     text, precon = repo_text(), precon_commanders(db.connect())
     pool = sorted(c["name"] for c in cdb.by_id.values()
                   if c["can_be_commander"] and c["legal_commander"] and (c["edhrec_rank"] or 99999) <= MAX_RANK)
     clean = [nm for nm in pool if nm not in precon and nm not in DEV_PANEL and nm.lower() not in text
              and nm.split(",")[0].lower() not in text]
     random.Random(seed).shuffle(clean)
+    hungry = [nm for nm in clean if needs_bodies(cdb, nm)] if min_bodies else []
     picks, per_count = [], {}
-    for nm in clean:
-        k = len(cdb.by_name[nm.lower()]["color_identity"] or "")
-        if per_count.get(k, 0) < 2:
-            picks.append(nm)
-            per_count[k] = per_count.get(k, 0) + 1
-        if len(picks) == n:
-            break
+    for names, limit in ((hungry, min_bodies), (clean, n)):
+        for nm in names:
+            if len(picks) >= limit:
+                break
+            k = len(cdb.by_name[nm.lower()]["color_identity"] or "")
+            if nm not in picks and per_count.get(k, 0) < 2:
+                picks.append(nm)
+                per_count[k] = per_count.get(k, 0) + 1
     picks += [nm for nm in clean if nm not in picks][:n - len(picks)]
     return picks, {"seed": seed, "max_edhrec_rank": MAX_RANK, "candidates": len(pool),
-                   "excluded": len(pool) - len(clean), "sources": list(REPO_SOURCES)}
+                   "excluded": len(pool) - len(clean), "sources": list(REPO_SOURCES), "min_bodies": min_bodies,
+                   "bodies": sum(1 for nm in picks if needs_bodies(cdb, nm))}
 
 
 def frozen_panel(cdb, path=PANEL_FILE, seed=PANEL_SEED):
