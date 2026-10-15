@@ -185,6 +185,9 @@ class EnforceRoles(unittest.TestCase):
         filler = [e for e in pool if prim(e) == "synergy" and e["name"] not in {d["name"] for d in deck}]
         for i, e in zip(draws, filler):
             deck[i] = entry(e["card"], "synergy")
+        for e in deck:
+            if e["slot"] == "synergy":
+                e["pet"] = True  # nothing left that a fix may cut
         out, fixes, warnings = enforce(info, deck, [])
         self.assertIn("draw", {w["rule"] for w in warnings})
 
@@ -237,6 +240,61 @@ class EnforceLegality(unittest.TestCase):
         self.assertEqual(warnings, [])
         added = next(e for e in out if e["name"] == next(f["add"] for f in fixes if f["rule"] == "tutors"))
         self.assertEqual(added["slot"], "synergy")  # not a draw slot: it doesn't draw
+
+    def test_a_card_a_legality_fix_adds_is_checked_for_combos(self):
+        info, deck, pool = base()
+        synergy = [i for i, e in enumerate(deck) if e["slot"] == "synergy" and prim(e) == "synergy"]
+        for i, n in zip(synergy, ("Diabolic Intent", "Grim Tutor")):
+            deck[i] = entry(helpers.card(n), "synergy", 0.1)
+        anchor = deck[synergy[5]]["name"]
+
+        def spellbook(d):
+            added = [e["name"] for e in d if e.get("rule_fix") == "tutors"]
+            return [{"cards": [added[0], anchor], "produces": ["Infinite"], "size": 2, "infinite": True}] if added else []
+        out, fixes, warnings, combos = rules.enforce(helpers.cdb(), helpers.model(), info, deck, pool, 2,
+                                                     combos=[], recheck=spellbook)
+        self.assertEqual((warnings, combos), ([], []))
+        self.assertIn("2-card combo", {f["rule"] for f in fixes})
+
+    def test_a_stale_combo_list_is_asked_again_first(self):
+        info, deck, pool = base()
+        a, b = [e for e in deck if e["slot"] == "synergy"][:2]
+        b["pet"] = True  # forced in after the last Spellbook answer
+        combo = {"cards": [a["name"], b["name"]], "produces": ["Infinite"], "size": 2, "infinite": True}
+        live = lambda d: [combo] if {a["name"], b["name"]} <= {e["name"] for e in d} else []  # noqa: E731
+        out, fixes, warnings, combos = rules.enforce(helpers.cdb(), helpers.model(), info, deck, pool, 2,
+                                                     combos=[], recheck=live, stale=True)
+        self.assertNotIn(a["name"], {e["name"] for e in out})
+        self.assertEqual(warnings, [])
+
+    def test_a_card_the_player_cut_by_hand_never_comes_back(self):
+        info, deck, pool = base()
+        wipes = [i for i, e in enumerate(deck) if rules.kind(helpers.cdb(), e) == "wipe"]
+        lo = rules.ranges(helpers.model())["wipe"][0]
+        used = {e["name"] for e in deck}
+        spare = [e for e in pool if prim(e) == "synergy" and e["name"] not in used]
+        cut = []
+        for i, e in zip(wipes[:len(wipes) - lo + 1], spare):
+            cut.append(deck[i]["name"])
+            deck[i] = dict(entry(e["card"]), tag="pick", replaced=deck[i]["name"])  # swapped by hand
+        self.assertLess(count(deck, "wipe"), lo)
+        out, fixes, warnings = enforce(info, deck, pool)
+        self.assertFalse(set(cut) & {f["add"] for f in fixes}, fixes)
+        self.assertEqual(warnings, [])
+
+    def test_a_role_the_pool_lacks_comes_from_the_card_database(self):
+        info, deck, pool = base()
+        used = {e["name"] for e in deck}
+        spare = [e for e in pool if prim(e) == "synergy" and e["name"] not in used]
+        for i, e in zip([i for i, e in enumerate(deck) if rules.kind(helpers.cdb(), e) == "wipe"], spare):
+            deck[i] = entry(e["card"])
+        no_wipes = [e for e in pool if prim(e) != "wipe"]
+        out, fixes, warnings = enforce(info, deck, no_wipes)
+        self.assertNotIn("wipe", {w["rule"] for w in warnings})
+        added = [next(e for e in out if e["name"] == f["add"]) for f in fixes if f["rule"] == "wipe"]
+        self.assertTrue(added)
+        self.assertTrue(all("card database" in e["why"] for e in added), [e["why"] for e in added])
+        self.assertTrue(all(set(e["card"]["color_identity"] or "") <= set(info["color_identity"]) for e in added))
 
     def test_a_combo_of_two_pets_is_a_warning(self):
         info, deck, pool = base()

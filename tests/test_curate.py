@@ -424,6 +424,16 @@ class ComboRevert(unittest.TestCase):
                             combos, rejected, [], {})
         self.assertTrue(rep["legal"], rep["issues"])
 
+    def test_a_pick_already_in_the_draft_is_never_reverted(self, combo):
+        """A design-brief pick (pet) that the draft already held keeps its _was; the combo is left for rules.enforce,
+        which cuts the other, unprotected piece."""
+        add = self.moves[0]["add"]
+        deck = [dict(d, pet=True) if d["name"] == add else d for d in self.deck]
+        combo.return_value = [{"cards": [add, "Sol Ring"], "size": 2, "infinite": True, "produces": ["x"]}]
+        out, combos, rejected = curate.revert_combos(self.info, deck, 2, [])
+        self.assertIn(add, {d["name"] for d in out})
+        self.assertEqual(rejected, [])
+
     def test_a_revert_never_duplicates_a_card_that_moved(self, combo):
         """upgrade_roles moves a theme card into a role slot and refills its theme slot; the refill's _was is the card
         that moved. Reverting the refill must not put that card back a second time (Commander is singleton)."""

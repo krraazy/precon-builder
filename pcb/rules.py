@@ -235,11 +235,14 @@ def check(cdb, model, info, deck, bracket=2, combos=None):
 
 
 def enforce(cdb, model, info, deck, candidates, bracket=2, max_price=None, never=(), keep=(), jobs=None, combos=None,
-            recheck=None):
+            recheck=None, stale=False):
     """Fix what check() finds. candidates: pool entries ({name, card, score, ...}), best first: the first legal one
     is used (Precon passes its pool by score; Design mode passes Claude-scored, gate-passing cards first, so a fix
-    never prefers an unscored EDHREC favourite). jobs: Design mode's theme jobs; a card holding a job at or under its minimum is cut last. recheck(deck):
-    asks Commander Spellbook again after a combo fix (None when it can't). Returns (deck, fixes, warnings, combos)."""
+    never prefers an unscored EDHREC favourite). A role the pool has no legal card for comes from the whole card
+    database, ranked by plain facts (WotC precon appearances, then EDHREC rank). jobs: Design mode's theme jobs; a
+    card holding a job at or under its minimum is cut last. recheck(deck): asks Commander Spellbook again (None when it
+    can't): after a combo fix, at the end if any fix added a card, and first when stale (cards went in after the last
+    answer, e.g. pets). Returns (deck, fixes, warnings, combos)."""
     deck = [dict(e) for e in deck]
     rules = builder.BRACKET_RULES[bracket]
     cmd = _cmd_names(info)
@@ -247,11 +250,14 @@ def enforce(cdb, model, info, deck, candidates, bracket=2, max_price=None, never
     by_name, pool = {}, []
     text_hit = {c["name"] for c in candidates if c.get("text_match")}  # the precon pool: matches the commander's text
     trig = engine.read_trigger(info)
+    # The cards the player cut by hand (a pick's "replaced") never come back through a rule fix.
+    never |= {e["replaced"] for e in deck if e.get("tag") == "pick" and not e.get("pet") and e.get("replaced")}
     for c in candidates:
         if c["name"] not in by_name and c["name"] not in cmd and c["name"] not in never:
             by_name[c["name"]] = c
             pool.append(c)
     rng = ranges(model)
+    db_pool = []  # filled on first need: every legal card, for a role the candidate pool lacks
     fixes = []
 
     def protected(e):
@@ -287,6 +293,27 @@ def enforce(cdb, model, info, deck, candidates, bracket=2, max_price=None, never
     def best(want, banned=()):
         """The best legal candidate whose primary role passes want(role)."""
         return next((c for c in pool if want(primary(cdb, c["card"])) and legal_add(c, banned)), None)
+
+    def best_anywhere(role, banned=()):
+        """best() for one counted role, then the card database: every card allowed here (colors, bracket, price),
+        most WotC precon appearances first, then EDHREC rank. No popularity score, no AI."""
+        hit = best(lambda r: r == role, banned)
+        if hit or role in ("land", "lands"):
+            return hit
+        if not db_pool:
+            seen = set(by_name) | cmd | never
+            for card in cdb.by_id.values():
+                if card["name"] not in seen and builder.card_allowed(cdb, card, info, bracket, max_price):
+                    db_pool.append(card)
+            db_pool.sort(key=lambda c: (-cdb.precon_appearances.get(c["oracle_id"], 0),
+                                        c.get("edhrec_rank") or 10 ** 6))
+        for card in db_pool:
+            c = {"name": card["name"], "card": card, "score": 0,
+                 "why": ["from the card database (the candidate pool had no %s card left)" % role,
+                         "in %d WotC precons" % cdb.precon_appearances.get(card["oracle_id"], 0)]}
+            if primary(cdb, card) == role and legal_add(c, banned):
+                return c
+        return None
 
     def unranged(role):
         return role not in RANGED and role != "land"
@@ -337,7 +364,8 @@ def enforce(cdb, model, info, deck, candidates, bracket=2, max_price=None, never
             return True
         role = primary(cdb, e["card"])
         spare = unranged(role) or counts(cdb, deck)[role] - 1 >= rng[role][0]
-        add = best(lambda r: r == role, banned) or (best(unranged, banned) if spare else None)
+        add = best_anywhere(role, banned) if role in RANGED else best(lambda r: r == role, banned)
+        add = add or (best(unranged, banned) if spare else None)
         if not add:
             return False
         same = primary(cdb, add["card"]) == role and e["slot"] in builder.ROLE_SLOTS + ["synergy"]
@@ -374,9 +402,17 @@ def enforce(cdb, model, info, deck, candidates, bracket=2, max_price=None, never
     # 2. 2-card infinite combos: cut the weakest piece that isn't the commander or a pet (a card a rule fix added
     # goes first), ask again. Runs once more at the end, since later fixes add cards too.
     banned = set()
+    asked = [0]  # fixes before this index were in the deck Commander Spellbook last saw
+
+    def ask():
+        nonlocal combos
+        found = recheck(deck)
+        asked[0] = len(fixes)
+        if found is not None:
+            combos = found
+        return found
 
     def fix_combos():
-        nonlocal combos
         for _ in range(3):
             bad = _bad_combos(info, deck, bracket, combos)
             if not bad:
@@ -389,14 +425,13 @@ def enforce(cdb, model, info, deck, candidates, bracket=2, max_price=None, never
                     i = min(pieces, key=lambda i: (not deck[i].get("rule_fix"), strength(deck[i])))
                     moved = like_for_like(i, "2-card combo", "2-card infinite combo: %s" % " + ".join(c["cards"]),
                                           banned) or moved
-            if not moved or not recheck:
+            if not moved or not recheck or ask() is None:
                 return
-            found = recheck(deck)
-            if found is None:
-                return
-            combos = found
+    if recheck and stale and not rules["two_card_combos"]:
+        ask()
+    elif recheck and not rules["two_card_combos"] and any(f["add"] for f in fixes):
+        ask()  # step 1's legality swaps added cards Commander Spellbook hasn't seen
     fix_combos()
-    combo_fixes = len(fixes)
 
     # 3. 100 cards.
     while total(info, deck) < 100:
@@ -437,7 +472,7 @@ def enforce(cdb, model, info, deck, candidates, bracket=2, max_price=None, never
             swap(min(mine, key=order), add, "synergy", role, detail)
         else:
             i = _victim(cdb, deck, protected, staple, strength, jobs)
-            add = "basic" if role == "lands" else best(lambda r: r == role)
+            add = "basic" if role == "lands" else best_anywhere(role)
             if i is None or not add:
                 stuck.add(role)
                 continue
@@ -455,10 +490,8 @@ def enforce(cdb, model, info, deck, candidates, bracket=2, max_price=None, never
         swap(i, add, "synergy", "bodies", _body_detail(bodies(deck), floor))
 
     # 6. Cards the steps above added haven't been through Commander Spellbook yet.
-    if recheck and not rules["two_card_combos"] and any(f["add"] for f in fixes[combo_fixes:]):
-        found = recheck(deck)
-        if found is not None:
-            combos = found
+    if recheck and not rules["two_card_combos"] and any(f["add"] for f in fixes[asked[0]:]):
+        if ask() is not None:
             fix_combos()
     return deck, fixes, check(cdb, model, info, deck, bracket, combos), combos
 

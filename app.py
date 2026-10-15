@@ -243,7 +243,8 @@ def api_build(body):
     deck, pet_notes = deckbrief.force_pets(CDB, info, deck, pool, brief, bracket, max_price)
     skel["notes"] = skel["notes"] + notes + pet_notes
     deck, fixes, _, combos = rules.enforce(CDB, MODEL, info, deck, pool, bracket, max_price, never, combos=combos,
-                                           recheck=lambda d: builder.find_combos(info, d))
+                                           recheck=lambda d: builder.find_combos(info, d),
+                                           stale=any(d.get("pet") for d in deck))  # pets went in after Spellbook
     state = {"info": info, "skel": skel, "pool": pool, "deck": deck, "bracket": bracket, "theme": theme,
              "combos": combos, "engine": eng, "creativity": level, "max_price": max_price, "lock": threading.Lock(),
              "arts": {}, "art_mine": set(), "deck_brief": brief, "rules": {"fixed": fixes}}

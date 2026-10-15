@@ -802,7 +802,8 @@ def revert_combos(info, deck, bracket, combos, refill=None):
     found = builder.find_combos(info, deck)
     if found is None:
         return deck, [c for c in combos or [] if c["cards"]] + [builder.COMBO_CHECK_SKIPPED], []
-    added = {d["name"]: d for d in deck if d.get("_was")}
+    added = {d["name"]: d for d in deck if d.get("_was") and not d.get("pet")}  # a pick's combo: rules.enforce cuts the
+    # other, unprotected piece
     bad = {n for c in found if c["size"] <= 2 and c["infinite"] for n in c["cards"] if n in added}
     if not bad:
         return deck, found, []

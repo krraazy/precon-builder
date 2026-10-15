@@ -143,8 +143,9 @@ def _card_line(card):
 
 
 def cuttable(cdb, deck):
-    """Names of cards Claude may cut: theme slots whose primary role is synergy, never the player's pet cards."""
-    return {d["name"] for d in deck if d["slot"] == "synergy" and not d.get("pet")
+    """Names of cards Claude may cut: theme slots whose primary role is synergy, never the player's pet cards or the
+    cards the player swapped in by hand (tag "pick": a retry of a failed designer pass must not undo them)."""
+    return {d["name"] for d in deck if d["slot"] == "synergy" and not d.get("pet") and d.get("tag") != "pick"
             and roles.primary_role(cdb.roles(d["card"])) == "synergy"}
 
 

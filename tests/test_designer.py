@@ -27,6 +27,18 @@ def change(cut, add, kind="spice", lever="flavor"):
     return {"cut": cut, "add": add, "kind": kind, "lever": lever, "why": "because"}
 
 
+class Cuttable(unittest.TestCase):
+    def test_the_players_hand_swaps_and_pets_are_never_cuttable(self):
+        deck = [dict(e) for e in helpers.precon_state()["deck"]]
+        theme = [e for e in deck if e["slot"] == "synergy" and e["name"] in designer.cuttable(helpers.cdb(), deck)]
+        theme[0]["tag"] = "pick"  # swapped in by hand while the designer pass had failed
+        theme[1]["pet"] = True
+        cut = designer.cuttable(helpers.cdb(), deck)
+        self.assertNotIn(theme[0]["name"], cut)
+        self.assertNotIn(theme[1]["name"], cut)
+        self.assertIn(theme[2]["name"], cut)
+
+
 class ApplyDesign(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

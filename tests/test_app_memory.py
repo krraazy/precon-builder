@@ -145,6 +145,24 @@ class Rules(AppCase):
         self.assertEqual(rep["rules"]["fixed"], fixed)
 
 
+class PetCombos(AppCase):
+    def test_a_pet_that_completes_a_combo_is_checked_and_its_partner_goes(self):
+        plain = self.build()
+        partner = self.synergy_card(plain)["name"]
+        pet = "Thieves' Guild Enforcer"
+
+        def spellbook(info, deck):
+            names = {e["name"] for e in deck}
+            return [{"cards": [pet, partner], "size": 2, "infinite": True, "produces": ["Infinite mill"]}] \
+                if {pet, partner} <= names else []
+        with mock.patch.object(app.builder, "find_combos", spellbook):
+            b = self.build(deck_brief={"pets": [pet]})
+        names = {e["name"] for e in b["deck"]}
+        self.assertIn(pet, names)
+        self.assertNotIn(partner, names)
+        self.assertEqual(b["report"]["rules"]["warnings"], [])
+
+
 class Reviews(AppCase):
     def test_every_saved_revision_writes_a_review_and_a_feedback_form(self):
         b = self.build()
