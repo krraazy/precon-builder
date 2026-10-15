@@ -74,5 +74,32 @@ class CardLevers(unittest.TestCase):
         self.assertEqual(engine.card_levers(helpers.card("Rogue's Passage"), self.anowon), [])
 
 
+def text_info(name):
+    """The parts of analyze_commander that needs_bodies reads, without an EDHREC fetch."""
+    card = helpers.card(name)
+    tribes = builder.text_tribes(helpers.cdb(), (card["oracle_text"] or "").replace(card["name"], ""))
+    return {"card": card, "partner": None, "mechanics": ["tribal:" + t for t in tribes]}
+
+
+class NeedsBodies(unittest.TestCase):
+    def test_attack_enter_and_count_engines(self):
+        cases = {"Adeline, Resplendent Cathar": ["attack", "count"],  # whenever you attack; number of creatures
+                 "Old Gnawbone": ["attack"],                 # whenever a creature you control deals combat damage
+                 "Anowon, the Ruin Thief": ["attack"],       # one or more Rogues you control deal combat damage
+                 "Purphoros, God of the Forge": ["enters"],  # whenever another creature you control enters
+                 "Krenko, Mob Boss": ["count"]}              # X is the number of Goblins you control
+        for name, kinds in cases.items():
+            self.assertEqual(engine.needs_bodies(text_info(name)), kinds, name)
+
+    def test_engines_that_dont_grow_with_creatures(self):
+        for name in ("Ygra, Eater of All", "Kenrith, the Returned King", "Kozilek, Butcher of Truth",
+                     "Chatterfang, Squirrel General", "Isamaru, Hound of Konda",
+                     "Aurelia, the Warleader"):  # her attack trigger is her own
+            self.assertEqual(engine.needs_bodies(text_info(name)), [], name)
+
+    def test_tribes_match_analyze_commander(self):
+        self.assertEqual(text_info("Krenko, Mob Boss")["mechanics"], ["tribal:Goblin"])
+
+
 if __name__ == "__main__":
     unittest.main()

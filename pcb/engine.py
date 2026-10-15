@@ -131,6 +131,30 @@ def read_engine(info):
     return eng
 
 
+def needs_bodies(info):
+    """What in the commander's own rules text grows with how many creatures you have, in this order:
+      attack  creatures other than the commander attack or connect ("whenever you attack", "each attacking creature")
+      enters  another creature (or one of its tribe) enters
+      count   it counts the creatures (or its tribe) you control
+    Empty when nothing does. A trigger on the commander alone ("whenever CARDNAME attacks") doesn't count."""
+    cards = [c for c in (info["card"], info.get("partner")) if c]
+    text = " ".join(_commander_text(c) for c in cards).lower()
+    tribes = [m.split(":", 1)[1] for m in info.get("mechanics", []) if m.startswith("tribal:")]
+    who = "|".join(["creatures?", "tokens?"] + sorted({f for t in tribes for f in _plural_forms(t)}))
+    subj = r"(?:one or more |a |an |another |each )?(?:other )?(?:nontoken )?(?:attacking )?(?:%s)" % who
+    kinds = []
+    if re.search(r"whenever you attack|whenever %s(?: you control)? attacks?\b|each attacking creature|"
+                 r"attacking creatures you control|whenever %s you control deals? combat damage|"
+                 r"for each attacking creature|number of attacking creatures" % (subj, subj), text):
+        kinds.append("attack")
+    if re.search(r"whenever %s(?: you control)? enters?\b|whenever %s enters? (?:the battlefield )?under your control"
+                 % (subj, subj), text):
+        kinds.append("enters")
+    if re.search(r"(?:for each|number of) (?:other )?(?:%s) you control" % who, text):
+        kinds.append("count")
+    return kinds
+
+
 OUTPUT_PHRASES = {"mill": "the mill", "self_mill": "your graveyard", "tokens": "the tokens", "draw": "the card draw",
                   "lifegain": "the life you gain", "drain": "the drain", "plus_counters": "the counters",
                   "treasure": "the Treasure"}

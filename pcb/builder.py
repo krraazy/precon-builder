@@ -113,13 +113,7 @@ def analyze_commander(cdb, name, partner=None):
     core = edhrec.commander_page(slug, "core") if main else None
     text = " ".join([card["oracle_text"] or "", (pcard or {}).get("oracle_text") or ""])
     mechanics = [m for m, (pat, _) in MECHANICS.items() if re.search(pat, text, re.I)]
-    tribes = []
-    for w in re.findall(r"\b([A-Z][a-z]+)\b", text.replace(card["name"], "")):
-        for form in (w, w[:-3] + "f" if w.endswith("ves") else w, w[:-1] if w.endswith("s") else w):
-            if cdb.creature_types.get(form, 0) >= 5 and form not in ("Human", "Equipment"):
-                tribes.append(form)
-                break
-    tribes = list(dict.fromkeys(tribes))
+    tribes = text_tribes(cdb, text.replace(card["name"], ""))
     for t in tribes:
         mechanics.insert(0, "tribal:" + t)
     return {
@@ -128,6 +122,17 @@ def analyze_commander(cdb, name, partner=None):
         "themes": [t for t in (main or {}).get("themes", []) if t["decks"] >= 3][:10], "mechanics": mechanics,
         "commander_cmc": max(card["cmc"] or 0, (pcard or {}).get("cmc") or 0),
     }
+
+
+def text_tribes(cdb, text):
+    """Creature types named in rules text (types with 5+ creature cards; Human and Equipment don't count)."""
+    tribes = []
+    for w in re.findall(r"\b([A-Z][a-z]+)\b", text):
+        for form in (w, w[:-3] + "f" if w.endswith("ves") else w, w[:-1] if w.endswith("s") else w):
+            if cdb.creature_types.get(form, 0) >= 5 and form not in ("Human", "Equipment"):
+                tribes.append(form)
+                break
+    return list(dict.fromkeys(tribes))
 
 
 # ---------------------------------------------------------------------------------------------- step 2
