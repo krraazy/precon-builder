@@ -160,6 +160,42 @@ class Trigger(unittest.TestCase):
         self.assertEqual((t["kind"], t["subject"]), ("attacks", "creature"))
         self.assertEqual(t["outputs"], ["draw"])
 
+    def test_the_commanders_own_name_is_never_the_subject(self):
+        """Short names, back faces and pronouns ("whenever it deals combat damage") are the commander itself."""
+        for name in ("Omo, Queen of Vesuva", "Uro, Titan of Nature's Wrath", "Eddie Brock // Venom, Lethal Protector",
+                     "Alrund, God of the Cosmos // Hakka, Whispering Raven", "Ivora, Insatiable Heir", "Human Torch",
+                     "Keleth, Sunmane Familiar", "Tahngarth, First Mate"):  # your commander; an opponent's attack
+            t = self.trig(name)
+            self.assertTrue(t is None or t["subject"] not in ("omo", "uro", "venom", "hakka", "it", "he", "human",
+                                                              "commander", "opponent"), (name, t))
+
+    def test_attack_with_reads_past_counts_and_qualifiers(self):
+        self.assertEqual(self.trig("Craig Boone, Novac Guard")["subject"], "creature")  # two or more creatures
+        self.assertEqual(self.trig("Anim Pakal, Thousandth Moon")["subject"], "creature")  # non-Gnome creatures
+        t = self.trig("Interceptor, Shadow's Hound")  # one or more legendary creatures
+        self.assertEqual((t["subject"], t["qualifier"]), ("creature", "legendary"))
+        self.assertTrue(self.fires("Rankle, Master of Pranks", "Interceptor, Shadow's Hound"))
+        self.assertFalse(self.fires("Llanowar Elves", "Interceptor, Shadow's Hound"))
+        self.assertIsNone(self.trig("W'Kabi, Shield of the Nation"))  # only "attack with your commander"
+
+    def test_land_subjects_fire_on_lands_and_land_ramp(self):
+        self.assertEqual(self.trig("Nissa, Worldsoul Speaker")["subject"], "land")
+        self.assertTrue(self.fires("Cultivate", "Nissa, Worldsoul Speaker"))
+        self.assertTrue(self.fires("Evolving Wilds", "Nissa, Worldsoul Speaker"))
+        self.assertTrue(self.fires("Prismatic Vista", "Hazezon, Shaper of Sand") is False)
+        self.assertTrue(self.fires("Ipnu Rivulet", "Hazezon, Shaper of Sand"))  # a Desert
+        self.assertTrue(self.fires("Island", "Eluge, the Shoreless Sea"))
+
+    def test_type_groups_and_unlisted_creature_types(self):
+        t = self.trig("Olivia, Opulent Outlaw")
+        self.assertEqual(t["subject"], "outlaw")
+        self.assertTrue(self.fires("Thieves' Guild Enforcer", "Olivia, Opulent Outlaw"))  # a Rogue is an outlaw
+        self.assertTrue(self.fires("Changeling Outcast", "Olivia, Opulent Outlaw"))
+        self.assertEqual(self.trig("Hawkeye, Trick Shot")["subject"], "hero")  # Heroes, not "heroe"
+        self.assertTrue(self.fires("Human Torch", "Hawkeye, Trick Shot"))
+        self.assertTrue(self.fires("Changeling Outcast", "Hawkeye, Trick Shot"))
+        self.assertTrue(self.fires("Orcish Bowmasters", "Sauron, the Dark Lord"))  # amass makes an Army
+
     def test_job_credit_needs_whole_words_and_a_specific_subject(self):
         trig = {"subject": "creature", "tribe": None, "outputs": ["counter", "draw"]}
         jobs = [{"id": "counterspells", "name": "Counterspells"}, {"id": "evasive_creatures", "name": "Evasive creatures"},

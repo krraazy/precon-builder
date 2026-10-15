@@ -167,12 +167,15 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   the best body replaces the weakest non-body theme card, unless one of the commander's own WotC precons ran fewer
   (The Tenth Doctor 24, Invisible Woman 21): then only a warning. `rules.body_line` shows the number.
 - Regression: Level 0 = the old builder plus the recorded rule fixes (Lathliss/dragons: 5 wipes, 17 ramp).
-- Theme by trigger (`engine.read_trigger` / `fires` / `credit_jobs`): the commander's first trigger whose subject
-  isn't itself (combat damage, attacks, "whenever you attack", enters, dies / put into a graveyard, "for each / the
-  number of X you control", "if one or more X would be created", "each other X becomes a copy"). A card fires it if
-  it is that tribe on a creature face (Kindred spells don't), a changeling, makes that creature token for you
-  (`create`, not `creates`), grants the type; or, for creature/token/type subjects, is one or makes one (Ygra: other
-  creatures are Food, so every creature). Design mode credits cards that fire it with the jobs named for the subject
+- Theme by trigger (`engine.read_trigger` / `fires` / `credit_jobs`): the commander's first trigger about the
+  player's own cards (combat damage, attacks, "whenever you attack [with ...]", enters, dies / put into a graveyard,
+  "for each / the number of X you control", "if one or more X would be created", "each other X becomes a copy").
+  Skipped: the commander itself (every word of every face's name, pronouns), "your commander", opponents and
+  players. Subjects: creature types (also ones text_tribes skips, Human/Hero) and groups (outlaw), creature, token,
+  land types (lands of that type; for "land", cards that put lands into play), card types (artifact, Food,
+  permanent...). A card fires it if it is that type on a creature face (Kindred spells don't), a changeling, makes
+  that token for you (`create`, not `creates`), amasses (Army) or grants the type (Ygra: other creatures are Food).
+  An offline sweep of all 3,472 commanders (2026-10-15) found no subject that no card fires. Design mode credits cards that fire it with the jobs named for the subject
   or the payoff words in the trigger's sentence (Anowon: Rogues and changelings count for `mill_payoffs` and
   `rogue_bodies`), after scoring, after assembly and at the end. A card that fires it is never "plain" for the rules'
   trims. The sidebar and CLI show "Theme by trigger: N cards fire ...".
