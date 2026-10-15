@@ -96,10 +96,11 @@ def checks(deck, view, closing, essentials, creative_check=()):
         if bad:
             out.append({"check": "package", "key": "package:" + (p.get("id") or p["name"]),
                         "detail": "%s is %s" % (p["name"], " and ".join(bad))})
-    theme = [d for d in deck if d["slot"] == "synergy"]
-    if theme and len(view["isolated"]) / len(theme) > ISOLATED_SHARE:
+    theme = [d["name"] for d in deck if d["slot"] == "synergy" and not d.get("pet")]  # the reopen can't cut a pet
+    alone = [n for n in view["isolated"] if n in theme]
+    if theme and len(alone) / len(theme) > ISOLATED_SHARE:
         out.append({"check": "isolated", "key": "isolated", "detail": "%d of %d theme cards are isolated: %s"
-                                                   % (len(view["isolated"]), len(theme), ", ".join(view["isolated"]))})
+                                                   % (len(alone), len(theme), ", ".join(alone))})
     for e in essentials:
         if e.get("expressed") is False:
             out.append({"check": "essentials", "key": "essentials:" + e["id"],

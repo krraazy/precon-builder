@@ -117,6 +117,10 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   conflicts, shown first in the UI. Never a second reopen.
 - The numbers (caps, gate thresholds, the penalty, 25%, 1/3, 3 links, 8 swaps) are hypotheses: tune on dev commanders
   only, never the held-out panel.
+- After a swap or comment revise, `app.design_checks` re-runs the code checks (relationships, packages, isolated,
+  closing-path membership, essentials) against the current deck for the payload; the stored design_mode stays the
+  build-time record. Pets don't count toward the isolated trigger. A Design revise shortlist leaves out gate-failing
+  cards. A chip ending in * is self-scored.
 
 ## Revisions and memory (built 2026-10-14, spec docs/superpowers/specs/2026-10-13-revisions-memory-design.md)
 - `pcb/revisions.py`: `data/user/builds/<id>.json` (full state, written once, ~0.75 MB) + `revisions/<id>.json` (deck

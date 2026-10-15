@@ -206,6 +206,21 @@ class DesignGate(unittest.TestCase):
         _, _, rejected = self.apply(self.unscored, (1, 5, 1, 2))
         self.assertEqual(rejected[0]["reason"], said)
 
+    def test_the_shortlist_leaves_out_cards_that_fail_the_gate(self):
+        names = [e["name"] for e in revise.shortlist(self.st)]
+        weak = names[0]
+        st = copy.deepcopy(self.st)
+        for e in st["pool"]:
+            if e["name"] == weak:
+                e.update(M=1, T=1, E=1)
+        self.assertNotIn(weak, [e["name"] for e in revise.shortlist(st)])
+        precon = helpers.precon_state()  # the gate is Design-only: a Precon shortlist is never filtered
+        first = revise.shortlist(precon)[0]["name"]
+        for e in precon["pool"]:
+            if e["name"] == first:
+                e.update(M=1, T=1, E=1)
+        self.assertIn(first, [e["name"] for e in revise.shortlist(precon)])
+
     def test_the_prompt_and_schema_ask_for_scores(self):
         self.assertTrue(set("MTER") <= set(revise.SCHEMA["properties"]["changes"]["items"]["required"]))
         self.assertIn(curate.SCORE_RUBRIC, revise.SYSTEM)

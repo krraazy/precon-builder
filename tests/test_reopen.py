@@ -60,6 +60,14 @@ class Checks(unittest.TestCase):
         self.assertEqual([c["check"] for c in reopen.conflicts(statuses, still, ess)], ["package", "essentials"])
         self.assertEqual(reopen.conflicts([], [{"check": "win path", "detail": "there's no backup path"}], ess), [])
 
+    def test_pets_dont_count_toward_the_isolated_share(self):
+        deck, view, closing, essentials, sc = self.clean()
+        deck[0]["pet"] = deck[1]["pet"] = True  # the player's picks: the reopen can't cut them
+        view["isolated"].extend(["x0", "x1"])
+        self.assertEqual(reopen.checks(deck, view, closing, essentials, sc), [])
+        view["isolated"].append("x2")  # 1 of the 2 non-pet theme cards
+        self.assertEqual([f["check"] for f in reopen.checks(deck, view, closing, essentials, sc)], ["isolated"])
+
     def test_every_check_has_a_stable_key(self):
         deck, view, closing, essentials, sc = self.clean()
         closing.update(no_backup=True)

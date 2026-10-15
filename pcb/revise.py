@@ -72,9 +72,12 @@ def _rank(e):
 
 
 def shortlist(state):
-    """Unplayed nonland pool cards: the best few per theme job (or per role), then the best overall. Stable order."""
+    """Unplayed nonland pool cards: the best few per theme job (or per role), then the best overall. Stable order.
+    In Design builds, cards that fail the purpose gate are left out."""
     used = {d["name"] for d in state["deck"]}
-    cands = sorted((e for e in state["pool"] if e["name"] not in used and e.get("primary") != "land"),
+    gate = state.get("mode") == "design"  # a Design add needs a defensible purpose: don't offer one that has none
+    cands = sorted((e for e in state["pool"] if e["name"] not in used and e.get("primary") != "land"
+                    and not (gate and curate.defensible(e) is False)),
                    key=lambda e: (-_rank(e), e["name"]))
     groups = collections.defaultdict(list)
     for e in cands:

@@ -44,6 +44,22 @@ class DesignApi(unittest.TestCase):
             self.assertTrue(out["pending"])
             return out["build_id"], wait(out["build_id"])
 
+    def test_a_swap_rechecks_the_design_panel_against_the_deck(self):
+        build_id, p = self.start()
+        dm, deck = p["build"]["design_mode"], p["build"]["deck"]
+        theme = {e["name"] for e in deck if e["slot"] == "synergy"}
+        card = next(n for r in dm["relationships"] for n in r["cards"] if n in theme)
+        alt = app.api_alternatives({"build_id": build_id, "name": card})["alternatives"][0]["name"]
+        out = app.api_swap({"build_id": build_id, "old": card, "new": alt, "tag": "proven"})
+        after = out["design_mode"]
+        self.assertNotIn(card, {n for r in after["relationships"] for n in r["cards"]})  # it left the deck
+        self.assertTrue(after["rechecked"])
+        self.assertTrue(alt in after["isolated"] or any(alt in r["cards"] for r in after["relationships"])
+                        or alt not in {e["name"] for e in out["deck"] if e["slot"] == "synergy"})
+        kept = app._state(build_id)["design_mode"]["relationships"]
+        self.assertIn(card, {n for r in kept for n in r["cards"]})  # the build-time record is unchanged
+        json.dumps(after)
+
     def test_new_design_fields_reach_the_payload_as_plain_json(self):
         _, p = self.start()
         dm = p["build"]["design_mode"]

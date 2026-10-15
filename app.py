@@ -29,7 +29,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer  # noqa: E40
 from urllib.parse import parse_qs, urlparse  # noqa: E402
 
 from pcb import (art, builder, claude, creative, deckbrief, designer, designmode, discover, impact,  # noqa: E402
-                 net, preferences, revise, revisions, roles, taste)
+                 net, packages, preferences, revise, revisions, roles, taste)
 
 designer.load_env(os.path.join(ROOT, ".env"))  # ANTHROPIC_API_KEY for the Claude designer; never logged
 
@@ -159,6 +159,24 @@ def report_payload(state):
     return rep
 
 
+def design_checks(state):
+    """The Design panel's code checks, recomputed against the deck as it is now: swaps and comment revisions change it
+    after the build. Claude's own words (relationships, closing paths, essential statuses) are re-checked, never
+    rewritten; the stored design_mode keeps the build-time record. Old builds without these checks pass through."""
+    dm = state.get("design_mode")
+    if state.get("mode") != "design" or not dm or "closing_paths" not in dm:
+        return dm
+    deck, brief, info = state["deck"], dm["identity"], state["info"]
+    cmdrs = [c for c in (info.get("card"), info.get("partner")) if c]
+    rels, _ = packages.verify_relationships(CDB, deck, dm.get("relationships") or [], brief, cmdrs)
+    view = packages.evaluate(deck, state["pool"], brief, rels, cmdrs)
+    return dict(dm, relationships=rels, packages=view["packages"], isolated=view["isolated"], on_type=view["on_type"],
+                closing_paths=packages.closing_check(CDB, deck, brief, dm["closing_paths"], cmdrs),
+                essentials=packages.essentials_status(deck, brief, dm.get("creative_brief") or {},
+                                                      dm.get("essentials") or [], cmdrs),
+                rechecked=True)
+
+
 def build_payload(build_id, state):
     skel = {k: v for k, v in state["skel"].items() if k != "curve"}
     arts, mine = state.get("arts") or {}, state.get("art_mine") or set()
@@ -169,7 +187,7 @@ def build_payload(build_id, state):
             "engine": state["engine"], "creativity": state["creativity"], "design": state.get("design"),
             "creativity_name": "Design mode" if state.get("mode") == "design"
             else creative.LEVELS[state["creativity"]][0],
-            "mode": state.get("mode", "precon"), "design_mode": state.get("design_mode"),
+            "mode": state.get("mode", "precon"), "design_mode": design_checks(state),
             "revision": _rev_public(state), "max_price": state.get("max_price"),
             "deck_brief": state.get("deck_brief") or deckbrief.normalize(None),
             "revise": state.get("revise"), "revising": bool(state.get("revising")),

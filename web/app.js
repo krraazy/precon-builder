@@ -557,7 +557,7 @@ function renderDesignPanel() {
     <p class="eyebrow">Design mode · built from the commander outward</p>
     <h3>${esc(c.name || b.info.names[0])}</h3>
     ${dm.curated ? "" : `<p class="warn">Curation didn't run, so this is the code-built draft with the scorer's reasons.</p>`}
-    ${asBuilt ? `<p class="warn">These checks describe the deck as Design mode built it. Swaps and comment revisions since then aren't reflected: cards named below may have left the deck, and new cards aren't checked.</p>` : ""}
+    ${asBuilt ? `<p class="warn">${dm.rechecked ? "Changed since the build: the code checks below (packages, isolated cards, closing-path cards, essentials) are re-checked against the deck as it is now. Claude's notes, signature picks and the reopen still describe the deck as built." : "These checks describe the deck as Design mode built it. Swaps and comment revisions since then aren't reflected: cards named below may have left the deck, and new cards aren't checked."}</p>` : ""}
     <p class="pitch">${esc(c.design_identity || br.interpretation.claim)}</p>
     ${(c.caveats || []).map((x) => `<p class="warn">⚠ ${esc(x)}</p>`).join("")}
     ${conflicts.map((x) => `<p class="warn">⚠ Conflict (${esc(x.check)}): ${esc(x.why)}</p>`).join("")}
@@ -629,13 +629,13 @@ function designChip(e) {
   const s = e.scores || {}, warn = (e.baggage || []).length || e.purpose_ok === false;
   const tip = Object.keys(SCORE_NAMES).filter((k) => k in s).map((k) => `${SCORE_NAMES[k]} ${s[k]}/5`).join(" · ") +
     (e.purpose ? `\nPurpose: ${e.purpose}` : "") +
-    (e.self_scored ? "\nSelf-scored: Claude scored this card when it added it; the scorer never rated it" : "") +
+    (e.self_scored ? "\n* Self-scored: Claude scored this card when it added it; the scorer never rated it" : "") +
     (e.purpose_ok === false ? "\n⚠ No defensible purpose: too few candidates passed the purpose check" : "") +
     (e.jobs.length ? `\nJobs: ${e.jobs.join(", ")}` : "") + (e.found_by.length ? `\nFound by: ${e.found_by.join(", ")}` : "") +
     ((e.verified || []).length ? `\nConcept words on the card: ${e.verified.join(", ")}` : "") +
     (e.world ? `\nFirst printed in the commander's world (${e.world}); not a theme link by itself` : "") +
     ((e.baggage || []).length ? `\n⚠ Clashes with the concept: ${e.baggage.join(", ")}` : "");
-  return `<span class="mtrd${warn ? " bag" : ""}" title="${esc(tip)}">${Math.round(e.total)}${warn ? " ⚠" : ""}</span>`;
+  return `<span class="mtrd${warn ? " bag" : ""}" title="${esc(tip)}">${Math.round(e.total)}${e.self_scored ? "*" : ""}${warn ? " ⚠" : ""}</span>`;
 }
 
 function renderStep3() {
