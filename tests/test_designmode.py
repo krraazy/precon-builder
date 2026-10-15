@@ -268,6 +268,19 @@ class Run(unittest.TestCase):
         self.assertIn("total", fixed)  # a card Claude scored, not an unscored EDHREC favourite
         self.assertIsNot(curate.defensible(fixed), False)
 
+    def test_rule_fixes_spare_the_concept_and_the_record_matches_the_final_deck(self):
+        cut = helpers.design_state()["rules"]["fixed"][0]["cut"]  # the plain draw card the rules trim
+        sig = [{"name": cut, "role": "draw", "purpose": "mechanical", "concept_link": "x", "over": ""}]
+        st = helpers.run_fake_design(curation_reply={"signature": sig})
+        names = {d["name"] for d in st["deck"]}
+        self.assertIn(cut, names)  # a signature card is never a rule fix's cut
+        self.assertNotIn(cut, {f["cut"] for f in st["rules"]["fixed"]})
+        self.assertEqual(rules.check(helpers.cdb(), helpers.model(), st["info"], st["deck"], st["bracket"]), [])
+        dm = st["design_mode"]
+        for p in dm["packages"]:
+            self.assertLessEqual(set(p["cards"]), names, p["id"])  # checked on the deck as it ends
+        self.assertLessEqual(set(dm["isolated"]), names)
+
     def test_an_old_cached_self_check_is_ignored(self):
         miss = [{"dimension": "identity", "answer": "No.", "ok": False}]
         dm = helpers.run_fake_design(curation_reply={"creative_check": miss})["design_mode"]

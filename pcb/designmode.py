@@ -151,9 +151,10 @@ def finish(cdb, model, plan, design_brief=None, client=None, flavor=None, progre
     if dropped_rels:
         limitations.append("Relationships that named cards outside the final deck were dropped: %s."
                            % ", ".join(dropped_rels))
+    paths, claims = result.get("closing_paths") or {}, result.get("essentials") or []  # what the checks re-read
     view = packages.evaluate(deck, pool, brief, rels, cmdrs)
-    closing = packages.closing_check(cdb, deck, brief, result.get("closing_paths") or {}, cmdrs)
-    essentials = packages.essentials_status(deck, brief, cbrief, result.get("essentials") or [], cmdrs)
+    closing = packages.closing_check(cdb, deck, brief, paths, cmdrs)
+    essentials = packages.essentials_status(deck, brief, cbrief, claims, cmdrs)
     failing = reopen.checks(deck, view, closing, essentials)
     reopened = {"triggers": failing, "ran": False, "applied": [], "rejected": [], "package_edits": [],
                 "essentials": [], "statuses": [], "signature": [], "still_failing": failing, "conflicts": []}
@@ -189,8 +190,9 @@ def finish(cdb, model, plan, design_brief=None, client=None, flavor=None, progre
             paths = fix.get("closing_paths") if ((fix.get("closing_paths") or {}).get("primary") or {}).get("how") \
                 else result.get("closing_paths")
             view = packages.evaluate(deck, pool, brief, rels, cmdrs)
-            closing = packages.closing_check(cdb, deck, brief, paths or {}, cmdrs)
-            essentials = packages.essentials_status(deck, brief, cbrief, fix.get("essentials") or [], cmdrs)
+            paths, claims = paths or {}, fix.get("essentials") or []
+            closing = packages.closing_check(cdb, deck, brief, paths, cmdrs)
+            essentials = packages.essentials_status(deck, brief, cbrief, claims, cmdrs)
             still = reopen.checks(deck, view, closing, essentials)
             was = {f["key"] for f in failing}  # a check the deck passed before the repair is new: the repair broke it
             still = [dict(f, new=f["key"] not in was) for f in still]
@@ -213,11 +215,25 @@ def finish(cdb, model, plan, design_brief=None, client=None, flavor=None, progre
         limitations.append("Some checks failed, but curation didn't run, so there was nothing to reopen.")
     scored = sorted((e for e in pool if "total" in e), key=lambda e: (curate.defensible(e) is False, -e["total"]))
     unscored = sorted((e for e in pool + found["base_pool"] if "total" not in e), key=lambda e: -e.get("score", 0))
+    sig = [s["name"] for s in curate.keep_signature(cdb, deck, result.get("signature") or [])[0]]
+    concept = set(sig) | reopen.signature_cards(rels, sig, cbrief) | set(closing["primary"]["cards"])  # never cut
+    before = {f["key"] for f in reopen.checks(deck, view, closing, essentials)}
     deck, fixes, _, found_combos = rules.enforce(
-        cdb, model, info, deck, scored + unscored, bracket, max_price, never, jobs=brief["jobs"],
+        cdb, model, info, deck, scored + unscored, bracket, max_price, never, keep=concept, jobs=brief["jobs"],
         combos=combos, recheck=(lambda d: builder.find_combos(info, d)) if check_combos else None)
     combos = found_combos
     deck = engine.credit_jobs(deck, brief["jobs"], trig)
+    if fixes:  # the stored checks describe the deck as it ends, not the one before the rule fixes
+        rels, gone = packages.verify_relationships(cdb, deck, rels, brief, cmdrs)
+        view = packages.evaluate(deck, pool, brief, rels, cmdrs)
+        closing = packages.closing_check(cdb, deck, brief, paths, cmdrs)
+        essentials = packages.essentials_status(deck, brief, cbrief, claims, cmdrs)
+        broke = [f["detail"] for f in reopen.checks(deck, view, closing, essentials) if f["key"] not in before]
+        if broke:
+            limitations.append("The rule checks' fixes broke %d design check%s: %s." % (
+                len(broke), "" if len(broke) == 1 else "s", "; ".join(broke)))
+        if gone:
+            limitations.append("Relationships whose cards a rule fix cut were dropped: %s." % ", ".join(gone))
     signature, dropped = curate.keep_signature(cdb, deck, result.get("signature") or [])
     limitations += ["Signature pick %s was dropped: it's not in the final deck." % n for n in dropped]
     concept, selections = curate.flag_rejected(deck, rejected, result.get("identity"), result.get("selections") or [])
