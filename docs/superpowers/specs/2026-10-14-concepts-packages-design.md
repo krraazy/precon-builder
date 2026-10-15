@@ -390,6 +390,9 @@ Ygra was used in development, so its judge result isn't independent evidence.
 
 ## Acceptance
 
+> **Superseded 2026-10-15.** The AI judge is retired and the user is the only judge of deck quality. Items 1
+> (judge function gap) and 2 (judge creative wins) no longer apply; the gate suite and the user's own testing remain.
+
 A change is accepted only when all of these hold:
 1. **Functional (unchanged):** the gate suite passes, including `test_regression.py`. The held-out judge's function gap
    is ≥ −0.5 and no more than 0.25 worse than the baseline.

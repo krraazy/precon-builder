@@ -114,8 +114,6 @@ limits. No API key needed. To use the API instead, put `PCB_CLAUDE_BACKEND=api` 
 `.env`; then a Design build costs about $1 and the app shows the exact cost.
 ```bash
 .venv/bin/python precon.py "Ygra, Eater of All" --design --signal art   # terminal
-.venv/bin/python scripts/judge.py --yes [--baseline docs/evals/judge-<stamp>.json]   # frozen held-out panel vs Precon
-.venv/bin/python scripts/judge.py --yes --compare A.txt B.txt --commander "<name>"     # judge two decklist files
 ```
 
 ## Revisions and memory

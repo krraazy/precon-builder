@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Blind panel judge for Design mode (docs/superpowers/specs/2026-10-14-concepts-packages-design.md, sections F, H).
 
+RETIRED 2026-10-15: unused, kept for reference. The user is the only judge of deck quality and tests decks on the
+server; nothing in the build, the gate or any acceptance step runs this script or reads its results.
+
 For each panel commander: build a Design-mode deck and a Precon Level-2 deck with the Claude designer, strip every
 explanation, and ask a separate Claude call to score both 1-5 on function and synergy (the functional benchmark) and
 five creative dimensions: identity, expression, experience, cohesion, distinctiveness. The judge sees the commander's

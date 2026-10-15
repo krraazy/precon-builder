@@ -81,18 +81,11 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   F10: a lightened (`<letter>-light`) deck keeps its original concept in the name and 2-3 signature picks.
 - Cache: `data/cache/design/` by prompt hash. About 8 min per new build: three Opus calls (four when the reopen fires) on the Claude plan (or ~$1 on the API). Web: background job +
   `GET /api/progress`. CLI: `.venv/bin/python precon.py "<commander>" --design [--signal art]`.
-- Judge v2: `.venv/bin/python scripts/judge.py --yes [--baseline docs/evals/judge-<stamp>.json]`: a held-out 8-commander
-  panel (seed "judge-v2 2026-10-15", at least 3 commanders that need bodies, frozen at its first draw in
-  `data/judge/held-out-panel.json`; the 2026-10-14 runs used seed "judge-v2 2026-10-14"; with --baseline the panel is
-  that run's commanders) vs Precon Level 2, 3 samples in both orders, with the commander's art; function and
-  synergy unchanged plus five creative dimensions (identity, expression, experience, cohesion, distinctiveness).
-  `--compare A.txt B.txt --commander "<name>"` judges two decklist files (`precon.py "<name>" --design --out F`,
-  `scripts/edhrec_average.py`). Summaries in `docs/evals/`. Live builds and the judge use the plan's Opus limits (or
-  API money): ask first.
-- Bodies floor: tried and reverted 2026-10-15 (docs/evals/2026-10-15-bodies-floor.md). A Design-only floor of 33
-  creatures + creature-token makers for commanders whose text needs them (`engine.needs_bodies`, still used by the
-  judge's panel draw) had no measurable effect on a fresh held-out panel (gap -0.62 -> -0.58). The judge's notes
-  blame weak role cards and split plans, not creature count.
+- Judge: retired 2026-10-15. The user is the only judge of deck quality and tests decks on the server.
+  `scripts/judge.py` stays in the repo, unused: no build, gate or acceptance step runs it or reads its results. Its
+  tests were removed from the gate. Live builds use the plan's Opus limits (or API money): ask first.
+- Creature floor: a forced 33 floor was tried and reverted 2026-10-15 (no measurable effect). Its experiment results
+  were deleted with the judge's retirement.
 
 ## Hybrid design: graded concepts, purposes, packages, closing paths, reopen (built 2026-10-14, spec docs/superpowers/specs/2026-10-14-concepts-packages-design.md)
 - Governing idea (spec section 0, the user's): every card earns its place by mechanical, thematic or experiential
@@ -150,5 +143,5 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   Designer tests use fake results: no key, no cost.
 
 ## Next ideas (not built)
-- Measure fun as well as accuracy: how often we find WotC's low-EDHREC reprints; an AI-judged score for synergy,
-  flavor, surprise and coherence; the user's own ratings.
+- Measure fun as well as accuracy: how often we find WotC's low-EDHREC reprints; the user's own ratings (the
+  feedback files). No AI scoring, judging or grading (the user's rule, 2026-10-15).

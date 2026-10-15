@@ -1,6 +1,10 @@
 # Proposal: role slots keep how well they do the job, not just the count (2026-10-15)
 
-**Status:** proposal, not built. No live Claude calls: every replay ran from cache with live calls blocked.
+**Status (2026-10-15):** the AI judge is retired; the user is the only judge of deck quality. The judge runs and
+the function-bar numbers below no longer gate anything. Role counts are now checked by plain rules against WotC's
+p25–p75 (`pcb/rules.py`).
+
+**Original status:** proposal, not built. No live Claude calls: every replay ran from cache with live calls blocked.
 
 **Why:** Design mode has missed the held-out function bar three runs in a row: −0.67, −0.62 and −0.58, against a bar
 of −0.5. The judge's notes on the 2026-10-15 panel blame weak role cards:

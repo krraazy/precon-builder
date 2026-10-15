@@ -1,7 +1,9 @@
 # Proposal: a bodies floor for commanders that count attackers or creatures (2026-10-15)
 
 **Status:** approved and built on 2026-10-15, then tested: no measurable effect on a fresh held-out panel
-(docs/evals/2026-10-15-bodies-floor.md). Reverted in `34ac520`.
+(the eval write-up was deleted when the judge was retired). Reverted in `34ac520`. Superseded by a floor of 29
+(p25 of the WotC precons whose commanders need bodies), shown as a number, and a warning instead of a forced swap
+where the commander's own WotC precon ran fewer.
 
 **Why:** the held-out acceptance run (`docs/evals/2026-10-14-acceptance.md`) missed the function bar: −0.67 against
 a −0.5 bar. The clear regression was Drana, Liberator of Malakir: 24 creatures, where the Precon deck had 36. Everything
