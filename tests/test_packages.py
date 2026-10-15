@@ -81,7 +81,6 @@ class Cohesion(Fixture):
         self.assertEqual((by["rogues"]["live"], by["rogues"]["weak"]), (True, True))  # one relationship < 2
         self.assertEqual(by["rogues"]["cards"], ["Slither Blade", "Shadow Stinger", "Thieves' Guild Enforcer"])
         self.assertFalse(by["mill"]["live"])  # no card holds its job
-        self.assertTrue(by["mill"]["twist"])
         rels.append(dict(self.rel(["Shadow Stinger", "Thieves' Guild Enforcer"]), evidence="inferred"))
         again = packages.evaluate(self.deck, pool, self.brief, rels, self.cmdrs)
         self.assertFalse({p["id"]: p for p in again["packages"]}["rogues"]["weak"])
@@ -94,7 +93,7 @@ class Cohesion(Fixture):
 
     def test_a_package_without_jobs_is_not_code_checked(self):
         directions.chosen(self.brief["directions"])["packages"].append(
-            {"id": "extra", "name": "Extra", "loop": "", "essential": False, "twist": False})
+            {"id": "extra", "name": "Extra", "loop": "", "essential": False})
         by = {p["id"]: p for p in packages.evaluate(self.deck, [], self.brief, [], self.cmdrs)["packages"]}
         self.assertIsNone(by["extra"]["live"])
 

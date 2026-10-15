@@ -98,8 +98,8 @@ class Normalize(unittest.TestCase):
         d = out["directions"]
         self.assertEqual(d["ranking"], ["B", "C", "A"])
         self.assertEqual(d["chosen"], "B")  # provisional until grading picks
-        self.assertIn({"id": "old_string_package", "name": "Old string package", "loop": "", "essential": False,
-                       "twist": False}, d["C"]["packages"])
+        self.assertIn({"id": "old_string_package", "name": "Old string package", "loop": "", "essential": False},
+                      d["C"]["packages"])
         self.assertEqual(d["C"]["essentials"][-1], {"id": "x", "what": "w", "kind": "tone", "package": ""})
         self.assertEqual(d["C"]["win_path"]["needs"], ["mill_payoffs", "commander"])  # job names become ids, deduped
         self.assertEqual(raw["directions"]["ranking"], ["B", "B", "Z"])  # input untouched
@@ -159,11 +159,25 @@ class Normalize(unittest.TestCase):
         self.assertEqual(per["C"], identity.MAX_JOBS)
         self.assertEqual(len(out["jobs"]), identity.MAX_TOTAL_JOBS)  # 8 C jobs, then A jobs up to 14
 
-    def test_twist_packages_are_kept(self):
+    def test_each_direction_carries_a_design_brief(self):
+        props = identity.SCHEMA["properties"]["directions"]["properties"]["C"]["properties"]
+        for k in ("main_plan", "twists", "big_moments", "anchors"):
+            self.assertIn(k, props)
+        self.assertNotIn("twist", props["packages"]["items"]["properties"])  # the old off-type package flag is gone
         d = identity.normalize(helpers.FAKE_IDENTITY)["directions"]
-        self.assertEqual([p["id"] for p in d["C"]["packages"] if p["twist"]], ["mill"])
-        self.assertIn("twist", identity.SCHEMA["properties"]["directions"]["properties"]["C"]["properties"]
-                      ["packages"]["items"]["required"])
+        self.assertEqual(d["C"]["twists"][0]["cards"], ["Maddening Cacophony"])
+        self.assertEqual(d["A"]["twists"], [])  # zero twists is allowed
+        self.assertIn("about a quarter of WotC precons have none", identity.SYSTEM)
+        self.assertNotIn("at least one twist", identity.SYSTEM)
+
+    def test_invented_brief_cards_are_dropped(self):
+        brief = identity.normalize(helpers.FAKE_IDENTITY)
+        brief["directions"]["C"]["big_moments"].append({"card": "Grumbletooth the Imaginary", "why": "w"})
+        brief["directions"]["C"]["anchors"][0]["card"] = "guul draz assassin"
+        out, lims = identity.drop_unknown_cards(helpers.cdb(), brief)
+        self.assertEqual([m["card"] for m in out["directions"]["C"]["big_moments"]], ["Thieves' Guild Enforcer"])
+        self.assertEqual(out["directions"]["C"]["anchors"][0]["card"], "Guul Draz Assassin")
+        self.assertTrue(any("Grumbletooth" in x for x in lims))
 
     def test_invented_interaction_cards_are_dropped(self):
         brief = identity.normalize(helpers.FAKE_IDENTITY)

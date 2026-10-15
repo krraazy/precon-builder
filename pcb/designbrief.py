@@ -1,0 +1,120 @@
+"""The design brief: what the player reads and edits before Design mode picks any card (2026-10-15).
+
+main_plan    one sentence. The common WotC shape: the commander's engine makes a resource, 1-3 converters turn it
+             into a win, 2-4 amplifiers make more of it.
+twists       0-2 alternate wins tied to the commander's story that reuse main-plan pieces, each {how, story, reuses,
+             cards}. Zero is fine: about a quarter of WotC precons have none.
+big_moments  2-3 cards for the memorable turns, each {card, why}.
+anchors      flavor anchors: cards that tie the deck to the story (plane, allies, enemies, relics), each {card, lore}.
+
+Identity call 1 writes one per direction; code takes the chosen direction's after grading. The player's edits are
+cleaned in code (real cards only, caps). The cards it names go in the deck like pet cards, and the scoring, curation
+and reopen prompts see the brief. Not a score of anything: the player judges the deck.
+"""
+from . import designer, directions
+
+MAX_TWISTS, MAX_TWIST_CARDS, MAX_MOMENTS, MAX_ANCHORS = 2, 3, 3, 5
+MAX_TEXT = 400
+LABELS = ("card-data", "model-recall", "interpretation", "player")
+
+
+def empty():
+    return {"main_plan": "", "twists": [], "big_moments": [], "anchors": []}
+
+
+def _text(v):
+    return " ".join(v.split())[:MAX_TEXT] if isinstance(v, str) else ""
+
+
+def _claim(v):
+    """A labelled claim; plain text (the player's edit) is labelled "player"."""
+    if isinstance(v, dict):
+        label = v.get("label") if v.get("label") in LABELS else "player"
+        return {"claim": _text(v.get("claim")), "label": label}
+    return {"claim": _text(v), "label": "player"}
+
+
+def _list(v):
+    return v if isinstance(v, list) else []
+
+
+def normalize(raw, cdb=None):
+    """(brief, notes): text trimmed, caps applied, each card looked up (with cdb) and named exactly as the card
+    database names it; unknown cards are dropped and noted, a repeated card is kept once."""
+    raw = raw if isinstance(raw, dict) else {}
+    notes, seen = [], set()
+
+    def card(name, where):
+        name = _text(name)
+        if not name:
+            return None
+        if cdb is None:
+            return name
+        c = designer._lookup(cdb, name)
+        if c is None:
+            notes.append("%s “%s” isn't a card name I know; dropped." % (where, name))
+            return None
+        return c["name"]
+
+    out = empty()
+    out["main_plan"] = _text(raw.get("main_plan"))
+    for t in _list(raw.get("twists"))[:MAX_TWISTS]:
+        if not isinstance(t, dict) or not _text(t.get("how")):
+            continue
+        names = [card(n, "Twist card") for n in _list(t.get("cards"))[:MAX_TWIST_CARDS]]
+        out["twists"].append({"how": _text(t.get("how")), "story": _claim(t.get("story")),
+                              "reuses": [_text(x) for x in _list(t.get("reuses")) if _text(x)],
+                              "cards": list(dict.fromkeys(n for n in names if n))})
+    for m in _list(raw.get("big_moments")):
+        n = card(m.get("card"), "Big moment") if isinstance(m, dict) else None
+        if n and n not in seen and len(out["big_moments"]) < MAX_MOMENTS:
+            seen.add(n)
+            out["big_moments"].append({"card": n, "why": _text(m.get("why"))})
+    seen = set()
+    for a in _list(raw.get("anchors")):
+        n = card(a.get("card"), "Flavor anchor") if isinstance(a, dict) else None
+        if n and n not in seen and len(out["anchors"]) < MAX_ANCHORS:
+            seen.add(n)
+            out["anchors"].append({"card": n, "lore": _claim(a.get("lore"))})
+    return out, notes
+
+
+def from_identity(brief):
+    """The chosen direction's brief from call 1, cleaned (no card lookup: drop_unknown_cards already ran)."""
+    d = directions.chosen((brief or {}).get("directions") or {})
+    return normalize({k: d.get(k) for k in empty()})[0]
+
+
+def picks(b):
+    """The cards the brief puts in the deck, once each: [{"name", "label", "why"}]."""
+    out, seen = [], set()
+
+    def add(name, label, why):
+        if name and name not in seen:
+            seen.add(name)
+            out.append({"name": name, "label": label, "why": why})
+    for m in b.get("big_moments") or []:
+        add(m["card"], "big moment", "Big moment: " + (m["why"] or "a memorable turn"))
+    for t in b.get("twists") or []:
+        for n in t["cards"]:
+            add(n, "twist", "Twist: " + t["how"])
+    for a in b.get("anchors") or []:
+        add(a["card"], "flavor anchor", "Flavor anchor: " + (a["lore"]["claim"] or "ties the deck to the story"))
+    return out
+
+
+def lines(b):
+    """Prompt lines for the scorer, the curator and the reopen. None for an empty brief."""
+    if not b or b == empty():
+        return []
+    out = ["Main plan: " + (b["main_plan"] or "-")]
+    if b["twists"]:
+        out += ["Twist (an alternate win that reuses main-plan pieces): %s Story: %s%s%s" % (
+            t["how"], t["story"]["claim"] or "-", " Reuses: %s." % ", ".join(t["reuses"]) if t["reuses"] else "",
+            " Cards: %s." % ", ".join(t["cards"]) if t["cards"] else "") for t in b["twists"]]
+    else:
+        out.append("No twist: the main plan is the only way to win.")
+    out += ["Big moment: %s (%s)" % (m["card"], m["why"] or "-") for m in b["big_moments"]]
+    out += ["Flavor anchor: %s (%s [%s])" % (a["card"], a["lore"]["claim"] or "-", a["lore"]["label"])
+            for a in b["anchors"]]
+    return out

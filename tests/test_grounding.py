@@ -116,17 +116,11 @@ class Grounding(unittest.TestCase):
         self.assertIn("C ranked higher, but its win path names nothing code can check", out["directions"]["why"])
         self.assertNotIn("pool check", out["directions"]["why"])  # C's card pool was fine
 
-    def test_a_direction_without_a_twist_package_is_flagged(self):
+    def test_grades_no_longer_require_a_twist_package(self):
         out, depth, grades, limitations = self.grade(copy.deepcopy(self.brief),
                                                      self.depths(evasion=50, rogue_bodies=70))
-        self.assertTrue(grades["C"]["twist"])  # the theft package
-        brief = copy.deepcopy(self.brief)
-        for p in brief["directions"]["C"]["packages"]:
-            p["twist"] = False
-        out, depth, grades, limitations = self.grade(brief, self.depths(evasion=50, rogue_bodies=70))
-        self.assertFalse(grades["C"]["twist"])
-        self.assertEqual(out["directions"]["chosen"], "C")  # not a feasibility rule
-        self.assertTrue(any("no twist package" in x for x in limitations))
+        self.assertNotIn("twist", grades["C"])
+        self.assertFalse(any("twist" in x for x in limitations))
 
     def test_resonance_and_baggage_are_attached(self):
         cands = [discover.new_entry(helpers.cdb(), helpers.card("Master Thief")),

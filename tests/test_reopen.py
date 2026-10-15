@@ -161,7 +161,7 @@ class Apply(unittest.TestCase):
     def test_an_essential_keeps_a_card(self):
         brief, cb, deck = copy.deepcopy(self.brief), copy.deepcopy(self.cb), copy.deepcopy(self.deck)
         directions.chosen(brief["directions"])["packages"].append(
-            {"id": "solo", "name": "Solo", "loop": "", "essential": True, "twist": False})
+            {"id": "solo", "name": "Solo", "loop": "", "essential": True})
         brief["jobs"].append({"id": "solo_job", "name": "Solo job", "description": "", "min": 1, "max": 1,
                               "directions": ["C"], "package": "solo", "part": "payoff", "essential": True})
         cb["essentials"].append({"id": "solo_e", "what": "the solo card", "kind": "package", "package": "solo"})
@@ -264,7 +264,7 @@ class Prompt(unittest.TestCase):
         self.assertIn("Essential heist", p)
         self.assertIn("Intended interaction: Rogues that enter make each opponent mill. (Thieves' Guild Enforcer)", p)
         self.assertIn("rogues | Rogues | essential |", p)
-        self.assertIn("mill | theft | optional, twist |", p)
+        self.assertIn("mill | theft | optional |", p)
         self.assertIn("# Candidates you may add", p)
         self.assertIn("name-only, inferred, unverified", p)
         self.assertIn("rogue_bodies | rogues | enabler", p)

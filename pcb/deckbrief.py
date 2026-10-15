@@ -71,31 +71,44 @@ def never_names(cdb, b):
 
 def force_pets(cdb, info, deck, pool, b, bracket, max_price):
     """Put each legal pet card in the deck, replacing the weakest theme slot. Returns (deck, notes)."""
+    return force_cards(cdb, info, deck, pool, [{"name": n, "label": "pet card",
+                                                "why": "Your pet card, from the questionnaire."}
+                                               for n in normalize(b)["pets"]], bracket, max_price)
+
+
+def force_cards(cdb, info, deck, pool, picks, bracket, max_price):
+    """Put each legal card of picks ({name, label, why}) in the deck, replacing the weakest theme slot, and mark it
+    pet: nothing later cuts it (curation, the reopen, revisions, the rule checks). A card already in the deck is
+    only marked. Returns (deck, notes)."""
     deck = [dict(d) for d in deck]
     by_pool = {e["name"]: e for e in pool}
     notes = []
-    for n in normalize(b)["pets"]:
-        card = designer._lookup(cdb, n)
+    for p in picks:
+        what = p["label"][:1].upper() + p["label"][1:]
+        card = designer._lookup(cdb, p["name"])
         if card is None:
-            notes.append("Pet card “%s” isn't a card name I know; skipped." % n)
+            notes.append("%s “%s” isn't a card name I know; skipped." % (what, p["name"]))
             continue
         if card["name"] in {d["name"] for d in deck}:
-            next(d for d in deck if d["name"] == card["name"])["pet"] = True
+            d = next(d for d in deck if d["name"] == card["name"])
+            if not d.get("pet") and p["label"] != "pet card":  # a pet already in the deck keeps its own reason
+                d.update(label=p["label"], why=p["why"], tag="pick")
+            d["pet"] = True
             continue
         reason = designer.why_not(cdb, card, info, bracket, max_price, deck)
         if reason:
-            notes.append("Pet card %s can't go in: %s." % (card["name"], reason))
+            notes.append("%s %s can't go in: %s." % (what, card["name"], reason))
             continue
         cut_ok = designer.cuttable(cdb, deck)
         victims = [i for i, d in enumerate(deck) if d["name"] in cut_ok]
         if not victims:
-            notes.append("Pet card %s: no theme slot left to swap out." % card["name"])
+            notes.append("%s %s: no theme slot left to swap out." % (what, card["name"]))
             continue
         i = min(victims, key=lambda k: deck[k]["score"])
         e = by_pool.get(card["name"]) or {}
         new = {"name": card["name"], "qty": 1, "slot": "synergy", "card": card,
-               "score": round(e.get("score", 0.0), 2), "why": "Your pet card, from the questionnaire.",
-               "tag": "pick", "label": "pet card", "replaced": deck[i]["name"], "pet": True}
+               "score": round(e.get("score", 0.0), 2), "why": p["why"],
+               "tag": "pick", "label": p["label"], "replaced": deck[i]["name"], "pet": True}
         new.update({k: e[k] for k in curate.DESIGN_KEYS if k in e})
         deck[i] = new
     return deck, notes

@@ -716,7 +716,7 @@ class CurationOutputs(unittest.TestCase):
         for k in ("signature", "notes"):
             self.assertIn("purpose", props[k]["items"]["required"])
             self.assertEqual(props[k]["items"]["properties"]["purpose"]["enum"], curate.PURPOSES)
-        for s in ("word for word", "-light", "the commander counts as a deck card", "twist", "mechanical only"):
+        for s in ("word for word", "-light", "the commander counts as a deck card", "[keep]", "mechanical only"):
             self.assertIn(s, curate.CURATE_SYSTEM)
 
     @mock.patch.object(builder, "find_combos", return_value=[])
@@ -733,7 +733,7 @@ class CurationOutputs(unittest.TestCase):
         self.assertIn("Intended interaction: Rogues that enter make each opponent mill. (Thieves' Guild Enforcer)", p)
         self.assertIn("# Packages", p)
         self.assertIn("rogues | Rogues | essential |", p)
-        self.assertIn("mill | theft | optional, twist |", p)
+        self.assertIn("mill | theft | optional |", p)
         self.assertNotIn("# Packages", curate.curate_prompt(helpers.cdb(), info, brief, skel, deck, pool, 2, 25.0))
 
     def test_notes_state_a_purpose(self):

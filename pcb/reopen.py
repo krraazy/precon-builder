@@ -12,7 +12,7 @@ apply()   validates the repair in code. curate.apply_changes covers legality, th
 import copy
 import os
 
-from . import claude, curate, designer, directions, identity, net, packages
+from . import claude, curate, designbrief, designer, directions, identity, net, packages
 
 CACHE_DIR = os.path.join(net.CACHE, "design")
 MAX_CHANGES = 8
@@ -37,8 +37,6 @@ You may not:
 - change the direction or its concept, drop or merge an essential package, or change the target of an essential or \
 win-path job;
 - cut a card marked [sig] unless you name the relationship that replaces it, with all its cards in the deck afterwards;
-- fix a check by cutting the twist package's cards (marked twist under Packages): the twist is what keeps the list \
-from being the predictable one;
 - trade a distinctive interaction for a generic staple just to pass a check.
 
 If a check can't be fixed without breaking the concept or the deck's function, say so: status "conflict" with why. \
@@ -133,6 +131,7 @@ def prompt(info, brief, cbrief, deck, pool, rels, signature, failing, bracket, m
     lines += ["- %s: %s" % (f["check"], f["detail"]) for f in failing]
     lines.append("\n# Creative brief (fixed)")
     lines.append("Direction %s: %s" % (cbrief["direction"], cbrief["summary"]))
+    lines += designbrief.lines(brief.get("design_brief") or designbrief.empty())
     lines.append("Promise: %s Metaphor: %s Not the predictable list: %s" % (cbrief["promise"], cbrief["metaphor"],
                                                                            cbrief["distinction"]))
     lines += ["Essential %s (%s%s): %s" % (e["id"], e["kind"], ", package " + e["package"] if e["package"] else "",
@@ -151,10 +150,10 @@ def prompt(info, brief, cbrief, deck, pool, rels, signature, failing, bracket, m
         j["id"], j.get("package") or "-", j.get("part") or "support", counts[j["id"]], j["min"],
         "protected" if j.get("essential") or j["id"] in win or (j.get("package") or "") in held else "optional")
         for j in brief["jobs"]]
-    lines.append("\n# Packages (id | name | essential or optional, twist | loop)")
-    lines += ["%s | %s | %s%s | %s" % (p["id"], p.get("name") or p["id"],
-                                       "essential" if p.get("essential") or p["id"] in held else "optional",
-                                       ", twist" if p.get("twist") else "", p.get("loop") or "-")
+    lines.append("\n# Packages (id | name | essential or optional | loop)")
+    lines += ["%s | %s | %s | %s" % (p["id"], p.get("name") or p["id"],
+                                     "essential" if p.get("essential") or p["id"] in held else "optional",
+                                     p.get("loop") or "-")
               for p in directions.chosen(brief["directions"]).get("packages") or [] if isinstance(p, dict)]
     lines.append("\n# Deck (slot | jobs | card). [staple] stays, [keep] = pet card, [sig] = signature card")
     for d in sorted((d for d in deck if d["slot"] != "land"), key=lambda d: (d["slot"], d["name"])):

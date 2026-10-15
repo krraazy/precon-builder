@@ -1,7 +1,8 @@
 """The shape of identity call 1's directions, old and new.
 
 Builds saved before 2026-10-14 hold directions {A, B, C, chosen: "C" | "C-light", why} with packages as strings.
-Newer ones also carry a ranking, a creative brief per direction and packages as {id, name, loop, essential, twist},
+Newer ones also carry a ranking, a creative brief per direction and packages as {id, name, loop, essential} (builds
+from 2026-10-14 to 10-15 also carry a twist flag, an off-type package, retired for the design brief's twist),
 and chosen can be any letter with an optional "-light". Readers go through these helpers instead of assuming C.
 """
 LETTERS = ("A", "B", "C")

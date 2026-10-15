@@ -527,7 +527,7 @@ function renderDesignPanel() {
   const dir = (k) => {
     const d = id.directions[k] || {}, gr = g && g[k], w = d.win_path || {};
     return `<div class="${k === letter ? "chosen" : ""}"><h4>${DIR_NAMES[k]}${k === letter ? ` <small>(${esc(id.directions.chosen)})</small>` : ""}</h4><p>${esc(d.summary || "")}</p>` +
-      (gr ? `<p><small>${gr.feasible ? "Feasible" : "Not feasible"} · pool fill ${gr.fill == null ? "not measured" : Math.round(100 * gr.fill) + "%"}${gr.thin.length ? ` · thin: ${esc(gr.thin.join(", "))}` : ""}${gr.win_ok ? "" : " · no checkable win path"}${gr.twist ? " · has a twist package" : " · no twist package"}</small></p>` : "") +
+      (gr ? `<p><small>${gr.feasible ? "Feasible" : "Not feasible"} · pool fill ${gr.fill == null ? "not measured" : Math.round(100 * gr.fill) + "%"}${gr.thin.length ? ` · thin: ${esc(gr.thin.join(", "))}` : ""}${gr.win_ok ? "" : " · no checkable win path"}</small></p>` : "") +
       (w.how ? `<p><small>Wins: ${esc(w.how)}</small></p>` : "") + `</div>`;
   };
   const conflicts = ((g && g.conflicts) || []).map((x) => ({ check: x.what, why: x.why }))
@@ -537,7 +537,7 @@ function renderDesignPanel() {
     (e.status ? ` · ${dm.reopen && dm.reopen.ran ? "after the reopen" : "curation"}: ${esc(e.status)}${e.why ? ` (${esc(e.why)})` : ""}` : "") + `</li>`;
   const relLi = (r) => `<li>${esc(r.cards.join(" + "))} <span class="claim ${r.evidence === "quoted" ? "card-data" : r.evidence === "inferred" ? "model-recall" : "interpretation"}">${esc(EVIDENCE_LABELS[r.evidence] || r.evidence)}</span>${r.how ? `: ${esc(r.how)}` : ""}` +
     ((r.quotes || []).length ? `<br><small>${r.quotes.map((q) => `${esc(q.card)}: “${esc(q.text)}”${q.found ? "" : " (not found in its text)"}`).join(" · ")}</small>` : "") + `</li>`;
-  const pkgBlock = (p) => `<div><h4>${esc(p.name)}${p.essential ? " · essential" : ""}${p.twist ? " · twist" : ""}</h4><p>${esc(p.loop)}</p>
+  const pkgBlock = (p) => `<div><h4>${esc(p.name)}${p.essential ? " · essential" : ""}</h4><p>${esc(p.loop)}</p>
     <p><small>${p.live === null ? "no jobs (not code-checked)" : p.live ? "live" : `<span class="rej">not live</span>`}${p.weak ? ` · <span class="rej">weakly connected</span>` : ""}${p.jobs.map((j) => ` · ${esc(j.id)} (${esc(j.part)}) ${j.have}/${j.min}`).join("")}${p.on_type != null ? ` · ${p.on_type} share the commander's creature types` : ""}</small></p>
     ${p.relationships.length ? `<ul>${p.relationships.map(relLi).join("")}</ul>` : "<p><small>No relationships named.</small></p>"}</div>`;
   const loose = (dm.relationships || []).filter((r) => !r.package);

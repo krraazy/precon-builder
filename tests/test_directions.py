@@ -23,7 +23,7 @@ class Directions(unittest.TestCase):
         self.assertEqual([e["id"] for e in cb["essentials"]], ["heist", "mood"])
         self.assertEqual(cb["win_path"]["needs"], ["commander"])
         self.assertTrue(cb["promise"] and cb["metaphor"] and cb["distinction"])
-        self.assertEqual([p["id"] for p in cb["packages"] if p["twist"]], ["mill"])
+        self.assertEqual([p["id"] for p in cb["packages"]], ["rogues", "evasion", "mill"])
 
 
 if __name__ == "__main__":

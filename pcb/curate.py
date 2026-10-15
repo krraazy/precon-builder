@@ -11,7 +11,7 @@ import collections
 import os
 import re
 
-from . import builder, claude, designer, directions, edhrec, net
+from . import builder, claude, designbrief, designer, directions, edhrec, net
 
 CACHE_DIR = os.path.join(net.CACHE, "design")
 WEIGHTS = {"M": 0.35, "T": 0.30, "E": 0.20, "R": 0.15}  # spec I: E replaced D, which mostly tracked obscurity
@@ -174,7 +174,8 @@ def _identity_lines(brief):
             "Chosen direction (%s): %s Packages: %s." % (d.get("chosen") or directions.chosen_letter(d),
                                                          ch.get("summary") or "",
                                                          "; ".join(directions.package_names(ch))),
-            "Tone: " + "; ".join(c["claim"] for c in b.get("tone") or [])]
+            "Tone: " + "; ".join(c["claim"] for c in b.get("tone") or [])] + \
+        designbrief.lines(brief.get("design_brief") or designbrief.empty())
 
 
 def score_prompt(brief, candidates, memory=""):
@@ -448,8 +449,8 @@ acceptable. Keep the strongest when the thematic card would compromise a critica
 enough thematic expression. Pick an unusual card only when its distinctive contribution is worth its real cost, never \
 just because it is unusual. EDHREC popularity is not a reason by itself. Keep every essential in the creative brief \
 alive in the final deck. Cohesion means cards that connect (relationships, packages), not the share of on-theme cards. \
-The twist package (marked twist under Packages) expresses the commander through cards outside its own creature types \
-and keyword: put its strongest cards among the signature picks and in relationships.
+Cards marked [keep] are the design brief's big moments, twist cards and flavor anchors, which the player approved: \
+they stay, so build relationships around them.
 
 Rules for changes (each one is checked by code; illegal ones are rejected):
 - Cut any nonland card except those marked [staple]. If the cut card fills a skeleton role (its slot is ramp, draw, \
@@ -583,10 +584,10 @@ def curate_prompt(cdb, info, brief, skel, deck, pool, bracket, max_price, memory
     lines += ["%s | %s | %d | %d-%d | %s" % (j["id"], j["name"], counts[j["id"]], j["min"], j["max"], j["description"])
               for j in brief["jobs"]]
     if view:
-        lines.append("\n# Packages (id | name | essential or optional, twist | loop | jobs: part have/target | cards "
+        lines.append("\n# Packages (id | name | essential or optional | loop | jobs: part have/target | cards "
                      "in the draft)")
         for p in view["packages"]:
-            kind = ("essential" if p["essential"] else "optional") + (", twist" if p["twist"] else "")
+            kind = "essential" if p["essential"] else "optional"
             lines.append("%s | %s | %s | %s | %s | %s" % (
                 p["id"], p["name"], kind, p["loop"] or "-",
                 ", ".join("%s %s %d/%d" % (j["id"], j["part"], j["have"], j["min"]) for j in p["jobs"]) or "-",
@@ -596,12 +597,14 @@ def curate_prompt(cdb, info, brief, skel, deck, pool, bracket, max_price, memory
                          "are name-only and unverified): " + ", ".join(view["isolated"]))
     lines.append("\n# Skeleton roles (have/target): " + ", ".join("%s %d/%d" % (r, slots[r], skel[r])
                                                                   for r in builder.ROLE_SLOTS))
-    lines.append("\n# Draft deck (slot | jobs | M/T/E/R total | card). [staple] = WotC auto-include: keep it")
+    lines.append("\n# Draft deck (slot | jobs | M/T/E/R total | card). [staple] = WotC auto-include: keep it. "
+                 "[keep] = a design-brief pick: it stays")
     for d in sorted(deck, key=lambda d: (d["slot"] == "land", d["slot"], d["card"].get("cmc") or 0, d["name"])):
         if "Basic" in (d["card"].get("type_line") or ""):
             lines.append("land | %dx %s" % (d["qty"], d["name"]))
             continue
         staple = " [staple]" if by_name.get(d["name"], {}).get("staple_rate", 0) >= STAPLE else ""
+        staple += " [keep]" if d.get("pet") else ""
         bag = " [BAGGAGE: %s]" % ", ".join(b["term"] for b in d["baggage"]) if d.get("baggage") else ""
         lines.append("%s | %s | %s | %s%s%s" % (d["slot"], ",".join(d.get("jobs") or []) or "-", _scores(d),
                                                 _card_line(d["card"]), staple, bag))

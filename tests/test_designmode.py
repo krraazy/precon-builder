@@ -1,9 +1,10 @@
 """Design mode end to end with fake Claude replies: stage order, draft fallback, failures. Offline."""
 import copy
 import json
+import tempfile
 import unittest
 
-from pcb import claude, designer, designmode, packages, rules
+from pcb import claude, designer, designmode, discover, flavor_eval, packages, rules
 from tests import helpers
 
 
@@ -228,6 +229,36 @@ class Run(unittest.TestCase):
         self.assertGreaterEqual(len(fired), 20)
         self.assertTrue(all("mill_payoffs" in d["jobs"] for d in fired))
 
+    def test_prepare_stops_at_the_brief_after_one_call(self):
+        client = helpers.SequenceClient([helpers.FAKE_IDENTITY])
+        with tempfile.TemporaryDirectory() as d:
+            plan = designmode.prepare(helpers.cdb(), helpers.model(), "Anowon, the Ruin Thief", client=client,
+                                      art_loader=lambda url: b"jpeg", cache_dir=d,
+                                      flavor=discover.FlavorIndex("/nonexistent"),
+                                      printings=flavor_eval.Printings("/nonexistent"))
+        self.assertEqual(len(client.calls), 1)
+        self.assertEqual(plan["design_brief"]["big_moments"][0]["card"], "Thieves' Guild Enforcer")
+        self.assertEqual(plan["design_brief"]["twists"][0]["cards"], ["Maddening Cacophony"])
+
+    def test_an_edited_brief_reaches_the_deck_and_the_prompts(self):
+        edited = {"main_plan": "Ninjas sneak in and every hit strips a library.",
+                  "twists": [], "big_moments": [{"card": "Fallen Shinobi", "why": "steals their best card"},
+                                                {"card": "Grumbletooth the Imaginary", "why": "x"}],
+                  "anchors": [{"card": "Guul Draz Assassin", "lore": "Zendikar's vampire killers"}]}
+        calls = []
+        st = helpers.run_fake_design(design_brief=edited, calls_out=calls)
+        dm = st["design_mode"]
+        self.assertTrue(dm["brief_edited"])
+        self.assertEqual(dm["design_brief"]["twists"], [])
+        names = {d["name"]: d for d in st["deck"]}
+        self.assertNotIn("Maddening Cacophony", names)  # the twist was removed, so its card isn't forced
+        self.assertTrue(any("Grumbletooth" in x for x in dm["report"]["limitations"]))
+        self.assertEqual(names["Fallen Shinobi"]["label"], "big moment")  # legal here ($7, U/B): in, like a pet
+        self.assertTrue(names["Fallen Shinobi"]["pet"])
+        later = [json.dumps(c["messages"]) for c in calls[1:3]]  # scoring and curation
+        self.assertTrue(all("Ninjas sneak in and every hit strips a library." in x for x in later))
+        self.assertTrue(all("No twist" in x for x in later))
+
     def test_the_finished_deck_passes_the_rule_checks(self):
         st = helpers.run_fake_design()
         self.assertTrue(st["rules"]["fixed"])  # the fake draft runs 15 card draw, one over WotC's range
@@ -242,12 +273,18 @@ class Run(unittest.TestCase):
         self.assertFalse(dm["reopen"]["ran"])
         self.assertNotIn("creative_check", dm)
 
-    def test_dropping_the_twist_package_is_reported(self):
-        drop = {"action": "drop", "package": "mill", "into": "", "job": "", "min": 0, "why": "w"}
-        fix = dict(helpers.FAKE_REOPEN, package_edits=[drop])
-        dm = helpers.run_fake_design(curation_reply={"closing_paths": self.NO_BACKUP}, reopen_reply=fix)["design_mode"]
-        self.assertEqual([e["package"] for e in dm["reopen"]["package_edits"]], ["mill"])
-        self.assertTrue(any("twist package mill" in x for x in dm["report"]["limitations"]))
+    def test_the_brief_cards_go_in_like_pets_and_the_brief_is_reported(self):
+        st = helpers.design_state()
+        dm = st["design_mode"]
+        self.assertEqual(dm["design_brief"]["main_plan"],
+                         "Rogues connect, every hit mills, and milled creatures refill the hand.")
+        by = {d["name"]: d for d in st["deck"]}
+        for name, label in (("Thieves' Guild Enforcer", None), ("Maddening Cacophony", "twist"),
+                            ("Guul Draz Assassin", "flavor anchor")):
+            self.assertIn(name, by)
+            self.assertTrue(by[name].get("pet"), name)  # nothing later may cut it
+            if label:
+                self.assertEqual(by[name]["label"], label)
 
     def test_pets_forced_in_after_curation_never_break_the_checks(self):
         base = helpers.design_state()

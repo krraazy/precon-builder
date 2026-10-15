@@ -45,8 +45,7 @@ def _essential_packages(d):
 
 def _grade(letter, d, jobs, depth):
     """One direction against the pool depth: fill, thin jobs, hard jobs (thin and essential or on the win path),
-    whether its win path is checkable and covered, whether it has a twist package with a job, and the jobs no query
-    measured (never thin)."""
+    whether its win path is checkable and covered, and the jobs no query measured (never thin)."""
     mine = [j for j in jobs if letter in (j.get("directions") or directions.LETTERS)]
     ids = {j["id"] for j in mine}
     graded = [j for j in mine if j["id"] in depth]
@@ -59,11 +58,9 @@ def _grade(letter, d, jobs, depth):
     win_ok = checkable and not win_jobs & {j["id"] for j in thin}
     fill = (round(sum(min(1.0, depth[j["id"]] / j["min"]) if j["min"] else 1.0 for j in graded) / len(graded), 2)
             if graded else None)
-    twist = any(p.get("twist") and any((j.get("package") or "") == p["id"] for j in mine)
-                for p in d.get("packages") or [] if isinstance(p, dict))
     return {"summary": d.get("summary") or "", "fill": fill, "feasible": not hard and win_ok,
             "thin": [j["name"] for j in thin], "hard": hard, "win_ok": win_ok, "checkable": checkable,
-            "twist": twist, "ungraded": [j["name"] for j in mine if j["id"] not in depth]}
+            "ungraded": [j["name"] for j in mine if j["id"] not in depth]}
 
 
 def grade_directions(cdb, info, brief, bracket, max_price, concept, printings=None, grade=None):
@@ -73,7 +70,7 @@ def grade_directions(cdb, info, brief, bracket, max_price, concept, printings=No
 
     Feasible = no thin essential or win-path job, and a checkable win path (it names the commander or this
     direction's own jobs). Code takes the first feasible direction in Claude's ranking, else the top-ranked one. A
-    job with no safe query has no depth and is never thin. A chosen direction without a twist package is noted."""
+    job with no safe query has no depth and is never thin."""
     grade = grade or flavor_eval.grade_direction
     job_ids = {j["id"] for j in brief["jobs"]}
     # Only queries that pass discover's checks (incl. the nested-repetition guard that prevents hangs) get graded.
@@ -112,9 +109,6 @@ def grade_directions(cdb, info, brief, bracket, max_price, concept, printings=No
         conflicts.append({"what": "win path", "why": "it names nothing code can check (the commander or this "
                                                      "direction's own jobs)"})
         limitations.append("Conflict: direction %s's win path names nothing code can check." % letter)
-    if not grades[letter]["twist"]:
-        limitations.append("Direction %s has no twist package (cards outside the commander's own type and keyword) "
-                           "with a job, so expect a predictable list." % letter)
     d = out["directions"]
     d["chosen"] = letter + ("-light" if lowered else "")
     why = d.get("why") or ""

@@ -86,7 +86,7 @@ class SequenceClient:
         self.beta = types.SimpleNamespace(messages=types.SimpleNamespace(stream=stream))
 
 
-def _direction(summary, packages, essentials=(), interactions=()):
+def _direction(summary, packages, essentials=(), interactions=(), **design_brief):
     checks = {k: {"ok": True, "note": "fine"} for k in ("uses_abilities", "pool_support", "distinctive",
                                                         "gameplay_expression", "restrictions", "consistency")}
     return {"summary": summary, "promise": "A heist: " + summary.lower(), "metaphor": "robbing the library",
@@ -94,11 +94,13 @@ def _direction(summary, packages, essentials=(), interactions=()):
             "packages": [dict(p) for p in packages], "essentials": list(essentials),
             "interactions": list(interactions),
             "win_path": {"how": "Rogues connect until the library runs out.", "needs": ["commander"]},
-            "checks": checks}
+            "checks": checks, "main_plan": design_brief.get("main_plan") or "Rogues connect and every hit mills.",
+            "twists": design_brief.get("twists") or [], "big_moments": design_brief.get("big_moments") or [],
+            "anchors": design_brief.get("anchors") or []}
 
 
-def _pkg(pid, name, essential=False, twist=False):
-    return {"id": pid, "name": name, "loop": "%s feed the engine." % name, "essential": essential, "twist": twist}
+def _pkg(pid, name, essential=False):
+    return {"id": pid, "name": name, "loop": "%s feed the engine." % name, "essential": essential}
 
 
 FAKE_IDENTITY = {
@@ -114,18 +116,28 @@ FAKE_IDENTITY = {
     },
     "directions": {"A": _direction("Evasive Rogues and mill payoffs.",
                                    [_pkg("rogues", "Rogues", True), _pkg("evasion", "evasion"),
-                                    _pkg("mill", "mill", twist=True)]),
+                                    _pkg("mill", "mill")]),
                    "B": _direction("A thieves' guild stealing from libraries.",
-                                   [_pkg("rogues", "Rogues", True), _pkg("mill", "theft", twist=True)]),
+                                   [_pkg("rogues", "Rogues", True), _pkg("mill", "theft")]),
                    "C": _direction("Evasive Rogues that steal while they mill.",
                                    [_pkg("rogues", "Rogues", True), _pkg("evasion", "evasion"),
-                                    _pkg("mill", "theft", twist=True)],
+                                    _pkg("mill", "theft")],
                                    essentials=[{"id": "heist", "what": "Rogues robbing the library", "kind": "package",
                                                 "package": "rogues"},
                                                {"id": "mood", "what": "a vampire scholar's heist", "kind": "tone",
                                                 "package": ""}],
                                    interactions=[{"how": "Rogues that enter make each opponent mill.",
-                                                  "cards": ["Thieves' Guild Enforcer"]}]),
+                                                  "cards": ["Thieves' Guild Enforcer"]}],
+                                   main_plan="Rogues connect, every hit mills, and milled creatures refill the hand.",
+                                   twists=[{"how": "One huge mill turn empties a library.",
+                                            "story": {"claim": "Anowon raids ruins for lost knowledge.",
+                                                      "label": "model-recall"},
+                                            "reuses": ["rogues", "mill"], "cards": ["Maddening Cacophony"]}],
+                                   big_moments=[{"card": "Thieves' Guild Enforcer",
+                                                 "why": "deathtouch once a library is low"}],
+                                   anchors=[{"card": "Guul Draz Assassin",
+                                             "lore": {"claim": "Zendikar's vampire killers.",
+                                                      "label": "model-recall"}}]),
                    "ranking": ["C", "A", "B"], "why": "Keeps the engine, adds theft."},
     "jobs": [{"id": "rogue_bodies", "name": "Rogue bodies", "description": "Rogues to carry the trigger",
               "min": 10, "max": 16, "directions": ["A", "B", "C"], "package": "rogues", "part": "enabler"},
@@ -207,7 +219,7 @@ FAKE_REOPEN = {"changes": [], "package_edits": [], "relationships": [],
 
 
 def run_fake_design(name="Anowon, the Ruin Thief", identity_reply=None, curation_reply=None, art=b"jpeg",
-                    progress=None, reopen_reply=None, calls_out=None):
+                    progress=None, reopen_reply=None, calls_out=None, design_brief=None):
     """designmode.run end to end with fake Claude replies, no combo lookups, no theme pages, no arts.db.
     The scoring reply is fake_scores over the real candidates (captured from discovery). curation_reply: None for
     fake_curation over the assembled draft (it passes every deck check), a dict of overrides on top of that,
@@ -240,7 +252,7 @@ def run_fake_design(name="Anowon, the Ruin Thief", identity_reply=None, curation
         st = designmode.run(cdb(), model(), name, client=client,
                             flavor=discover.FlavorIndex("/nonexistent"), art_loader=lambda url: art,
                             printings=flavor_eval.Printings("/nonexistent"),
-                            progress=progress, cache_dir=d, fetch_theme=lambda s, t: None)
+                            progress=progress, cache_dir=d, fetch_theme=lambda s, t: None, design_brief=design_brief)
     if calls_out is not None:
         calls_out.extend(client.calls)
     return st

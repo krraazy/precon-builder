@@ -101,8 +101,7 @@ class Discover(unittest.TestCase):
         brief = copy.deepcopy(helpers.FAKE_IDENTITY)
         brief["directions"]["chosen"] = "B"
         brief["directions"]["B"]["summary"] = "Thieves stealing."
-        brief["directions"]["B"]["packages"] = [{"id": "theft", "name": "Theft", "loop": "", "essential": False,
-                                                 "twist": True}]
+        brief["directions"]["B"]["packages"] = [{"id": "theft", "name": "Theft", "loop": "", "essential": False}]
         brief["brief"]["secondary_themes"] = []
         out = discover.discover(helpers.cdb(), helpers.model(), info, brief, 2, 25.0, self.flavor,
                                 base_pool=self.base, fetch_theme=lambda slug, t: {"cards": {}})

@@ -122,7 +122,7 @@ def evaluate(deck, pool, brief, relationships, commanders=()):
         theme = [d["name"] for d in deck if d["slot"] == "synergy" and d["name"] in cards]
         alone = [n for n in theme if n in isolated]
         out.append({"id": p["id"], "name": p.get("name") or p["id"], "loop": p.get("loop") or "",
-                    "essential": bool(p.get("essential")), "twist": bool(p.get("twist")),
+                    "essential": bool(p.get("essential")),
                     "live": all(counts[j["id"]] >= j["min"] for j in mine) if mine else None,
                     "weak": len(rels) < WEAK_RELATIONSHIPS or (bool(theme) and len(alone) / len(theme)
                                                               > WEAK_ISOLATED_SHARE),
