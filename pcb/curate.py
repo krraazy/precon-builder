@@ -391,6 +391,22 @@ def body_floor(info):
     return {"n": BODY_FLOOR, "why": " and ".join(BODY_WHY[k] for k in kinds)}
 
 
+def body_refusal(floor, deck, old, card):
+    """Why swapping old for card is refused at the bodies floor (curation, the reopen, Design revisions), or None."""
+    if floor and is_body(old["card"]) and not is_body(card) and bodies(deck) <= floor["n"]:
+        return "the deck needs %d bodies (creatures and creature-token makers) because %s, and has %d" % (
+            floor["n"], floor["why"], bodies(deck))
+    return None
+
+
+def body_line(floor, deck):
+    """The prompt line for a deck with a bodies floor. Prompts get it only then, so every other commander's prompts
+    stay byte-identical and their cached builds hold."""
+    return ("# Bodies (creatures and creature-token makers): %d, floor %d, because %s. The commander doesn't count. "
+            "At the floor, a change that cuts a body for a non-body is refused." % (bodies(deck), floor["n"],
+                                                                                   floor["why"]))
+
+
 def top_up_bodies(cdb, info, deck, pool, jobs, bracket=2, max_price=25.0):
     """While a commander that needs bodies has fewer than the floor, swap the lowest-total theme card that isn't a body
     for the best unplayed scored body that passes the purpose gate. Never a role slot, a staple, a pet or a card
@@ -677,10 +693,8 @@ def curate_prompt(cdb, info, brief, skel, deck, pool, bracket, max_price, memory
     lines.append("\n# Skeleton roles (have/target): " + ", ".join("%s %d/%d" % (r, slots[r], skel[r])
                                                                   for r in builder.ROLE_SLOTS))
     floor = body_floor(info)
-    if floor:  # only then: every other commander's prompt stays byte-identical, so its cached builds hold
-        lines.append("\n# Bodies (creatures and creature-token makers): %d, floor %d, because %s. The commander "
-                     "doesn't count. At the floor, a change that cuts a body for a non-body is refused."
-                     % (bodies(deck), floor["n"], floor["why"]))
+    if floor:
+        lines.append("\n" + body_line(floor, deck))
     lines.append("\n# Draft deck (slot | jobs | M/T/E/R total | card). [staple] = WotC auto-include: keep it")
     for d in sorted(deck, key=lambda d: (d["slot"] == "land", d["slot"], d["card"].get("cmc") or 0, d["name"])):
         if "Basic" in (d["card"].get("type_line") or ""):
@@ -775,9 +789,7 @@ def apply_changes(cdb, info, deck, pool, result, jobs, bracket, max_price, never
         reason = reason or designer.why_not(cdb, card, info, bracket, max_price, deck[:i] + deck[i + 1:],
                                             allow_wipe=old["slot"] == "wipe")
         reason = reason or role_floor(cdb, old, card, by_pool, claimed=ch, gate=True)
-        if not reason and floor and is_body(old["card"]) and not is_body(card) and bodies(deck) <= floor["n"]:
-            reason = "the deck needs %d bodies (creatures and creature-token makers) because %s, and has %d" % (
-                floor["n"], floor["why"], bodies(deck))
+        reason = reason or body_refusal(floor, deck, old, card)
         if reason:
             rejected.append(dict(ch, reason=reason))
             continue

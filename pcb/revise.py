@@ -133,6 +133,9 @@ def build_prompt(cdb, model, state, comment, memory="", earlier=()):
         "%s: %d (≈%s)" % ("7+" if c["mv"] == 7 else c["mv"], c["count"], impact._num(c["target"])) for c in st["curve"]))
     lines.append("Game Changers %d (bracket allows %s); non-land tutors %d (allows %s)." % (
         st["game_changers"], _limit(rules["max_gc"]), st["tutors"], _limit(rules["max_tutors"])))
+    floor = curate.body_floor(info) if state.get("mode") == "design" else None
+    if floor:
+        lines.append("\n" + curate.body_line(floor, state["deck"]))
     if memory:
         lines.append("\n" + memory)
     if earlier:
@@ -152,6 +155,7 @@ def apply(cdb, model, state, result):
     """Validate Claude's swaps against the deck. Returns (deck, applied, rejected)."""
     info, bracket, max_price = state["info"], state["bracket"], state.get("max_price")
     design = state.get("mode") == "design"  # the purpose gate is Design-only; Precon revisions validate as before
+    floor = curate.body_floor(info) if design else None  # so is the bodies floor
     deck = [{k: v for k, v in d.items() if k != "_was"} for d in state["deck"]]  # only this revise's adds revert
     by_pool = {e["name"]: e for e in state["pool"]}
     never = designer.never_set(cdb, state)
@@ -183,6 +187,7 @@ def apply(cdb, model, state, result):
         reason = reason or designer.why_not(cdb, card, info, bracket, max_price, deck[:i] + deck[i + 1:],
                                             allow_wipe=old["slot"] == "wipe")
         reason = reason or curate.role_floor(cdb, old, card, by_pool, claimed=ch, gate=design)
+        reason = reason or curate.body_refusal(floor, deck, old, card)
         if reason:
             rejected.append(dict(ch, reason=reason))
             continue

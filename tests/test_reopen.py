@@ -268,6 +268,8 @@ class Prompt(unittest.TestCase):
         self.assertIn("# Candidates you may add", p)
         self.assertIn("name-only, inferred, unverified", p)
         self.assertIn("rogue_bodies | rogues | enabler", p)
+        self.assertIn("# Bodies (creatures and creature-token makers): %d, floor %d"  # Anowon's Rogues must connect
+                      % (curate.bodies(st["deck"]), curate.BODY_FLOOR), p)
         used = {d["name"] for d in st["deck"]}
         top = next(e for e in sorted(st["pool"], key=lambda e: -e.get("total", 0))
                    if "total" in e and e["jobs"] and e["name"] not in used and curate.defensible(e) is not False)
