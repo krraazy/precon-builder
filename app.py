@@ -29,7 +29,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer  # noqa: E40
 from urllib.parse import parse_qs, urlparse  # noqa: E402
 
 from pcb import (art, builder, claude, creative, deckbrief, designer, designmode, discover, impact,  # noqa: E402
-                 net, packages, preferences, revise, revisions, roles, taste)
+                 net, packages, preferences, revise, revisions, roles, rules, taste)
 
 designer.load_env(os.path.join(ROOT, ".env"))  # ANTHROPIC_API_KEY for the Claude designer; never logged
 
@@ -151,6 +151,8 @@ def report_payload(state):
         rep["issues"] += ["2-card combo in deck: " + " + ".join(c["cards"])
                           for c in combos if c["size"] <= 2 and c["infinite"]]
     rep["combos"] = combos
+    rep["rules"] = {"fixed": (state.get("rules") or {}).get("fixed", []),
+                    "warnings": rules.check(CDB, MODEL, info, deck, bracket, combos)}
     rep["curve"] = impact.curve(skel, deck)
     weakest = sorted((e for e in deck if e["slot"] == "synergy" and e.get("tag", "proven") == "proven"),
                      key=lambda e: e["score"])[:10]
@@ -236,9 +238,11 @@ def api_build(body):
                                                TASTE.scoped(" + ".join(info["names"])))
     deck, pet_notes = deckbrief.force_pets(CDB, info, deck, pool, brief, bracket, max_price)
     skel["notes"] = skel["notes"] + notes + pet_notes
+    deck, fixes, _, combos = rules.enforce(CDB, MODEL, info, deck, pool, bracket, max_price, never, combos=combos,
+                                           recheck=lambda d: builder.find_combos(info, d))
     state = {"info": info, "skel": skel, "pool": pool, "deck": deck, "bracket": bracket, "theme": theme,
              "combos": combos, "engine": eng, "creativity": level, "max_price": max_price, "lock": threading.Lock(),
-             "arts": {}, "art_mine": set(), "deck_brief": brief}
+             "arts": {}, "art_mine": set(), "deck_brief": brief, "rules": {"fixed": fixes}}
     refresh_arts(state)
     build_id = uuid.uuid4().hex[:12]
     prefetch_images(shown_images(state))
@@ -381,6 +385,14 @@ def api_design(body):
                 out["rejected"] += [{"add": n, "cut": "", "reason": "completes a 2-card infinite combo"} for n in bad]
                 out["applied"] = [a for a in out["applied"] if a["add"] not in bad]
                 combos = builder.find_combos(state["info"], deck) or combos
+        if combos is not None:
+            deck, fixes, _, combos = rules.enforce(CDB, MODEL, state["info"], deck, state["pool"], state["bracket"],
+                                                   state.get("max_price"), combos=combos,
+                                                   recheck=lambda d: builder.find_combos(state["info"], d))
+        else:
+            deck, fixes, _, _ = rules.enforce(CDB, MODEL, state["info"], deck, state["pool"], state["bracket"],
+                                              state.get("max_price"))
+        state["rules"] = {"fixed": (state.get("rules") or {}).get("fixed", []) + fixes}
         votes = {e["name"]: e["vote"] for e in state["deck"] if e.get("vote")}  # cast while Claude was working
         for e in deck:
             if e["name"] in votes:

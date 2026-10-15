@@ -10,7 +10,7 @@ import json
 import os
 import sys
 
-from pcb import art, builder, creative
+from pcb import art, builder, creative, rules
 
 BAR = "─" * 72
 STEP_INTRO = {
@@ -204,7 +204,12 @@ def design_cli(cdb, model, a):
                  else ""))
     for g in dm.get("custom_gaps") or []:
         print("  CUSTOM (not a real card) %s: %s -> %s" % (g["job"] or "-", g["missing"], g["idea"]))
-    for line in (rep["issues"] + rep["limitations"] + (a["reasons"] if a else [])
+    for f in (st.get("rules") or {}).get("fixed") or []:
+        print("  Rule fix (%s): %s%s%s" % (f["detail"], f["cut"] or "", " -> " if f["cut"] and f["add"] else "",
+                                          f["add"] or ""))
+    warned = [w["detail"] for w in rules.check(cdb, model, st["info"], st["deck"], st["bracket"], st["combos"])
+              if w["rule"] not in rules.IN_VALIDATE]
+    for line in (rep["issues"] + warned + rep["limitations"] + (a["reasons"] if a else [])
                  + ["%s mentions %s (%s)%s" % (b["name"], b["term"], b["where"],
                                                ": kept, " + b["kept_why"] if b["kept_why"] else "")
                     for b in rep.get("baggage") or []]
@@ -277,6 +282,11 @@ def main():
     print("  Checking Commander Spellbook for 2-card infinite combos...")
     deck, combos = builder.enforce_combos(cdb, model, info, skel, deck, pool, bracket)
     deck, eng, combos = builder.add_creativity(cdb, info, deck, pool, bracket, a.creativity, combos)
+    deck, fixes, _, combos = rules.enforce(cdb, model, info, deck, pool, bracket, a.max_price or None, combos=combos,
+                                           recheck=lambda d: builder.find_combos(info, d))
+    for f in fixes:
+        print("  Rule fix (%s): %s%s%s" % (f["detail"], f["cut"] or "", " -> " if f["cut"] and f["add"] else "",
+                                          f["add"] or ""))
     if a.creativity:
         s = eng["summary"]
         print("  Engine: %s -> %s -> %s" % (s["trigger"] or "?", s["scaling"] or "?", s["payoff"] or "?"))
@@ -297,6 +307,8 @@ def main():
     if not builder.BRACKET_RULES[bracket]["two_card_combos"]:
         rep["issues"] += ["2-card combo left in deck: " + " + ".join(c["cards"])
                           for c in combos if c["size"] <= 2 and c["infinite"]]
+    rep["issues"] += [w["detail"] for w in rules.check(cdb, model, info, deck, bracket)
+                      if w["rule"] not in rules.IN_VALIDATE]
     show_report(rep, bracket)
     result["report"] = rep
 

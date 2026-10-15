@@ -756,6 +756,9 @@ function renderStep3() {
     ? checks.push([c.size <= 2 && c.infinite && b.bracket <= 3 ? "warn" : "info", `${c.size}-card combo: ${c.cards.join(" + ")} → ${c.produces.slice(0, 2).join(", ")}`])
     : checks.push(["info", c.produces[0]]));
   if (!(rep.combos || []).length) checks.push(["ok", "No combos found by Commander Spellbook"]);
+  const said = ["100 cards", "singleton", "color identity", "Game Changers", "2-card combo"];  // shown above
+  ((rep.rules || {}).warnings || []).filter((w) => !said.includes(w.rule)).forEach((w) => checks.push(["warn", w.detail]));
+  ((rep.rules || {}).fixed || []).forEach((f) => checks.push(["info", `Fixed by rule (${f.detail}): ${f.cut || ""}${f.cut && f.add ? " → " : ""}${f.add || ""}`]));
   $("#checks").innerHTML = checks.map(([k, t]) => `<div class="check ${k}">${esc(t)}</div>`).join("");
 
   $("#briefs").innerHTML = rep.new_card_slots.map((s) => `<li><b>${esc(s.name)}</b><span>${esc(s.brief)}</span></li>`).join("");

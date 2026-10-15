@@ -139,6 +139,18 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   lands/pets/staples stay). The prompt holds the comment lineage, not comment-derived lessons, so the same comment on
   the same revision is a cache hit. "Start over" is a confirmed full rebuild. Live revises use the plan: ask first.
 
+## Rule checks (built 2026-10-15; no AI judging anywhere, the user judges deck quality)
+- `pcb/rules.py`: `check()` = 100 cards, singleton, color identity, Game Changers and tutors per bracket (bracket 2:
+  0 GC, <= 1 tutor), 2-card infinites (when Spellbook answered), and lands/ramp/draw/removal/wipes inside WotC's
+  modern p25-p75 (37-38, 11-16, 10-14, 7-12, 3-4), both ways, counted like `builder.validate` (lands by slot, the rest
+  by primary role). `enforce()` fixes them in code at the end of every build, both modes (`builder.build`,
+  `app.api_build`, the Precon designer pass, `precon.py`, `designmode.run` after the reopen): legality fixes swap for
+  the same primary role; too many of a role cuts plain role cards first (role slot, no theme job, no text match),
+  too few replaces the weakest theme card whose own role isn't counted. Pets and the commander are never cut, WotC
+  staples last. What can't be fixed stays a warning. Manual swaps and comment revises are only warned about (live in
+  the sidebar), never undone. Fixed entries carry `rule_fix` + `replaced`; `state["rules"]["fixed"]` is saved.
+- Regression: Level 0 = the old builder plus the recorded rule fixes (Lathliss/dragons: 5 wipes, 17 ramp).
+
 ## Gate
 - `.venv/bin/python -m unittest discover -s tests -t .` (offline except the first EDHREC fetch, which is cached).
   Designer tests use fake results: no key, no cost.

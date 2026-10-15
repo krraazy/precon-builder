@@ -703,8 +703,12 @@ def build(cdb, model, commander, partner=None, theme=None, bracket=2, max_price=
     if check_combos:
         deck, combos = enforce_combos(cdb, model, info, skel, deck, pool, bracket)
     deck, eng, combos = add_creativity(cdb, info, deck, pool, bracket, creativity, combos if check_combos else None)
+    from . import rules  # rules imports this module
+    deck, fixes, warnings, combos = rules.enforce(cdb, model, info, deck, pool, bracket, max_price, combos=combos,
+                                                  recheck=(lambda d: find_combos(info, d)) if check_combos else None)
     report = validate(cdb, model, info, skel, deck, bracket)
     report["combos"] = combos or []
+    report["rules"] = {"fixed": fixes, "warnings": warnings}
     return {"info": info, "skeleton": skel, "deck": deck, "report": report, "theme": theme, "bracket": bracket,
             "pool": pool, "engine": eng, "creativity": creativity}
 

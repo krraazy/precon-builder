@@ -19,7 +19,7 @@ ID_RX = re.compile(r"^[0-9a-f]{12}$")
 SOURCES = ("original", "revised", "manual", "started_over")
 ORIGINALS = ("original", "started_over")
 BUILD_KEYS = ("info", "skel", "pool", "bracket", "theme", "creativity", "max_price", "mode", "engine", "design_mode",
-              "deck_brief")
+              "deck_brief", "rules")
 HEAVY = ("deck", "combos", "design", "revise")  # in the revision file, left out of listings
 REQUIRED = ("rev_id", "build_id", "commander", "source", "created", "deck", "diff")
 

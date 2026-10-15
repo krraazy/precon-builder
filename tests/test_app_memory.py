@@ -8,7 +8,7 @@ from unittest import mock
 
 os.environ.setdefault("PCB_NO_VENV", "1")
 import app  # noqa: E402  (loads the card DB once, ~1s)
-from pcb import preferences, revisions, taste  # noqa: E402
+from pcb import preferences, revisions, rules, taste  # noqa: E402
 
 WARN = [{"text": "Removal 8 → 7, below the range (precons 8–10)", "level": "warn"}]
 
@@ -123,6 +123,26 @@ class Revisions(AppCase):
                          (b["revision"]["rev_id"], "Library Heist"))
         self.assertEqual(len(app.api_revisions()["groups"][0]["revisions"]), 1)
 
+
+
+class Rules(AppCase):
+    def test_the_report_carries_rule_fixes_and_live_warnings(self):
+        b = self.build(commander="Lathliss, Dragon Queen", theme="dragons")
+        fixed = b["report"]["rules"]["fixed"]
+        self.assertEqual({f["rule"] for f in fixed}, {"wipe", "ramp"})
+        self.assertEqual(b["report"]["rules"]["warnings"], [])
+        added = next(e for e in b["deck"] if e["name"] == fixed[0]["add"])
+        self.assertTrue(added)
+        st = app._state(b["build_id"])
+        spare = [e for e in st["pool"] if rules.primary(app.CDB, e["card"]) == "synergy"
+                 and e["name"] not in {d["name"] for d in b["deck"]}]
+        lo = rules.ranges(app.MODEL)["removal"][0]
+        while rules.counts(app.CDB, st["deck"])["removal"] >= lo:  # the player swaps answers out by hand
+            cut = next(e for e in st["deck"] if e["slot"] != "land" and rules.kind(app.CDB, e) == "removal")
+            app._swap({"build_id": b["build_id"], "old": cut["name"], "new": spare.pop(0)["name"]}, st)
+        rep = app.report_payload(st)  # a manual swap is never undone, only warned about
+        self.assertIn("removal", {w["rule"] for w in rep["rules"]["warnings"]})
+        self.assertEqual(rep["rules"]["fixed"], fixed)
 
 
 class Brief(AppCase):

@@ -47,6 +47,15 @@ If a commander has no EDHREC page, or fewer than 60 decks, the builder leans on 
 These come from EDHREC's "similar" list plus our own match on color identity, mechanics and creature type.
 It also leans on oracle-text synergy against the commander's mechanics.
 
+## Rule checks
+
+Every build, in both modes, ends with plain code checks: 100 cards, singleton, color identity, no Game Changers and
+at most 1 tutor at bracket 2, no 2-card infinite combo, and lands, ramp, card draw, removal and board wipes inside the
+middle half (25th-75th percentile) of WotC's modern precons. Anything outside is fixed before you see the deck: too
+many of a role cuts the plain role cards first (a generic rock before a theme card that also ramps), too few swaps the
+best card of that role in for the weakest theme card. Your pet cards are never cut. The sidebar lists each fix and
+any rule a later swap breaks; your own swaps are never undone. There is no AI scoring: you judge the deck.
+
 ## Creativity and the Claude designer
 
 Popularity alone buries the best cards for a commander. On Anowon, the Ruin Thief, Blackblade Reforged (it equips

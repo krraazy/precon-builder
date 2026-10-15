@@ -1,0 +1,328 @@
+"""Plain rule checks on a finished deck, fixed in code before the player sees it. No Claude and no quality score:
+the player is the only judge of deck quality (2026-10-15).
+
+check()    what breaks a rule: 100 cards, singleton, color identity, Game Changers and tutors for the bracket, 2-card
+           infinite combos (when Commander Spellbook answered), and the five role counts (lands, ramp, draw, removal,
+           wipes) against the 25th-75th percentile of WotC's modern precons, in both directions. Counted the way
+           builder.validate counts them: lands by slot, the rest by each nonland card's primary role.
+enforce()  swaps cards until the deck passes, then checks again; what it can't fix stays a warning.
+           - A legality fix replaces the card with the best card of the same primary role, so no count moves.
+           - Too many of a role: plain role cards go first (the generic rock in a role slot, not a card that holds a
+             theme job or matches the commander's text), each replaced by the best card that isn't a land, ramp,
+             draw, removal or wipe.
+           - Too few: the best card of that role (a basic for lands) replaces the weakest theme card whose own
+             role isn't counted, so no other count moves.
+           Pets and forced picks (the player's) and the commander are never cut; WotC staples go last.
+"""
+import collections
+import math
+
+from . import builder, roles
+
+RANGED = ["lands", "wipe", "removal", "ramp", "draw"]  # fix order: the role priority, lands first
+LABELS = {"lands": "Lands", "ramp": "Ramp", "draw": "Card draw", "removal": "Removal", "wipe": "Board wipes"}
+_MODEL_KEYS = {"lands": "lands", "ramp": "primary_ramp", "draw": "primary_draw", "removal": "primary_removal",
+               "wipe": "primary_wipe"}
+STAPLE = 0.5  # the WotC auto-include bar (fill_deck, curate.STAPLE)
+MAX_FIXES = 40
+IN_VALIDATE = ("100 cards", "singleton", "color identity", "Game Changers")  # builder.validate's issues say these
+CARRY = ("jobs", "M", "T", "E", "R", "total", "purpose", "purpose_ok", "pipelines", "reason", "verified", "baggage",
+         "confirmed", "world")
+
+
+def ranges(model):
+    """{role: (low, high, median)}: WotC's modern p25-p75 as whole cards."""
+    era = model["by_era"]["modern_2023_plus"]
+    return {k: (math.ceil(era[m]["p25"] - 0.01), math.floor(era[m]["p75"] + 0.01), era[m]["median"])
+            for k, m in _MODEL_KEYS.items()}
+
+
+def is_basic(card):
+    return "Basic" in (card.get("type_line") or "")
+
+
+def is_tutor(cdb, card):
+    """builder.validate's tutor: tagged tutor, and not a land fetcher (Cultivate is tagged tutor too)."""
+    tags = cdb.tags.get(card.get("oracle_id"), set())
+    return "tutor" in tags and "land-ramp" not in tags
+
+
+def primary(cdb, card):
+    if "oracle_id" not in card:  # a basic land built by builder._basics
+        return "land" if is_basic(card) else "synergy"
+    return roles.primary_role(cdb.roles(card))
+
+
+def kind(cdb, e):
+    """What a deck entry counts as: "lands" by slot, otherwise its card's primary role."""
+    return "lands" if e["slot"] == "land" else primary(cdb, e["card"])
+
+
+def counts(cdb, deck):
+    out = collections.Counter()
+    for e in deck:
+        out[kind(cdb, e)] += e["qty"]
+    return out
+
+
+def total(info, deck):
+    return 1 + (1 if info.get("partner") else 0) + sum(e["qty"] for e in deck)
+
+
+def _cmd_names(info):
+    return set(info.get("names") or []) | {c["name"] for c in (info.get("card"), info.get("partner")) if c}
+
+
+def _bad_combos(info, deck, bracket, combos):
+    if builder.BRACKET_RULES[bracket]["two_card_combos"]:
+        return []
+    have = {e["name"] for e in deck} | _cmd_names(info)
+    return [c for c in combos or [] if c.get("size", 0) <= 2 and c.get("infinite") and c.get("cards")
+            and set(c["cards"]) <= have]
+
+
+def check(cdb, model, info, deck, bracket=2, combos=None):
+    """Every rule the deck breaks, as [{"rule", "detail"}]. Empty when it passes."""
+    rules = builder.BRACKET_RULES[bracket]
+    out = []
+    n = total(info, deck)
+    if n != 100:
+        out.append({"rule": "100 cards", "detail": "The deck has %d cards, not 100." % n})
+    names = collections.Counter()
+    for e in deck:
+        if not is_basic(e["card"]):
+            names[e["name"]] += e["qty"]
+    dupes = sorted(k for k, v in names.items() if v > 1)
+    if dupes:
+        out.append({"rule": "singleton", "detail": "More than one copy: %s." % ", ".join(dupes)})
+    ci = set(info["color_identity"])
+    off = [e["name"] for e in deck if not set(e["card"].get("color_identity") or "") <= ci]
+    if off:
+        out.append({"rule": "color identity", "detail": "Outside the commander's colors: %s." % ", ".join(off)})
+    gcs = [e["name"] for e in deck if e["card"].get("game_changer")]
+    if len(gcs) > rules["max_gc"]:
+        out.append({"rule": "Game Changers", "detail": "%d Game Changers; bracket %d allows %d: %s."
+                    % (len(gcs), bracket, rules["max_gc"], ", ".join(gcs))})
+    tutors = [e["name"] for e in deck if e["slot"] != "land" and is_tutor(cdb, e["card"])]
+    if len(tutors) > rules["max_tutors"]:
+        out.append({"rule": "tutors", "detail": "%d tutors; at most %d: %s."
+                    % (len(tutors), rules["max_tutors"], ", ".join(tutors))})
+    for c in _bad_combos(info, deck, bracket, combos):
+        out.append({"rule": "2-card combo", "detail": "2-card infinite combo: %s." % " + ".join(c["cards"])})
+    have = counts(cdb, deck)
+    for role, (lo, hi, med) in ranges(model).items():
+        v = have[role]
+        if not lo <= v <= hi:
+            out.append({"rule": role, "detail": "%s %d is %s WotC's range %d-%d (median %s)."
+                        % (LABELS[role], v, "below" if v < lo else "above", lo, hi, med)})
+    return out
+
+
+def enforce(cdb, model, info, deck, candidates, bracket=2, max_price=None, never=(), keep=(), jobs=None, combos=None,
+            recheck=None):
+    """Fix what check() finds. candidates: pool entries ({name, card, score, ...}); the best-scored legal one is
+    used. jobs: Design mode's theme jobs; a card holding a job at or under its minimum is cut last. recheck(deck):
+    asks Commander Spellbook again after a combo fix (None when it can't). Returns (deck, fixes, warnings, combos)."""
+    deck = [dict(e) for e in deck]
+    rules = builder.BRACKET_RULES[bracket]
+    cmd = _cmd_names(info)
+    never = set(never)
+    by_name, pool = {}, []
+    text_hit = {c["name"] for c in candidates if c.get("text_match")}  # the precon pool: matches the commander's text
+    for c in sorted(candidates, key=lambda c: -(c.get("score") or 0)):
+        if c["name"] not in by_name and c["name"] not in cmd and c["name"] not in never:
+            by_name[c["name"]] = c
+            pool.append(c)
+    rng = ranges(model)
+    fixes = []
+
+    def protected(e):
+        return bool(e.get("pet") or e.get("forced")) or e["name"] in keep or e["name"] in cmd
+
+    def staple(e):
+        return (by_name.get(e["name"]) or {}).get("staple_rate", 0) >= STAPLE
+
+    def strength(e):
+        return e.get("score") or 0
+
+    def plain(e):
+        """A role card placed for its role alone: in a role slot, holding no theme job, not matching the
+        commander's text."""
+        return e["slot"] in builder.ROLE_SLOTS and not e.get("jobs") and e["name"] not in text_hit
+
+    def legal_add(c, banned=()):
+        card = c["card"]
+        if c["name"] in banned or any(e["name"] == c["name"] for e in deck) or is_basic(card):
+            return False
+        if not builder.card_allowed(cdb, card, info, bracket, max_price):
+            return False
+        if card.get("game_changer") and sum(1 for e in deck if e["card"].get("game_changer")) >= rules["max_gc"]:
+            return False
+        if is_tutor(cdb, card) and sum(1 for e in deck if e["slot"] != "land" and is_tutor(cdb, e["card"])) \
+                >= rules["max_tutors"]:
+            return False
+        return True
+
+    def best(want, banned=()):
+        """The best legal candidate whose primary role passes want(role)."""
+        return next((c for c in pool if want(primary(cdb, c["card"])) and legal_add(c, banned)), None)
+
+    def unranged(role):
+        return role not in RANGED and role != "land"
+
+    def new_entry(c, slot, rule):
+        e = {"name": c["name"], "qty": 1, "slot": slot, "card": c["card"], "score": round(c.get("score") or 0, 2),
+             "why": "Rule fix (%s): %s" % (rule, "; ".join(c.get("why") or []) if isinstance(c.get("why"), list)
+                                          else c.get("reason") or c.get("why") or "best legal card for the slot"),
+             "rule_fix": rule}
+        if "total" in c:
+            e.update({k: c[k] for k in CARRY if k in c}, tag="design")
+        return e
+
+    def basic_entry(rule):
+        add = builder._basics([e for e in deck if e["slot"] != "land"], info["color_identity"] or "C", 1, info)[0]
+        for e in deck:
+            if e["name"] == add["name"]:
+                e["qty"] += 1
+                return e["name"]
+        deck.append(dict(add, why="Rule fix (%s): basic land" % rule, rule_fix=rule))
+        return add["name"]
+
+    def remove(i):
+        e = deck[i]
+        if e["qty"] > 1:
+            deck[i] = dict(e, qty=e["qty"] - 1)
+        else:
+            deck.pop(i)
+        return e
+
+    def swap(i, add, slot, rule, detail):
+        """Cut deck[i] (one copy) and add a candidate (or a basic when add is "basic")."""
+        cut = remove(i)
+        if add == "basic":
+            name = basic_entry(rule)
+        else:
+            deck.insert(min(i, len(deck)), dict(new_entry(add, slot, rule), replaced=cut["name"]))
+            name = add["name"]
+        fixes.append({"rule": rule, "detail": detail, "cut": cut["name"], "add": name})
+
+    def like_for_like(i, rule, detail, banned=()):
+        """Replace deck[i] with the best legal card of the same primary role; False when there is none."""
+        e = deck[i]
+        if e["slot"] == "land":
+            add = next((c for c in pool if primary(cdb, c["card"]) == "land" and legal_add(c, banned)), None)
+            swap(i, add or "basic", "land", rule, detail)
+            return True
+        role = primary(cdb, e["card"])
+        add = best(lambda r: r == role, banned) or (best(unranged, banned) if unranged(role) else None)
+        if not add:
+            return False
+        swap(i, add, e["slot"] if e["slot"] in builder.ROLE_SLOTS + ["synergy"] else "synergy", rule, detail)
+        return True
+
+    # 1. Legality: duplicates, color identity, Game Changers, tutors.
+    ci = set(info["color_identity"])
+    seen = set()
+    for e in list(deck):
+        if is_basic(e["card"]):
+            continue
+        if e["qty"] > 1:
+            e["qty"] = 1
+            fixes.append({"rule": "singleton", "detail": "kept one copy of %s" % e["name"], "cut": e["name"],
+                          "add": ""})
+        dup = e["name"] in seen
+        seen.add(e["name"])
+        bad = "singleton" if dup else ("color identity" if not set(e["card"].get("color_identity") or "") <= ci
+                                       else None)
+        if bad and not (protected(e) and not dup):
+            i = next(k for k, d in enumerate(deck) if d is e)
+            like_for_like(i, bad, "%s: %s" % (bad, e["name"]))
+    for rule, test, limit in (("Game Changers", lambda d: d["card"].get("game_changer"), rules["max_gc"]),
+                              ("tutors", lambda d: d["slot"] != "land" and is_tutor(cdb, d["card"]),
+                               rules["max_tutors"])):
+        offenders = sorted((d for d in deck if test(d)), key=lambda d: (not protected(d), -strength(d)))
+        for d in offenders[limit:]:
+            if protected(d):
+                continue
+            i = next(k for k, x in enumerate(deck) if x is d)
+            like_for_like(i, rule, "%s over the bracket's limit: %s" % (rule, d["name"]))
+
+    # 2. 2-card infinite combos: cut the weakest piece that isn't the commander or a pet, ask again.
+    for _ in range(3):
+        bad = _bad_combos(info, deck, bracket, combos)
+        if not bad:
+            break
+        banned = {n for c in bad for n in c["cards"]}
+        moved = False
+        for c in bad:
+            pieces = [i for i, e in enumerate(deck) if e["name"] in c["cards"] and not protected(e)]
+            if pieces and all(n in {e["name"] for e in deck} | cmd for n in c["cards"]):
+                i = min(pieces, key=lambda i: strength(deck[i]))
+                moved = like_for_like(i, "2-card combo", "2-card infinite combo: %s" % " + ".join(c["cards"]),
+                                      banned) or moved
+        if not moved:
+            break
+        if recheck:
+            found = recheck(deck)
+            if found is None:
+                break
+            combos = found
+
+    # 3. 100 cards.
+    while total(info, deck) < 100:
+        add = None if counts(cdb, deck)["lands"] < rng["lands"][0] else best(unranged)
+        if add:
+            deck.append(new_entry(add, "synergy", "100 cards"))
+        else:
+            basic_entry("100 cards")
+        fixes.append({"rule": "100 cards", "detail": "the deck was short", "cut": "",
+                      "add": add["name"] if add else "basic land"})
+    while total(info, deck) > 100:
+        i = _victim(cdb, deck, protected, staple, strength, jobs)
+        if i is None:
+            break
+        fixes.append({"rule": "100 cards", "detail": "the deck was long", "cut": remove(i)["name"], "add": ""})
+
+    # 4. Role counts inside WotC's p25-p75, both directions.
+    stuck = set()
+    for _ in range(MAX_FIXES):
+        have = counts(cdb, deck)
+        out = [r for r in RANGED if r not in stuck and not rng[r][0] <= have[r] <= rng[r][1]]
+        if not out:
+            break
+        role = out[0]
+        lo, hi, _med = rng[role]
+        detail = "%s %d %s WotC's range %d-%d" % (LABELS[role], have[role], "below" if have[role] < lo else "above",
+                                                 lo, hi)
+        if have[role] > hi:
+            mine = [i for i, e in enumerate(deck) if kind(cdb, e) == role and not protected(e)]
+            if role == "lands":
+                order = lambda i: (staple(deck[i]), not is_basic(deck[i]["card"]), -deck[i]["qty"], strength(deck[i]))
+            else:
+                order = lambda i: (staple(deck[i]), not plain(deck[i]), strength(deck[i]))
+            add = best(unranged)
+            if not mine or not add:
+                stuck.add(role)
+                continue
+            swap(min(mine, key=order), add, "synergy", role, detail)
+        else:
+            i = _victim(cdb, deck, protected, staple, strength, jobs)
+            add = "basic" if role == "lands" else best(lambda r: r == role)
+            if i is None or not add:
+                stuck.add(role)
+                continue
+            swap(i, add, "land" if role == "lands" else role, role, detail)
+
+    return deck, fixes, check(cdb, model, info, deck, bracket, combos), combos
+
+
+def _victim(cdb, deck, protected, staple, strength, jobs):
+    """The weakest theme card whose own role isn't counted, so cutting it moves no range. Cards holding a theme job
+    at or under its minimum go last."""
+    held = collections.Counter(j for e in deck for j in e.get("jobs") or [])
+    thin = {j["id"] for j in jobs or [] if held[j["id"]] <= j.get("min", 0)}
+    cands = [i for i, e in enumerate(deck) if e["slot"] == "synergy" and not protected(e) and not staple(e)
+             and kind(cdb, e) not in RANGED]
+    if not cands:
+        return None
+    return min(cands, key=lambda i: (bool(set(deck[i].get("jobs") or []) & thin), strength(deck[i])))

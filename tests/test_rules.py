@@ -1,0 +1,187 @@
+"""pcb.rules: plain rule checks on a finished deck, fixed in code before the player sees it. Offline."""
+import copy
+import unittest
+
+from pcb import builder, rules
+from tests import helpers
+
+ANOWON = "Anowon, the Ruin Thief"
+
+
+def base():
+    r = helpers.precon(ANOWON)
+    return r["info"], copy.deepcopy(r["deck"]), r["pool"]
+
+
+def prim(e):
+    return rules.primary(helpers.cdb(), e["card"])
+
+
+def entry(card, slot="synergy", score=0.1):
+    return {"name": card["name"], "qty": 1, "slot": slot, "card": card, "score": score, "why": "test"}
+
+
+def unused(deck, pool, role, n, **kw):
+    """n pool cards with this primary role that aren't in the deck."""
+    used = {e["name"] for e in deck}
+    out = [e for e in pool if e["name"] not in used and prim(e) == role and not e["card"].get("game_changer")
+           and not rules.is_tutor(helpers.cdb(), e["card"])]
+    return out[:n]
+
+
+def enforce(info, deck, pool, **kw):
+    return rules.enforce(helpers.cdb(), helpers.model(), info, deck, pool, kw.pop("bracket", 2), **kw)[:3]
+
+
+def count(deck, role):
+    return rules.counts(helpers.cdb(), deck)[role]
+
+
+class Ranges(unittest.TestCase):
+    def test_ranges_are_wotc_modern_p25_p75(self):
+        r = rules.ranges(helpers.model())
+        self.assertEqual(r["lands"][:2], (37, 38))
+        self.assertEqual(r["ramp"][:2], (11, 16))
+        self.assertEqual(r["draw"][:2], (10, 14))
+        self.assertEqual(r["removal"][:2], (7, 12))
+        self.assertEqual(r["wipe"][:2], (3, 4))
+
+
+class Check(unittest.TestCase):
+    def test_a_clean_precon_passes(self):
+        info, deck, pool = base()
+        self.assertEqual(rules.check(helpers.cdb(), helpers.model(), info, deck, 2), [])
+
+    def test_counts_match_validate(self):
+        info, deck, _ = base()
+        rows = {r["metric"]: r["value"] for r in builder.validate(helpers.cdb(), helpers.model(), info,
+                                                                    helpers.precon(ANOWON)["skeleton"], deck)["comparison"]}
+        c = rules.counts(helpers.cdb(), deck)
+        self.assertEqual((c["lands"], c["ramp"], c["draw"], c["removal"], c["wipe"]),
+                         (rows["Lands"], rows["Ramp"], rows["Card draw"], rows["Removal"], rows["Board wipes"]))
+
+    def test_each_rule_is_named(self):
+        info, deck, pool = base()
+        cdb = helpers.cdb()
+        deck.append(dict(deck[0]))  # duplicate (and 101 cards)
+        deck[1] = entry(helpers.card("Lightning Bolt"))  # off color for Anowon (U/B)
+        found = {w["rule"] for w in rules.check(cdb, helpers.model(), info, deck, 2)}
+        self.assertTrue({"100 cards", "singleton", "color identity"} <= found, found)
+
+
+class EnforceRoles(unittest.TestCase):
+    def test_a_clean_deck_is_unchanged(self):
+        info, deck, pool = base()
+        out, fixes, warnings = enforce(info, deck, pool)
+        self.assertEqual([e["name"] for e in out], [e["name"] for e in deck])
+        self.assertEqual((fixes, warnings), ([], []))
+
+    def test_too_much_ramp_trims_plain_role_cards_first(self):
+        info, deck, pool = base()
+        theme_ramp = unused(deck, pool, "ramp", 6)
+        victims = [i for i, e in enumerate(deck) if e["slot"] == "synergy" and prim(e) == "synergy"][:6]
+        for i, e in zip(victims, theme_ramp):
+            deck[i] = entry(e["card"], "synergy", 2.0)  # theme cards that also ramp
+        lo, hi, _ = rules.ranges(helpers.model())["ramp"]
+        self.assertGreater(count(deck, "ramp"), hi)
+        out, fixes, warnings = enforce(info, deck, pool)
+        self.assertTrue(lo <= count(out, "ramp") <= hi)
+        cut = {f["cut"] for f in fixes}
+        self.assertTrue(cut, fixes)
+        self.assertTrue(all(next(e for e in deck if e["name"] == n)["slot"] in builder.ROLE_SLOTS for n in cut), fixes)
+        self.assertTrue({e["name"] for e in theme_ramp} <= {e["name"] for e in out})  # theme ramp stays
+        self.assertEqual(sum(e["qty"] for e in out), sum(e["qty"] for e in deck))
+        self.assertEqual(warnings, [])
+
+    def test_too_little_draw_adds_draw_over_the_weakest_theme_card(self):
+        info, deck, pool = base()
+        filler = [e for e in pool if prim(e) == "synergy" and e["name"] not in {d["name"] for d in deck}]
+        draws = [i for i, e in enumerate(deck) if prim(e) == "draw"]
+        lo, hi, _ = rules.ranges(helpers.model())["draw"]
+        for i, e in zip(draws[:len(draws) - lo + 3], filler):
+            deck[i] = entry(e["card"], "synergy", 5.0)  # strong theme cards, so they aren't the ones cut
+        self.assertLess(count(deck, "draw"), lo)
+        before = {k: count(deck, k) for k in ("ramp", "removal", "wipe", "lands")}
+        out, fixes, warnings = enforce(info, deck, pool)
+        self.assertTrue(lo <= count(out, "draw") <= hi)
+        self.assertEqual({k: count(out, k) for k in before}, before)  # the fix moves no other count
+        self.assertTrue(all(f["add"] and prim({"card": helpers.card(f["add"])}) == "draw" for f in fixes), fixes)
+        self.assertEqual(warnings, [])
+
+    def test_pets_are_never_cut(self):
+        info, deck, pool = base()
+        filler = [e for e in pool if prim(e) == "synergy" and e["name"] not in {d["name"] for d in deck}]
+        draws = [i for i, e in enumerate(deck) if prim(e) == "draw"]
+        for i, e in zip(draws[:4], filler):
+            deck[i] = dict(entry(e["card"], "synergy", 0.0), pet=True)  # weakest of all, but pets
+        out, fixes, _ = enforce(info, deck, pool)
+        self.assertFalse({f["cut"] for f in fixes} & {e["name"] for e in deck if e.get("pet")})
+
+    def test_lands_out_of_range_move_basics(self):
+        info, deck, pool = base()
+        lo, hi, _ = rules.ranges(helpers.model())["lands"]
+        basic = next(e for e in deck if "Basic" in e["card"]["type_line"] and e["qty"] > 3)
+        weak = min((i for i, e in enumerate(deck) if e["slot"] == "synergy"), key=lambda i: deck[i]["score"])
+        deck.pop(weak)
+        basic["qty"] += hi - count(deck, "lands") + 2  # two lands over the top, 100 cards
+        self.assertGreater(count(deck, "lands"), hi)
+        out, fixes, warnings = enforce(info, deck, pool)
+        self.assertTrue(lo <= count(out, "lands") <= hi)
+        self.assertEqual(rules.total(info, out), 100)
+        self.assertEqual(warnings, [])
+
+    def test_unfixable_stays_a_warning(self):
+        info, deck, pool = base()
+        out, fixes, warnings = enforce(info, deck, [])  # nothing to swap in
+        self.assertEqual(warnings, [])
+        draws = [i for i, e in enumerate(deck) if prim(e) == "draw"]
+        filler = [e for e in pool if prim(e) == "synergy" and e["name"] not in {d["name"] for d in deck}]
+        for i, e in zip(draws, filler):
+            deck[i] = entry(e["card"], "synergy")
+        out, fixes, warnings = enforce(info, deck, [])
+        self.assertIn("draw", {w["rule"] for w in warnings})
+
+
+class EnforceLegality(unittest.TestCase):
+    def test_duplicates_off_color_game_changers_and_extra_tutors_are_swapped(self):
+        info, deck, pool = base()
+        cdb = helpers.cdb()
+        synergy = [i for i, e in enumerate(deck) if e["slot"] == "synergy" and prim(e) == "synergy"]
+        deck[synergy[0]] = dict(deck[synergy[1]])  # a duplicate
+        deck[synergy[2]] = entry(helpers.card("Lightning Bolt"))  # off color
+        deck[synergy[3]] = entry(helpers.card("Rhystic Study"), "synergy", 9)  # a Game Changer at bracket 2
+        tutors = [c for c in ("Demonic Tutor", "Diabolic Intent", "Grim Tutor", "Beseech the Mirror")
+                  if not cdb.find(c)["game_changer"]]
+        for i, t in zip(synergy[4:], tutors[:2]):
+            deck[i] = entry(helpers.card(t))
+        out, fixes, warnings = enforce(info, deck, pool)
+        self.assertEqual(warnings, [], warnings)
+        names = [e["name"] for e in out if "Basic" not in e["card"]["type_line"]]
+        self.assertEqual(len(names), len(set(names)))
+        self.assertNotIn("Lightning Bolt", names)
+        self.assertNotIn("Rhystic Study", names)
+        self.assertLessEqual(sum(1 for e in out if e["slot"] != "land" and rules.is_tutor(cdb, e["card"])), 1)
+        self.assertEqual(rules.total(info, out), 100)
+
+    def test_a_two_card_combo_loses_its_non_pet_piece(self):
+        info, deck, pool = base()
+        a, b = [e for e in deck if e["slot"] == "synergy"][:2]
+        b["pet"] = True
+        combos = [{"cards": [a["name"], b["name"]], "produces": ["Infinite mana"], "size": 2, "infinite": True}]
+        out, fixes, warnings = enforce(info, deck, pool, combos=combos, recheck=lambda d: [])
+        names = {e["name"] for e in out}
+        self.assertNotIn(a["name"], names)
+        self.assertIn(b["name"], names)
+        self.assertEqual(warnings, [])
+
+    def test_a_combo_of_two_pets_is_a_warning(self):
+        info, deck, pool = base()
+        a, b = [e for e in deck if e["slot"] == "synergy"][:2]
+        a["pet"] = b["pet"] = True
+        combos = [{"cards": [a["name"], b["name"]], "produces": ["Infinite mana"], "size": 2, "infinite": True}]
+        out, fixes, warnings = enforce(info, deck, pool, combos=combos, recheck=lambda d: combos)
+        self.assertIn("2-card combo", {w["rule"] for w in warnings})
+
+
+if __name__ == "__main__":
+    unittest.main()

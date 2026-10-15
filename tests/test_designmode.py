@@ -3,7 +3,7 @@ import copy
 import json
 import unittest
 
-from pcb import claude, designer, designmode, packages
+from pcb import claude, designer, designmode, packages, rules
 from tests import helpers
 
 
@@ -31,7 +31,8 @@ class Run(unittest.TestCase):
         self.assertEqual(dm["report"]["total"], 100)
 
     def test_signature_only_lists_cards_in_the_final_deck(self):
-        in_deck = next(d["name"] for d in helpers.design_state()["deck"] if d["slot"] == "synergy")
+        in_deck = next(d["name"] for d in helpers.design_state()["deck"] if d["slot"] == "synergy"
+                       and not d.get("rule_fix"))  # in the deck before the rule checks ran too
         sig = [{"name": in_deck, "role": "r", "concept_link": "c", "over": ""},
                {"name": "Shadowspear", "role": "evasion", "concept_link": "mechanical only", "over": ""}]
         st = helpers.run_fake_design(curation_reply=dict(helpers.FAKE_CURATION, signature=sig))
@@ -40,7 +41,8 @@ class Run(unittest.TestCase):
         self.assertTrue(any("Shadowspear" in x and "not in the final deck" in x for x in dm["report"]["limitations"]))
 
     def test_text_naming_a_rejected_card_is_flagged(self):
-        in_deck = next(d["name"] for d in helpers.design_state()["deck"] if d["slot"] == "synergy")
+        in_deck = next(d["name"] for d in helpers.design_state()["deck"] if d["slot"] == "synergy"
+                       and not d.get("rule_fix"))  # in the deck before the rule checks ran too
         reply = dict(helpers.FAKE_CURATION,
                      identity=dict(helpers.FAKE_CURATION["identity"], core_loop="Connect, then Lightning Bolt them."),
                      changes=[{"cut": in_deck, "add": "Lightning Bolt", "job": "evasion", "why": "burn"}],
@@ -216,6 +218,13 @@ class Run(unittest.TestCase):
         self.assertFalse(dm["reopen"]["ran"])
         self.assertTrue(any("reopen didn't run" in x for x in dm["report"]["limitations"]))
         self.assertEqual(dm["report"]["total"], 100)
+
+    def test_the_finished_deck_passes_the_rule_checks(self):
+        st = helpers.run_fake_design()
+        self.assertTrue(st["rules"]["fixed"])  # the fake draft runs 15 card draw, one over WotC's range
+        self.assertEqual(rules.check(helpers.cdb(), helpers.model(), st["info"], st["deck"], st["bracket"]), [])
+        fixed = next(d for d in st["deck"] if d.get("rule_fix"))
+        self.assertEqual(fixed["replaced"], st["rules"]["fixed"][0]["cut"])
 
     def test_an_old_cached_self_check_is_ignored(self):
         miss = [{"dimension": "identity", "answer": "No.", "ok": False}]

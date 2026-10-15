@@ -19,7 +19,7 @@ so the ClaudeError propagates. If step 6's call fails, the curated deck stays.
 import os
 
 from . import (builder, claude, curate, deckbrief, directions, discover, engine, flavor_eval, grounding, identity,
-               net, packages, reopen)
+               net, packages, reopen, rules)
 
 CACHE_DIR = os.path.join(net.CACHE, "design")
 STAGES = ("identity", "discovery", "scoring", "assembly", "curation", "reopen")
@@ -169,6 +169,10 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
             limitations.append("The reopen didn't run (%s), so the deck stays as curation left it." % e)
     elif failing:
         limitations.append("Some checks failed, but curation didn't run, so there was nothing to reopen.")
+    deck, fixes, _, found_combos = rules.enforce(
+        cdb, model, info, deck, pool + found["base_pool"], bracket, max_price, never, jobs=brief["jobs"],
+        combos=combos, recheck=(lambda d: builder.find_combos(info, d)) if check_combos else None)
+    combos = found_combos
     signature, dropped = curate.keep_signature(cdb, deck, result.get("signature") or [])
     limitations += ["Signature pick %s was dropped: it's not in the final deck." % n for n in dropped]
     concept, selections = curate.flag_rejected(deck, rejected, result.get("identity"), result.get("selections") or [])
@@ -182,7 +186,7 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
     rep["audit"] = grounding.audit(deck, fconcept, [s["name"] for s in signature], found["base_pool"], printings)
     return {"info": info, "skel": skel, "pool": pool, "deck": deck, "bracket": bracket, "theme": None,
             "combos": combos or [], "engine": engine.read_engine(info), "creativity": 0, "max_price": max_price,
-            "mode": "design", "deck_brief": deckbrief.normalize(deck_brief),
+            "mode": "design", "deck_brief": deckbrief.normalize(deck_brief), "rules": {"fixed": fixes},
             "design_mode": {"identity": brief, "creative_brief": cbrief, "grades": grades,
                             "purpose_misses": misses, "self_scored": sum(1 for d in deck if d.get("self_scored")),
                             "relationships": rels, "packages": view["packages"], "isolated": view["isolated"],
