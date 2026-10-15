@@ -10,7 +10,7 @@
   5 curate.curate           Claude compares and swaps; code validates and writes the confidence report
     deckbrief.force_pets    the player's pet cards go in last; never-cards left the pool after discovery
     packages.*              code checks relationships, cohesion, closing paths and essentials (report only)
-  6 reopen.checks / repair  if a check or curation's self-check fails: ONE repair call, validated in code, then the
+  6 reopen.checks / repair  if a code check fails: ONE repair call, validated in code, then the
                             checks once more; what still fails is reported, conflicts first. Never a second reopen.
 
 If step 5 fails the code-built draft is returned with a limitation; if step 1 or 3 fails there is no deck to show,
@@ -108,7 +108,7 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
     view = packages.evaluate(deck, pool, brief, rels, cmdrs)
     closing = packages.closing_check(cdb, deck, brief, result.get("closing_paths") or {}, cmdrs)
     essentials = packages.essentials_status(deck, brief, cbrief, result.get("essentials") or [], cmdrs)
-    failing = reopen.checks(deck, view, closing, essentials, result.get("creative_check") or [])
+    failing = reopen.checks(deck, view, closing, essentials)
     reopened = {"triggers": failing, "ran": False, "applied": [], "rejected": [], "package_edits": [],
                 "essentials": [], "statuses": [], "signature": [], "still_failing": failing, "conflicts": []}
     if failing and curated:
@@ -145,12 +145,7 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
             view = packages.evaluate(deck, pool, brief, rels, cmdrs)
             closing = packages.closing_check(cdb, deck, brief, paths or {}, cmdrs)
             essentials = packages.essentials_status(deck, brief, cbrief, fix.get("essentials") or [], cmdrs)
-            still = reopen.checks(deck, view, closing, essentials)  # the self-check isn't re-asked...
-            said = [s.get("status") for s in fix.get("checks") or []
-                    if str(s.get("check") or "").startswith("self-check")]
-            if not said or any(x != "fixed" for x in said):  # ...so it stays listed unless the repair says it's fixed
-                still += [dict(f, detail=f["detail"] + " (not re-asked after the repair)")
-                          for f in failing if f["check"] == "self-check"]
+            still = reopen.checks(deck, view, closing, essentials)
             was = {f["key"] for f in failing}  # a check the deck passed before the repair is new: the repair broke it
             still = [dict(f, new=f["key"] not in was) for f in still]
             broke = [f["detail"] for f in still if f["new"]]
@@ -197,6 +192,6 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
                             "applied": applied, "rejected": rejected, "concept": concept,
                             "selections": selections, "signature": signature,
                             "alternatives": result.get("alternatives") or [],
-                            "creative_check": result.get("creative_check") or [], "report": rep,
+                            "report": rep,
                             "signal": signal or "none", "depth": depth, "excluded": fconcept["excluded"],
                             "custom_gaps": curate.custom_gaps(result, brief["jobs"])}}

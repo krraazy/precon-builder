@@ -1,8 +1,7 @@
 """Step 6 of Design mode: one protected reopen (docs/superpowers/specs/2026-10-14-concepts-packages-design.md, E).
 
-checks()  code triggers on the finished deck: win path, package, isolated, essentials, and curation's own
-          five-dimension self-check. No proxy metric (density, EDHREC share, world, keyword hits, on_type) is a
-          trigger.
+checks()  code triggers on the finished deck: win path, package, isolated, essentials. No AI grade and no proxy
+          metric (density, EDHREC share, world, keyword hits, on_type) is a trigger.
 repair()  at most one Claude call: swaps from already-scored candidates and edits to optional packages. The
           direction and the creative brief are fixed.
 apply()   validates the repair in code. curate.apply_changes covers legality, the role floor, the purpose gate,
@@ -77,7 +76,7 @@ SCHEMA = {
 }
 
 
-def checks(deck, view, closing, essentials, creative_check=()):
+def checks(deck, view, closing, essentials):
     """The failing checks, as [{"check", "key", "detail"}]. key names the exact failure, so the runs before and after
     the repair can be compared. A package without jobs (live None) isn't checked for liveness."""
     out = []
@@ -105,11 +104,6 @@ def checks(deck, view, closing, essentials, creative_check=()):
         if e.get("expressed") is False:
             out.append({"check": "essentials", "key": "essentials:" + e["id"],
                         "detail": "essential %s (%s) has no card in the deck" % (e["id"], e["what"])})
-    for c in creative_check or []:
-        if c.get("ok") is False:
-            dim = c.get("dimension") or c.get("question") or "?"
-            out.append({"check": "self-check", "key": "self-check:" + dim,
-                        "detail": "%s: %s" % (dim, c.get("answer") or "")})
     return out
 
 

@@ -103,8 +103,8 @@ Code also checks Claude's flavor claims: before scoring it counts how many legal
 the card itself (first printed in the commander's world, a concept word in the name or flavor text, a story character
 quoted), and it flags cards that clash with the concept, such as a Phyrexian card in a deck set before Phyrexia.
 
-One build is three Claude calls (about 8 minutes on Opus), cached by prompt. When a code check or curation's own
-self-check fails, a fourth call reopens the deck once: code validates the repair, protects what must survive, and
+One build is three Claude calls (about 8 minutes on Opus), cached by prompt. When a code check fails (win path,
+package, isolated cards, essentials), a fourth call reopens the deck once: code validates the repair, protects what must survive, and
 reports whatever still fails. In the web app, pick **Design from the commander**
 on step 2.
 

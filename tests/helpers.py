@@ -160,15 +160,11 @@ def fake_scores(candidates):
     return {"scores": out}
 
 
-FIVE_OK = [{"dimension": d, "answer": "Yes.", "ok": True}
-           for d in ("identity", "expression", "experience", "cohesion", "distinctiveness")]
-
-
 FAKE_CURATION = {
     "identity": {"name": "Library Heist", "design_identity": "A heist crew.", "core_loop": "Connect, mill, draw.",
                  "win_plan": "Mill out or beat down."},
     "changes": [], "selections": [], "signature": [], "alternatives": [],
-    "creative_check": FIVE_OK, "notes": [],
+    "notes": [],
     "kept_despite_baggage": [], "custom_gaps": [],
 }
 

@@ -437,7 +437,6 @@ def upgrade_roles(cdb, info, deck, pool, bracket=2, max_price=25.0, base_pool=()
 MAX_CHANGES = 15
 PER_JOB = 6
 NOTE = "Theorycrafted; not playtested or simulated."
-DIMENSIONS = ["identity", "expression", "experience", "cohesion", "distinctiveness"]  # the self-check, as the judge's
 
 CURATE_SYSTEM = """You are the lead designer finishing a Commander deck. Earlier steps read the commander, chose a \
 direction, found and scored candidates, and assembled a draft on a proven skeleton (lands, ramp, card draw, removal, \
@@ -473,12 +472,6 @@ any card without a real theme link, staple or not, write concept_link "mechanica
 purpose honestly; never invent flavor.
 - alternatives: 3-6 meaningful substitutions, each marked stronger, more_flavorful or balanced, with instead_of and \
 an honest tradeoff.
-- creative_check: one answer per dimension about the final deck, ok false when it falls short: identity (is the \
-concept clear and specific to this commander?), expression (do the cards mechanically express the fantasy?), \
-experience (does it play well: real decisions, memorable signature interactions, flexibility, satisfying games?), \
-cohesion (do the cards connect into one plan and one theme, judged on the whole deck and not on the share of on-theme \
-cards?), distinctiveness (choices a player wouldn't find alone that still do something; did popularity displace \
-better fits?). This is your self-check; an ok false makes code reopen the deck once.
 - relationships: the cards in the FINAL deck that work together, by package id from the Packages section: 2-3 cards \
 each; the commander counts as a deck card, so name it exactly when it is part of the interaction; type rules (their \
 rules text interacts: quote, for each card, the exact words of its rules text that make it work, copied as printed), \
@@ -527,9 +520,6 @@ CURATE_SCHEMA = {
             "name": _STR, "kind": {"type": "string", "enum": ["stronger", "more_flavorful", "balanced"]},
             "instead_of": _STR, "tradeoff": _STR},
             "required": ["name", "kind", "instead_of", "tradeoff"], "additionalProperties": False}},
-        "creative_check": {"type": "array", "items": {"type": "object", "properties": {
-            "dimension": {"type": "string", "enum": DIMENSIONS}, "answer": _STR, "ok": {"type": "boolean"}},
-            "required": ["dimension", "answer", "ok"], "additionalProperties": False}},
         "relationships": {"type": "array", "items": {"type": "object", "properties": {
             "cards": _LIST, "package": _STR, "type": {"type": "string", "enum": ["rules", "synergy", "theme"]},
             "how": _STR, "quotes": {"type": "array", "items": {"type": "object", "properties": {
@@ -549,7 +539,7 @@ CURATE_SCHEMA = {
             "job": _STR, "missing": _STR, "idea": _STR},
             "required": ["job", "missing", "idea"], "additionalProperties": False}},
     },
-    "required": ["identity", "changes", "selections", "signature", "alternatives", "creative_check", "notes",
+    "required": ["identity", "changes", "selections", "signature", "alternatives", "notes",
                  "kept_despite_baggage", "custom_gaps", "relationships", "closing_paths", "essentials"],
     "additionalProperties": False,
 }
@@ -632,7 +622,7 @@ def curate_prompt(cdb, info, brief, skel, deck, pool, bracket, max_price, memory
             e["total"]) for e in comp]
     if memory:
         lines.append("\n" + memory)
-    lines.append("\nCurate the deck. Return identity, changes, selections, signature, alternatives, creative_check, "
+    lines.append("\nCurate the deck. Return identity, changes, selections, signature, alternatives, "
                  "relationships, closing_paths, essentials and a note for every nonland card in the final deck.")
     return "\n".join(lines)
 

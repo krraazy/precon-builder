@@ -105,10 +105,11 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   else Claude's own claim (`self_scored`). Curation, the reopen and Design-mode comment revisions all go through
   `role_floor(gate=True)`; Precon revisions aren't gated.
 - Curation adds relationships (rules quotes checked word for word: quoted / inferred / thematic), primary and backup
-  closing paths (membership and coverage only), essential statuses, stated purposes and a five-dimension self-check.
+  closing paths (membership and coverage only), essential statuses and stated purposes (the five-dimension
+  self-check was removed 2026-10-15: no AI grading).
   `pcb/packages.py` checks them; the commander counts as a deck card. Cohesion = relationships and packages; density
   and `on_type` (cards sharing the commander's creature types) are descriptive only, never a trigger or a goal.
-- `pcb/reopen.py`: if a check fails (win path, package, isolated > 25%, essentials, self-check; never a proxy
+- `pcb/reopen.py`: if a check fails (win path, package, isolated > 25%, essentials; never an AI grade or a proxy
   metric), ONE repair call: up to 8 swaps from scored candidates that pass the gate, plus optional-package edits.
   Code protects essentials, signature cards (quoted relationships, signature picks, intended-interaction cards),
   essential and win-path targets and role slots; refusals that protected the concept turn still-failing checks into

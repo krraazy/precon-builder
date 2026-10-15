@@ -217,17 +217,12 @@ class Run(unittest.TestCase):
         self.assertTrue(any("reopen didn't run" in x for x in dm["report"]["limitations"]))
         self.assertEqual(dm["report"]["total"], 100)
 
-    def test_a_self_check_miss_triggers_the_reopen_and_stays_listed_unless_fixed(self):
-        miss = [dict(c) for c in helpers.FIVE_OK]
-        miss[0]["ok"] = False
+    def test_an_old_cached_self_check_is_ignored(self):
+        miss = [{"dimension": "identity", "answer": "No.", "ok": False}]
         dm = helpers.run_fake_design(curation_reply={"creative_check": miss})["design_mode"]
-        self.assertEqual([f["check"] for f in dm["reopen"]["triggers"]], ["self-check"])
-        self.assertTrue(dm["reopen"]["ran"])
-        self.assertEqual([f["check"] for f in dm["reopen"]["still_failing"]], ["self-check"])  # nothing changed
-        self.assertIn("not re-asked", dm["reopen"]["still_failing"][0]["detail"])
-        ok = dict(helpers.FAKE_REOPEN, checks=[{"check": "self-check", "status": "fixed", "why": "w"}])
-        dm = helpers.run_fake_design(curation_reply={"creative_check": miss}, reopen_reply=ok)["design_mode"]
-        self.assertEqual(dm["reopen"]["still_failing"], [])
+        self.assertEqual(dm["reopen"]["triggers"], [])
+        self.assertFalse(dm["reopen"]["ran"])
+        self.assertNotIn("creative_check", dm)
 
     def test_dropping_the_twist_package_is_reported(self):
         drop = {"action": "drop", "package": "mill", "into": "", "job": "", "min": 0, "why": "w"}

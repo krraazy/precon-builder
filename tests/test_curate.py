@@ -704,12 +704,15 @@ class PurposeGate(unittest.TestCase):
 
 
 class CurationOutputs(unittest.TestCase):
-    def test_schema_asks_for_relationships_paths_essentials_purposes_and_five_dimensions(self):
-        for k in ("relationships", "closing_paths", "essentials", "creative_check"):
+    def test_curation_grades_nothing_the_user_judges_quality(self):
+        self.assertNotIn("creative_check", curate.CURATE_SCHEMA["properties"])
+        self.assertNotIn("creative_check", curate.CURATE_SYSTEM)
+        self.assertNotIn("self-check", curate.CURATE_SYSTEM)
+
+    def test_schema_asks_for_relationships_paths_essentials_and_purposes(self):
+        for k in ("relationships", "closing_paths", "essentials"):
             self.assertIn(k, curate.CURATE_SCHEMA["required"])
         props = curate.CURATE_SCHEMA["properties"]
-        self.assertEqual(props["creative_check"]["items"]["properties"]["dimension"]["enum"],
-                         ["identity", "expression", "experience", "cohesion", "distinctiveness"])
         for k in ("signature", "notes"):
             self.assertIn("purpose", props[k]["items"]["required"])
             self.assertEqual(props[k]["items"]["properties"]["purpose"]["enum"], curate.PURPOSES)

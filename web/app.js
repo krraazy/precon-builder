@@ -610,7 +610,6 @@ function renderDesignPanel() {
       <li>Roles: ${rep.roles.map((r) => `${esc(r.role)} ${r.have}/${r.target}`).join(" · ")}</li>
       <li>Jobs: ${rep.jobs.map((j) => `${esc(j.name)} ${j.have} (target ${j.min}–${j.max})`).join(" · ")}</li>
       <li>Combo check: ${esc(rep.combo_check)}</li>
-      ${(dm.creative_check || []).map((x) => `<li${x.ok ? "" : ` class="rej"`}>Self-check · ${esc(x.dimension || x.question || "")}: ${esc(x.answer)}</li>`).join("")}
       ${dm.self_scored ? `<li>${dm.self_scored} added card${dm.self_scored === 1 ? " was" : "s were"} self-scored: Claude scored ${dm.self_scored === 1 ? "it" : "them"} when adding; the scorer never rated ${dm.self_scored === 1 ? "it" : "them"}.</li>` : ""}
       ${rep.audit ? `<li>Flavor density ${Math.round(100 * rep.audit.coverage)}% (descriptive, not a goal) · a key card in the first 10 cards in ${Math.round(100 * rep.audit.consistency)}% of games${rep.audit.distinct_share != null ? ` · ${Math.round(100 * rep.audit.distinct_share)}% of the deck outside EDHREC's top 60` : ""}</li>` : ""}
       ${rep.audit ? rep.audit.reasons.map((x) => `<li class="rej">${esc(x)}</li>`).join("") : ""}

@@ -25,7 +25,7 @@ class Checks(unittest.TestCase):
         view = {"packages": [{"name": "Rogues", "live": True, "weak": False}], "isolated": []}
         closing = {"primary": {"missing": []}, "short": [], "no_backup": False}
         essentials = [{"id": "e", "what": "w", "expressed": True}, {"id": "t", "what": "tone", "expressed": None}]
-        return deck, view, closing, essentials, [{"dimension": "identity", "answer": "a", "ok": True}]
+        return deck, view, closing, essentials
 
     def fired(self, change_state):
         state = self.clean()
@@ -36,16 +36,19 @@ class Checks(unittest.TestCase):
         self.assertEqual(reopen.checks(*self.clean()), [])
 
     def test_each_check_fires_on_its_own(self):
-        self.assertEqual(self.fired(lambda d, v, c, e, s: c["primary"]["missing"].append("Bolt")), ["win path"])
-        self.assertEqual(self.fired(lambda d, v, c, e, s: c["short"].append("Mill payoffs")), ["win path"])
-        self.assertEqual(self.fired(lambda d, v, c, e, s: c.update(no_backup=True)), ["win path"])
-        self.assertEqual(self.fired(lambda d, v, c, e, s: v["packages"][0].update(live=False)), ["package"])
-        self.assertEqual(self.fired(lambda d, v, c, e, s: v["packages"][0].update(weak=True)), ["package"])
-        self.assertEqual(self.fired(lambda d, v, c, e, s: v["packages"][0].update(live=None)), [])  # no jobs
-        self.assertEqual(self.fired(lambda d, v, c, e, s: v["isolated"].extend(["x0", "x1"])), ["isolated"])
-        self.assertEqual(self.fired(lambda d, v, c, e, s: v["isolated"].append("x0")), [])  # 1 of 4 isn't over 25%
-        self.assertEqual(self.fired(lambda d, v, c, e, s: e[0].update(expressed=False)), ["essentials"])
-        self.assertEqual(self.fired(lambda d, v, c, e, s: s[0].update(ok=False)), ["self-check"])
+        self.assertEqual(self.fired(lambda d, v, c, e: c["primary"]["missing"].append("Bolt")), ["win path"])
+        self.assertEqual(self.fired(lambda d, v, c, e: c["short"].append("Mill payoffs")), ["win path"])
+        self.assertEqual(self.fired(lambda d, v, c, e: c.update(no_backup=True)), ["win path"])
+        self.assertEqual(self.fired(lambda d, v, c, e: v["packages"][0].update(live=False)), ["package"])
+        self.assertEqual(self.fired(lambda d, v, c, e: v["packages"][0].update(weak=True)), ["package"])
+        self.assertEqual(self.fired(lambda d, v, c, e: v["packages"][0].update(live=None)), [])  # no jobs
+        self.assertEqual(self.fired(lambda d, v, c, e: v["isolated"].extend(["x0", "x1"])), ["isolated"])
+        self.assertEqual(self.fired(lambda d, v, c, e: v["isolated"].append("x0")), [])  # 1 of 4 isn't over 25%
+        self.assertEqual(self.fired(lambda d, v, c, e: e[0].update(expressed=False)), ["essentials"])
+
+    def test_no_ai_grade_is_a_trigger(self):
+        import inspect
+        self.assertEqual(list(inspect.signature(reopen.checks).parameters), ["deck", "view", "closing", "essentials"])
 
     def test_conflicts_come_from_the_repair_and_from_refusals_that_blocked_that_check(self):
         still = [{"check": "package", "detail": "Rogues is not live"},
@@ -61,21 +64,20 @@ class Checks(unittest.TestCase):
         self.assertEqual(reopen.conflicts([], [{"check": "win path", "detail": "there's no backup path"}], ess), [])
 
     def test_pets_dont_count_toward_the_isolated_share(self):
-        deck, view, closing, essentials, sc = self.clean()
+        deck, view, closing, essentials = self.clean()
         deck[0]["pet"] = deck[1]["pet"] = True  # the player's picks: the reopen can't cut them
         view["isolated"].extend(["x0", "x1"])
-        self.assertEqual(reopen.checks(deck, view, closing, essentials, sc), [])
+        self.assertEqual(reopen.checks(deck, view, closing, essentials), [])
         view["isolated"].append("x2")  # 1 of the 2 non-pet theme cards
-        self.assertEqual([f["check"] for f in reopen.checks(deck, view, closing, essentials, sc)], ["isolated"])
+        self.assertEqual([f["check"] for f in reopen.checks(deck, view, closing, essentials)], ["isolated"])
 
     def test_every_check_has_a_stable_key(self):
-        deck, view, closing, essentials, sc = self.clean()
+        deck, view, closing, essentials = self.clean()
         closing.update(no_backup=True)
         view["packages"][0].update(id="rogues", weak=True)
         essentials[0].update(expressed=False)
-        sc[0].update(ok=False)
-        self.assertEqual([f["key"] for f in reopen.checks(deck, view, closing, essentials, sc)],
-                         ["win path:no_backup", "package:rogues", "essentials:e", "self-check:identity"])
+        self.assertEqual([f["key"] for f in reopen.checks(deck, view, closing, essentials)],
+                         ["win path:no_backup", "package:rogues", "essentials:e"])
 
     def test_signature_status_says_what_the_repair_did(self):
         before, after = [{"name": "A"}, {"name": "B"}], [{"name": "Z"}, {"name": "B"}]
