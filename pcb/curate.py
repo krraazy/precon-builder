@@ -870,13 +870,14 @@ def flag_rejected(deck, rejected, concept, selections):
 
 
 def refill_from(cdb, info, pool, bracket, max_price, never=()):
-    """A refill(slot, rest) for revert_combos: the best-scoring unplayed pool card that is legal next to rest, does the
-    slot's role (a role slot) or has a defensible purpose (a theme slot). None if nothing fits."""
+    """A refill(slot, rest, skip) for revert_combos: the best-scoring unplayed pool card, not named in skip (the adds
+    being reverted), that is legal next to rest and does the slot's role (a role slot) or has a defensible purpose (a
+    theme slot). None if nothing fits."""
     ranked = sorted((e for e in pool if e.get("primary") != "land" and e["name"] not in never),
                     key=lambda e: -e.get("score", 0))
 
-    def refill(slot, rest):
-        used = {d["name"] for d in rest}
+    def refill(slot, rest, skip=()):
+        used = {d["name"] for d in rest} | set(skip)
         for e in ranked:
             if e["name"] in used or (slot in builder.ROLE_SLOTS and not performs(cdb, e["card"], slot)):
                 continue
@@ -893,7 +894,7 @@ def refill_from(cdb, info, pool, bracket, max_price, never=()):
 def revert_combos(info, deck, bracket, combos, refill=None):
     """Undo curation and job-balancing adds (entries with "_was") that complete a 2-card infinite the bracket bans.
     Commander is singleton: when the card an add replaced is still in the deck elsewhere (upgrade_roles moved it into a
-    role slot), the slot takes refill(slot, rest) instead. Returns (deck, combos, rejected)."""
+    role slot), the slot takes refill(slot, rest, skip) instead. Returns (deck, combos, rejected)."""
     if builder.BRACKET_RULES[bracket]["two_card_combos"]:
         return deck, combos, []
     found = builder.find_combos(info, deck)
@@ -913,8 +914,8 @@ def revert_combos(info, deck, bracket, combos, refill=None):
         back = d["_was"]
         while back["name"] in others and back.get("_was"):
             back = back["_was"]
-        if back["name"] in others and refill:
-            back = refill(d["slot"], out[:k] + out[k + 1:]) or back
+        if back["name"] in others and refill:  # never the add being reverted, or another one
+            back = refill(d["slot"], out[:k] + out[k + 1:], bad) or back
         out[k] = back
     deck = out
     again = builder.find_combos(info, deck)

@@ -434,9 +434,27 @@ class ComboRevert(unittest.TestCase):
         bad = [{"cards": ["Saheeli, the Sun's Brilliance", "Sol Ring"], "size": 2, "infinite": True, "produces": []}]
         combo.side_effect = [bad, []]
         out, _, rejected = curate.revert_combos(self.info, deck, 2, [],
-                                                refill=lambda slot, rest: {"name": "Fresh Card", "slot": slot, "qty": 1})
+                                                refill=lambda slot, rest, skip: {"name": "Fresh Card", "slot": slot,
+                                                                                  "qty": 1})
         self.assertEqual([d["name"] for d in out], ["Nexus of Becoming", "Fresh Card"])
         self.assertEqual(rejected[0]["add"], "Saheeli, the Sun's Brilliance")
+
+    def test_a_refill_never_brings_back_the_card_it_reverts(self, combo):
+        """Krenko with the bodies floor: upgrade_roles put Staff of Domination in a draw slot for Goblin Ringleader, the
+        top-up re-added Ringleader as a body, so reverting Staff took a refill, and the refill picked Staff again."""
+        card = helpers.card
+        whisper = {"name": "Night's Whisper", "slot": "draw", "qty": 1, "card": card("Night's Whisper")}
+        deck = [dict(whisper, slot="synergy"),
+                {"name": "Staff of Domination", "slot": "draw", "qty": 1, "card": card("Staff of Domination"),
+                 "_was": whisper}]
+        pool = [{"name": n, "card": card(n), "primary": "draw", "score": s}
+                for n, s in (("Staff of Domination", 9.0), ("Phyrexian Arena", 1.0))]
+        combo.side_effect = [[{"cards": ["Staff of Domination", "Sol Ring"], "size": 2, "infinite": True,
+                               "produces": ["x"]}], []]
+        refill = curate.refill_from(helpers.cdb(), self.info, pool, 2, 25.0)
+        out, combos, rejected = curate.revert_combos(self.info, deck, 2, [], refill)
+        self.assertEqual([d["name"] for d in out], ["Night's Whisper", "Phyrexian Arena"])
+        self.assertEqual((rejected[0]["add"], combos), ("Staff of Domination", []))
 
     def test_balancing_adds_are_reverted_when_they_complete_a_combo(self, combo):
         m = self.moves[0]
