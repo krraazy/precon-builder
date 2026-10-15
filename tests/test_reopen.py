@@ -109,7 +109,9 @@ class Apply(unittest.TestCase):
 
     def test_at_most_eight_swaps_and_slots_never_move(self):
         self.assertGreaterEqual(min(len(self.theme), len(self.adds)), 10)
-        deck, _, applied, rejected, _ = self.apply([change(c, a) for c, a in zip(self.theme[:10], self.adds[:10])])
+        with mock.patch.object(curate, "BODY_FLOOR", 0):  # Anowon's bodies floor would refuse some swaps first
+            deck, _, applied, rejected, _ = self.apply([change(c, a) for c, a in zip(self.theme[:10],
+                                                                                     self.adds[:10])])
         self.assertEqual(len(applied), reopen.MAX_CHANGES)
         self.assertEqual([r["reason"] for r in rejected], ["over the 8-change limit"] * 2)
         slots = lambda dk: collections.Counter(d["slot"] for d in dk)  # noqa: E731

@@ -390,6 +390,7 @@ class Curation(unittest.TestCase):
         taken = {e["name"] for e in self.pool} | {d["name"] for d in self.deck}
         add = next(c["name"] for c in cdb.by_id.values() if c["name"] not in taken and not c.get("game_changer")
                    and roles.primary_role(cdb.roles(c)) == "synergy" and not designer._is_tutor(cdb, c)
+                   and curate.is_body(c)  # a body, so Anowon's bodies floor stays out of this test
                    and designer.why_not(cdb, c, self.info, 2, 25.0, self.deck) is None)
         deck, applied, rejected = self.apply([change(self.theme, add, scores=(1, 5, 1, 2))])
         self.assertEqual(applied, [])
@@ -722,6 +723,101 @@ class CurationOutputs(unittest.TestCase):
             {"name": "Slither Blade", "label": "enabler", "purpose": "mechanical", "why": "connects"},
             {"name": "Sol Ring", "label": "ramp", "purpose": "vibes", "why": "mana"}]})
         self.assertEqual([d.get("purpose") for d in out], ["mechanical", None])  # an unknown purpose isn't stored
+
+
+def lite_info(name):
+    card = helpers.card(name)
+    tribes = builder.text_tribes(helpers.cdb(), (card["oracle_text"] or "").replace(card["name"], ""))
+    return {"card": card, "partner": None, "mechanics": ["tribal:" + t for t in tribes]}
+
+
+@mock.patch.object(builder, "find_combos", return_value=[])
+class BodiesFloor(unittest.TestCase):
+    """Anowon's trigger needs Rogues that connect, so his Design decks keep a floor of bodies."""
+    @classmethod
+    def setUpClass(cls):
+        cls.info, cls.found = anowon_discovery()
+        cls.skel = builder.make_skeleton(helpers.model(), cls.info, None)
+        cls.scored = scored_for(cls.found, cls.info)
+        cls.jobs = [dict(j, min=0) for j in helpers.FAKE_IDENTITY["jobs"]]
+
+    def build(self, floor):
+        with mock.patch.object(curate, "BODY_FLOOR", floor):
+            return curate.assemble(helpers.cdb(), helpers.model(), self.info, self.skel, self.scored,
+                                   self.found["base_pool"], self.jobs)
+
+    def test_bodies_are_creatures_and_creature_token_makers(self, _):
+        for name, body in (("Slither Blade", True), ("Hordeling Outburst", True), ("Fable of the Mirror-Breaker", True),
+                           ("Sol Ring", False), ("Smothering Tithe", False), ("Ponder", False)):
+            self.assertEqual(curate.is_body(helpers.card(name)), body, name)
+
+    def test_only_commanders_whose_text_needs_creatures_get_a_floor(self, _):
+        floor = curate.body_floor(self.info)
+        self.assertEqual(floor["n"], curate.BODY_FLOOR)
+        self.assertIn("attack", floor["why"])
+        self.assertIsNone(curate.body_floor(lite_info("Kenrith, the Returned King")))
+        with mock.patch.object(curate, "BODY_FLOOR", 0):
+            self.assertIsNone(curate.body_floor(self.info))
+
+    def test_assembly_tops_up_bodies_from_theme_slots(self, _):
+        base, *_ , base_moves = self.build(0)
+        self.assertFalse([m for m in base_moves if m["job"] == "bodies"])
+        have = curate.bodies(base)
+        deck, pool, _, moves = self.build(have + 3)
+        self.assertEqual(curate.bodies(deck), have + 3)
+        tops = [m for m in moves if m["job"] == "bodies"]
+        self.assertEqual(len(tops), 3)
+        by_name = {d["name"]: d for d in deck}
+        for m in tops:
+            self.assertEqual(by_name[m["add"]]["slot"], "synergy")
+            self.assertTrue(curate.is_body(by_name[m["add"]]["card"]))
+            self.assertFalse(curate.is_body(helpers.card(m["cut"])))
+        roles = lambda d: sorted((x["slot"], x["name"]) for x in d if x["slot"] in builder.ROLE_SLOTS)
+        self.assertEqual(roles(deck), roles(base))  # role slots are never touched
+        rep = builder.validate(helpers.cdb(), helpers.model(), self.info, self.skel, deck, 2)
+        self.assertEqual((rep["total"], rep["issues"]), (100, []))
+
+    def test_top_up_never_takes_a_job_below_its_minimum(self, _):
+        base, *_ = self.build(0)
+        counts = curate.job_counts(base, self.jobs)
+        tight = [dict(j, min=counts[j["id"]]) for j in self.jobs]
+        with mock.patch.object(curate, "BODY_FLOOR", curate.bodies(base) + 3):
+            deck, *_ = curate.assemble(helpers.cdb(), helpers.model(), self.info, self.skel, self.scored,
+                                       self.found["base_pool"], tight)
+        after = curate.job_counts(deck, tight)
+        for j in tight:
+            self.assertGreaterEqual(after[j["id"]], j["min"], j["id"])
+
+    def apply(self, deck, pool, changes, floor):
+        with mock.patch.object(curate, "BODY_FLOOR", floor):
+            return curate.apply_changes(helpers.cdb(), self.info, deck, pool, {"changes": changes}, self.jobs, 2, 25.0)
+
+    def test_curation_cant_cut_a_body_for_a_non_body_at_the_floor(self, _):
+        deck, pool, *_ = self.build(0)
+        staples = {e["name"] for e in pool if e.get("staple_rate", 0) >= curate.STAPLE}
+        body = next(d["name"] for d in deck if d["slot"] == "synergy" and curate.is_body(d["card"])
+                    and d["name"] not in staples)
+        used = {d["name"] for d in deck}
+        unplayed = [e for e in pool if "total" in e and e["name"] not in used and e["primary"] != "land"]
+        spell = next(e["name"] for e in unplayed if not curate.is_body(e["card"]) and curate.defensible(e)
+                     and designer.why_not(helpers.cdb(), e["card"], self.info, 2, 25.0, deck) is None)
+        creature = next(e["name"] for e in unplayed if curate.is_body(e["card"]) and curate.defensible(e))
+        have = curate.bodies(deck)
+        _, applied, rejected = self.apply(deck, pool, [change(body, spell)], have)
+        self.assertEqual(applied, [])
+        self.assertIn("bodies", rejected[0]["reason"])
+        _, applied, rejected = self.apply(deck, pool, [change(body, creature)], have)  # a body for a body is fine
+        self.assertEqual((len(applied), rejected), (1, []))
+        _, applied, rejected = self.apply(deck, pool, [change(body, spell)], have - 1)  # above the floor, it's fine
+        self.assertEqual((len(applied), rejected), (1, []))
+
+    def test_prompt_states_the_floor_only_when_there_is_one(self, _):
+        deck, pool, *_ = self.build(0)
+        args = (helpers.cdb(), self.info, helpers.FAKE_IDENTITY, self.skel, deck, pool, 2, 25.0)
+        self.assertIn("# Bodies (creatures and creature-token makers): %d, floor %d"
+                      % (curate.bodies(deck), curate.BODY_FLOOR), curate.curate_prompt(*args))
+        with mock.patch.object(curate, "BODY_FLOOR", 0):  # off, or a commander without the need: the prompt is
+            self.assertNotIn("# Bodies", curate.curate_prompt(*args))  # byte-identical to before, so caches hold
 
 
 if __name__ == "__main__":

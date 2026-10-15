@@ -11,7 +11,7 @@ import collections
 import os
 import re
 
-from . import builder, claude, designer, directions, edhrec, net
+from . import builder, claude, designer, directions, edhrec, engine, net
 
 CACHE_DIR = os.path.join(net.CACHE, "design")
 WEIGHTS = {"M": 0.35, "T": 0.30, "E": 0.20, "R": 0.15}  # spec I: E replaced D, which mostly tracked obscurity
@@ -358,6 +358,75 @@ def balance_jobs(cdb, info, deck, pool, jobs, bracket=2, max_price=25.0):
     return deck, moves
 
 
+# Bodies. A commander whose own text counts attackers, entering creatures or the creatures you control needs many of
+# them. The held-out judge's clear function loss was Drana at 24 creatures, and on the dev builds nothing after
+# fill_deck kept the count (upgrade_roles alone took Krenko from 29 to 23). Bodies, not creatures: WotC's Neyali deck
+# runs 16 creatures and 18 token makers.
+BODY_FLOOR = 33  # hypothesis: median creatures + creature-token makers of the 75 modern WotC decks; tune on dev only
+BODY_RX = re.compile(r"create[^.]*?\bcreature tokens?\b|create[^.]*?\b\d+/\d+ [^.]*?tokens?\b|"
+                     r"token that's a copy of [^.]*creature|"
+                     r"\bamass\b|\bincubate\b|\bfabricate\b|\bpopulate\b|\bmyriad\b|\bembalm\b|\beternalize\b", re.I)
+BODY_WHY = {"attack": "it rewards creatures that attack or connect", "enters": "it triggers when creatures enter",
+            "count": "it counts the creatures you control"}
+
+
+def is_body(card):
+    """A creature card, or a noncreature card that puts creature tokens onto the battlefield (reminder text
+    stripped)."""
+    front = (card.get("type_line") or "").split("//")[0]
+    if "Creature" in front:
+        return True
+    return "Land" not in front and bool(BODY_RX.search(REMINDER_RX.sub("", card.get("oracle_text") or "")))
+
+
+def bodies(deck):
+    return sum(1 for d in deck if d["slot"] != "land" and is_body(d["card"]))
+
+
+def body_floor(info):
+    """{"n", "why"} when the commander's own text needs many creatures (engine.needs_bodies), else None."""
+    kinds = engine.needs_bodies(info)
+    if not kinds or not BODY_FLOOR:
+        return None
+    return {"n": BODY_FLOOR, "why": " and ".join(BODY_WHY[k] for k in kinds)}
+
+
+def top_up_bodies(cdb, info, deck, pool, jobs, bracket=2, max_price=25.0):
+    """While a commander that needs bodies has fewer than the floor, swap the lowest-total theme card that isn't a body
+    for the best unplayed scored body that passes the purpose gate. Never a role slot, a staple, a pet or a card
+    holding a job at or under its minimum."""
+    floor = body_floor(info)
+    if not floor:
+        return deck, []
+    deck = [dict(d) for d in deck]
+    by_pool = {e["name"]: e for e in pool}
+    ranked = sorted((e for e in pool if "total" in e and e["primary"] != "land" and defensible(e) is not False
+                     and is_body(e["card"])), key=lambda e: -e["total"])
+    moves = []
+    while bodies(deck) < floor["n"]:
+        counts = job_counts(deck, jobs)
+        protected = {j["id"] for j in jobs if counts[j["id"]] <= j["min"]}
+        victims = [i for i, d in enumerate(deck) if d["slot"] == "synergy" and "total" in d and not is_body(d["card"])
+                   and not d.get("pet") and by_pool.get(d["name"], {}).get("staple_rate", 0) < STAPLE
+                   and not set(d.get("jobs") or []) & protected]
+        if not victims:
+            break
+        i = min(victims, key=lambda i: deck[i]["total"])
+        rest = deck[:i] + deck[i + 1:]
+        used = {d["name"] for d in deck}
+        cand = next((e for e in ranked if e["name"] not in used
+                     and designer.why_not(cdb, e["card"], info, bracket, max_price, rest) is None), None)
+        if not cand:
+            break
+        old = deck[i]
+        deck[i] = dict(_carry({"name": cand["name"], "qty": 1, "slot": "synergy", "card": cand["card"],
+                               "score": round(cand["score"], 2), "why": cand["reason"]}, {cand["name"]: cand}),
+                       replaced=old["name"], _was=old)
+        moves.append({"job": "bodies", "add": cand["name"], "cut": old["name"],
+                      "why": "the deck needs %d bodies because %s" % (floor["n"], floor["why"])})
+    return deck, moves
+
+
 def assemble(cdb, model, info, skel, scored, base_pool, jobs, bracket=2, max_price=25.0, check_combos=True):
     pool = design_pool(scored, base_pool, precon_roles(cdb, model, info, skel, base_pool, bracket))
     deck = builder.fill_deck(cdb, model, info, skel, pool, bracket)
@@ -368,7 +437,8 @@ def assemble(cdb, model, info, skel, scored, base_pool, jobs, bracket=2, max_pri
     deck = [_carry(d, by_name) for d in deck]
     deck, upgrades = upgrade_roles(cdb, info, deck, pool, bracket, max_price, base_pool)
     deck, moves = balance_jobs(cdb, info, deck, pool, jobs, bracket, max_price)
-    return mark_purpose(deck), pool, combos, upgrades + moves
+    deck, tops = top_up_bodies(cdb, info, deck, pool, jobs, bracket, max_price)
+    return mark_purpose(deck), pool, combos, upgrades + moves + tops
 
 
 def upgrade_roles(cdb, info, deck, pool, bracket=2, max_price=25.0, base_pool=()):
@@ -606,6 +676,11 @@ def curate_prompt(cdb, info, brief, skel, deck, pool, bracket, max_price, memory
                          "are name-only and unverified): " + ", ".join(view["isolated"]))
     lines.append("\n# Skeleton roles (have/target): " + ", ".join("%s %d/%d" % (r, slots[r], skel[r])
                                                                   for r in builder.ROLE_SLOTS))
+    floor = body_floor(info)
+    if floor:  # only then: every other commander's prompt stays byte-identical, so its cached builds hold
+        lines.append("\n# Bodies (creatures and creature-token makers): %d, floor %d, because %s. The commander "
+                     "doesn't count. At the floor, a change that cuts a body for a non-body is refused."
+                     % (bodies(deck), floor["n"], floor["why"]))
     lines.append("\n# Draft deck (slot | jobs | M/T/E/R total | card). [staple] = WotC auto-include: keep it")
     for d in sorted(deck, key=lambda d: (d["slot"] == "land", d["slot"], d["card"].get("cmc") or 0, d["name"])):
         if "Basic" in (d["card"].get("type_line") or ""):
@@ -667,6 +742,7 @@ def apply_changes(cdb, info, deck, pool, result, jobs, bracket, max_price, never
     deck = [dict(d) for d in deck]
     by_pool = {e["name"]: e for e in pool}
     job_ids = {j["id"] for j in jobs}
+    floor = body_floor(info)
     applied, rejected, added, cuts = [], [], set(), set()
     for ch in result.get("changes") or []:
         if len(applied) >= max_changes:
@@ -699,6 +775,9 @@ def apply_changes(cdb, info, deck, pool, result, jobs, bracket, max_price, never
         reason = reason or designer.why_not(cdb, card, info, bracket, max_price, deck[:i] + deck[i + 1:],
                                             allow_wipe=old["slot"] == "wipe")
         reason = reason or role_floor(cdb, old, card, by_pool, claimed=ch, gate=True)
+        if not reason and floor and is_body(old["card"]) and not is_body(card) and bodies(deck) <= floor["n"]:
+            reason = "the deck needs %d bodies (creatures and creature-token makers) because %s, and has %d" % (
+                floor["n"], floor["why"], bodies(deck))
         if reason:
             rejected.append(dict(ch, reason=reason))
             continue
