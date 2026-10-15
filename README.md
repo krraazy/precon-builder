@@ -112,6 +112,12 @@ Code also checks Claude's flavor claims: before scoring it counts how many legal
 the card itself (first printed in the commander's world, a concept word in the name or flavor text, a story character
 quoted), and it flags cards that clash with the concept, such as a Phyrexian card in a deck set before Phyrexia.
 
+**You edit the design brief first.** After the first Claude call, and before any card is picked, the build stops and
+shows you the brief: the main plan in one sentence, a twist (an alternate win tied to the commander's story that
+reuses main-plan pieces; none is fine), 2–3 big-moment cards and flavor-anchor cards with their lore reason. Change
+anything, then build. The cards you name go in the deck and stay. In the terminal: `--brief-only` saves the brief as
+JSON, `--brief FILE` builds from your edited copy.
+
 One build is three Claude calls (about 8 minutes on Opus), cached by prompt. When a code check fails (win path,
 package, isolated cards, essentials), a fourth call reopens the deck once: code validates the repair, protects what must survive, and
 reports whatever still fails. In the web app, pick **Design from the commander**
@@ -123,6 +129,8 @@ limits. No API key needed. To use the API instead, put `PCB_CLAUDE_BACKEND=api` 
 `.env`; then a Design build costs about $1 and the app shows the exact cost.
 ```bash
 .venv/bin/python precon.py "Ygra, Eater of All" --design --signal art   # terminal
+.venv/bin/python precon.py "Ygra, Eater of All" --design --brief-only   # stop at the brief, edit the JSON
+.venv/bin/python precon.py "Ygra, Eater of All" --design --brief data/user/briefs/ygra-eater-of-all.json
 ```
 
 ## Revisions and memory

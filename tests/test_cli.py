@@ -15,19 +15,51 @@ from pcb import designer, designmode, preferences
 from tests import helpers
 
 
+def args(out=None, **kw):
+    return argparse.Namespace(**dict(dict(commander="Anowon, the Ruin Thief", partner=None, bracket=2, max_price=25.0,
+                                          signal="none", out=out, brief_only=False, brief=None), **kw))
+
+
 class DesignOut(unittest.TestCase):
+    @contextlib.contextmanager
+    def cli(self, run=None, prepare=None, stdout=None):
+        st = helpers.design_state()  # built before designmode.run is patched (it calls the real run)
+        with mock.patch.object(designmode, "run", run or (lambda *x, **k: copy.deepcopy(st))), \
+                mock.patch.object(designmode, "prepare", prepare or (lambda *x, **k: None)), \
+                mock.patch.object(designer, "available", lambda: (True, None)), \
+                mock.patch.object(designer, "load_env", lambda path: None), \
+                mock.patch.object(preferences, "Memory", lambda: types.SimpleNamespace(craft_block=lambda: "")), \
+                contextlib.redirect_stdout(stdout or io.StringIO()):
+            yield
+
+    def test_brief_only_saves_the_brief_and_says_how_to_build_from_it(self):
+        brief = helpers.design_state()["design_mode"]["design_brief"]
+        printed = io.StringIO()
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "anowon-brief.json")
+            with self.cli(prepare=lambda *x, **k: {"design_brief": brief}, stdout=printed):
+                precon.design_cli(helpers.cdb(), helpers.model(), args(path, brief_only=True))
+            with open(path) as f:
+                self.assertEqual(json.load(f), brief)
+        self.assertIn("Main plan: Rogues connect", printed.getvalue())
+        self.assertIn("--brief " + path, printed.getvalue())
+
+    def test_brief_file_is_the_build_brief(self):
+        seen, st = {}, helpers.design_state()
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "b.json")
+            with open(path, "w") as f:
+                json.dump({"main_plan": "edited", "twists": [], "big_moments": [], "anchors": []}, f)
+            with self.cli(run=lambda *x, **k: seen.update(k) or copy.deepcopy(st)):
+                precon.design_cli(helpers.cdb(), helpers.model(), args(brief=path))
+        self.assertEqual(seen["design_brief"]["main_plan"], "edited")
+
     def test_out_writes_the_list_and_the_design_record(self):
         st = copy.deepcopy(helpers.design_state())
         with tempfile.TemporaryDirectory() as d:
             out = os.path.join(d, "compare", "anowon.txt")
-            a = argparse.Namespace(commander="Anowon, the Ruin Thief", partner=None, bracket=2, max_price=25.0,
-                                   signal="none", out=out)
-            with mock.patch.object(designmode, "run", lambda *x, **k: st), \
-                    mock.patch.object(designer, "available", lambda: (True, None)), \
-                    mock.patch.object(designer, "load_env", lambda path: None), \
-                    mock.patch.object(preferences, "Memory", lambda: types.SimpleNamespace(craft_block=lambda: "")), \
-                    contextlib.redirect_stdout(io.StringIO()):
-                precon.design_cli(helpers.cdb(), helpers.model(), a)
+            with self.cli(run=lambda *x, **k: st):
+                precon.design_cli(helpers.cdb(), helpers.model(), args(out))
             with open(out) as f:
                 lines = f.read().splitlines()
             with open(os.path.join(d, "compare", "anowon.design.json")) as f:

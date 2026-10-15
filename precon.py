@@ -8,6 +8,7 @@ import argparse
 import collections
 import json
 import os
+import re
 import sys
 
 from pcb import art, builder, creative, engine, rules
@@ -167,7 +168,7 @@ def review_loop(cdb, model, info, skel, deck, pool, bracket):
 
 
 def design_cli(cdb, model, a):
-    from pcb import designer, designmode, preferences
+    from pcb import designbrief, designer, designmode, preferences, revisions
     out = a.out  # read now: `a` is rebound to the audit dict further down
     designer.load_env(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
     ok, why = designer.available()
@@ -177,8 +178,25 @@ def design_cli(cdb, model, a):
     if not name:
         sys.exit("No commander given.")
     craft = preferences.Memory().craft_block()
+    progress = lambda s, m: print("  [%s] %s" % (s, m))  # noqa: E731
+    if a.brief_only:
+        plan = designmode.prepare(cdb, model, name, a.partner, a.bracket or 2, a.max_price or None, signal=a.signal,
+                                  memory=craft, craft=craft, progress=progress)
+        path = out or os.path.join(revisions.ROOT, "briefs", re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+                                   + ".json")
+        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+        with open(path, "w") as f:
+            json.dump(plan["design_brief"], f, indent=1)
+        print("\n" + "\n".join("  " + x for x in designbrief.lines(plan["design_brief"])))
+        print("\n  Saved the design brief to %s. Edit it, then build with:\n"
+              "  .venv/bin/python precon.py \"%s\" --design --brief %s" % (path, name, path))
+        return
+    edited = None
+    if a.brief:
+        with open(a.brief) as f:
+            edited = json.load(f)
     st = designmode.run(cdb, model, name, a.partner, a.bracket or 2, a.max_price or None, signal=a.signal,
-                        memory=craft, craft=craft, progress=lambda s, m: print("  [%s] %s" % (s, m)))
+                        memory=craft, craft=craft, progress=progress, design_brief=edited)
     dm, br = st["design_mode"], st["design_mode"]["identity"]["brief"]
     c = dm["concept"] or {}
     print("\n" + BAR + "\n" + (c.get("name") or st["info"]["names"][0]) + "\n" + BAR)
@@ -252,6 +270,10 @@ def main():
                     help="Design mode: Claude designs the deck from the commander outward (about 8 min, cached)")
     ap.add_argument("--signal", default="none",
                     help="Design mode: what draws you to the commander: ability, art, lore or theme:<text>")
+    ap.add_argument("--brief-only", action="store_true",
+                    help="Design mode: stop at the design brief (one Claude call) and save it as JSON to edit "
+                         "(--out FILE, default data/user/briefs/<commander>.json)")
+    ap.add_argument("--brief", metavar="FILE", help="Design mode: build from this (edited) design brief JSON")
     a = ap.parse_args()
     auto = a.yes
 

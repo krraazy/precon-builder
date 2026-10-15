@@ -50,6 +50,7 @@ BUILDS = collections.OrderedDict()  # build_id -> state needed for swaps (pool, 
 BUILDS_LOCK = threading.Lock()
 MAX_BUILDS = 30
 PROGRESS = collections.OrderedDict()  # build_id -> {"stage", "message", "error"} for Design-mode jobs
+PLANS = collections.OrderedDict()  # build_id -> (designmode plan, request) waiting for the player's design brief
 FLAVOR = discover.FlavorIndex()  # flavor text + set families from data/arts.db, for Design mode's flavor pipeline
 CARD_NAMES = sorted({c["name"] for c in CDB.by_id.values() if c.get("legal_commander")})  # pet/never suggestions
 print("Ready: %d cards, %d possible commanders." % (len(CDB.by_id), len(COMMANDERS)))
@@ -260,8 +261,29 @@ def _store(build_id, state):
             BUILDS.popitem(last=False)
 
 
+def _design_job(prog, fn):
+    """Run fn in a thread; a failure becomes the progress entry's error, shown in the UI."""
+    def work():
+        try:
+            fn()
+        except (claude.ClaudeError, ValueError) as e:
+            prog.update(stage="error", error=str(e))
+        except Exception as e:  # keep the server alive; show the error in the UI
+            traceback.print_exc()
+            prog.update(stage="error", error="%s: %s" % (type(e).__name__, re.sub(r"\s+", " ", str(e))[:300]))
+    threading.Thread(target=work, daemon=True).start()
+
+
+def brief_payload(plan):
+    """What the player reads before any card is picked: the design brief and the direction it came from."""
+    cb = plan["cbrief"]
+    return {"design_brief": plan["design_brief"], "direction": cb["direction"], "summary": cb["summary"],
+            "promise": cb["promise"], "commander": plan["info"]["names"], "limitations": plan["limitations"]}
+
+
 def start_design(body):
-    """Design mode takes minutes, so it runs in a thread; the UI polls /api/progress."""
+    """Design mode takes minutes, so it runs in threads and the UI polls /api/progress. It stops once at stage
+    "brief" (call 1 is done, no card is picked yet); /api/design/continue goes on with the player's edits."""
     ok, why = designer.available()
     if not ok:
         raise ValueError("Design mode needs Claude. " + why)
@@ -275,26 +297,45 @@ def start_design(body):
             PROGRESS.popitem(last=False)
 
     def work():
-        try:
-            st = designmode.run(CDB, MODEL, body["commander"], body.get("partner") or None, bracket, max_price,
-                                signal=body.get("signal"),
-                                memory=PREFS.prompt_block(build_id, body.get("deck_brief"), design=True),
-                                craft=PREFS.craft_block(design=True, brief=body.get("deck_brief")),
-                                deck_brief=body.get("deck_brief"), flavor=FLAVOR,
-                                progress=lambda stage, message: prog.update(stage=stage, message=message))
-            st.update(lock=threading.Lock(), arts={}, art_mine=set())
-            refresh_arts(st)
-            prefetch_images(shown_images(st))
-            _store(build_id, st)
-            _save_original(build_id, st, body.get("source"))
-            prog.update(stage="done", message="Done")
-        except (claude.ClaudeError, ValueError) as e:
-            prog.update(stage="error", error=str(e))
-        except Exception as e:  # keep the server alive; show the error in the UI
-            traceback.print_exc()
-            prog.update(stage="error", error="%s: %s" % (type(e).__name__, re.sub(r"\s+", " ", str(e))[:300]))
+        plan = designmode.prepare(CDB, MODEL, body["commander"], body.get("partner") or None, bracket, max_price,
+                                  signal=body.get("signal"),
+                                  memory=PREFS.prompt_block(build_id, body.get("deck_brief"), design=True),
+                                  craft=PREFS.craft_block(design=True, brief=body.get("deck_brief")),
+                                  deck_brief=body.get("deck_brief"), flavor=FLAVOR,
+                                  progress=lambda stage, message: prog.update(stage=stage, message=message))
+        with BUILDS_LOCK:
+            PLANS[build_id] = (plan, body)
+            while len(PLANS) > MAX_BUILDS:
+                PLANS.popitem(last=False)
+        prog.update(stage="brief", message="Your design brief is ready", brief=brief_payload(plan))
 
-    threading.Thread(target=work, daemon=True).start()
+    _design_job(prog, work)
+    return {"build_id": build_id, "pending": True}
+
+
+def api_design_continue(body):
+    """Build from the design brief: the player's edit (design_brief), or the drafted one when it's left out."""
+    build_id = body.get("build_id")
+    with BUILDS_LOCK:
+        got = PLANS.pop(build_id, None)
+        prog = PROGRESS.get(build_id)
+    if not got or prog is None:
+        raise ValueError("That design brief is unknown or expired. Please build again.")
+    plan, start = got
+    prog.pop("brief", None)
+    prog.update(stage="discovery", message="Finding candidates")
+
+    def work():
+        st = designmode.finish(CDB, MODEL, plan, body.get("design_brief"), flavor=FLAVOR,
+                               progress=lambda stage, message: prog.update(stage=stage, message=message))
+        st.update(lock=threading.Lock(), arts={}, art_mine=set())
+        refresh_arts(st)
+        prefetch_images(shown_images(st))
+        _store(build_id, st)
+        _save_original(build_id, st, start.get("source"))
+        prog.update(stage="done", message="Done")
+
+    _design_job(prog, work)
     return {"build_id": build_id, "pending": True}
 
 
@@ -738,6 +779,7 @@ def api_art(body):
 
 
 ROUTES_POST = {"/api/analyze": api_analyze, "/api/build": api_build, "/api/design": api_design,
+               "/api/design/continue": api_design_continue,
                "/api/alternatives": api_alternatives, "/api/swap": api_swap, "/api/vote": api_vote,
                "/api/arts": api_arts, "/api/art": api_art,
                "/api/revisions/save": api_revisions_save, "/api/revisions/open": api_revisions_open,

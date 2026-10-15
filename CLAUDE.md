@@ -80,7 +80,8 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   in the first 10 cards, share outside EDHREC's top 60. F8: curation's `custom_gaps` (max 3, labelled CUSTOM, never a slot).
   F10: a lightened (`<letter>-light`) deck keeps its original concept in the name and 2-3 signature picks.
 - Cache: `data/cache/design/` by prompt hash. About 8 min per new build: three Opus calls (four when the reopen fires) on the Claude plan (or ~$1 on the API). Web: background job +
-  `GET /api/progress`. CLI: `.venv/bin/python precon.py "<commander>" --design [--signal art]`.
+  `GET /api/progress`. CLI: `.venv/bin/python precon.py "<commander>" --design [--signal art] [--brief-only |
+  --brief FILE]`.
 - Judge: retired 2026-10-15. The user is the only judge of deck quality and tests decks on the server.
   `scripts/judge.py` stays in the repo, unused: no build, gate or acceptance step runs it or reads its results. Its
   tests were removed from the gate. Live builds use the plan's Opus limits (or API money): ask first.
@@ -91,13 +92,23 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
 - Governing idea (spec section 0, the user's): every card earns its place by mechanical, thematic or experiential
   contribution; every inclusion needs a defensible purpose; cohesion beats density; EDHREC is evidence, not authority.
 - Call 1 writes, per direction, a creative brief (promise, metaphor, distinction from the predictable deck, packages
-  with essential and twist flags, essentials, intended interactions, a win path) and ranks A/B/C. Each direction has
-  a twist package: cards outside the commander's own creature types and keyword. Jobs list their directions, package
+  with an essential flag, essentials, intended interactions, a win path) and a design brief (below), and ranks A/B/C.
+  The old twist package (an off-type package every direction had to have) was retired 2026-10-15. Jobs list their directions, package
   and part; `essential` comes from the package (a package an essential names is essential). `pcb/directions.py`
   reads old builds (string packages, chosen C/C-light) and new ones: never assume direction C.
 - `grounding.grade_directions` grades all three in one pool pass and takes the first feasible one in Claude's ranking
   (no thin essential or win-path job, a checkable win path). Thin optional jobs lighten it to `<letter>-light`; thin
-  essential ones keep their target and are conflicts. No twist package = a limitation.
+  essential ones keep their target and are conflicts.
+- Design brief (2026-10-15, `pcb/designbrief.py`): main plan (one sentence; WotC's common shape: the commander's
+  engine makes a resource, 1-3 converters, 2-4 amplifiers), 0-2 twists (an alternate win tied to the story that
+  reuses main-plan pieces; zero is fine, ~23% of WotC precons have none), 2-3 big moments, flavor anchors (card + lore
+  reason, labelled). `designmode.prepare()` runs call 1 + grading and stops at the chosen direction's brief;
+  `finish(plan, design_brief)` goes on with the player's edit (cleaned in code: real cards only, caps). Its cards go in
+  right after assembly via `deckbrief.force_cards`, marked `pet` (curation sees `[keep]`, nothing later cuts them);
+  every later prompt reads `designbrief.lines`. Web: stage "brief" in `/api/progress`, an editor dialog, then
+  `POST /api/design/continue`. CLI: `--brief-only` saves the brief to `data/user/briefs/<commander>.json` (or
+  `--out`), `--brief FILE` builds from an edited one. `data/research/WotC precon breakdown 2020-2026.xlsx` (the
+  user's reference for the shape) isn't in the repo yet.
 - Scoring is M/T/E/R + purpose (E = experiential contribution; it replaced D, which tracked obscurity) plus up to 3
   name-only scorer links. The purpose gate (`curate.defensible`): M >= 2, and one of M/T/E >= 4 or two >= 3; generic
   filler (T <= 1, E <= 2) only at M 5. Gate-failing cards fill theme slots only when too few pass (`GATE_PENALTY`,

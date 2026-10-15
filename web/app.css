@@ -400,3 +400,15 @@ main { max-width: 1280px; margin: 0 auto; padding: 32px; }
 .concept .rej { color: var(--spice); }
 @media (max-width: 640px) { .concept-grid.two { grid-template-columns: 1fr; } }
 .mtrd.bag { border-color: var(--spice); color: var(--spice); }
+
+/* design brief: read and edit before any card is picked */
+.brief-box { width: min(780px, 100%); }
+.brief-box h3 { margin: 18px 0 6px; font-size: 15px; }
+.brief-box h3 small { color: var(--muted); font-weight: normal; margin-left: 6px; }
+.brief-box textarea, .brief-box input { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg2); color: var(--text); font: inherit; resize: vertical; }
+.brief-box label.bf { display: block; margin-top: 10px; }
+.brief-box label.bf small { color: var(--muted); margin-left: 6px; }
+.bf-row { display: grid; grid-template-columns: 1fr 2fr auto; gap: 8px; align-items: start; margin: 6px 0; }
+.bf-row.twist { grid-template-columns: 1fr auto; }
+.bf-row.twist > div { display: grid; gap: 6px; }
+@media (max-width: 600px) { .bf-row { grid-template-columns: 1fr; } }
