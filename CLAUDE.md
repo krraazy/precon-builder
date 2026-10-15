@@ -82,8 +82,9 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
 - Cache: `data/cache/design/` by prompt hash. About 8 min per new build: three Opus calls (four when the reopen fires) on the Claude plan (or ~$1 on the API). Web: background job +
   `GET /api/progress`. CLI: `.venv/bin/python precon.py "<commander>" --design [--signal art]`.
 - Judge v2: `.venv/bin/python scripts/judge.py --yes [--baseline docs/evals/judge-<stamp>.json]`: a held-out 8-commander
-  panel (seed "judge-v2 2026-10-14", frozen at its first draw in `data/judge/held-out-panel.json`; with --baseline the
-  panel is that run's commanders) vs Precon Level 2, 3 samples in both orders, with the commander's art; function and
+  panel (seed "judge-v2 2026-10-15", at least 3 commanders that need bodies, frozen at its first draw in
+  `data/judge/held-out-panel.json`; the 2026-10-14 runs used seed "judge-v2 2026-10-14"; with --baseline the panel is
+  that run's commanders) vs Precon Level 2, 3 samples in both orders, with the commander's art; function and
   synergy unchanged plus five creative dimensions (identity, expression, experience, cohesion, distinctiveness).
   `--compare A.txt B.txt --commander "<name>"` judges two decklist files (`precon.py "<name>" --design --out F`,
   `scripts/edhrec_average.py`). Summaries in `docs/evals/`. Live builds and the judge use the plan's Opus limits (or
