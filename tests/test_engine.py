@@ -196,6 +196,34 @@ class Trigger(unittest.TestCase):
         self.assertTrue(self.fires("Changeling Outcast", "Hawkeye, Trick Shot"))
         self.assertTrue(self.fires("Orcish Bowmasters", "Sauron, the Dark Lord"))  # amass makes an Army
 
+    def test_no_payoff_word_and_a_generic_subject_credits_no_job(self):
+        jobs = [{"id": "counterspells", "name": "Counterspells"}, {"id": "banners", "name": "Banners"}]
+        trig = self.trig("Adeline, Resplendent Cathar")  # "the number of creatures you control": no payoff word
+        self.assertEqual(trig["outputs"], [])
+        self.assertEqual(engine.trigger_jobs(jobs, trig), [])
+        out = engine.credit_jobs([{"name": "Llanowar Elves", "card": helpers.card("Llanowar Elves"), "jobs": []}],
+                                 jobs, trig)
+        self.assertEqual(out[0]["jobs"], [])
+
+    def test_triggers_on_creatures_that_hit_or_attack_you_are_not_yours(self):
+        for name in ("Teysa, Envoy of Ghosts", "Thantis, the Warweaver", "Isperia, Supreme Judge"):
+            self.assertIsNone(self.trig(name), name)
+
+    def test_noncreature_permanents_of_the_type_count_where_the_trigger_counts(self):
+        self.assertEqual(self.trig("Go-Shintai of Lost Wisdom")["subject"], "shrine")
+        self.assertTrue(self.fires("Honden of Seeing Winds", "Go-Shintai of Lost Wisdom"))  # an enchantment Shrine
+        self.assertFalse(self.fires("Knowledge Exploitation"))  # a Kindred Rogue sorcery still deals no damage
+
+    def test_investigate_makes_no_creature(self):
+        self.assertFalse(self.fires("Tamiyo's Journal", "Adeline, Resplendent Cathar"))
+        self.assertTrue(self.fires("Tamiyo's Journal", "Teysa, Opulent Oligarch"))  # Clues are the subject there
+
+    def test_partner_order_doesnt_change_the_trigger(self):
+        a, r = helpers.card("Akiri, Line-Slinger"), helpers.card("Reyhan, Last of the Abzan")
+        one = engine.read_trigger({"card": a, "partner": r, "mechanics": []})
+        two = engine.read_trigger({"card": r, "partner": a, "mechanics": []})
+        self.assertEqual((one["kind"], one["subject"]), (two["kind"], two["subject"]))
+
     def test_job_credit_needs_whole_words_and_a_specific_subject(self):
         trig = {"subject": "creature", "tribe": None, "outputs": ["counter", "draw"]}
         jobs = [{"id": "counterspells", "name": "Counterspells"}, {"id": "evasive_creatures", "name": "Evasive creatures"},

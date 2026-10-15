@@ -365,6 +365,9 @@ _OUTPUTS = [("mill", r"\bmills?\b"), ("token", r"\btokens?\b"), ("draw", r"\bdra
             ("copy", r"\bcop(?:y|ies)\b")]
 _TOKEN_KEYWORDS = r"\b(?:amass|incubate|fabricate|populate|myriad|embalm|eternalize|encore|investigate|living weapon|" \
                   r"job select)\b|\bfor mirrodin!"
+# The ones whose token is a creature (a Clue or an unflipped Incubator isn't).
+_CREATURE_TOKEN_KEYWORDS = r"\b(?:amass|fabricate|populate|myriad|embalm|eternalize|encore|living weapon|job select)\b" \
+                           r"|\bfor mirrodin!"
 _REMINDER = re.compile(r"\([^)]*\)")
 # Subjects that aren't creature types. Artifact types a few creatures also carry (Gingerbrute is a Food Golem) are
 # never a tribe here.
@@ -431,7 +434,8 @@ def read_trigger(info):
     that count: the tribe, or a group's members), "qualifier" ("legendary" or None), "phrase", "outputs" (payoff words
     in the same sentence: mill, token, draw, counter, life, treasure, copy), "also_creatures" (the commander makes other
     creatures that type, as Ygra makes them Food)}. None if there is none."""
-    cards = [c for c in (info["card"], info.get("partner")) if c]
+    # Partners in name order, so the order they were typed in never changes which trigger is read.
+    cards = sorted((c for c in (info["card"], info.get("partner")) if c), key=lambda c: c["name"])
     text = " ".join(_commander_text(c) for c in cards)
     low = text.lower()
     tribes = [m.split(":", 1)[1] for m in info.get("mechanics", []) if m.startswith("tribal:")]
@@ -446,6 +450,9 @@ def read_trigger(info):
                 continue
             if word in selfs and m.group(0).startswith("whenever " + word):  # "whenever Omo enters": no article
                 continue
+            if kind in ("combat_damage", "attacks") and re.match(r"\s*(?:to\s+)?you\b", low[m.end():]):
+                continue  # "deals combat damage to you", "attacks you": an opponent's creature
+
             hits.append((m.start(), i, kind, m, word, qualifier))
             break
     if not hits:
@@ -470,12 +477,13 @@ def read_trigger(info):
             "phrase": text[m.start():m.end()], "outputs": [name for _, name in outputs], "also_creatures": also}
 
 
-def _creature_subtypes(card):
-    """Subtypes on every face whose main type is Creature (a Kindred spell never deals combat damage)."""
+def _creature_subtypes(card, permanents=False):
+    """Subtypes on every face whose main type is Creature (a Kindred spell never deals combat damage); with
+    permanents, any permanent face too (an enchantment Shrine is a "Shrine you control"), never an instant or sorcery."""
     out = set()
     for face in (card.get("type_line") or "").split("//"):
         main, _, sub = face.partition("—")
-        if "Creature" in main:
+        if "Creature" in main or (permanents and not re.search(r"\b(?:Instant|Sorcery)\b", main)):
             out |= set(sub.split())
     return out
 
@@ -531,7 +539,8 @@ def fires(card, trig):
         return False, None
     types = trig.get("types") or ([trig["tribe"]] if trig.get("tribe") else [])
     if types:
-        hit = next((t for t in types if t in _creature_subtypes(card)), None)
+        subtypes = _creature_subtypes(card, permanents=trig["kind"] not in ("combat_damage", "attacks"))
+        hit = next((t for t in types if t in subtypes), None)
         if hit:
             return True, "is a %s" % hit
         if _every_type(card, text):
@@ -548,7 +557,7 @@ def fires(card, trig):
     if s == "creature":
         if _any_creature(card):
             return True, "a creature"
-        if _makes_token(text) or re.search(_TOKEN_KEYWORDS, text, re.I):
+        if _makes_token(text) or re.search(_CREATURE_TOKEN_KEYWORDS, text, re.I):
             return True, "makes creature tokens"
         return False, None
     if s == "token":
@@ -577,6 +586,8 @@ def trigger_jobs(jobs, trig):
     words = {f for o in trig["outputs"] for f in _forms(o)}
     if trig["subject"] != "creature":  # "creature" is in too many job names ("evasive creatures") to mean the trigger
         words |= _forms(trig["subject"])
+    if not words:  # an empty alternation would match every job
+        return []
     rx = re.compile(r"\b(?:%s)\b" % "|".join(map(re.escape, sorted(words))))
     return [j["id"] for j in jobs if rx.search(("%s %s" % (j["id"], j.get("name") or "")).lower().replace("_", " "))]
 
