@@ -350,8 +350,9 @@ def card_levers(card, eng):
 _LEAD = r"(?:one or more |a |an |another |each )?(?:other )?(?:nontoken )?"
 _TRIGGERS = [
     ("combat_damage", r"whenever %s(\w+?)(?: you control)? deals? combat damage" % _LEAD),
-    ("attacks", r"whenever %s(\w+?)(?: you control)? attacks?\b" % _LEAD),
+    ("attacks", r"whenever you attack with %s(\w+)" % _LEAD),  # before the general pattern, which reads "you"
     ("attacks", r"whenever you (attack)\b"),
+    ("attacks", r"whenever %s(\w+?)(?: you control)? attacks?\b" % _LEAD),
     ("enters", r"whenever %s(\w+?)(?: you control)? enters?\b" % _LEAD),
     ("dies", r"whenever %s(\w+?)(?: you control)? (?:dies|die|is put into a graveyard from the battlefield|are put "
              r"into a graveyard from the battlefield)" % _LEAD),
@@ -370,11 +371,17 @@ _NOT_TRIBES = {"food", "treasure", "clue", "equipment", "vehicle", "blood", "gol
                "junk", "shard"}
 
 
+_SELF = ("cardname", "you")  # the commander itself, or "whenever you attack" read by the general pattern
+
+
 def _singular(word):
+    """For words that aren't a known tribe (tribes match by their own forms first): tokens, creatures, Food."""
     w = word.lower()
     if w.endswith("ves"):
         return w[:-3] + "f"
-    if w.endswith("ies"):
+    if w.endswith(("xes", "ches", "shes", "sses")):
+        return w[:-2]
+    if w.endswith("ies") and len(w) > 4:
         return w[:-3] + "y"
     if w.endswith("s") and not w.endswith("ss"):
         return w[:-1]
@@ -388,6 +395,8 @@ def _forms(word):
         out.add(w[:-1] + "ves")
     if w.endswith("y"):
         out.add(w[:-1] + "ies")
+    if w.endswith(("x", "s", "ch", "sh")):
+        out.add(w + "es")
     return out
 
 
@@ -405,14 +414,15 @@ def read_trigger(info):
     hits = []
     for kind, rx in _TRIGGERS:
         for m in re.finditer(rx, low):
-            if m.group(1) != "cardname":
+            if m.group(1) not in _SELF:
                 hits.append((m.start(), kind, m))
                 break
     if not hits:
         return None
-    _, kind, m = min(hits, key=lambda h: h[0])
-    subject = "creature" if m.group(1) == "attack" else _singular(m.group(1))
-    tribe = next((t for t in tribes if t.lower() == subject and subject not in _NOT_TRIBES), None)
+    _, kind, m = min(hits, key=lambda h: h[0])  # the earliest; at the same spot, the first pattern in _TRIGGERS
+    word = m.group(1)
+    tribe = next((t for t in tribes if word in _forms(t) and t.lower() not in _NOT_TRIBES), None)
+    subject = "creature" if word == "attack" else tribe.lower() if tribe else _singular(word)
     start = max(low.rfind(".", 0, m.start()), low.rfind("\n", 0, m.start())) + 1
     ends = [i for i in (low.find(".", m.end()), low.find("\n", m.end())) if i >= 0]
     rest = low[start:m.start()] + " " + low[m.end():min(ends) if ends else len(low)]
@@ -502,8 +512,10 @@ def trigger_jobs(jobs, trig):
     """Ids of the jobs named for the trigger's subject or its payoff ("rogue_bodies", "mill_payoffs")."""
     if not trig:
         return []
-    stems = sorted(_forms(trig["subject"]) | set(trig["outputs"]) | ({trig["tribe"].lower()} if trig["tribe"] else set()))
-    rx = re.compile(r"\b(?:%s)" % "|".join(map(re.escape, stems)))
+    words = {f for o in trig["outputs"] for f in _forms(o)}
+    if trig["subject"] != "creature":  # "creature" is in too many job names ("evasive creatures") to mean the trigger
+        words |= _forms(trig["subject"])
+    rx = re.compile(r"\b(?:%s)\b" % "|".join(map(re.escape, sorted(words))))
     return [j["id"] for j in jobs if rx.search(("%s %s" % (j["id"], j.get("name") or "")).lower().replace("_", " "))]
 
 

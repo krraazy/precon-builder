@@ -140,6 +140,32 @@ class Trigger(unittest.TestCase):
         self.assertTrue(self.fires("Hordeling Outburst", "Brudiclad, Telchor Engineer"))
         self.assertFalse(self.fires("Sol Ring", "Chatterfang, Squirrel General"))
 
+    def test_whenever_you_attack_and_plural_tribes(self):
+        cases = {"Varina, Lich Queen": ("attacks", "zombie", "Zombie"),  # whenever you attack with ... Zombies
+                 "Adeline, Resplendent Cathar": ("count", "creature", None),
+                 "Alela, Cunning Conqueror": ("combat_damage", "faerie", "Faerie"),  # Faeries, not "faery"
+                 "Wilhelt, the Rotcleaver": ("dies", "zombie", "Zombie")}
+        for name, want in cases.items():
+            t = self.trig(name)
+            self.assertEqual((t["kind"], t["subject"], t["tribe"]), want, name)
+        self.assertTrue(self.fires("Gravecrawler", "Varina, Lich Queen"))
+        self.assertTrue(self.fires("Faerie Mastermind", "Alela, Cunning Conqueror"))
+        self.assertTrue(self.fires("Gravecrawler", "Wilhelt, the Rotcleaver"))
+        self.assertTrue(self.fires("Llanowar Elves", "Adeline, Resplendent Cathar"))
+
+    def test_a_plain_whenever_you_attack_is_any_creature(self):
+        t = engine.read_trigger({"card": dict(helpers.card("Isamaru, Hound of Konda"),
+                                              oracle_text="Whenever you attack, draw a card."), "partner": None,
+                                 "mechanics": []})
+        self.assertEqual((t["kind"], t["subject"]), ("attacks", "creature"))
+        self.assertEqual(t["outputs"], ["draw"])
+
+    def test_job_credit_needs_whole_words_and_a_specific_subject(self):
+        trig = {"subject": "creature", "tribe": None, "outputs": ["counter", "draw"]}
+        jobs = [{"id": "counterspells", "name": "Counterspells"}, {"id": "evasive_creatures", "name": "Evasive creatures"},
+                {"id": "card_draw", "name": "Card draw"}, {"id": "counters_matter", "name": "+1/+1 counters"}]
+        self.assertEqual(engine.trigger_jobs(jobs, trig), ["card_draw", "counters_matter"])
+
     def test_jobs_named_for_the_subject_or_the_payoff_get_the_credit(self):
         jobs = [{"id": "mill_payoffs", "name": "Mill payoffs"}, {"id": "rogue_bodies", "name": "Rogue bodies"},
                 {"id": "evasion", "name": "Evasion"}]
