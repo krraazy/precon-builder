@@ -177,6 +177,16 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   `rogue_bodies`), after scoring, after assembly and at the end. A card that fires it is never "plain" for the rules'
   trims. The sidebar and CLI show "Theme by trigger: N cards fire ...".
 
+## Review and feedback files (built 2026-10-15)
+- `pcb/review.py`: every saved revision (the build's original, manual saves, comment revises, the designer pass) writes
+  `data/user/reviews/<date>-<commander>-<rev_id>.md`: the brief on top (Design: the design brief; Precon: engine read
+  and theme), counts next to WotC's p25-p75 (rules counting, plus creatures, avg MV and the bodies floor), rule
+  warnings and fixes, then the decklist grouped lands / ramp / draw / removal / wipes / theme / twist / big moments /
+  flavor anchors. Next to it, `...-feedback.md`: a blank form (date, commander, what's wrong, "WotC would never"
+  cards, missing cards), written once and never overwritten. The CLI writes both too (id = random 12 hex).
+- **No code reads the feedback files.** Don't act on the user's notes automatically: look across them for patterns
+  only when the user asks. Reviews live in `Store.reviews` (gitignored data/user) and survive revision deletes.
+
 ## Gate
 - `.venv/bin/python -m unittest discover -s tests -t .` (offline except the first EDHREC fetch, which is cached).
   Designer tests use fake results: no key, no cost.

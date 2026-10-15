@@ -56,6 +56,13 @@ many of a role cuts the plain role cards first (a generic rock before a theme ca
 best card of that role in for the weakest theme card. Your pet cards are never cut. The sidebar lists each fix and
 any rule a later swap breaks; your own swaps are never undone. There is no AI scoring: you judge the deck.
 
+## Your review and notes
+
+Each saved deck also gets a readable file in `data/user/reviews/`: the brief at the top, the decklist grouped as
+lands, ramp, draw, removal, wipes, theme, twist, big moments and flavor anchors, the counts next to WotC's range, and
+any rule warnings. Next to it is a blank feedback form (what's wrong, cards WotC would never print, missing cards) for
+your own notes. Nothing reads your notes on its own; ask Claude when you want it to look across them for patterns.
+
 ## Creativity and the Claude designer
 
 Popularity alone buries the best cards for a commander. On Anowon, the Ruin Thief, Blackblade Reforged (it equips

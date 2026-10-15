@@ -1,0 +1,88 @@
+"""pcb.review: the readable per-deck review file and the blank feedback form next to it. Offline, no AI."""
+import copy
+import os
+import re
+import tempfile
+import unittest
+
+from pcb import review, rules
+from tests import helpers
+
+ORDER = ["Lands", "Ramp", "Card draw", "Removal", "Board wipes", "Theme", "Twist", "Big moments", "Flavor anchors"]
+
+
+def card_lines(text):
+    """Decklist lines ('- 1 Name ...') under the decklist heading."""
+    deck = text.split("## Decklist", 1)[1]
+    return re.findall(r"^- (\d+) (.+?)(?: — .*)?$", deck, re.M)
+
+
+class Render(unittest.TestCase):
+    def test_precon_review_has_every_part_in_order(self):
+        st = helpers.precon_state()
+        text = review.render(helpers.cdb(), helpers.model(), st)
+        heads = [text.index(h) for h in ("## Brief", "## Counts", "## Rule checks", "## Decklist")]
+        self.assertEqual(heads, sorted(heads))
+        groups = [text.index("### " + g) for g in ORDER]
+        self.assertEqual(groups, sorted(groups))
+        self.assertIn("Precon mode has no design brief", text)
+        self.assertIn("| Lands | 38 | 37–38 |", text)
+        self.assertIn("| Ramp |", text)
+        self.assertIn("All rule checks pass.", text)
+
+    def test_every_card_is_listed_once(self):
+        st = helpers.precon_state()
+        lines = card_lines(review.render(helpers.cdb(), helpers.model(), st))
+        names = [n for _, n in lines]
+        self.assertEqual(len(names), len(set(names)))
+        self.assertEqual(sum(int(q) for q, _ in lines), 99)  # the commander is listed above the groups
+
+    def test_design_review_puts_the_brief_on_top_and_groups_its_cards(self):
+        st = copy.deepcopy(helpers.design_state())
+        text = review.render(helpers.cdb(), helpers.model(), st)
+        brief = text.split("## Counts", 1)[0]
+        self.assertIn("Main plan: Rogues connect, every hit mills, and milled creatures refill the hand.", brief)
+        self.assertIn("Twist: One huge mill turn empties a library.", brief)
+        self.assertIn("Theme by trigger:", brief)
+        section = lambda g: text.split("### " + g, 1)[1].split("###", 1)[0]  # noqa: E731
+        self.assertIn("Maddening Cacophony", section("Twist"))
+        self.assertIn("Guul Draz Assassin", section("Flavor anchors"))
+
+    def test_rule_warnings_and_fixes_are_listed(self):
+        st = helpers.precon_state()
+        st["deck"] = [e for e in st["deck"] if rules.kind(helpers.cdb(), e) != "wipe"]  # no wipes, 9x cards
+        st["rules"] = {"fixed": [{"rule": "ramp", "detail": "Ramp 17 above WotC's range 11-16", "cut": "Mind Stone",
+                                  "add": "Thing"}]}
+        text = review.render(helpers.cdb(), helpers.model(), st)
+        checks = text.split("## Rule checks", 1)[1].split("## Decklist", 1)[0]
+        self.assertIn("Board wipes 0 is below WotC's range 3-4", checks)
+        self.assertIn("The deck has", checks)
+        self.assertIn("Mind Stone → Thing", checks)
+
+
+class Write(unittest.TestCase):
+    def test_writes_the_review_and_a_feedback_form_it_never_overwrites(self):
+        st = helpers.precon_state()
+        with tempfile.TemporaryDirectory() as d:
+            paths = review.write(helpers.cdb(), helpers.model(), st, "0123456789ab", root=d, date="2026-10-15")
+            self.assertEqual(os.path.basename(paths["review"]), "2026-10-15-anowon-the-ruin-thief-0123456789ab.md")
+            self.assertEqual(os.path.basename(paths["feedback"]),
+                             "2026-10-15-anowon-the-ruin-thief-0123456789ab-feedback.md")
+            with open(paths["feedback"]) as f:
+                form = f.read()
+            for s in ("Date: 2026-10-15", "Commander: Anowon, the Ruin Thief", "## What's wrong",
+                      "## “WotC would never” cards", "## Missing cards"):
+                self.assertIn(s, form)
+            with open(paths["feedback"], "a") as f:
+                f.write("my notes\n")
+            review.write(helpers.cdb(), helpers.model(), st, "0123456789ab", root=d, date="2026-10-15")
+            with open(paths["feedback"]) as f:
+                self.assertTrue(f.read().endswith("my notes\n"))  # the player's notes stay
+            with open(paths["review"]) as f:
+                self.assertIn("## Decklist", f.read())
+            self.assertEqual(review.find(d, "0123456789ab"), paths)
+            self.assertIsNone(review.find(d, "ffffffffffff"))
+
+
+if __name__ == "__main__":
+    unittest.main()

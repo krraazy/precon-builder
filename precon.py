@@ -10,8 +10,9 @@ import json
 import os
 import re
 import sys
+import uuid
 
-from pcb import art, builder, creative, engine, rules
+from pcb import art, builder, creative, engine, review, rules
 
 BAR = "─" * 72
 STEP_INTRO = {
@@ -227,6 +228,8 @@ def design_cli(cdb, model, a):
     trig = engine.trigger_summary(st["info"], st["deck"])
     if trig:
         print("  Theme by trigger: %d cards fire \"%s\"" % (trig["count"], trig["phrase"]))
+    paths = review.write(cdb, model, st, uuid.uuid4().hex[:12])
+    print("  Review: %s\n  Your notes: %s" % (paths["review"], paths["feedback"]))
     for f in (st.get("rules") or {}).get("fixed") or []:
         print("  Rule fix (%s): %s%s%s" % (f["detail"], f["cut"] or "", " -> " if f["cut"] and f["add"] else "",
                                           f["add"] or ""))
@@ -343,6 +346,10 @@ def main():
         print("  Theme by trigger: %d cards fire \"%s\"" % (trig["count"], trig["phrase"]))
     show_report(rep, bracket)
     result["report"] = rep
+    paths = review.write(cdb, model, {"info": info, "skel": skel, "deck": deck, "bracket": bracket, "theme": theme,
+                                      "mode": "precon", "creativity": a.creativity, "engine": eng, "combos": combos,
+                                      "rules": {"fixed": fixes}}, uuid.uuid4().hex[:12])
+    print("\n  Review: %s\n  Your notes: %s" % (paths["review"], paths["feedback"]))
 
     print("\n" + BAR + "\nWHERE WotC WOULD PRINT NEW CARDS\n" + BAR)
     print("  A real precon replaces ~10 of these slots with brand-new cards. The weakest-scoring theme slots\n"

@@ -75,6 +75,7 @@ class Store:
     def __init__(self, root=ROOT):
         self.builds = os.path.join(root, "builds")
         self.revs = os.path.join(root, "revisions")
+        self.reviews = os.path.join(root, "reviews")  # pcb/review.py: kept when a revision is deleted
         self.lock = threading.Lock()
 
     # ------------------------------------------------------------------ files

@@ -11,7 +11,7 @@ import unittest
 from unittest import mock
 
 import precon
-from pcb import designer, designmode, preferences
+from pcb import designer, designmode, preferences, review
 from tests import helpers
 
 
@@ -24,7 +24,11 @@ class DesignOut(unittest.TestCase):
     @contextlib.contextmanager
     def cli(self, run=None, prepare=None, stdout=None):
         st = helpers.design_state()  # built before designmode.run is patched (it calls the real run)
+        reviews = tempfile.TemporaryDirectory()
+        self.addCleanup(reviews.cleanup)
+        self.reviews = reviews.name
         with mock.patch.object(designmode, "run", run or (lambda *x, **k: copy.deepcopy(st))), \
+                mock.patch.object(review, "ROOT", reviews.name), \
                 mock.patch.object(designmode, "prepare", prepare or (lambda *x, **k: None)), \
                 mock.patch.object(designer, "available", lambda: (True, None)), \
                 mock.patch.object(designer, "load_env", lambda path: None), \
@@ -50,9 +54,14 @@ class DesignOut(unittest.TestCase):
             path = os.path.join(d, "b.json")
             with open(path, "w") as f:
                 json.dump({"main_plan": "edited", "twists": [], "big_moments": [], "anchors": []}, f)
-            with self.cli(run=lambda *x, **k: seen.update(k) or copy.deepcopy(st)):
+            printed = io.StringIO()
+            with self.cli(run=lambda *x, **k: seen.update(k) or copy.deepcopy(st), stdout=printed):
                 precon.design_cli(helpers.cdb(), helpers.model(), args(brief=path))
         self.assertEqual(seen["design_brief"]["main_plan"], "edited")
+        written = sorted(os.listdir(self.reviews))  # the review and the feedback form, under review.ROOT
+        self.assertEqual(len(written), 2)
+        main = next(n for n in written if not n.endswith("-feedback.md"))
+        self.assertIn("Review: " + os.path.join(self.reviews, main), printed.getvalue())
 
     def test_out_writes_the_list_and_the_design_record(self):
         st = copy.deepcopy(helpers.design_state())

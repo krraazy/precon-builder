@@ -29,7 +29,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer  # noqa: E40
 from urllib.parse import parse_qs, urlparse  # noqa: E402
 
 from pcb import (art, builder, claude, creative, deckbrief, designer, designmode, discover, impact,  # noqa: E402
-                 engine, net, packages, preferences, revise, revisions, roles, rules, taste)
+                 engine, net, packages, preferences, review, revise, revisions, roles, rules, taste)
 
 designer.load_env(os.path.join(ROOT, ".env"))  # ANTHROPIC_API_KEY for the Claude designer; never logged
 
@@ -196,7 +196,8 @@ def build_payload(build_id, state):
             "revision": _rev_public(state), "max_price": state.get("max_price"),
             "deck_brief": state.get("deck_brief") or deckbrief.normalize(None),
             "revise": state.get("revise"), "revising": bool(state.get("revising")),
-            "decklist": builder.to_text({"info": state["info"], "deck": state["deck"]}, arts)}
+            "decklist": builder.to_text({"info": state["info"], "deck": state["deck"]}, arts),
+            "review": {k: os.path.relpath(v, ROOT) for k, v in (state.get("review") or {}).items()}}
 
 
 # ------------------------------------------------------------------------------------------ API
@@ -371,8 +372,14 @@ def _rev_public(state):
     return dict(rev, unsaved=bool(state.get("unsaved"))) if rev else None
 
 
+def _save_rev(build_id, state, source, **kw):
+    """Save a revision, then (re)write its review file; the feedback form next to it is written once."""
+    state["revision"] = REVS.save_revision(build_id, state, source, **kw)
+    state["review"] = review.write(CDB, MODEL, state, state["revision"]["rev_id"], root=REVS.reviews)
+
+
 def _save_original(build_id, state, source):
-    state["revision"] = REVS.save_revision(build_id, state, source if source in revisions.ORIGINALS else "original")
+    _save_rev(build_id, state, source if source in revisions.ORIGINALS else "original")
     state["unsaved"] = False
 
 
@@ -451,7 +458,7 @@ def api_design(body):
         rev = state.get("revision")
         if rev and rev["source"] in revisions.ORIGINALS and not state.get("unsaved"):
             # the designer pass is part of the build: the original takes its result in place
-            state["revision"] = REVS.save_revision(body["build_id"], state, rev["source"], rev_id=rev["rev_id"])
+            _save_rev(body["build_id"], state, rev["source"], rev_id=rev["rev_id"])
         else:  # a retry after later revisions never rewrites them: the result is new, unsaved work
             state["unsaved"] = True
         prefetch_images(shown_images(state))
@@ -571,7 +578,7 @@ def api_revisions_save(body):
     if state.get("designing") or state.get("revising"):
         raise ValueError("Claude is still working on this deck; save once it's done.")
     with state["lock"]:
-        state["revision"] = REVS.save_revision(body["build_id"], state, "manual")
+        _save_rev(body["build_id"], state, "manual")
         state["unsaved"] = False
         return build_payload(body["build_id"], state)
 
@@ -584,6 +591,8 @@ def api_revisions_open(body):
         raise ValueError("Claude is still working on this deck; open it once it's done.")
     st.update(lock=threading.Lock(), arts={}, art_mine=set(), unsaved=False, revising=False)
     build_id = st["revision"]["build_id"]
+    st["review"] = review.find(REVS.reviews, st["revision"]["rev_id"]) or \
+        review.write(CDB, MODEL, st, st["revision"]["rev_id"], root=REVS.reviews)  # revisions from before reviews
     refresh_arts(st)
     prefetch_images(shown_images(st))
     _store(build_id, st)
@@ -684,7 +693,7 @@ def api_revise(body):
                                    "rejected": out["rejected"], "self_scored": out["self_scored"],
                                    "cached": out["call"]["cached"], "call": out["call"]}
                 PREFS.add_learned(CDB, commander_key(state), build_id, out["learned"])
-                state["revision"] = REVS.save_revision(build_id, state, "revised", comment=comment)
+                _save_rev(build_id, state, "revised", comment=comment)
                 state["unsaved"] = False
                 refresh_arts(state)
             prefetch_images(shown_images(state))

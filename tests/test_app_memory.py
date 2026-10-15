@@ -145,6 +145,30 @@ class Rules(AppCase):
         self.assertEqual(rep["rules"]["fixed"], fixed)
 
 
+class Reviews(AppCase):
+    def test_every_saved_revision_writes_a_review_and_a_feedback_form(self):
+        b = self.build()
+        paths = app._state(b["build_id"])["review"]
+        self.assertTrue(paths["review"].startswith(os.path.join(self.tmp.name, "user", "reviews")))
+        self.assertTrue(os.path.exists(paths["review"]) and os.path.exists(paths["feedback"]))
+        self.assertTrue(b["review"]["review"].endswith(".md"))
+        with open(paths["feedback"], "a") as f:
+            f.write("too many rocks\n")
+        card = self.synergy_card(b)
+        alt = app.api_alternatives({"build_id": b["build_id"], "name": card["name"]})["alternatives"][0]["name"]
+        app.api_swap({"build_id": b["build_id"], "old": card["name"], "new": alt, "tag": "proven"})
+        saved = app.api_revisions_save({"build_id": b["build_id"]})
+        again = app._state(b["build_id"])["review"]
+        self.assertNotEqual(again["review"], paths["review"])  # a new revision, a new review
+        with open(again["review"]) as f:
+            self.assertIn(alt, f.read())
+        with open(paths["feedback"]) as f:
+            self.assertIn("too many rocks", f.read())  # the player's notes are never touched
+        opened = app.api_revisions_open({"rev_id": b["revision"]["rev_id"]})
+        self.assertEqual(app._state(opened["build_id"])["review"], paths)
+        self.assertTrue(saved["review"]["feedback"].endswith("-feedback.md"))
+
+
 class Brief(AppCase):
     def test_precon_build_applies_never_and_pets_and_keeps_the_brief(self):
         plain = self.build()
