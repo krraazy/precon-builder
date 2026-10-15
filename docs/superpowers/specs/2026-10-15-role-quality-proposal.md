@@ -35,9 +35,12 @@ Beast Within, Night's Whisper and Skullclamp are cut this way in several dev dec
 
 **Method:** replayed at `aa58d1c` (floor reverted) with live calls blocked, and every Design call was a cache hit.
 - 5 of the 7 decks match their saved builds card for card.
-- Ygra and Kozilek each differ by one card. Commander Spellbook now flags a combo there, and the combo revert refills
-  the slot.
-- That change makes their reopen fire, which was blocked, so those two show the deck as curation left it.
+- Ygra and Kozilek each differ by one card because of the combo-revert refill fix (`ad1656d`). Their saved builds
+  kept a banned 2-card infinite that the fix now removes:
+  - Ygra gets Farseek instead of Experimental Confectioner;
+  - Kozilek gets Worn Powerstone instead of Ashnod's Altar.
+- For those two, compare against a fresh replay, not the saved files.
+- The changed decks make their reopen fire, which was blocked, so those two show the deck as curation left it.
 
 **`upgrade_roles` made 150 swaps across the 7 decks.**
 - 89 were "better fit" and 61 "didn't do the job".
@@ -50,6 +53,9 @@ Beast Within, Night's Whisper and Skullclamp are cut this way in several dev dec
     - Thought Vessel → Dreamstone Hedron (MV 6);
     - Everflowing Chalice → Spawnbed Protector (MV 7);
     - Solemn Simulacrum → Ashnod's Altar.
+
+    The combo check later takes out Ashnod's Altar and Spawnsire, which together make a banned infinite. The other
+    four stay in the final deck.
   - **Kenrith:**
     - Path to Exile → Palace Jailer;
     - Chaos Warp → Court of Ire (MV 5);
