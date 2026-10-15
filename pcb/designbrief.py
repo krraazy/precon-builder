@@ -38,6 +38,25 @@ def _list(v):
     return v if isinstance(v, list) else []
 
 
+def _rejoin(pieces, cdb):
+    """Card names from pieces split on commas: the longest run of pieces that names a real card is one name
+    ("Drana", "Liberator of Malakir" -> "Drana, Liberator of Malakir"). Without cdb, the pieces as they are."""
+    pieces = [_text(x) for x in pieces if _text(x)]
+    if cdb is None:
+        return pieces
+    out, i = [], 0
+    while i < len(pieces):
+        for j in range(len(pieces), i, -1):
+            if designer._lookup(cdb, ", ".join(pieces[i:j])):
+                out.append(", ".join(pieces[i:j]))
+                i = j
+                break
+        else:
+            out.append(pieces[i])  # not a card on its own or joined: card() notes it
+            i += 1
+    return out
+
+
 def normalize(raw, cdb=None):
     """(brief, notes): text trimmed, caps applied, each card looked up (with cdb) and named exactly as the card
     database names it; unknown cards are dropped and noted, a repeated card is kept once."""
@@ -76,8 +95,8 @@ def normalize(raw, cdb=None):
             notes.append("Only %d twists are kept; “%s” was dropped." % (MAX_TWISTS, _text(t.get("how"))))
             continue
         cards = t.get("cards")
-        cards = cards.split(",") if isinstance(cards, str) else _list(cards)
-        names = [card(n, "Twist card") for n in cards[:MAX_TWIST_CARDS]]
+        cards = cards.split(",") if isinstance(cards, str) else [x for x in _list(cards) if isinstance(x, str)]
+        names = [card(n, "Twist card") for n in _rejoin(cards, cdb)][:MAX_TWIST_CARDS]  # the cap counts real cards
         out["twists"].append({"how": _text(t.get("how")), "story": _claim(t.get("story")),
                               "reuses": [_text(x) for x in _list(t.get("reuses")) if _text(x)],
                               "cards": list(dict.fromkeys(n for n in names if n))})

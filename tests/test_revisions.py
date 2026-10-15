@@ -69,6 +69,14 @@ class Revisions(unittest.TestCase):
         self.assertEqual((again["rev_id"], again["created"], again["name"]), (a["rev_id"], a["created"], "Library Heist"))
         self.assertEqual(len(self.store.list_groups()[0]["revisions"]), 1)
 
+    def test_rule_fixes_are_kept_with_each_revision(self):
+        fix = {"rule": "ramp", "detail": "Ramp 17 above", "cut": "Mind Stone", "add": "X"}
+        self.state["rules"] = {"fixed": []}
+        a = self.store.save_revision(self.bid, self.state, "original")
+        self.state["rules"] = {"fixed": [fix]}  # the designer pass fixed a range, then re-saved in place
+        self.store.save_revision(self.bid, self.state, "original", rev_id=a["rev_id"])
+        self.assertEqual(self.store.load_revision(self.cdb, a["rev_id"])["rules"], {"fixed": [fix]})
+
     def test_delete_rules(self):
         a = self.store.save_revision(self.bid, self.state, "original")
         self.state["revision"] = a

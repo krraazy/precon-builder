@@ -48,6 +48,19 @@ class DesignOut(unittest.TestCase):
         self.assertIn("Main plan: Rogues connect", printed.getvalue())
         self.assertIn("--brief " + path, printed.getvalue())
 
+    def test_the_printed_follow_up_keeps_every_option(self):
+        brief = helpers.design_state()["design_mode"]["design_brief"]
+        printed = io.StringIO()
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "b.json")
+            with self.cli(prepare=lambda *x, **k: {"design_brief": brief}, stdout=printed):
+                precon.design_cli(helpers.cdb(), helpers.model(),
+                                  args(path, commander="Rin and Seri, Inseparable", brief_only=True, bracket=3,
+                                       max_price=50.0, signal="art", partner=None))
+        out = printed.getvalue()
+        self.assertIn("precon.py 'Rin and Seri, Inseparable' --design --bracket 3 --max-price 50 --signal art "
+                      "--brief " + path, out)
+
     def test_brief_file_is_the_build_brief(self):
         seen, st = {}, helpers.design_state()
         with tempfile.TemporaryDirectory() as d:

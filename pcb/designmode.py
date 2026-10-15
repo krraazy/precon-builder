@@ -123,7 +123,8 @@ def finish(cdb, model, plan, design_brief=None, client=None, flavor=None, progre
     deck, pool, combos, moves = curate.assemble(cdb, model, info, skel, scored["scored"], found["base_pool"],
                                                 brief["jobs"], bracket, max_price, check_combos)
     deck = engine.credit_jobs(deck, brief["jobs"], trig)  # role picks the scorer never saw
-    deck, notes = deckbrief.force_cards(cdb, info, deck, pool, designbrief.picks(dbrief), bracket, max_price)
+    deck, notes, brief_refused = deckbrief.force_cards(cdb, info, deck, pool, designbrief.picks(dbrief), bracket,
+                                                       max_price, never, lands_and_wipes=True)
     limitations += notes
 
     cmdrs = [c for c in (info["card"], info.get("partner")) if c]  # the commander counts as a deck card
@@ -249,7 +250,7 @@ def finish(cdb, model, plan, design_brief=None, client=None, flavor=None, progre
             "combos": combos or [], "engine": engine.read_engine(info), "creativity": 0, "max_price": max_price,
             "mode": "design", "deck_brief": deckbrief.normalize(deck_brief), "rules": {"fixed": fixes},
             "design_mode": {"identity": brief, "creative_brief": cbrief, "grades": grades,
-                            "design_brief": dbrief, "brief_edited": edited,
+                            "design_brief": dbrief, "brief_edited": edited, "brief_refused": brief_refused,
                             "purpose_misses": misses, "self_scored": sum(1 for d in deck if d.get("self_scored")),
                             "relationships": rels, "packages": view["packages"], "isolated": view["isolated"],
                             "on_type": view["on_type"], "closing_paths": closing, "essentials": essentials,

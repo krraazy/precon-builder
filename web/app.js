@@ -339,7 +339,7 @@ async function buildDesign() {
       source: state.source || "original" });
     state.source = null;
     let res = await pollDesign(start.build_id);
-    if (res.brief) {  // call 1 is done and no card is picked yet: the player reads and edits the brief
+    while (res.brief) {  // call 1 is done and no card is picked yet (or the build failed): read and edit the brief
       hideLoading();
       const edited = await editBrief(res.brief);
       if (!edited) return toast("Build stopped at the brief. Nothing was picked.");
@@ -370,6 +370,7 @@ async function pollDesign(buildId) {
     const p = await api("/api/progress?build_id=" + encodeURIComponent(buildId));
     if (p.stage === "done") return p.build;
     if (p.stage === "brief") return { brief: p.brief };
+    if (p.stage === "error" && p.brief) return { brief: p.brief };  // the build failed after the brief: try again
     if (p.stage === "error") throw new Error(p.error || "Design failed");
     let i = DESIGN_STAGES.findIndex(([id]) => id === p.stage);
     if (i < 0 && p.stage === "reopen") {  // shown only when a check fails
@@ -388,7 +389,7 @@ const BRIEF_ROWS = {
   anchors: { max: 5, add: "+ Add a flavor anchor", text: "lore", hint: "The lore reason" },
 };
 async function suggestCards(input) {
-  const q = input.value.split(",").pop().trim();
+  const q = input.value.trim();
   if (q.length < 3) return;
   try {
     const r = await api("/api/cards?q=" + encodeURIComponent(q));
@@ -413,13 +414,19 @@ function editBrief(p) {
       $("#briefBody").innerHTML = `
         <h2 id="briefTitle">Design brief · ${esc(p.commander.join(" + "))}</h2>
         <p class="hint">Direction ${esc(p.direction)}: ${esc(p.summary)} ${esc(p.promise)}<br>No card is picked yet. Edit anything, then build. The cards you name go in the deck and stay.</p>
+        ${p.error ? `<p class="warn">The build stopped: ${esc(p.error)} Your edits are kept; build again when you're ready.</p>` : ""}
+        ${(() => { const never = new Set((p.never || []).map((n) => n.toLowerCase()));
+          const named = [...b.big_moments.map((m) => m.card), ...b.anchors.map((a) => a.card), ...b.twists.flatMap((t) => t.cards)];
+          const hit = named.filter((n) => n && never.has(n.toLowerCase()));
+          return hit.length ? `<p class="warn">On your never-play list, so they won't go in: ${esc(hit.join(", "))}</p>` : ""; })()}
         <label class="bf"><b>Main plan</b><small>one sentence: the commander's engine makes a resource, 1–3 converters turn it into a win, 2–4 amplifiers grow it</small>
           <textarea id="bfPlan" rows="2">${esc(b.main_plan)}</textarea></label>
         <h3>Twist<small>an alternate win tied to the story that reuses main-plan pieces; none is fine (about a quarter of WotC precons have none)</small></h3>
         ${b.twists.map((t, i) => `<div class="bf-row twist" data-list="twists" data-i="${i}"><div>
             <textarea data-f="how" rows="2" placeholder="How it wins">${esc(t.how)}</textarea>
             <input data-f="story" placeholder="Why it fits the story" value="${esc(claim(t.story))}">
-            <input data-f="cards" list="cardNames" placeholder="Cards it adds, comma-separated (up to 3)" value="${esc(t.cards.join(", "))}"></div>
+            ${t.cards.map((c, k) => `<div class="bf-card"><input data-card="${k}" list="cardNames" placeholder="A card it adds" value="${esc(c)}"><button type="button" class="ghost small" data-delcard="${k}" aria-label="Remove card">×</button></div>`).join("")}
+            ${t.cards.length < 3 ? `<button type="button" class="ghost small" data-addcard>+ Add a card</button>` : ""}</div>
             <button type="button" class="ghost small" data-del="twists" data-i="${i}" aria-label="Remove">×</button></div>`).join("") ||
           `<p class="hint">No twist: the main plan is the only way to win.</p>`}
         ${b.twists.length < 2 ? `<button type="button" class="ghost small" data-add="twists">+ Add a twist</button>` : ""}
@@ -432,11 +439,16 @@ function editBrief(p) {
       $("#briefBody").querySelectorAll("[data-list] [data-f]").forEach((el) => {
         const row = el.closest("[data-list]"), x = b[row.dataset.list][+row.dataset.i], f = el.dataset.f;
         el.oninput = () => {
-          if (f === "cards") x.cards = el.value.split(",").map((s) => s.trim()).filter(Boolean);
-          else if (f === "story" || f === "lore") x[f] = { claim: el.value, label: "player" };
+          if (f === "story" || f === "lore") x[f] = { claim: el.value, label: "player" };
           else x[f] = el.value;
           if (el.getAttribute("list")) suggestCards(el);
         };
+      });
+      $("#briefBody").querySelectorAll("[data-list=twists]").forEach((row) => {
+        const t = b.twists[+row.dataset.i];
+        row.querySelectorAll("[data-card]").forEach((el) => (el.oninput = () => { t.cards[+el.dataset.card] = el.value; suggestCards(el); }));
+        row.querySelectorAll("[data-delcard]").forEach((btn) => (btn.onclick = () => { t.cards.splice(+btn.dataset.delcard, 1); render(); }));
+        row.querySelectorAll("[data-addcard]").forEach((btn) => (btn.onclick = () => { t.cards.push(""); render(); }));
       });
       $("#briefBody").querySelectorAll("[data-del]").forEach((btn) => (btn.onclick = () => { b[btn.dataset.del].splice(+btn.dataset.i, 1); render(); }));
       $("#briefBody").querySelectorAll("[data-add]").forEach((btn) => (btn.onclick = () => {
@@ -446,7 +458,7 @@ function editBrief(p) {
         render();
       }));
       $("#briefCancel").onclick = () => done(null);
-      $("#briefGo").onclick = () => done(b);
+      $("#briefGo").onclick = () => done(Object.assign(b, { twists: b.twists.map((t) => ({ ...t, cards: t.cards.map((c) => c.trim()).filter(Boolean) })) }));
     };
     render();
     box.hidden = false;
@@ -653,7 +665,8 @@ function renderDesignPanel() {
     ${dm.design_brief ? `<details open><summary>Design brief${dm.brief_edited ? " (edited by you)" : ""}</summary><div class="concept-grid two">
       <div><h4>Main plan</h4><p>${esc(dm.design_brief.main_plan || "-")}</p><h4>Twist</h4>${dm.design_brief.twists.length ? `<ul>${dm.design_brief.twists.map((t) => `<li>${esc(t.how)}${t.story.claim ? ` <small>${esc(t.story.claim)}</small>` : ""}${t.cards.length ? ` <small>(${esc(t.cards.join(", "))})</small>` : ""}</li>`).join("")}</ul>` : "<p>None: the main plan is the only way to win.</p>"}</div>
       <div><h4>Big moments</h4><ul>${dm.design_brief.big_moments.map((m) => `<li><b>${esc(m.card)}</b> ${esc(m.why)}</li>`).join("") || "<li>None</li>"}</ul>
-        <h4>Flavor anchors</h4><ul>${dm.design_brief.anchors.map((a) => `<li><b>${esc(a.card)}</b> ${esc(a.lore.claim)}${claimLabel(a.lore.label)}</li>`).join("") || "<li>None</li>"}</ul></div>
+        <h4>Flavor anchors</h4><ul>${dm.design_brief.anchors.map((a) => `<li><b>${esc(a.card)}</b> ${esc(a.lore.claim)}${claimLabel(a.lore.label)}</li>`).join("") || "<li>None</li>"}</ul>
+        ${(dm.brief_refused || []).length ? `<h4>Not in the deck</h4><ul>${dm.brief_refused.map((r) => `<li class="rej"><b>${esc(r.card)}</b> (${esc(r.label)}): ${esc(r.why)}</li>`).join("")}</ul>` : ""}</div>
     </div></details>` : ""}
     ${cb ? `<details><summary>Creative brief: what must survive</summary><div class="concept-grid two">
       <div><h4>Promise</h4><p>${esc(cb.promise)}</p><h4>Metaphor</h4><p>${esc(cb.metaphor)}</p><h4>Not the predictable list</h4><p>${esc(cb.distinction)}</p></div>

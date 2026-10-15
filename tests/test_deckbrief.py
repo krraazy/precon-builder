@@ -99,3 +99,36 @@ class PetsAndNevers(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BriefPicks(unittest.TestCase):
+    """force_cards for the design brief's picks: big moments, twist cards and flavor anchors."""
+    def setUp(self):
+        self.cdb = helpers.cdb()
+        self.st = helpers.precon_state()
+
+    def force(self, names, never=()):
+        picks = [{"name": n, "label": "big moment", "why": "Big moment: x"} for n in names]
+        return deckbrief.force_cards(self.cdb, self.st["info"], self.st["deck"], self.st["pool"], picks, 2, 25.0,
+                                     never=never, lands_and_wipes=True)
+
+    def test_a_never_play_card_is_skipped_with_a_note(self):
+        deck, notes, refused = self.force(["Drana, Liberator of Malakir"], never={"Drana, Liberator of Malakir"})
+        self.assertNotIn("Drana, Liberator of Malakir", {d["name"] for d in deck})
+        self.assertIn("never-play", notes[0])
+        self.assertEqual(refused[0]["card"], "Drana, Liberator of Malakir")
+
+    def test_a_board_wipe_and_a_land_can_be_picked(self):
+        lands = sum(d["qty"] for d in self.st["deck"] if d["slot"] == "land")
+        deck, notes, refused = self.force(["Crux of Fate", "Crypt of Agadeem"])
+        by = {d["name"]: d for d in deck}
+        self.assertEqual((notes, refused), ([], []))
+        self.assertTrue(by["Crux of Fate"]["pet"] and by["Crypt of Agadeem"]["pet"])
+        self.assertEqual(by["Crypt of Agadeem"]["slot"], "land")
+        self.assertEqual(sum(d["qty"] for d in deck if d["slot"] == "land"), lands)  # it took a basic's place
+        self.assertEqual(sum(d["qty"] for d in deck), sum(d["qty"] for d in self.st["deck"]))
+
+    def test_the_commander_named_as_a_pick_is_already_there(self):
+        deck, notes, refused = self.force(["Anowon, the Ruin Thief"])
+        self.assertEqual((notes, refused), ([], []))
+        self.assertEqual([d["name"] for d in deck], [d["name"] for d in self.st["deck"]])

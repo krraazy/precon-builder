@@ -103,10 +103,14 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   engine makes a resource, 1-3 converters, 2-4 amplifiers), 0-2 twists (an alternate win tied to the story that
   reuses main-plan pieces; zero is fine, ~23% of WotC precons have none), 2-3 big moments, flavor anchors (card + lore
   reason, labelled). `designmode.prepare()` runs call 1 + grading and stops at the chosen direction's brief;
-  `finish(plan, design_brief)` goes on with the player's edit (cleaned in code: real cards only, caps). Its cards go in
-  right after assembly via `deckbrief.force_cards`, marked `pet` (curation sees `[keep]`, nothing later cuts them);
-  every later prompt reads `designbrief.lines`. Web: stage "brief" in `/api/progress`, an editor dialog, then
-  `POST /api/design/continue`. CLI: `--brief-only` saves the brief to `data/user/briefs/<commander>.json` (or
+  `finish(plan, design_brief)` goes on with the player's edit (cleaned in code: real cards only, caps; comma names
+  rejoined). Its cards go in right after assembly via `deckbrief.force_cards(lands_and_wipes=True)`, marked `pet`
+  (curation sees `[keep]`, nothing later cuts them, `revert_combos` skips them): a wipe may go in (the rules trim a
+  plain wipe), a land takes a basic's place, never-play cards and illegal ones are refused into
+  `design_mode["brief_refused"]` (shown in the panel and the review). Every later prompt reads `designbrief.lines`.
+  Web: stage "brief" in `/api/progress`, an editor dialog (warns about never-play cards), then
+  `POST /api/design/continue`; the plan stays in `app.PLANS` until the deck is built, so a failed build returns
+  stage "error" with the edited brief and the player can try again. CLI: `--brief-only` saves the brief to `data/user/briefs/<commander>.json` (or
   `--out`), `--brief FILE` builds from an edited one. `data/research/WotC precon breakdown 2020-2026.xlsx` (the
   user's reference for the shape) isn't in the repo yet.
 - Scoring is M/T/E/R + purpose (E = experiential contribution; it replaced D, which tracked obscurity) plus up to 3
@@ -156,10 +160,16 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   modern p25-p75 (37-38, 11-16, 10-14, 7-12, 3-4), both ways, counted like `builder.validate` (lands by slot, the rest
   by primary role). `enforce()` fixes them in code at the end of every build, both modes (`builder.build`,
   `app.api_build`, the Precon designer pass, `precon.py`, `designmode.run` after the reopen): legality fixes swap for
-  the same primary role; too many of a role cuts plain role cards first (role slot, no theme job, no text match),
-  too few replaces the weakest theme card whose own role isn't counted. Pets and the commander are never cut, WotC
-  staples last. What can't be fixed stays a warning. Manual swaps and comment revises are only warned about (live in
-  the sidebar), never undone. Fixed entries carry `rule_fix` + `replaced`; `state["rules"]["fixed"]` is saved.
+  the same primary role (or a count-neutral card when that role has room); too many of a role cuts plain role cards
+  first (role slot, no theme job, no text match, doesn't fire the trigger), too few replaces the weakest theme card
+  whose own role isn't counted. Candidates are tried in the caller's order (Design: Claude-scored, gate-passing
+  first); a role the pool lacks comes from the whole card DB (allowed here, most WotC precon appearances, then EDHREC
+  rank). Pets, picks (tag "pick", incl. the player's hand swaps), Design concept cards (`keep`: signature picks and
+  relationships, interaction cards, the primary path) and the commander are never cut; a card the player cut by hand
+  never comes back; WotC staples go last. Every card a fix adds goes through Spellbook (`recheck`; `stale=True` asks
+  first when pets went in after the last answer). What can't be fixed stays a warning. Manual swaps and comment
+  revises are only warned about (live in the sidebar), never undone. Fixed entries carry `rule_fix` + `replaced`;
+  `state["rules"]["fixed"]` is saved with the build and with each revision.
 - Bodies floor (both modes): for a commander whose text grows with creatures (`engine.needs_bodies`: attack, enters,
   count), bodies (creatures + nonland cards that make a creature token FOR YOU: `create`, not `creates`, so Beast
   Within doesn't count; living weapon / For Mirrodin! / Job select by keyword since their token is reminder text)

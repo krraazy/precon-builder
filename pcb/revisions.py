@@ -20,7 +20,7 @@ SOURCES = ("original", "revised", "manual", "started_over")
 ORIGINALS = ("original", "started_over")
 BUILD_KEYS = ("info", "skel", "pool", "bracket", "theme", "creativity", "max_price", "mode", "engine", "design_mode",
               "deck_brief", "rules")
-HEAVY = ("deck", "combos", "design", "revise")  # in the revision file, left out of listings
+HEAVY = ("deck", "combos", "design", "revise", "rules")  # in the revision file, left out of listings
 REQUIRED = ("rev_id", "build_id", "commander", "source", "created", "deck", "diff")
 
 
@@ -161,7 +161,8 @@ class Store:
             meta.update(commander=" + ".join(state["info"]["names"]), image=state["info"]["card"].get("image"),
                         name=deck_name(state), diff={"added": sorted(now - original), "cut": sorted(original - now)})
             data = dict(meta, deck=[{k: v for k, v in e.items() if k not in ("card", "_was")} for e in state["deck"]],
-                        combos=state.get("combos") or [], design=state.get("design"), revise=state.get("revise"))
+                        combos=state.get("combos") or [], design=state.get("design"), revise=state.get("revise"),
+                        rules=state.get("rules"))  # the designer pass adds rule fixes after the build file is written
             _write(self._rev_path(meta["rev_id"]), data)
             return meta
 
@@ -177,6 +178,8 @@ class Store:
             deck.append(dict(e, card=card))
         st.update(deck=deck, combos=rev.get("combos") or [], design=rev.get("design"), revise=rev.get("revise"),
                   revision={k: v for k, v in rev.items() if k not in HEAVY})
+        if rev.get("rules") is not None:  # older revisions keep the build file's list
+            st["rules"] = rev["rules"]
         return st
 
     def list_groups(self):

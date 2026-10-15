@@ -45,6 +45,15 @@ class Normalize(unittest.TestCase):
         self.assertTrue(any("twist" in n.lower() and "how" in n for n in notes), notes)
         self.assertTrue(any("7" in n for n in notes), notes)
 
+    def test_names_with_commas_survive_splitting(self):
+        raw = {"twists": [{"how": "x", "cards": "Drana, Liberator of Malakir, Maddening Cacophony, Sol Ring"}]}
+        b, notes = designbrief.normalize(raw, helpers.cdb())
+        self.assertEqual(b["twists"][0]["cards"], ["Drana, Liberator of Malakir", "Maddening Cacophony", "Sol Ring"])
+        frag = {"twists": [{"how": "x", "cards": ["Drana", "Liberator of Malakir", "Mind Stone"]}]}
+        b, notes = designbrief.normalize(frag, helpers.cdb())  # pieces of one name, as an old editor sent them
+        self.assertEqual(b["twists"][0]["cards"], ["Drana, Liberator of Malakir", "Mind Stone"])
+        self.assertEqual(notes, [])
+
     def test_garbage_gives_an_empty_brief(self):
         b, notes = designbrief.normalize("nope", helpers.cdb())
         self.assertEqual(b, designbrief.empty())

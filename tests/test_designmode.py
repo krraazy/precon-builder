@@ -240,6 +240,12 @@ class Run(unittest.TestCase):
         self.assertEqual(plan["design_brief"]["big_moments"][0]["card"], "Thieves' Guild Enforcer")
         self.assertEqual(plan["design_brief"]["twists"][0]["cards"], ["Maddening Cacophony"])
 
+    def test_a_never_play_card_in_the_brief_is_refused_and_reported(self):
+        st = helpers.run_fake_design_with(deck_brief={"never": ["Guul Draz Assassin"]})
+        self.assertNotIn("Guul Draz Assassin", {d["name"] for d in st["deck"]})
+        refused = st["design_mode"]["brief_refused"]
+        self.assertEqual([(r["card"], r["label"]) for r in refused], [("Guul Draz Assassin", "flavor anchor")])
+
     def test_an_edited_brief_reaches_the_deck_and_the_prompts(self):
         edited = {"main_plan": "Ninjas sneak in and every hit strips a library.",
                   "twists": [], "big_moments": [{"card": "Fallen Shinobi", "why": "steals their best card"},

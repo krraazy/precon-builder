@@ -411,4 +411,5 @@ main { max-width: 1280px; margin: 0 auto; padding: 32px; }
 .bf-row { display: grid; grid-template-columns: 1fr 2fr auto; gap: 8px; align-items: start; margin: 6px 0; }
 .bf-row.twist { grid-template-columns: 1fr auto; }
 .bf-row.twist > div { display: grid; gap: 6px; }
+.bf-card { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 @media (max-width: 600px) { .bf-row { grid-template-columns: 1fr; } }

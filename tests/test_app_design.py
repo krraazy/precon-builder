@@ -160,6 +160,35 @@ class DesignApi(unittest.TestCase):
         self.assertEqual(got, [edited])
         json.dumps(brief)
 
+    def test_a_failed_build_keeps_the_edited_brief_for_another_try(self):
+        state = helpers.design_state()
+        edited = {"main_plan": "my plan", "twists": [], "big_moments": [], "anchors": []}
+        calls = []
+
+        def finish(cdb, model, plan, db, **k):
+            calls.append(db)
+            if len(calls) == 1:
+                raise claude.ClaudeError("Usage limit reached.")
+            return copy.deepcopy(state)
+        with mock.patch.object(app.designmode, "prepare", lambda *a, **k: dict(fake_plan(),
+                                                                               deck_brief=k.get("deck_brief"))), \
+                mock.patch.object(app.designmode, "finish", finish):
+            out = app.api_build({"mode": "design", "commander": "Anowon, the Ruin Thief",
+                                 "deck_brief": {"never": ["Sol Ring"]}})
+            p = wait(out["build_id"], ("brief", "error"))
+            self.assertEqual(p["brief"]["never"], ["Sol Ring"])
+            app.api_design_continue({"build_id": out["build_id"], "design_brief": edited})
+            p = wait(out["build_id"])
+            self.assertEqual(p["stage"], "error")
+            self.assertEqual(p["brief"]["design_brief"], edited)  # the edits are still there
+            self.assertIn("Usage limit", p["brief"]["error"])
+            app.api_design_continue({"build_id": out["build_id"], "design_brief": p["brief"]["design_brief"]})
+            p = wait(out["build_id"])
+        self.assertEqual(p["stage"], "done")
+        self.assertEqual(calls, [edited, edited])
+        with self.assertRaises(ValueError):  # the plan is used up once the deck is built
+            app.api_design_continue({"build_id": out["build_id"]})
+
     def test_continue_needs_a_waiting_brief(self):
         with self.assertRaises(ValueError) as cm:
             app.api_design_continue({"build_id": "nope"})

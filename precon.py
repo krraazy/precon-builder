@@ -9,6 +9,7 @@ import collections
 import json
 import os
 import re
+import shlex
 import sys
 import uuid
 
@@ -189,8 +190,13 @@ def design_cli(cdb, model, a):
         with open(path, "w") as f:
             json.dump(plan["design_brief"], f, indent=1)
         print("\n" + "\n".join("  " + x for x in designbrief.lines(plan["design_brief"])))
-        print("\n  Saved the design brief to %s. Edit it, then build with:\n"
-              "  .venv/bin/python precon.py \"%s\" --design --brief %s" % (path, name, path))
+        opts = [name] + (["--partner", a.partner] if a.partner else []) + ["--design"] + \
+            (["--bracket", str(a.bracket)] if a.bracket else []) + \
+            (["--max-price", "%g" % a.max_price] if a.max_price is not None else []) + \
+            (["--signal", a.signal] if a.signal and a.signal != "none" else [])
+        print("\n  Saved the design brief to %s. Edit it, then build with the same options:\n"
+              "  .venv/bin/python precon.py %s --brief %s" % (path, " ".join(shlex.quote(x) for x in opts),
+                                                           shlex.quote(path)))
         return
     edited = None
     if a.brief:

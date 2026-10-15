@@ -3,7 +3,7 @@
 Code enforces the hard parts for free (never-cards leave the pool, pet cards go in); Claude gets the rest as text.
 A blank brief changes nothing, so Level 0 and every cached prompt stay as they were.
 """
-from . import curate, designer
+from . import builder, curate, designer, roles
 
 DRAWS = {"ability": "its ability", "art": "its art or vibe", "lore": "its character or lore"}
 STYLES = {"wide": "go wide", "big": "big threats", "grind": "grind for value", "combo": "combo-ish"}
@@ -71,23 +71,38 @@ def never_names(cdb, b):
 
 def force_pets(cdb, info, deck, pool, b, bracket, max_price):
     """Put each legal pet card in the deck, replacing the weakest theme slot. Returns (deck, notes)."""
-    return force_cards(cdb, info, deck, pool, [{"name": n, "label": "pet card",
-                                                "why": "Your pet card, from the questionnaire."}
-                                               for n in normalize(b)["pets"]], bracket, max_price)
+    deck, notes, _ = force_cards(cdb, info, deck, pool, [{"name": n, "label": "pet card",
+                                                          "why": "Your pet card, from the questionnaire."}
+                                                         for n in normalize(b)["pets"]], bracket, max_price)
+    return deck, notes
 
 
-def force_cards(cdb, info, deck, pool, picks, bracket, max_price):
+def force_cards(cdb, info, deck, pool, picks, bracket, max_price, never=(), lands_and_wipes=False):
     """Put each legal card of picks ({name, label, why}) in the deck, replacing the weakest theme slot, and mark it
-    pet: nothing later cuts it (curation, the reopen, revisions, the rule checks). A card already in the deck is
-    only marked. Returns (deck, notes)."""
+    pet: nothing later cuts it (curation, the reopen, revisions, the rule checks). A card already in the deck (or the
+    commander) is only marked. never: the questionnaire's never-play names, skipped. lands_and_wipes (the design
+    brief): a board wipe may go in (the rule checks trim a plain wipe if that's one too many) and a land takes a basic
+    land's place. Returns (deck, notes, refused [{card, label, why}])."""
     deck = [dict(d) for d in deck]
     by_pool = {e["name"]: e for e in pool}
-    notes = []
+    notes, refused = [], []
+    never = set(never)
+
+    def refuse(p, name, why, text):
+        notes.append(text)
+        refused.append({"card": name, "label": p["label"], "why": why})
     for p in picks:
         what = p["label"][:1].upper() + p["label"][1:]
         card = designer._lookup(cdb, p["name"])
         if card is None:
-            notes.append("%s “%s” isn't a card name I know; skipped." % (what, p["name"]))
+            refuse(p, p["name"], "not a card name I know",
+                   "%s “%s” isn't a card name I know; skipped." % (what, p["name"]))
+            continue
+        if card["oracle_id"] in builder.commander_ids(info):
+            continue  # the commander is always in play
+        if card["name"] in never:
+            refuse(p, card["name"], "on your never-play list",
+                   "%s %s is on your never-play list; skipped." % (what, card["name"]))
             continue
         if card["name"] in {d["name"] for d in deck}:
             d = next(d for d in deck if d["name"] == card["name"])
@@ -95,20 +110,45 @@ def force_cards(cdb, info, deck, pool, picks, bracket, max_price):
                 d.update(label=p["label"], why=p["why"], tag="pick")
             d["pet"] = True
             continue
-        reason = designer.why_not(cdb, card, info, bracket, max_price, deck)
+        e = by_pool.get(card["name"]) or {}
+        new = {"name": card["name"], "qty": 1, "slot": "synergy", "card": card,
+               "score": round(e.get("score", 0.0), 2), "why": p["why"], "tag": "pick", "label": p["label"],
+               "pet": True}
+        new.update({k: e[k] for k in curate.DESIGN_KEYS if k in e})
+        if lands_and_wipes and roles.is_land(card):
+            if not builder.card_allowed(cdb, card, info, bracket, max_price):
+                refuse(p, card["name"], "not legal here (colors, bracket or price)",
+                       "%s %s can't go in: not legal here (colors, bracket or price)." % (what, card["name"]))
+                continue
+            basics = [i for i, d in enumerate(deck) if d["slot"] == "land" and "Basic" in (d["card"].get("type_line")
+                                                                                          or "")]
+            others = [i for i, d in enumerate(deck) if d["slot"] == "land" and not d.get("pet")
+                      and by_pool.get(d["name"], {}).get("staple_rate", 0) < curate.STAPLE]
+            if not basics and not others:
+                refuse(p, card["name"], "no land left to swap out",
+                       "%s %s: no land left to swap out." % (what, card["name"]))
+                continue
+            if basics:
+                i = max(basics, key=lambda k: deck[k]["qty"])
+                deck[i] = dict(deck[i], qty=deck[i]["qty"] - 1)
+                replaced = deck[i]["name"]
+                if not deck[i]["qty"]:
+                    deck.pop(i)
+            else:
+                i = min(others, key=lambda k: deck[k].get("score") or 0)
+                replaced = deck.pop(i)["name"]
+            deck.append(dict(new, slot="land", replaced=replaced))
+            continue
+        reason = designer.why_not(cdb, card, info, bracket, max_price, deck, allow_wipe=lands_and_wipes)
         if reason:
-            notes.append("%s %s can't go in: %s." % (what, card["name"], reason))
+            refuse(p, card["name"], reason, "%s %s can't go in: %s." % (what, card["name"], reason))
             continue
         cut_ok = designer.cuttable(cdb, deck)
         victims = [i for i, d in enumerate(deck) if d["name"] in cut_ok]
         if not victims:
-            notes.append("%s %s: no theme slot left to swap out." % (what, card["name"]))
+            refuse(p, card["name"], "no theme slot left to swap out",
+                   "%s %s: no theme slot left to swap out." % (what, card["name"]))
             continue
         i = min(victims, key=lambda k: deck[k]["score"])
-        e = by_pool.get(card["name"]) or {}
-        new = {"name": card["name"], "qty": 1, "slot": "synergy", "card": card,
-               "score": round(e.get("score", 0.0), 2), "why": p["why"],
-               "tag": "pick", "label": p["label"], "replaced": deck[i]["name"], "pet": True}
-        new.update({k: e[k] for k in curate.DESIGN_KEYS if k in e})
-        deck[i] = new
-    return deck, notes
+        deck[i] = dict(new, replaced=deck[i]["name"])
+    return deck, notes, refused

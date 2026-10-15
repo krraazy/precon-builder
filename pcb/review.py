@@ -58,6 +58,7 @@ def _brief(state):
         out += ["- Flavor anchor: %s — %s (%s)" % (a["card"], a["lore"]["claim"] or "-",
                                                     CLAIM_LABELS.get(a["lore"]["label"], a["lore"]["label"]))
                 for a in b["anchors"]]
+        out += ["- Not in the deck: %s (%s): %s" % (r["card"], r["label"], r["why"]) for r in dm.get("brief_refused") or []]
         return out
     out = ["Precon mode has no design brief."]
     s = (state.get("engine") or {}).get("summary") or {}

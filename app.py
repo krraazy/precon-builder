@@ -276,11 +276,14 @@ def _design_job(prog, fn):
     threading.Thread(target=work, daemon=True).start()
 
 
-def brief_payload(plan):
-    """What the player reads before any card is picked: the design brief and the direction it came from."""
+def brief_payload(plan, design_brief=None, error=None):
+    """What the player reads before any card is picked: the design brief (the drafted one, or their last edit after a
+    failed build, with the error), the direction it came from and the never-play names the editor warns about."""
     cb = plan["cbrief"]
-    return {"design_brief": plan["design_brief"], "direction": cb["direction"], "summary": cb["summary"],
-            "promise": cb["promise"], "commander": plan["info"]["names"], "limitations": plan["limitations"]}
+    return {"design_brief": design_brief or plan["design_brief"], "direction": cb["direction"],
+            "summary": cb["summary"], "promise": cb["promise"], "commander": plan["info"]["names"],
+            "limitations": plan["limitations"], "error": error,
+            "never": deckbrief.normalize(plan.get("deck_brief"))["never"]}
 
 
 def start_design(body):
@@ -316,20 +319,31 @@ def start_design(body):
 
 
 def api_design_continue(body):
-    """Build from the design brief: the player's edit (design_brief), or the drafted one when it's left out."""
+    """Build from the design brief: the player's edit (design_brief), or the drafted one when it's left out. The plan
+    stays until the deck is built, so a failed build hands the edited brief back (stage "error" with "brief") and the
+    player can try again without retyping."""
     build_id = body.get("build_id")
     with BUILDS_LOCK:
-        got = PLANS.pop(build_id, None)
+        got = PLANS.get(build_id)
         prog = PROGRESS.get(build_id)
-    if not got or prog is None:
-        raise ValueError("That design brief is unknown or expired. Please build again.")
+        if not got or prog is None:
+            raise ValueError("That design brief is unknown or expired. Please build again.")
+        if prog["stage"] not in ("brief", "error"):
+            raise ValueError("This deck is already being built from its brief.")
+        prog.pop("brief", None)
+        prog.update(stage="discovery", message="Finding candidates", error=None)
     plan, start = got
-    prog.pop("brief", None)
-    prog.update(stage="discovery", message="Finding candidates")
+    edited = body.get("design_brief")
 
     def work():
-        st = designmode.finish(CDB, MODEL, plan, body.get("design_brief"), flavor=FLAVOR,
-                               progress=lambda stage, message: prog.update(stage=stage, message=message))
+        try:
+            st = designmode.finish(CDB, MODEL, plan, edited, flavor=FLAVOR,
+                                   progress=lambda stage, message: prog.update(stage=stage, message=message))
+        except Exception as e:
+            prog["brief"] = brief_payload(plan, edited, str(e))
+            raise
+        with BUILDS_LOCK:
+            PLANS.pop(build_id, None)
         st.update(lock=threading.Lock(), arts={}, art_mine=set())
         refresh_arts(st)
         prefetch_images(shown_images(st))

@@ -48,6 +48,13 @@ class Render(unittest.TestCase):
         self.assertIn("Maddening Cacophony", section("Twist"))
         self.assertIn("Guul Draz Assassin", section("Flavor anchors"))
 
+    def test_a_refused_brief_pick_says_why_it_isnt_in_the_deck(self):
+        st = copy.deepcopy(helpers.design_state())
+        st["design_mode"]["brief_refused"] = [{"card": "Damnation", "label": "big moment",
+                                                "why": "costs $21.32, over the $20 cap"}]
+        brief = review.render(helpers.cdb(), helpers.model(), st).split("## Counts", 1)[0]
+        self.assertIn("Not in the deck: Damnation (big moment): costs $21.32, over the $20 cap", brief)
+
     def test_rule_warnings_and_fixes_are_listed(self):
         st = helpers.precon_state()
         st["deck"] = [e for e in st["deck"] if rules.kind(helpers.cdb(), e) != "wipe"]  # no wipes, 9x cards
