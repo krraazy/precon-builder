@@ -221,6 +221,23 @@ class EnforceLegality(unittest.TestCase):
         self.assertIn(b["name"], names)
         self.assertEqual(warnings, [])
 
+    def test_a_legality_fix_without_a_same_role_card_keeps_the_range(self):
+        """Two tutors whose main role is card draw, and no other draw card to swap in: the extra one still goes, for a
+        card that changes no count, as long as card draw stays in range."""
+        info, deck, pool = base()
+        synergy = [i for i, e in enumerate(deck) if e["slot"] == "synergy" and prim(e) == "synergy"]
+        for i, n in zip(synergy, ("Distant Memories", "Mental Journey")):
+            deck[i] = entry(helpers.card(n), "synergy", 0.5)
+        lo = rules.ranges(helpers.model())["draw"][0]
+        self.assertGreater(count(deck, "draw") - 1, lo - 1)
+        no_draw = [e for e in pool if prim(e) != "draw"]
+        out, fixes, warnings = enforce(info, deck, no_draw)
+        self.assertNotIn("tutors", {w["rule"] for w in warnings}, warnings)
+        self.assertEqual(sum(1 for e in out if e["slot"] != "land" and rules.is_tutor(helpers.cdb(), e["card"])), 1)
+        self.assertEqual(warnings, [])
+        added = next(e for e in out if e["name"] == next(f["add"] for f in fixes if f["rule"] == "tutors"))
+        self.assertEqual(added["slot"], "synergy")  # not a draw slot: it doesn't draw
+
     def test_a_combo_of_two_pets_is_a_warning(self):
         info, deck, pool = base()
         a, b = [e for e in deck if e["slot"] == "synergy"][:2]

@@ -328,17 +328,20 @@ def enforce(cdb, model, info, deck, candidates, bracket=2, max_price=None, never
         fixes.append({"rule": rule, "detail": detail, "cut": cut["name"], "add": name})
 
     def like_for_like(i, rule, detail, banned=()):
-        """Replace deck[i] with the best legal card of the same primary role; False when there is none."""
+        """Replace deck[i] with the best legal card of the same primary role. Without one, a card that changes no
+        count, if this card's role stays inside WotC's range without it. False when neither exists."""
         e = deck[i]
         if e["slot"] == "land":
             add = next((c for c in pool if primary(cdb, c["card"]) == "land" and legal_add(c, banned)), None)
             swap(i, add or "basic", "land", rule, detail)
             return True
         role = primary(cdb, e["card"])
-        add = best(lambda r: r == role, banned) or (best(unranged, banned) if unranged(role) else None)
+        spare = unranged(role) or counts(cdb, deck)[role] - 1 >= rng[role][0]
+        add = best(lambda r: r == role, banned) or (best(unranged, banned) if spare else None)
         if not add:
             return False
-        swap(i, add, e["slot"] if e["slot"] in builder.ROLE_SLOTS + ["synergy"] else "synergy", rule, detail)
+        same = primary(cdb, add["card"]) == role and e["slot"] in builder.ROLE_SLOTS + ["synergy"]
+        swap(i, add, e["slot"] if same else "synergy", rule, detail)
         return True
 
     # 1. Legality: duplicates, color identity, Game Changers, tutors.
