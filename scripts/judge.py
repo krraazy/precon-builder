@@ -95,7 +95,9 @@ def precon_commanders(con):
 
 def held_out_panel(cdb, n=8, seed=PANEL_SEED):
     """n commanders never used in development: not named anywhere in the repo, not leading any precon, not on the
-    dev panel. Drawn at random (repeatable seed) with at most two per color count. Returns (names, notes)."""
+    dev panel. Drawn at random (repeatable seed), at most two per color count while the other counts still have
+    candidates, then topped up from the rest: the more the repo names, the fewer multicolor ones are left.
+    Returns (names, notes)."""
     text, precon = repo_text(), precon_commanders(db.connect())
     pool = sorted(c["name"] for c in cdb.by_id.values()
                   if c["can_be_commander"] and c["legal_commander"] and (c["edhrec_rank"] or 99999) <= MAX_RANK)
@@ -110,6 +112,7 @@ def held_out_panel(cdb, n=8, seed=PANEL_SEED):
             per_count[k] = per_count.get(k, 0) + 1
         if len(picks) == n:
             break
+    picks += [nm for nm in clean if nm not in picks][:n - len(picks)]
     return picks, {"seed": seed, "max_edhrec_rank": MAX_RANK, "candidates": len(pool),
                    "excluded": len(pool) - len(clean), "sources": list(REPO_SOURCES)}
 
