@@ -170,6 +170,12 @@ class Normalize(unittest.TestCase):
         self.assertIn("about a quarter of WotC precons have none", identity.SYSTEM)
         self.assertNotIn("at least one twist", identity.SYSTEM)
 
+    def test_directions_carry_no_self_grading(self):
+        props = identity.SCHEMA["properties"]["directions"]["properties"]["C"]
+        self.assertNotIn("checks", props["properties"])
+        self.assertNotIn("checks", props["required"])
+        self.assertNotIn("six checks", identity.SYSTEM)
+
     def test_invented_brief_cards_are_dropped(self):
         brief = identity.normalize(helpers.FAKE_IDENTITY)
         brief["directions"]["C"]["big_moments"].append({"card": "Grumbletooth the Imaginary", "why": "w"})

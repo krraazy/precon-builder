@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""EDHREC's average deck for a commander, as a decklist file for judge.py --compare. One network fetch (cached 14
+"""EDHREC's average deck for a commander, as a decklist file to compare by hand. One network fetch (cached 14
 days). The list is EDHREC's and unvalidated: it can break bracket or price rules, and the file's header says so.
 
-    .venv/bin/python scripts/edhrec_average.py "<commander>" [--bracket 2] --out data/judge/compare/<name>-edhrec.txt
+    .venv/bin/python scripts/edhrec_average.py "<commander>" [--bracket 2] --out decks/<name>-edhrec.txt
 """
 import argparse
 import os

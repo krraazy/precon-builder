@@ -18,7 +18,6 @@ from . import builder, claude, deckbrief, designbrief, designer, directions, eng
 CACHE_DIR = os.path.join(net.CACHE, "design")
 LABELS = ["card-data", "model-recall", "interpretation"]
 PIPELINES = ["interaction", "alternative", "flavor"]
-CHECK_KEYS = ["uses_abilities", "pool_support", "distinctive", "gameplay_expression", "restrictions", "consistency"]
 PARTS = ["enabler", "payoff", "win", "support"]
 ESSENTIAL_KINDS = ["package", "interaction", "tone"]
 MAX_JOBS = 8  # per direction
@@ -69,8 +68,9 @@ commander's story as a labelled claim, reuses = the ids of the packages it reuse
 about a quarter of WotC precons have none, so leave it empty when nothing fits the story); big_moments (2-3 cards \
 that make the memorable turns, with why); anchors (flavor anchors: cards that tie the deck to the commander's story, \
 plane, allies, enemies or relics, each with its lore reason as a labelled claim). Every card you name there goes in \
-the deck: name only cards you are sure exist, legal for this deck. Answer the six checks for each direction. Then rank all three, best first: the most distinctive reading that still works. Code counts each \
-direction's legal cards and takes the first feasible one in your ranking, so rank honestly; C is not a default.
+the deck: name only cards you are sure exist, legal for this deck. Then rank all three, best first: the most \
+distinctive reading that still works. Code counts each direction's legal cards and takes the first feasible one in \
+your ranking, so rank honestly; C is not a default.
 3. Theme jobs: the jobs each direction's theme cards must do, each with a target count range; per direction 4-8 jobs \
 that together want roughly 25-35 cards (a card can do two jobs). Write each job once and list every direction that \
 uses it (directions), the id of its package exactly as in step 2, and its part: enabler (starts the engine), payoff \
@@ -102,8 +102,6 @@ _S = {"type": "string"}
 _STR_LIST = {"type": "array", "items": {"type": "string"}}
 _CLAIM = {"type": "object", "properties": {"claim": {"type": "string"}, "label": {"type": "string", "enum": LABELS}},
           "required": ["claim", "label"], "additionalProperties": False}
-_CHECK = {"type": "object", "properties": {"ok": {"type": "boolean"}, "note": {"type": "string"}},
-          "required": ["ok", "note"], "additionalProperties": False}
 _PACKAGE = {"type": "object", "properties": {"id": _S, "name": _S, "loop": _S, "essential": {"type": "boolean"}},
             "required": ["id", "name", "loop", "essential"], "additionalProperties": False}
 _ESSENTIAL = {"type": "object", "properties": {"id": _S, "what": _S, "kind": {"type": "string", "enum": ESSENTIAL_KINDS},
@@ -120,15 +118,13 @@ _MOMENT = {"type": "object", "properties": {"card": _S, "why": _S}, "required": 
 _ANCHOR = {"type": "object", "properties": {"card": _S, "lore": _CLAIM}, "required": ["card", "lore"],
            "additionalProperties": False}
 _DIRECTION_KEYS = ["summary", "promise", "metaphor", "distinction", "packages", "essentials", "interactions",
-                   "win_path", "checks", "main_plan", "twists", "big_moments", "anchors"]
+                   "win_path", "main_plan", "twists", "big_moments", "anchors"]
 _DIRECTION = {"type": "object", "properties": {
     "summary": _S, "promise": _S, "metaphor": _S, "distinction": _S, "main_plan": _S,
     "twists": {"type": "array", "items": _TWIST}, "big_moments": {"type": "array", "items": _MOMENT},
     "anchors": {"type": "array", "items": _ANCHOR},
     "packages": {"type": "array", "items": _PACKAGE}, "essentials": {"type": "array", "items": _ESSENTIAL},
-    "interactions": {"type": "array", "items": _INTERACTION}, "win_path": _WIN_PATH,
-    "checks": {"type": "object", "properties": {k: _CHECK for k in CHECK_KEYS}, "required": CHECK_KEYS,
-               "additionalProperties": False}},
+    "interactions": {"type": "array", "items": _INTERACTION}, "win_path": _WIN_PATH},
     "required": _DIRECTION_KEYS, "additionalProperties": False}
 _TERM = {"type": "object", "properties": {"term": {"type": "string"}, "kind": {"type": "string",
           "enum": ["object", "character", "place", "action", "tone"]}}, "required": ["term", "kind"],

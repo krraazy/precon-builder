@@ -87,14 +87,12 @@ class SequenceClient:
 
 
 def _direction(summary, packages, essentials=(), interactions=(), **design_brief):
-    checks = {k: {"ok": True, "note": "fine"} for k in ("uses_abilities", "pool_support", "distinctive",
-                                                        "gameplay_expression", "restrictions", "consistency")}
     return {"summary": summary, "promise": "A heist: " + summary.lower(), "metaphor": "robbing the library",
             "distinction": "Not the Rogue pile EDHREC's average builds: it steals from libraries.",
             "packages": [dict(p) for p in packages], "essentials": list(essentials),
             "interactions": list(interactions),
             "win_path": {"how": "Rogues connect until the library runs out.", "needs": ["commander"]},
-            "checks": checks, "main_plan": design_brief.get("main_plan") or "Rogues connect and every hit mills.",
+            "main_plan": design_brief.get("main_plan") or "Rogues connect and every hit mills.",
             "twists": design_brief.get("twists") or [], "big_moments": design_brief.get("big_moments") or [],
             "anchors": design_brief.get("anchors") or []}
 

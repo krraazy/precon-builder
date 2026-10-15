@@ -125,8 +125,8 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   Code protects essentials, signature cards (quoted relationships, signature picks, intended-interaction cards),
   essential and win-path targets and role slots; refusals that protected the concept turn still-failing checks into
   conflicts, shown first in the UI. Never a second reopen.
-- The numbers (caps, gate thresholds, the penalty, 25%, 1/3, 3 links, 8 swaps) are hypotheses: tune on dev commanders
-  only, never the held-out panel.
+- The numbers (caps, gate thresholds, the penalty, 25%, 1/3, 3 links, 8 swaps) are hypotheses, tuned only by the
+  user's own testing of decks (no AI judge). Call 1's six per-direction self-checks were removed 2026-10-15.
 - After a swap or comment revise, `app.design_checks` re-runs the code checks (relationships, packages, isolated,
   closing-path membership, essentials) against the current deck for the payload; the stored design_mode stays the
   build-time record. Pets don't count toward the isolated trigger. A Design revise shortlist leaves out gate-failing

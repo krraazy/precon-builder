@@ -244,7 +244,7 @@ def design_cli(cdb, model, a):
     paid = "Billed to your Claude plan" if rep.get("billing") == "subscription" else "Cost: $%.2f" % rep["cost_usd"]
     print("  %s. %s" % (paid, rep["note"]))
     print("\n" + builder.to_text(result))
-    if out:  # a decklist for judge.py --compare, plus the design record the write-ups read
+    if out:  # a decklist file plus the design record
         os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
         with open(out, "w") as f:
             f.write(builder.to_text(result) + "\n")

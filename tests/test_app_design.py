@@ -92,7 +92,7 @@ class DesignApi(unittest.TestCase):
         d = dm["identity"]["directions"]
         for k in "ABC":
             d[k] = {"summary": d[k]["summary"], "packages": [p["name"] for p in d[k]["packages"]],
-                    "checks": d[k]["checks"]}
+                    "checks": {"distinctive": {"ok": True, "note": "fine"}}}  # old builds carried call 1's self-checks
         d.pop("ranking")
         d["chosen"] = "C-light"
         dm["identity"]["jobs"] = [{k: j[k] for k in ("id", "name", "description", "min", "max")}
