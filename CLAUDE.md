@@ -88,6 +88,11 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   `--compare A.txt B.txt --commander "<name>"` judges two decklist files (`precon.py "<name>" --design --out F`,
   `scripts/edhrec_average.py`). Summaries in `docs/evals/`. Live builds and the judge use the plan's Opus limits (or
   API money): ask first.
+- Bodies floor (2026-10-15, docs/superpowers/specs/2026-10-15-bodies-floor-proposal.md): commanders whose own text
+  rewards attacking/connecting creatures, creature ETB or creature counts (`engine.needs_bodies`) keep 33 bodies
+  (creatures + creature-token makers); assembly tops up theme slots, curation/reopen/Design revise refuse
+  body->non-body at the floor; other commanders' prompts are byte-identical. 33 is a hypothesis: tune on dev
+  commanders only.
 
 ## Hybrid design: graded concepts, purposes, packages, closing paths, reopen (built 2026-10-14, spec docs/superpowers/specs/2026-10-14-concepts-packages-design.md)
 - Governing idea (spec section 0, the user's): every card earns its place by mechanical, thematic or experiential
