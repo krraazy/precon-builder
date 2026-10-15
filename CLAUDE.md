@@ -85,7 +85,7 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   `scripts/judge.py` stays in the repo, unused: no build, gate or acceptance step runs it or reads its results. Its
   tests were removed from the gate. Live builds use the plan's Opus limits (or API money): ask first.
 - Creature floor: a forced 33 floor was tried and reverted 2026-10-15 (no measurable effect). Its experiment results
-  were deleted with the judge's retirement.
+  were deleted with the judge's retirement. Replaced the same day by the rules' bodies floor (below).
 
 ## Hybrid design: graded concepts, purposes, packages, closing paths, reopen (built 2026-10-14, spec docs/superpowers/specs/2026-10-14-concepts-packages-design.md)
 - Governing idea (spec section 0, the user's): every card earns its place by mechanical, thematic or experiential
@@ -149,6 +149,12 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   too few replaces the weakest theme card whose own role isn't counted. Pets and the commander are never cut, WotC
   staples last. What can't be fixed stays a warning. Manual swaps and comment revises are only warned about (live in
   the sidebar), never undone. Fixed entries carry `rule_fix` + `replaced`; `state["rules"]["fixed"]` is saved.
+- Bodies floor (both modes): for a commander whose text grows with creatures (`engine.needs_bodies`: attack, enters,
+  count), bodies (creatures + nonland cards that make a creature token FOR YOU: `create`, not `creates`, so Beast
+  Within doesn't count; living weapon / For Mirrodin! / Job select by keyword since their token is reminder text)
+  must reach `rules.body_floor_n` = 29, the p25 of the 11 flagged modern WotC precons, computed from the DB. Below it
+  the best body replaces the weakest non-body theme card, unless one of the commander's own WotC precons ran fewer
+  (The Tenth Doctor 24, Invisible Woman 21): then only a warning. `rules.body_line` shows the number.
 - Regression: Level 0 = the old builder plus the recorded rule fixes (Lathliss/dragons: 5 wipes, 17 ramp).
 
 ## Gate

@@ -204,6 +204,8 @@ def design_cli(cdb, model, a):
                  else ""))
     for g in dm.get("custom_gaps") or []:
         print("  CUSTOM (not a real card) %s: %s -> %s" % (g["job"] or "-", g["missing"], g["idea"]))
+    if rules.body_line(cdb, st["info"], st["deck"]):
+        print("  " + rules.body_line(cdb, st["info"], st["deck"]))
     for f in (st.get("rules") or {}).get("fixed") or []:
         print("  Rule fix (%s): %s%s%s" % (f["detail"], f["cut"] or "", " -> " if f["cut"] and f["add"] else "",
                                           f["add"] or ""))
@@ -309,6 +311,8 @@ def main():
                           for c in combos if c["size"] <= 2 and c["infinite"]]
     rep["issues"] += [w["detail"] for w in rules.check(cdb, model, info, deck, bracket)
                       if w["rule"] not in rules.IN_VALIDATE]
+    if rules.body_line(cdb, info, deck):
+        print("  " + rules.body_line(cdb, info, deck))
     show_report(rep, bracket)
     result["report"] = rep
 

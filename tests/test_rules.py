@@ -183,5 +183,68 @@ class EnforceLegality(unittest.TestCase):
         self.assertIn("2-card combo", {w["rule"] for w in warnings})
 
 
+class Bodies(unittest.TestCase):
+    def test_bodies_are_creatures_and_cards_that_make_creature_tokens_for_you(self):
+        yes = ["Dragon Fodder", "Hordeling Outburst", "Secure the Wastes", "Batterskull", "Kaldra Compleat",
+               "Unclaimed Battle Axe", "Mirran Bardiche", "Bladehold Cleaver", "Monk's Fist", "Red Mage's Rapier",
+               "Krenko, Mob Boss"]
+        no = ["Beast Within", "Bovine Intervention", "Rapid Hybridization", "Lightning Bolt", "Sol Ring"]
+        self.assertEqual([n for n in yes if not rules.is_body(helpers.card(n))], [])
+        self.assertEqual([n for n in no if rules.is_body(helpers.card(n))], [])
+
+    def test_the_floor_is_wotcs_p25_for_commanders_that_need_bodies(self):
+        self.assertEqual(rules.body_floor_n(helpers.cdb()), 29)
+
+    def test_wotc_ran_fewer_for_the_doctor_and_invisible_woman(self):
+        self.assertEqual(min(rules.wotc_bodies(helpers.cdb(), ["The Tenth Doctor"])), 24)
+        self.assertEqual(min(rules.wotc_bodies(helpers.cdb(), ["Invisible Woman"])), 21)
+        self.assertEqual(rules.wotc_bodies(helpers.cdb(), ["Anowon, the Ruin Thief"]), [34])  # Sneak Attack, 2020
+        self.assertEqual(rules.wotc_bodies(helpers.cdb(), ["Not A Commander"]), [])
+
+    def thin(self, info, deck, pool):
+        """Swap creatures out for noncreature theme cards until the deck is under the floor."""
+        spare = [e for e in pool if not rules.is_body(e["card"]) and prim(e) == "synergy"
+                 and e["name"] not in {d["name"] for d in deck}]
+        while rules.bodies(deck) >= 26:
+            i = next(i for i, e in enumerate(deck) if e["slot"] == "synergy" and rules.is_body(e["card"])
+                     and prim(e) == "synergy")
+            deck[i] = entry(spare.pop(0)["card"], "synergy", 5.0)
+        return deck
+
+    def test_a_commander_that_needs_bodies_gets_topped_up_to_the_floor(self):
+        info, deck, pool = base()
+        floor = rules.body_floor(helpers.cdb(), info)
+        self.assertEqual((floor["n"], floor["warn_only"]), (29, False))
+        deck = self.thin(info, deck, pool)
+        self.assertIn("bodies", {w["rule"] for w in rules.check(helpers.cdb(), helpers.model(), info, deck)})
+        out, fixes, warnings = enforce(info, deck, pool)
+        self.assertGreaterEqual(rules.bodies(out), 29)
+        self.assertEqual(warnings, [])
+        self.assertTrue(all(rules.is_body(helpers.card(f["add"])) for f in fixes if f["rule"] == "bodies"))
+        self.assertIn("29", next(f for f in fixes if f["rule"] == "bodies")["detail"])
+
+    def test_where_wotc_ran_fewer_it_is_only_a_warning(self):
+        info, deck, pool = base()
+        doctor = dict(info, card=helpers.card("The Tenth Doctor"), names=["The Tenth Doctor"], mechanics=[])
+        floor = rules.body_floor(helpers.cdb(), doctor)
+        self.assertEqual((floor["n"], floor["warn_only"], floor["wotc"]), (29, True, 24))
+        deck = self.thin(info, deck, pool)
+        out, fixes, warnings = enforce(doctor, deck, pool)
+        self.assertNotIn("bodies", {f["rule"] for f in fixes})
+        w = next(w for w in warnings if w["rule"] == "bodies")
+        self.assertIn("29", w["detail"])
+        self.assertIn("24", w["detail"])
+
+    def test_the_number_is_shown(self):
+        info, deck, _ = base()
+        line = rules.body_line(helpers.cdb(), info, deck)
+        self.assertTrue(line.startswith("Bodies %d; floor 29" % rules.bodies(deck)), line)
+
+    def test_no_floor_when_the_commander_doesnt_count_creatures(self):
+        info, deck, pool = base()
+        lone = dict(info, card=helpers.card("Lightning Bolt"), names=["x"], mechanics=[])
+        self.assertIsNone(rules.body_floor(helpers.cdb(), lone))
+
+
 if __name__ == "__main__":
     unittest.main()

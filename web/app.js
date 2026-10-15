@@ -757,6 +757,8 @@ function renderStep3() {
     : checks.push(["info", c.produces[0]]));
   if (!(rep.combos || []).length) checks.push(["ok", "No combos found by Commander Spellbook"]);
   const said = ["100 cards", "singleton", "color identity", "Game Changers", "2-card combo"];  // shown above
+  const bodiesLow = ((rep.rules || {}).warnings || []).some((w) => w.rule === "bodies");
+  if ((rep.rules || {}).bodies && !bodiesLow) checks.push(["ok", rep.rules.bodies]);
   ((rep.rules || {}).warnings || []).filter((w) => !said.includes(w.rule)).forEach((w) => checks.push(["warn", w.detail]));
   ((rep.rules || {}).fixed || []).forEach((f) => checks.push(["info", `Fixed by rule (${f.detail}): ${f.cut || ""}${f.cut && f.add ? " → " : ""}${f.add || ""}`]));
   $("#checks").innerHTML = checks.map(([k, t]) => `<div class="check ${k}">${esc(t)}</div>`).join("");

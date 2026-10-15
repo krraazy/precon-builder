@@ -12,12 +12,20 @@ enforce()  swaps cards until the deck passes, then checks again; what it can't f
              draw, removal or wipe.
            - Too few: the best card of that role (a basic for lands) replaces the weakest theme card whose own
              role isn't counted, so no other count moves.
+           - Bodies: a commander whose own text grows with creatures (engine.needs_bodies) gets a floor of bodies
+             (creatures plus cards that make creature tokens for you), the 25th percentile of WotC's modern precons
+             for such commanders (29). Under it, the best body replaces the weakest non-body theme card, unless one
+             of the commander's own WotC precons ran fewer: then it's a warning, not a swap.
            Pets and forced picks (the player's) and the commander are never cut; WotC staples go last.
 """
 import collections
+import functools
+import json
 import math
+import re
+import statistics
 
-from . import builder, roles
+from . import builder, db, engine, roles
 
 RANGED = ["lands", "wipe", "removal", "ramp", "draw"]  # fix order: the role priority, lands first
 LABELS = {"lands": "Lands", "ramp": "Ramp", "draw": "Card draw", "removal": "Removal", "wipe": "Board wipes"}
@@ -28,6 +36,110 @@ MAX_FIXES = 40
 IN_VALIDATE = ("100 cards", "singleton", "color identity", "Game Changers")  # builder.validate's issues say these
 CARRY = ("jobs", "M", "T", "E", "R", "total", "purpose", "purpose_ok", "pipelines", "reason", "verified", "baggage",
          "confirmed", "world")
+
+
+REMINDER_RX = re.compile(r"\([^)]*\)")
+# "create" and not "creates": a token for you, not the one Beast Within gives its controller. The keywords make the
+# token in their reminder text, which is stripped (Kaldra Compleat has none at all).
+BODY_RX = re.compile(r"\bcreate\b[^.]*?\bcreature tokens?\b|\bcreate\b[^.]*?\b\d+/\d+ [^.]*?tokens?\b|"
+                     r"token that's a copy of [^.]*creature|\bfor mirrodin!|"
+                     r"\b(?:amass|incubate|fabricate|populate|myriad|embalm|eternalize|living weapon|job select)\b",
+                     re.I)
+
+
+def is_body(card):
+    """A creature, or a nonland card that makes a creature token for you."""
+    front = (card.get("type_line") or "").split("//")[0]
+    if "Creature" in front:
+        return True
+    if "Land" in front:
+        return False
+    return bool(BODY_RX.search(REMINDER_RX.sub("", card.get("oracle_text") or "")))
+
+
+def bodies(deck):
+    return sum(e["qty"] for e in deck if e["slot"] != "land" and is_body(e["card"]))
+
+
+def _standard(p):
+    """A deck analyze_precons calls standard: no MTGO, collector duplicate, anthology, starter or Secret Lair."""
+    return not (p["set_code"] in ("TD0", "CMA", "CM2", "SCD", "FDC", "SLD") or "MTGO" in p["name"]
+                or "Collector" in p["name"])
+
+
+@functools.lru_cache(maxsize=4)
+def _wotc(cdb):
+    """[(commanders, bodies, modern)] for every standard WotC precon; bodies counted on nonland cards."""
+    con = db.connect()
+    out = []
+    for p in con.execute("SELECT deck_id, name, set_code, release_date, commanders FROM precons").fetchall():
+        if not _standard(p):
+            continue
+        n = 0
+        for r in con.execute("SELECT qty, board, oracle_id FROM precon_cards WHERE deck_id=?", (p["deck_id"],)):
+            card = cdb.by_id.get(r["oracle_id"])
+            if r["board"] == "commander" or not card or primary(cdb, card) == "land":
+                continue
+            n += r["qty"] if is_body(card) else 0
+        out.append((tuple(json.loads(p["commanders"] or "[]")), n, (p["release_date"] or "")[:4] >= "2023"))
+    con.close()
+    return out
+
+
+def _needs(cdb, card, partner=None):
+    """engine.needs_bodies with the tribes analyze_commander would find."""
+    text = " ".join([card.get("oracle_text") or "", (partner or {}).get("oracle_text") or ""])
+    tribes = builder.text_tribes(cdb, text.replace(card["name"], ""))
+    return engine.needs_bodies({"card": card, "partner": partner, "mechanics": ["tribal:" + t for t in tribes]})
+
+
+@functools.lru_cache(maxsize=4)
+def body_floor_n(cdb):
+    """The 25th percentile of bodies in WotC's modern precons whose commander needs bodies."""
+    counts = []
+    for cmdrs, n, modern in _wotc(cdb):
+        face = cdb.find(cmdrs[0]) if modern and cmdrs else None
+        partner = cdb.find(cmdrs[1]) if face and len(cmdrs) > 1 else None
+        if face and _needs(cdb, face, partner):
+            counts.append(n)
+    return int(round(statistics.quantiles(counts, n=4)[0]))  # exclusive, as analyze_precons.summarize
+
+
+def wotc_bodies(cdb, names):
+    """Bodies in each standard WotC precon led by one of these commanders."""
+    names = set(names)
+    return [n for cmdrs, n, _ in _wotc(cdb) if names & set(cmdrs)]
+
+
+def body_floor(cdb, info):
+    """None when the commander's text doesn't grow with creatures. Otherwise {"n", "kinds", "wotc", "warn_only"}:
+    wotc is the fewest bodies one of its own WotC precons ran (None without one); below n, the floor only warns."""
+    kinds = engine.needs_bodies(info)
+    if not kinds:
+        return None
+    n = body_floor_n(cdb)
+    own = wotc_bodies(cdb, info.get("names") or [info["card"]["name"]])
+    low = min(own) if own else None
+    return {"n": n, "kinds": kinds, "wotc": low, "warn_only": low is not None and low < n}
+
+
+def body_line(cdb, info, deck):
+    """The floor as one line for the sidebar and the CLI, or None when the commander has none."""
+    floor = body_floor(cdb, info)
+    if not floor:
+        return None
+    return ("Bodies %d; floor %d (the 25th percentile of WotC's modern precons whose commander needs creatures: %s)%s"
+            % (bodies(deck), floor["n"], ", ".join(floor["kinds"]),
+               "; WotC's own precon ran %d, so only a warning" % floor["wotc"] if floor["warn_only"] else ""))
+
+
+def _body_detail(have, floor):
+    out = ("Bodies %d (creatures and cards that make creature tokens for you) is under the floor of %d, the 25th "
+           "percentile of WotC's modern precons whose commander needs creatures (%s)"
+           % (have, floor["n"], ", ".join(floor["kinds"])))
+    if floor["warn_only"]:
+        out += ". WotC's own precon for this commander ran %d, so this is a warning, not a swap" % floor["wotc"]
+    return out + "."
 
 
 def ranges(model):
@@ -109,6 +221,9 @@ def check(cdb, model, info, deck, bracket=2, combos=None):
                     % (len(tutors), rules["max_tutors"], ", ".join(tutors))})
     for c in _bad_combos(info, deck, bracket, combos):
         out.append({"rule": "2-card combo", "detail": "2-card infinite combo: %s." % " + ".join(c["cards"])})
+    floor = body_floor(cdb, info)
+    if floor and bodies(deck) < floor["n"]:
+        out.append({"rule": "bodies", "detail": _body_detail(bodies(deck), floor)})
     have = counts(cdb, deck)
     for role, (lo, hi, med) in ranges(model).items():
         v = have[role]
@@ -313,16 +428,27 @@ def enforce(cdb, model, info, deck, candidates, bracket=2, max_price=None, never
                 continue
             swap(i, add, "land" if role == "lands" else role, role, detail)
 
+    # 5. Bodies, for a commander whose text grows with creatures. Each swap is a non-body theme card out and a
+    # body in, neither of them a counted role, so no range moves.
+    floor = body_floor(cdb, info)
+    while floor and not floor["warn_only"] and bodies(deck) < floor["n"]:
+        i = _victim(cdb, deck, protected, staple, strength, jobs, lambda e: not is_body(e["card"]))
+        add = next((c for c in pool if is_body(c["card"]) and unranged(primary(cdb, c["card"])) and legal_add(c)),
+                   None) if i is not None else None
+        if not add:
+            break
+        swap(i, add, "synergy", "bodies", _body_detail(bodies(deck), floor))
+
     return deck, fixes, check(cdb, model, info, deck, bracket, combos), combos
 
 
-def _victim(cdb, deck, protected, staple, strength, jobs):
+def _victim(cdb, deck, protected, staple, strength, jobs, also=None):
     """The weakest theme card whose own role isn't counted, so cutting it moves no range. Cards holding a theme job
-    at or under its minimum go last."""
+    at or under its minimum go last. also(entry) narrows the choice further."""
     held = collections.Counter(j for e in deck for j in e.get("jobs") or [])
     thin = {j["id"] for j in jobs or [] if held[j["id"]] <= j.get("min", 0)}
     cands = [i for i, e in enumerate(deck) if e["slot"] == "synergy" and not protected(e) and not staple(e)
-             and kind(cdb, e) not in RANGED]
+             and kind(cdb, e) not in RANGED and (also is None or also(e))]
     if not cands:
         return None
     return min(cands, key=lambda i: (bool(set(deck[i].get("jobs") or []) & thin), strength(deck[i])))
