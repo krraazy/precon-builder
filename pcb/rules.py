@@ -8,8 +8,8 @@ check()    what breaks a rule: 100 cards, singleton, color identity, Game Change
 enforce()  swaps cards until the deck passes, then checks again; what it can't fix stays a warning.
            - A legality fix replaces the card with the best card of the same primary role, so no count moves.
            - Too many of a role: plain role cards go first (the generic rock in a role slot, not a card that holds a
-             theme job or matches the commander's text), each replaced by the best card that isn't a land, ramp,
-             draw, removal or wipe.
+             theme job, matches the commander's text or fires its trigger), each replaced by the best card that
+             isn't a land, ramp, draw, removal or wipe.
            - Too few: the best card of that role (a basic for lands) replaces the weakest theme card whose own
              role isn't counted, so no other count moves.
            - Bodies: a commander whose own text grows with creatures (engine.needs_bodies) gets a floor of bodies
@@ -244,6 +244,7 @@ def enforce(cdb, model, info, deck, candidates, bracket=2, max_price=None, never
     never = set(never)
     by_name, pool = {}, []
     text_hit = {c["name"] for c in candidates if c.get("text_match")}  # the precon pool: matches the commander's text
+    trig = engine.read_trigger(info)
     for c in sorted(candidates, key=lambda c: -(c.get("score") or 0)):
         if c["name"] not in by_name and c["name"] not in cmd and c["name"] not in never:
             by_name[c["name"]] = c
@@ -262,8 +263,9 @@ def enforce(cdb, model, info, deck, candidates, bracket=2, max_price=None, never
 
     def plain(e):
         """A role card placed for its role alone: in a role slot, holding no theme job, not matching the
-        commander's text."""
-        return e["slot"] in builder.ROLE_SLOTS and not e.get("jobs") and e["name"] not in text_hit
+        commander's text and not firing its trigger."""
+        return e["slot"] in builder.ROLE_SLOTS and not e.get("jobs") and e["name"] not in text_hit \
+            and not engine.fires(e["card"], trig)[0]
 
     def legal_add(c, banned=()):
         card = c["card"]

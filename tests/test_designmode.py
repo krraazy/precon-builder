@@ -202,11 +202,12 @@ class Run(unittest.TestCase):
                                    "how": "the repair's reading", "quotes": []}])
         dm = helpers.run_fake_design(curation_reply={"closing_paths": self.NO_BACKUP}, reopen_reply=fix)["design_mode"]
         self.assertEqual(dm["reopen"]["still_failing"], [])
-        self.assertEqual(len(dm["relationships"]), len(base))  # the repair's one replaces its twin, the rest stay
+        twins = sum(1 for r in base if set(r["cards"]) == set(base[0]["cards"]))  # Rogues are mill sources too, so
+        self.assertEqual(len(dm["relationships"]), len(base) - twins + 1)  # a pair can sit in both packages
         self.assertIn("the repair's reading", [r["how"] for r in dm["relationships"]])
 
     def test_a_check_the_repair_broke_is_marked_new(self):
-        tighten = {"action": "set_target", "package": "", "into": "", "job": "mill_payoffs", "min": 9, "why": "w"}
+        tighten = {"action": "set_target", "package": "", "into": "", "job": "mill_payoffs", "min": 60, "why": "w"}
         fix = dict(helpers.FAKE_REOPEN, closing_paths=self.FIXED, package_edits=[tighten])
         dm = helpers.run_fake_design(curation_reply={"closing_paths": self.NO_BACKUP}, reopen_reply=fix)["design_mode"]
         self.assertEqual([(f["check"], f["new"]) for f in dm["reopen"]["still_failing"]], [("package", True)])
@@ -218,6 +219,14 @@ class Run(unittest.TestCase):
         self.assertFalse(dm["reopen"]["ran"])
         self.assertTrue(any("reopen didn't run" in x for x in dm["report"]["limitations"]))
         self.assertEqual(dm["report"]["total"], 100)
+
+    def test_cards_that_fire_the_commanders_trigger_count_for_its_theme(self):
+        dm = helpers.design_state()["design_mode"]
+        mill = next(j for j in dm["report"]["jobs"] if j["id"] == "mill_payoffs")
+        self.assertGreaterEqual(mill["have"], 20)  # every Rogue and changeling is a mill source for Anowon, not 4
+        fired = [d for d in helpers.design_state()["deck"] if d.get("fires")]
+        self.assertGreaterEqual(len(fired), 20)
+        self.assertTrue(all("mill_payoffs" in d["jobs"] for d in fired))
 
     def test_the_finished_deck_passes_the_rule_checks(self):
         st = helpers.run_fake_design()

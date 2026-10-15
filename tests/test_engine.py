@@ -101,5 +101,66 @@ class NeedsBodies(unittest.TestCase):
         self.assertEqual(text_info("Krenko, Mob Boss")["mechanics"], ["tribal:Goblin"])
 
 
+class Trigger(unittest.TestCase):
+    """What fires the commander's ability, read from its own text; cards that fire it count for its theme."""
+    def trig(self, name):
+        return engine.read_trigger(text_info(name))
+
+    def test_subjects(self):
+        cases = {"Anowon, the Ruin Thief": ("combat_damage", "rogue", "Rogue", ["mill"]),
+                 "Krenko, Mob Boss": ("count", "goblin", "Goblin", ["token"]),
+                 "Ygra, Eater of All": ("dies", "food", None, ["counter"]),
+                 "Chatterfang, Squirrel General": ("created", "token", None, ["token"]),
+                 "Brudiclad, Telchor Engineer": ("copies", "token", None, ["token"])}
+        for name, want in cases.items():
+            t = self.trig(name)
+            self.assertEqual((t["kind"], t["subject"], t["tribe"], t["outputs"]), want, name)
+        self.assertTrue(self.trig("Ygra, Eater of All")["also_creatures"])  # other creatures are Food
+        self.assertIsNone(engine.read_trigger(text_info("Isamaru, Hound of Konda")))
+
+    def fires(self, card, commander="Anowon, the Ruin Thief"):
+        return engine.fires(helpers.card(card), self.trig(commander))[0]
+
+    def test_rogues_and_changelings_fire_anowon(self):
+        for n in ("Thieves' Guild Enforcer", "Changeling Outcast", "Rankle, Master of Pranks", "Oona, Queen of the Fae"):
+            self.assertTrue(self.fires(n), n)
+        for n in ("Knowledge Exploitation",  # a Kindred Rogue sorcery never deals combat damage
+                  "Tribute to Horobi",  # the opponent creates the Rogue tokens
+                  "Nameless Inversion",  # loses all creature types
+                  "Lightning Bolt", "Beast Within", "Rogue's Passage"):
+            self.assertFalse(self.fires(n), n)
+
+    def test_other_subjects(self):
+        self.assertTrue(self.fires("Goblin Instigator", "Krenko, Mob Boss"))
+        self.assertTrue(self.fires("Beetleback Chief", "Krenko, Mob Boss"))
+        self.assertFalse(self.fires("Llanowar Elves", "Krenko, Mob Boss"))
+        self.assertTrue(self.fires("Gilded Goose", "Ygra, Eater of All"))  # makes Food
+        self.assertTrue(self.fires("Llanowar Elves", "Ygra, Eater of All"))  # a creature is Food under Ygra
+        self.assertTrue(self.fires("Academy Manufactor", "Chatterfang, Squirrel General"))
+        self.assertTrue(self.fires("Hordeling Outburst", "Brudiclad, Telchor Engineer"))
+        self.assertFalse(self.fires("Sol Ring", "Chatterfang, Squirrel General"))
+
+    def test_jobs_named_for_the_subject_or_the_payoff_get_the_credit(self):
+        jobs = [{"id": "mill_payoffs", "name": "Mill payoffs"}, {"id": "rogue_bodies", "name": "Rogue bodies"},
+                {"id": "evasion", "name": "Evasion"}]
+        self.assertEqual(engine.trigger_jobs(jobs, self.trig("Anowon, the Ruin Thief")),
+                         ["mill_payoffs", "rogue_bodies"])
+
+    def test_summary_counts_the_deck(self):
+        r = helpers.precon("Anowon, the Ruin Thief")
+        s = engine.trigger_summary(r["info"], r["deck"])
+        self.assertEqual(s["subject"], "rogue")
+        self.assertGreaterEqual(s["count"], 20)
+        self.assertTrue(all(c["why"] for c in s["cards"]))
+
+    def test_credit_adds_the_jobs_to_cards_that_fire(self):
+        jobs = [{"id": "mill_payoffs", "name": "Mill payoffs"}]
+        entries = [{"name": n, "card": helpers.card(n), "jobs": []} for n in ("Changeling Outcast", "Lightning Bolt")]
+        out = engine.credit_jobs(entries, jobs, self.trig("Anowon, the Ruin Thief"))
+        self.assertEqual([e["jobs"] for e in out], [["mill_payoffs"], []])
+        self.assertIn("changeling", out[0]["fires"])
+        self.assertEqual(entries[0]["jobs"], [])  # the input isn't changed
+
+
 if __name__ == "__main__":
     unittest.main()

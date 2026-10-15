@@ -75,10 +75,13 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
     scored = curate.score_candidates(brief, candidates, memory, client, cache_dir)
     calls["scoring"] = scored["call"]
     limitations += scored["limitations"]
+    trig = engine.read_trigger(info)  # a card that fires the commander's trigger counts for its theme jobs
+    scored["scored"] = engine.credit_jobs(scored["scored"], brief["jobs"], trig)
 
     say("assembly", "Assembling the draft on the precon skeleton")
     deck, pool, combos, moves = curate.assemble(cdb, model, info, skel, scored["scored"], found["base_pool"],
                                                 brief["jobs"], bracket, max_price, check_combos)
+    deck = engine.credit_jobs(deck, brief["jobs"], trig)  # role picks the scorer never saw
 
     cmdrs = [c for c in (info["card"], info.get("partner")) if c]  # the commander counts as a deck card
     refill = curate.refill_from(cdb, info, pool, bracket, max_price, never)  # keeps combo reverts singleton
@@ -173,6 +176,7 @@ def run(cdb, model, commander, partner=None, bracket=2, max_price=25.0, signal=N
         cdb, model, info, deck, pool + found["base_pool"], bracket, max_price, never, jobs=brief["jobs"],
         combos=combos, recheck=(lambda d: builder.find_combos(info, d)) if check_combos else None)
     combos = found_combos
+    deck = engine.credit_jobs(deck, brief["jobs"], trig)
     signature, dropped = curate.keep_signature(cdb, deck, result.get("signature") or [])
     limitations += ["Signature pick %s was dropped: it's not in the final deck." % n for n in dropped]
     concept, selections = curate.flag_rejected(deck, rejected, result.get("identity"), result.get("selections") or [])

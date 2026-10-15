@@ -29,7 +29,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer  # noqa: E40
 from urllib.parse import parse_qs, urlparse  # noqa: E402
 
 from pcb import (art, builder, claude, creative, deckbrief, designer, designmode, discover, impact,  # noqa: E402
-                 net, packages, preferences, revise, revisions, roles, rules, taste)
+                 engine, net, packages, preferences, revise, revisions, roles, rules, taste)
 
 designer.load_env(os.path.join(ROOT, ".env"))  # ANTHROPIC_API_KEY for the Claude designer; never logged
 
@@ -154,6 +154,7 @@ def report_payload(state):
     rep["rules"] = {"fixed": (state.get("rules") or {}).get("fixed", []),
                     "warnings": rules.check(CDB, MODEL, info, deck, bracket, combos),
                     "bodies": rules.body_line(CDB, info, deck)}
+    rep["trigger"] = engine.trigger_summary(info, deck)
     rep["curve"] = impact.curve(skel, deck)
     weakest = sorted((e for e in deck if e["slot"] == "synergy" and e.get("tag", "proven") == "proven"),
                      key=lambda e: e["score"])[:10]

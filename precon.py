@@ -10,7 +10,7 @@ import json
 import os
 import sys
 
-from pcb import art, builder, creative, rules
+from pcb import art, builder, creative, engine, rules
 
 BAR = "─" * 72
 STEP_INTRO = {
@@ -206,6 +206,9 @@ def design_cli(cdb, model, a):
         print("  CUSTOM (not a real card) %s: %s -> %s" % (g["job"] or "-", g["missing"], g["idea"]))
     if rules.body_line(cdb, st["info"], st["deck"]):
         print("  " + rules.body_line(cdb, st["info"], st["deck"]))
+    trig = engine.trigger_summary(st["info"], st["deck"])
+    if trig:
+        print("  Theme by trigger: %d cards fire \"%s\"" % (trig["count"], trig["phrase"]))
     for f in (st.get("rules") or {}).get("fixed") or []:
         print("  Rule fix (%s): %s%s%s" % (f["detail"], f["cut"] or "", " -> " if f["cut"] and f["add"] else "",
                                           f["add"] or ""))
@@ -313,6 +316,9 @@ def main():
                       if w["rule"] not in rules.IN_VALIDATE]
     if rules.body_line(cdb, info, deck):
         print("  " + rules.body_line(cdb, info, deck))
+    trig = engine.trigger_summary(info, deck)
+    if trig:
+        print("  Theme by trigger: %d cards fire \"%s\"" % (trig["count"], trig["phrase"]))
     show_report(rep, bracket)
     result["report"] = rep
 

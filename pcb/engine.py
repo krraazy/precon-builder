@@ -341,3 +341,194 @@ def card_levers(card, eng):
 
     order = ["enable", "grow", "cash_in", "second_axis", "legendary"]
     return [{"lever": k, "reason": hits[k]} for k in order if k in hits]
+
+
+# --------------------------------------------------------------------------------------------- the trigger
+# What fires the commander's ability, read from its own text, and which cards fire it. A card that fires the trigger
+# counts for the commander's theme: under Anowon every Rogue and changeling is a mill source, whatever its own text
+# says. Code only, no popularity and no AI.
+_LEAD = r"(?:one or more |a |an |another |each )?(?:other )?(?:nontoken )?"
+_TRIGGERS = [
+    ("combat_damage", r"whenever %s(\w+?)(?: you control)? deals? combat damage" % _LEAD),
+    ("attacks", r"whenever %s(\w+?)(?: you control)? attacks?\b" % _LEAD),
+    ("attacks", r"whenever you (attack)\b"),
+    ("enters", r"whenever %s(\w+?)(?: you control)? enters?\b" % _LEAD),
+    ("dies", r"whenever %s(\w+?)(?: you control)? (?:dies|die|is put into a graveyard from the battlefield|are put "
+             r"into a graveyard from the battlefield)" % _LEAD),
+    ("count", r"(?:for each|the number of) (?:other )?(\w+?) you control"),
+    ("created", r"if one or more (\w+?) would be created"),
+    ("copies", r"each other (\w+?) you control becomes a copy"),
+]
+_OUTPUTS = [("mill", r"\bmills?\b"), ("token", r"\btokens?\b"), ("draw", r"\bdraws?\b"),
+            ("counter", r"\bcounters?\b"), ("life", r"\blife\b"), ("treasure", r"\btreasures?\b"),
+            ("copy", r"\bcop(?:y|ies)\b")]
+_TOKEN_KEYWORDS = r"\b(?:amass|incubate|fabricate|populate|myriad|embalm|eternalize|encore|investigate|living weapon|" \
+                  r"job select)\b|\bfor mirrodin!"
+_REMINDER = re.compile(r"\([^)]*\)")
+# Artifact types that a few creatures also carry (Gingerbrute is a Food Golem): never a tribe here.
+_NOT_TRIBES = {"food", "treasure", "clue", "equipment", "vehicle", "blood", "gold", "powerstone", "map", "incubator",
+               "junk", "shard"}
+
+
+def _singular(word):
+    w = word.lower()
+    if w.endswith("ves"):
+        return w[:-3] + "f"
+    if w.endswith("ies"):
+        return w[:-3] + "y"
+    if w.endswith("s") and not w.endswith("ss"):
+        return w[:-1]
+    return w
+
+
+def _forms(word):
+    w = word.lower()
+    out = {w, w + "s"}
+    if w.endswith("f"):
+        out.add(w[:-1] + "ves")
+    if w.endswith("y"):
+        out.add(w[:-1] + "ies")
+    return out
+
+
+def read_trigger(info):
+    """The commander's first trigger with a subject other than itself: {"kind", "subject" (singular, lowercase:
+    a tribe, "creature", "token" or a type such as "food"), "tribe" (the creature type, or None), "phrase",
+    "outputs" (payoff words in the same sentence: mill, token, draw, counter, life, treasure, copy),
+    "also_creatures" (the commander makes other creatures that type, as Ygra makes them Food)}. None if none."""
+    cards = [c for c in (info["card"], info.get("partner")) if c]
+    text = " ".join(_commander_text(c) for c in cards)
+    low = text.lower()
+    tribes = [m.split(":", 1)[1] for m in info.get("mechanics", []) if m.startswith("tribal:")]
+    if info.get("tribe") and info["tribe"] not in tribes:
+        tribes.append(info["tribe"])
+    hits = []
+    for kind, rx in _TRIGGERS:
+        for m in re.finditer(rx, low):
+            if m.group(1) != "cardname":
+                hits.append((m.start(), kind, m))
+                break
+    if not hits:
+        return None
+    _, kind, m = min(hits, key=lambda h: h[0])
+    subject = "creature" if m.group(1) == "attack" else _singular(m.group(1))
+    tribe = next((t for t in tribes if t.lower() == subject and subject not in _NOT_TRIBES), None)
+    start = max(low.rfind(".", 0, m.start()), low.rfind("\n", 0, m.start())) + 1
+    ends = [i for i in (low.find(".", m.end()), low.find("\n", m.end())) if i >= 0]
+    rest = low[start:m.start()] + " " + low[m.end():min(ends) if ends else len(low)]
+    outputs = sorted((x.start(), name) for name, rx in _OUTPUTS for x in [re.search(rx, rest)] if x)
+    also = bool(re.search(r"other creatures (?:you control )?are [^.]*\b(?:%s)\b" % "|".join(_forms(subject)), low))
+    return {"kind": kind, "subject": subject, "tribe": tribe, "phrase": text[m.start():m.end()],
+            "outputs": [name for _, name in outputs], "also_creatures": also}
+
+
+def _creature_subtypes(card):
+    """Subtypes on every face whose main type is Creature (a Kindred spell never deals combat damage)."""
+    out = set()
+    for face in (card.get("type_line") or "").split("//"):
+        main, _, sub = face.partition("—")
+        if "Creature" in main:
+            out |= set(sub.split())
+    return out
+
+
+def _any_creature(card):
+    return any("Creature" in f.partition("—")[0] for f in (card.get("type_line") or "").split("//"))
+
+
+def _every_type(card, text):
+    return _any_creature(card) and ("Changeling" in (card.get("keywords") or [])
+                                    or re.search(r"is every creature type|has all creature types", text, re.I))
+
+
+def _makes_token(text, word=None, creature=True):
+    """Its own text creates a token for you ("create", not "creates": that one goes to another player)."""
+    for m in re.finditer(r"\bcreate\b[^.]*", text, re.I):
+        s = m.group(0)
+        if not re.search(r"creature tokens?" if creature else r"\btokens?\b", s, re.I):
+            continue
+        if word is None or re.search(r"\b(?:%s)\b" % "|".join(_forms(word)), s, re.I) \
+                or (creature and re.search(r"changeling", s, re.I)):
+            return True
+    return False
+
+
+def _grants_type(text, word):
+    return bool(re.search(r"\b(?:is|are|becomes?)\b[^.]*\b(?:%s)\b[^.]*in addition to (?:its|their) other "
+                          r"(?:creature )?types" % "|".join(_forms(word)), text, re.I)
+                or re.search(r"(?:creatures you control|equipped creature|enchanted creature)[^.]*\b(?:is|are)\b"
+                             r"[^.]*every creature type|(?<!loses )(?<!lose )all creature types", text, re.I))
+
+
+def fires(card, trig):
+    """(True, why) when the card itself makes the commander's trigger happen, else (False, None)."""
+    if not trig:
+        return False, None
+    front = (card.get("type_line") or "").split("//")[0]
+    if "Land" in front and not _any_creature(card):
+        return False, None
+    text = _REMINDER.sub("", card.get("oracle_text") or "")
+    s, tribe = trig["subject"], trig["tribe"]
+    if tribe:
+        if tribe in _creature_subtypes(card):
+            return True, "is a %s" % tribe
+        if _every_type(card, text):
+            return True, "changeling (every creature type)"
+        if _makes_token(text, tribe):
+            return True, "makes %s (or changeling) creature tokens" % tribe
+        if _grants_type(text, tribe):
+            return True, "makes creatures %s" % _plural(tribe)
+        return False, None
+    if s == "creature":
+        if _any_creature(card):
+            return True, "a creature"
+        if _makes_token(text) or re.search(_TOKEN_KEYWORDS, text, re.I):
+            return True, "makes creature tokens"
+        return False, None
+    if s == "token":
+        if _makes_token(text, creature=False) or re.search(_TOKEN_KEYWORDS, text, re.I):
+            return True, "makes tokens"
+        return False, None
+    if trig.get("also_creatures") and _any_creature(card):
+        return True, "a creature, so a %s under the commander" % s.title()
+    if re.search(r"\b%s\b" % re.escape(s), front, re.I):
+        return True, "is %s %s" % ("an" if s[0] in "aeiou" else "a", s.title())
+    if _makes_token(text, s, creature=False) or (s == "clue" and re.search(r"\binvestigate\b", text, re.I)):
+        return True, "makes %s tokens" % s.title()
+    return False, None
+
+
+def trigger_jobs(jobs, trig):
+    """Ids of the jobs named for the trigger's subject or its payoff ("rogue_bodies", "mill_payoffs")."""
+    if not trig:
+        return []
+    stems = sorted(_forms(trig["subject"]) | set(trig["outputs"]) | ({trig["tribe"].lower()} if trig["tribe"] else set()))
+    rx = re.compile(r"\b(?:%s)" % "|".join(map(re.escape, stems)))
+    return [j["id"] for j in jobs if rx.search(("%s %s" % (j["id"], j.get("name") or "")).lower().replace("_", " "))]
+
+
+def trigger_summary(info, deck):
+    """{"phrase", "subject", "count", "cards": [{"name", "why"}]} for the deck's nonland cards that fire the
+    commander's trigger, or None when the commander has no such trigger."""
+    trig = read_trigger(info)
+    if not trig:
+        return None
+    cards = []
+    for e in deck:
+        ok, why = fires(e["card"], trig) if e["slot"] != "land" else (False, None)
+        if ok:
+            cards.append({"name": e["name"], "why": why})
+    return {"phrase": trig["phrase"], "subject": trig["subject"], "count": len(cards), "cards": cards}
+
+
+def credit_jobs(entries, jobs, trig):
+    """Copies of the entries; one that fires the trigger gains the trigger's jobs and "fires" (why)."""
+    ids = trigger_jobs(jobs, trig)
+    out = []
+    for e in entries:
+        ok, why = fires(e["card"], trig) if e.get("card") else (False, None)
+        if ok:
+            out.append(dict(e, jobs=list(dict.fromkeys(list(e.get("jobs") or []) + ids)), fires=why))
+        else:
+            out.append(dict(e))
+    return out
