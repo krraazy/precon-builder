@@ -6,7 +6,7 @@ Proposal: `docs/superpowers/specs/2026-10-15-bodies-floor-proposal.md`.
 - **After (floor on):** `docs/evals/judge-20261015-131355.json`.
 - **Panel:** fresh, seed "judge-v2 2026-10-15", frozen before any results. 8 commanders, 3 of them qualify for the floor.
 
-## Verdict: no measurable effect; the decision rule says revert (your call)
+## Verdict: no measurable effect; reverted (`34ac520`, Colt's decision)
 
 | Bar | Needed | Baseline (floor off) | After (floor on) |
 |---|---|---|---|
@@ -87,8 +87,17 @@ Two bugs found and fixed along the way:
 
 ## Audit
 
-- **Floor off reproduces the pre-floor code.** All 5 earlier dev decks and all 8 baseline decks rebuild character for
-  character at `3be0b78` with `BODY_FLOOR = 0` and live calls blocked. The refill fix changed nothing on this panel.
+- **Floor off reproduces the pre-floor code.**
+  - All 8 baseline decks rebuild character for character at `3be0b78` with `BODY_FLOOR = 0` and live calls blocked.
+    The refill fix changed nothing on this panel.
+  - The 5 earlier dev decks were checked the same way at `f3c25c0`, before the refill fix.
+- **The refill fix does change two dev decks, which shows its bug predates the floor.**
+  - The saved Ygra revised deck (`b89c9c7`, used in the Ygra slice) held a banned 2-card infinite: Peregrin Took +
+    Experimental Confectioner. Its own report flagged it, and the slice write-up missed it. With the fix, Farseek takes
+    that slot.
+  - The saved Kozilek deck kept Ashnod's Altar after the revert had rejected it. With the fix, Worn Powerstone takes
+    that slot; both versions are legal.
+  - Decks judged before `ad1656d` may have been affected the same way. Nobody has checked.
 - **The baseline ran on `f036e86` with the floor off; the after-run on `3be0b78`.**
   - The baseline summary records "f036e86" but not that the floor was off. It ran through a wrapper that sets
     `curate.BODY_FLOOR = 0`.

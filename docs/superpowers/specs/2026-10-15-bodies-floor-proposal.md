@@ -1,7 +1,7 @@
 # Proposal: a bodies floor for commanders that count attackers or creatures (2026-10-15)
 
-**Status:** approved 2026-10-15 ("Getit done") and built in the commits that follow this one. The live dev builds and
-the held-out re-check haven't run yet (costs at the end).
+**Status:** approved and built on 2026-10-15, then tested: no measurable effect on a fresh held-out panel
+(docs/evals/2026-10-15-bodies-floor.md). Reverted in `34ac520`.
 
 **Why:** the held-out acceptance run (`docs/evals/2026-10-14-acceptance.md`) missed the function bar: −0.67 against
 a −0.5 bar. The clear regression was Drana, Liberator of Malakir: 24 creatures, where the Precon deck had 36. Everything
