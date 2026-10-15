@@ -253,8 +253,10 @@ class DesignGate(unittest.TestCase):
 
     def test_the_design_prompt_states_the_floor(self):
         p = revise.build_prompt(self.cdb, self.model, self.st, "more removal")
-        self.assertIn("# Bodies (creatures and creature-token makers): %d, floor %d"
+        self.assertIn("# Bodies (creatures and creature-token makers, marked [body] in the deck): %d, floor %d"
                       % (curate.bodies(self.st["deck"]), curate.BODY_FLOOR), p)
+        self.assertIn("[body]", p)
+        self.assertNotIn("[body]", revise.build_prompt(self.cdb, self.model, helpers.precon_state(), "more removal"))
 
     def test_the_prompt_and_schema_ask_for_scores(self):
         self.assertTrue(set("MTER") <= set(revise.SCHEMA["properties"]["changes"]["items"]["required"]))

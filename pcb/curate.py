@@ -402,9 +402,14 @@ def body_refusal(floor, deck, old, card):
 def body_line(floor, deck):
     """The prompt line for a deck with a bodies floor. Prompts get it only then, so every other commander's prompts
     stay byte-identical and their cached builds hold."""
-    return ("# Bodies (creatures and creature-token makers): %d, floor %d, because %s. The commander doesn't count. "
-            "At the floor, a change that cuts a body for a non-body is refused." % (bodies(deck), floor["n"],
-                                                                                   floor["why"]))
+    return ("# Bodies (creatures and creature-token makers, marked [body] in the deck): %d, floor %d, because %s. The "
+            "commander doesn't count. At the floor, a change that cuts a body for a non-body is refused."
+            % (bodies(deck), floor["n"], floor["why"]))
+
+
+def body_tag(floor, card):
+    """" [body]" on a deck line when there's a floor and the card counts: a creature-token maker isn't obvious."""
+    return " [body]" if floor and is_body(card) else ""
 
 
 def top_up_bodies(cdb, info, deck, pool, jobs, bracket=2, max_price=25.0):
@@ -702,8 +707,8 @@ def curate_prompt(cdb, info, brief, skel, deck, pool, bracket, max_price, memory
             continue
         staple = " [staple]" if by_name.get(d["name"], {}).get("staple_rate", 0) >= STAPLE else ""
         bag = " [BAGGAGE: %s]" % ", ".join(b["term"] for b in d["baggage"]) if d.get("baggage") else ""
-        lines.append("%s | %s | %s | %s%s%s" % (d["slot"], ",".join(d.get("jobs") or []) or "-", _scores(d),
-                                                _card_line(d["card"]), staple, bag))
+        lines.append("%s | %s | %s | %s%s%s%s" % (d["slot"], ",".join(d.get("jobs") or []) or "-", _scores(d),
+                                                  _card_line(d["card"]), staple, bag, body_tag(floor, d["card"])))
     used = {d["name"] for d in deck}
     unplayed = sorted((e for e in pool if e["name"] not in used and "total" in e), key=lambda e: -e["total"])
     lines.append("\n# Best unplayed candidates by job (card | M/T/E/R total | scorer's reason)")

@@ -832,10 +832,18 @@ class BodiesFloor(unittest.TestCase):
     def test_prompt_states_the_floor_only_when_there_is_one(self, _):
         deck, pool, *_ = self.build(0)
         args = (helpers.cdb(), self.info, helpers.FAKE_IDENTITY, self.skel, deck, pool, 2, 25.0)
-        self.assertIn("# Bodies (creatures and creature-token makers): %d, floor %d"
-                      % (curate.bodies(deck), curate.BODY_FLOOR), curate.curate_prompt(*args))
+        p = curate.curate_prompt(*args)
+        self.assertIn("# Bodies (creatures and creature-token makers, marked [body] in the deck): %d, floor %d"
+                      % (curate.bodies(deck), curate.BODY_FLOOR), p)
+        body = next(d for d in deck if d["slot"] == "synergy" and curate.is_body(d["card"]))
+        other = next(d for d in deck if d["slot"] == "synergy" and not curate.is_body(d["card"]))
+        line = lambda d: next(x for x in p.splitlines() if curate._card_line(d["card"]) in x)  # noqa: E731
+        self.assertTrue(line(body).endswith("[body]"))  # Claude can't tell a creature-token maker from the text alone
+        self.assertNotIn("[body]", line(other))
         with mock.patch.object(curate, "BODY_FLOOR", 0):  # off, or a commander without the need: the prompt is
-            self.assertNotIn("# Bodies", curate.curate_prompt(*args))  # byte-identical to before, so caches hold
+            p = curate.curate_prompt(*args)  # byte-identical to before, so caches hold
+        self.assertNotIn("# Bodies", p)
+        self.assertNotIn("[body]", p)
 
 
 if __name__ == "__main__":

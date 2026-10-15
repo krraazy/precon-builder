@@ -168,7 +168,8 @@ def prompt(info, brief, cbrief, deck, pool, rels, signature, failing, bracket, m
     lines.append("\n# Deck (slot | jobs | card). [staple] stays, [keep] = pet card, [sig] = signature card")
     for d in sorted((d for d in deck if d["slot"] != "land"), key=lambda d: (d["slot"], d["name"])):
         tags = "".join((" [staple]" if by_pool.get(d["name"], {}).get("staple_rate", 0) >= curate.STAPLE else "",
-                        " [keep]" if d.get("pet") else "", " [sig]" if d["name"] in protected else ""))
+                        " [keep]" if d.get("pet") else "", " [sig]" if d["name"] in protected else "",
+                        curate.body_tag(floor, d["card"])))
         lines.append("%s | %s | %s%s" % (d["slot"], ",".join(d.get("jobs") or []) or "-",
                                          designer._card_line(d["card"]), tags))
     lines.append("\n# Signature relationships")
