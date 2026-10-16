@@ -252,6 +252,7 @@ def enforce(cdb, model, info, deck, candidates, bracket=2, max_price=None, never
     trig = engine.read_trigger(info)
     # The cards the player cut by hand (a pick's "replaced") never come back through a rule fix.
     never |= {e["replaced"] for e in deck if e.get("tag") == "pick" and not e.get("pet") and e.get("replaced")}
+    never |= {n for e in deck for n in e.get("cut_by_hand") or []}  # every cut in a chain of swaps on one slot
     for c in candidates:
         if c["name"] not in by_name and c["name"] not in cmd and c["name"] not in never:
             by_name[c["name"]] = c
@@ -260,10 +261,13 @@ def enforce(cdb, model, info, deck, candidates, bracket=2, max_price=None, never
     db_pool = []  # filled on first need: every legal card, for a role the candidate pool lacks
     fixes = []
 
+    def players(e):
+        """The player's cards (pets, brief picks, cards swapped in by hand) and the commander: never cut."""
+        return bool(e.get("pet") or e.get("forced")) or e.get("tag") == "pick" or e["name"] in cmd
+
     def protected(e):
-        """The player's (pets, brief picks, cards swapped in by hand), keep, and the commander."""
-        return bool(e.get("pet") or e.get("forced")) or e.get("tag") == "pick" or e["name"] in keep \
-            or e["name"] in cmd
+        """players(), plus keep: what the caller protects (Design mode's concept cards)."""
+        return players(e) or e["name"] in keep
 
     def staple(e):
         return (by_name.get(e["name"]) or {}).get("staple_rate", 0) >= STAPLE
@@ -410,6 +414,8 @@ def enforce(cdb, model, info, deck, candidates, bracket=2, max_price=None, never
         asked[0] = len(fixes)
         if found is not None:
             combos = found
+        elif builder.COMBO_CHECK_SKIPPED not in (combos or []):  # say the new cards went unchecked
+            combos = list(combos or []) + [builder.COMBO_CHECK_SKIPPED]
         return found
 
     def fix_combos():
@@ -421,6 +427,8 @@ def enforce(cdb, model, info, deck, candidates, bracket=2, max_price=None, never
             moved = False
             for c in bad:
                 pieces = [i for i, e in enumerate(deck) if e["name"] in c["cards"] and not protected(e)]
+                if not pieces:  # the code's concept protection (keep) gives way; the player's cards never do
+                    pieces = [i for i, e in enumerate(deck) if e["name"] in c["cards"] and not players(e)]
                 if pieces and all(n in {e["name"] for e in deck} | cmd for n in c["cards"]):
                     i = min(pieces, key=lambda i: (not deck[i].get("rule_fix"), strength(deck[i])))
                     moved = like_for_like(i, "2-card combo", "2-card infinite combo: %s" % " + ".join(c["cards"]),

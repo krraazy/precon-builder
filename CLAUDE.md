@@ -165,8 +165,10 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   whose own role isn't counted. Candidates are tried in the caller's order (Design: Claude-scored, gate-passing
   first); a role the pool lacks comes from the whole card DB (allowed here, most WotC precon appearances, then EDHREC
   rank). Pets, picks (tag "pick", incl. the player's hand swaps), Design concept cards (`keep`: signature picks and
-  relationships, interaction cards, the primary path) and the commander are never cut; a card the player cut by hand
-  never comes back; WotC staples go last. Every card a fix adds goes through Spellbook (`recheck`; `stale=True` asks
+  relationships, interaction cards, the primary path; they give way only to break a 2-card infinite with a player's
+  card) and the commander are never cut; a card the player cut by hand never comes back (`cut_by_hand` keeps every
+  cut in a chain of swaps on one slot); never-play cards are skipped everywhere, the DB fallback included; WotC
+  staples go last. Every card a fix adds goes through Spellbook (`recheck`; `stale=True` asks
   first when pets went in after the last answer). What can't be fixed stays a warning. Manual swaps and comment
   revises are only warned about (live in the sidebar), never undone. Fixed entries carry `rule_fix` + `replaced`;
   `state["rules"]["fixed"]` is saved with the build and with each revision.

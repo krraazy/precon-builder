@@ -125,6 +125,35 @@ class Revisions(AppCase):
 
 
 
+class DesignerPassRules(AppCase):
+    def test_the_designer_pass_fixes_respect_never_play(self):
+        b = self.build(deck_brief={"never": ["Steel Hellkite"]})
+        state = app._state(b["build_id"])
+        fake = {"deck": state["deck"], "concept": {"name": "x"}, "engine": None, "applied": [], "rejected": [],
+                "usage": {}, "cost_usd": 0.0, "seconds": 0, "cached": True, "model": "m", "billing": "subscription"}
+        seen = []
+        real = app.rules.enforce
+
+        def spy(*a, **k):
+            seen.append(set(k.get("never") or (a[7] if len(a) > 7 else ())))
+            return real(*a, **k)
+        with mock.patch.object(app.designer, "design", return_value=fake), \
+                mock.patch.object(app.rules, "enforce", spy):
+            app.api_design({"build_id": b["build_id"]})
+        self.assertTrue(seen and all("Steel Hellkite" in s for s in seen), seen)
+
+    def test_two_swaps_on_one_slot_remember_both_cuts(self):
+        b = self.build()
+        first = self.synergy_card(b)["name"]
+        alt1 = app.api_alternatives({"build_id": b["build_id"], "name": first})["alternatives"][0]["name"]
+        app.api_swap({"build_id": b["build_id"], "old": first, "new": alt1, "tag": "proven"})
+        alt2 = next(a["name"] for a in app.api_alternatives({"build_id": b["build_id"], "name": alt1})["alternatives"]
+                    if a["name"] != first)
+        app.api_swap({"build_id": b["build_id"], "old": alt1, "new": alt2, "tag": "proven"})
+        now = next(e for e in app._state(b["build_id"])["deck"] if e["name"] == alt2)
+        self.assertEqual(now["cut_by_hand"], [first, alt1])
+
+
 class Rules(AppCase):
     def test_the_report_carries_rule_fixes_and_live_warnings(self):
         b = self.build(commander="Lathliss, Dragon Queen", theme="dragons")

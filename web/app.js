@@ -410,15 +410,18 @@ function editBrief(p) {
           <button type="button" class="ghost small" data-del="${k}" data-i="${i}" aria-label="Remove">×</button></div>`).join("") +
         (b[k].length < cfg.max ? `<button type="button" class="ghost small" data-add="${k}">${cfg.add}</button>` : "");
     };
+    const neverWarning = () => {  // live: a never-play name typed into any card field is flagged before building
+      const never = new Set((p.never || []).map((n) => n.toLowerCase()));
+      const named = [...b.big_moments.map((m) => m.card), ...b.anchors.map((a) => a.card), ...b.twists.flatMap((t) => t.cards)];
+      const hit = named.filter((n) => n && never.has(n.trim().toLowerCase()));
+      $("#bfNever").innerHTML = hit.length ? `<p class="warn">On your never-play list, so they won't go in: ${esc(hit.join(", "))}</p>` : "";
+    };
     const render = () => {
       $("#briefBody").innerHTML = `
         <h2 id="briefTitle">Design brief · ${esc(p.commander.join(" + "))}</h2>
         <p class="hint">Direction ${esc(p.direction)}: ${esc(p.summary)} ${esc(p.promise)}<br>No card is picked yet. Edit anything, then build. The cards you name go in the deck and stay.</p>
         ${p.error ? `<p class="warn">The build stopped: ${esc(p.error)} Your edits are kept; build again when you're ready.</p>` : ""}
-        ${(() => { const never = new Set((p.never || []).map((n) => n.toLowerCase()));
-          const named = [...b.big_moments.map((m) => m.card), ...b.anchors.map((a) => a.card), ...b.twists.flatMap((t) => t.cards)];
-          const hit = named.filter((n) => n && never.has(n.toLowerCase()));
-          return hit.length ? `<p class="warn">On your never-play list, so they won't go in: ${esc(hit.join(", "))}</p>` : ""; })()}
+        <div id="bfNever"></div>
         <label class="bf"><b>Main plan</b><small>one sentence: the commander's engine makes a resource, 1–3 converters turn it into a win, 2–4 amplifiers grow it</small>
           <textarea id="bfPlan" rows="2">${esc(b.main_plan)}</textarea></label>
         <h3>Twist<small>an alternate win tied to the story that reuses main-plan pieces; none is fine (about a quarter of WotC precons have none)</small></h3>
@@ -435,18 +438,19 @@ function editBrief(p) {
         ${(p.limitations || []).length ? `<details><summary>Notes (${p.limitations.length})</summary><ul>${p.limitations.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></details>` : ""}
         <div class="ask-actions"><button type="button" class="ghost" id="briefCancel">Cancel</button>
           <button type="button" class="primary" id="briefGo">Build with this brief</button></div>`;
+      neverWarning();
       $("#bfPlan").oninput = (e) => (b.main_plan = e.target.value);
       $("#briefBody").querySelectorAll("[data-list] [data-f]").forEach((el) => {
         const row = el.closest("[data-list]"), x = b[row.dataset.list][+row.dataset.i], f = el.dataset.f;
         el.oninput = () => {
           if (f === "story" || f === "lore") x[f] = { claim: el.value, label: "player" };
           else x[f] = el.value;
-          if (el.getAttribute("list")) suggestCards(el);
+          if (el.getAttribute("list")) { suggestCards(el); neverWarning(); }
         };
       });
       $("#briefBody").querySelectorAll("[data-list=twists]").forEach((row) => {
         const t = b.twists[+row.dataset.i];
-        row.querySelectorAll("[data-card]").forEach((el) => (el.oninput = () => { t.cards[+el.dataset.card] = el.value; suggestCards(el); }));
+        row.querySelectorAll("[data-card]").forEach((el) => (el.oninput = () => { t.cards[+el.dataset.card] = el.value; suggestCards(el); neverWarning(); }));
         row.querySelectorAll("[data-delcard]").forEach((btn) => (btn.onclick = () => { t.cards.splice(+btn.dataset.delcard, 1); render(); }));
         row.querySelectorAll("[data-addcard]").forEach((btn) => (btn.onclick = () => { t.cards.push(""); render(); }));
       });

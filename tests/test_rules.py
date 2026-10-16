@@ -296,6 +296,39 @@ class EnforceLegality(unittest.TestCase):
         self.assertTrue(all("card database" in e["why"] for e in added), [e["why"] for e in added])
         self.assertTrue(all(set(e["card"]["color_identity"] or "") <= set(info["color_identity"]) for e in added))
 
+    def test_spellbook_down_on_the_stale_check_says_so(self):
+        info, deck, pool = base()
+        out, fixes, warnings, combos = rules.enforce(helpers.cdb(), helpers.model(), info, deck, pool, 2,
+                                                     combos=[], recheck=lambda d: None, stale=True)
+        self.assertIn(builder.COMBO_CHECK_SKIPPED, combos)
+
+    def test_every_card_cut_by_hand_stays_cut_after_two_swaps(self):
+        info, deck, pool = base()
+        wipes = [i for i, e in enumerate(deck) if rules.kind(helpers.cdb(), e) == "wipe"]
+        first = deck[wipes[0]]["name"]
+        spare = [e for e in pool if prim(e) == "synergy" and e["name"] not in {d["name"] for d in deck}]
+        lo = rules.ranges(helpers.model())["wipe"][0]
+        for i, e in zip(wipes[1:len(wipes) - lo + 1], spare[2:]):
+            deck[i] = entry(e["card"])  # wipes under the range
+        # swapped twice by hand: wipe -> spare[0] -> spare[1]
+        deck[wipes[0]] = dict(entry(spare[1]["card"]), tag="pick", replaced=spare[0]["name"],
+                              cut_by_hand=[first, spare[0]["name"]])
+        out, fixes, warnings = enforce(info, deck, pool)
+        self.assertFalse({first, spare[0]["name"]} & {f["add"] for f in fixes}, fixes)
+
+    def test_a_combo_between_a_pick_and_a_concept_card_cuts_the_concept_card(self):
+        info, deck, pool = base()
+        a, b = [e for e in deck if e["slot"] == "synergy"][:2]
+        a["pet"] = True  # a design-brief pick
+        combo = {"cards": [a["name"], b["name"]], "produces": ["Infinite"], "size": 2, "infinite": True}
+        live = lambda d: [combo] if {a["name"], b["name"]} <= {e["name"] for e in d} else []  # noqa: E731
+        out, fixes, warnings, _ = rules.enforce(helpers.cdb(), helpers.model(), info, deck, pool, 2,
+                                                keep={b["name"]}, combos=[combo], recheck=live)
+        names = {e["name"] for e in out}
+        self.assertIn(a["name"], names)
+        self.assertNotIn(b["name"], names)  # the code's concept protection gives way; the player's pick doesn't
+        self.assertEqual(warnings, [])
+
     def test_a_combo_of_two_pets_is_a_warning(self):
         info, deck, pool = base()
         a, b = [e for e in deck if e["slot"] == "synergy"][:2]

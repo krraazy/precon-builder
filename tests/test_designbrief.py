@@ -54,6 +54,19 @@ class Normalize(unittest.TestCase):
         self.assertEqual(b["twists"][0]["cards"], ["Drana, Liberator of Malakir", "Mind Stone"])
         self.assertEqual(notes, [])
 
+    def test_a_double_faced_card_never_swallows_the_next_card(self):
+        for cards in ("Brazen Borrower // Petty Theft, Maddening Cacophony, Mind Stone",
+                      ["Brazen Borrower // Petty Theft", "Maddening Cacophony", "Mind Stone"],
+                      ["Brazen Borrower", "Maddening Cacophony", "Mind Stone"]):
+            b, notes = designbrief.normalize({"twists": [{"how": "x", "cards": cards}]}, helpers.cdb())
+            self.assertEqual(b["twists"][0]["cards"], ["Brazen Borrower // Petty Theft", "Maddening Cacophony",
+                                                       "Mind Stone"], cards)
+
+    def test_two_cards_in_two_fields_stay_two_cards(self):
+        b, _ = designbrief.normalize({"twists": [{"how": "x", "cards": ["Dack Fayden", "Helping Hand"]}]},
+                                     helpers.cdb())
+        self.assertEqual(b["twists"][0]["cards"], ["Dack Fayden", "Helping Hand"])
+
     def test_garbage_gives_an_empty_brief(self):
         b, notes = designbrief.normalize("nope", helpers.cdb())
         self.assertEqual(b, designbrief.empty())

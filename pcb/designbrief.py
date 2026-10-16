@@ -38,21 +38,33 @@ def _list(v):
     return v if isinstance(v, list) else []
 
 
-def _rejoin(pieces, cdb):
-    """Card names from pieces split on commas: the longest run of pieces that names a real card is one name
-    ("Drana", "Liberator of Malakir" -> "Drana, Liberator of Malakir"). Without cdb, the pieces as they are."""
+def _exact(cdb, name):
+    """A card whose full or front-face name is exactly name (a lookup also accepts "Front // anything")."""
+    c = designer._lookup(cdb, name)
+    low = name.lower()
+    return bool(c) and low in {c["name"].lower(), c["name"].split(" // ")[0].lower(), (c.get("front_name") or "").lower()}
+
+
+def _rejoin(pieces, cdb, whole=False):
+    """Card names from pieces split on commas: the longest run of pieces that is exactly a card's name is one name
+    ("Drana", "Liberator of Malakir" -> "Drana, Liberator of Malakir"). whole (a list, one name per entry): an entry
+    that is a card by itself stays one card. Without cdb, the pieces as they are."""
     pieces = [_text(x) for x in pieces if _text(x)]
     if cdb is None:
         return pieces
     out, i = [], 0
     while i < len(pieces):
-        for j in range(len(pieces), i, -1):
-            if designer._lookup(cdb, ", ".join(pieces[i:j])):
+        if whole and designer._lookup(cdb, pieces[i]):
+            out.append(pieces[i])
+            i += 1
+            continue
+        for j in range(len(pieces), i + 1, -1):
+            if _exact(cdb, ", ".join(pieces[i:j])):
                 out.append(", ".join(pieces[i:j]))
                 i = j
                 break
         else:
-            out.append(pieces[i])  # not a card on its own or joined: card() notes it
+            out.append(pieces[i])  # a card on its own, or card() notes it
             i += 1
     return out
 
@@ -95,8 +107,10 @@ def normalize(raw, cdb=None):
             notes.append("Only %d twists are kept; “%s” was dropped." % (MAX_TWISTS, _text(t.get("how"))))
             continue
         cards = t.get("cards")
+        whole = not isinstance(cards, str)
         cards = cards.split(",") if isinstance(cards, str) else [x for x in _list(cards) if isinstance(x, str)]
-        names = [card(n, "Twist card") for n in _rejoin(cards, cdb)][:MAX_TWIST_CARDS]  # the cap counts real cards
+        names = [card(n, "Twist card") for n in _rejoin(cards, cdb, whole)]
+        names = [n for n in names if n][:MAX_TWIST_CARDS]  # the cap counts real cards
         out["twists"].append({"how": _text(t.get("how")), "story": _claim(t.get("story")),
                               "reuses": [_text(x) for x in _list(t.get("reuses")) if _text(x)],
                               "cards": list(dict.fromkeys(n for n in names if n))})

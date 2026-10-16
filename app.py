@@ -450,13 +450,14 @@ def api_design(body):
                 out["rejected"] += [{"add": n, "cut": "", "reason": "completes a 2-card infinite combo"} for n in bad]
                 out["applied"] = [a for a in out["applied"] if a["add"] not in bad]
                 combos = builder.find_combos(state["info"], deck) or combos
+        never = designer.never_set(CDB, state)  # the card-database fallback must skip them too
         if combos is not None:
             deck, fixes, _, combos = rules.enforce(CDB, MODEL, state["info"], deck, state["pool"], state["bracket"],
-                                                   state.get("max_price"), combos=combos,
+                                                   state.get("max_price"), never, combos=combos,
                                                    recheck=lambda d: builder.find_combos(state["info"], d))
         else:
             deck, fixes, _, _ = rules.enforce(CDB, MODEL, state["info"], deck, state["pool"], state["bracket"],
-                                              state.get("max_price"))
+                                              state.get("max_price"), never)
         state["rules"] = {"fixed": (state.get("rules") or {}).get("fixed", []) + fixes}
         votes = {e["name"]: e["vote"] for e in state["deck"] if e.get("vote")}  # cast while Claude was working
         for e in deck:
@@ -553,7 +554,8 @@ def _swap(body, state):
     entry = {"name": new["name"], "qty": 1, "slot": old["slot"], "card": new["card"], "score": round(new["score"], 2),
              "why": (new.get("reason") if state.get("mode") == "design"
                      else _alt_reason(new, "proven", state["info"])) or "your pick", "tag": "pick",
-             "lever": lever.get("lever"), "replaced": old["name"]}
+             "lever": lever.get("lever"), "replaced": old["name"],
+             "cut_by_hand": list(old.get("cut_by_hand") or []) + [old["name"]]}  # every cut on this slot stays cut
     entry["label"] = creative.label_for(dict(entry, tag="engine") if entry["lever"] else entry)
     entry.update({k: new[k] for k in ("jobs", "M", "T", "E", "R", "D", "total", "purpose", "pipelines", "reason") if k in new})
     before, combos_before = _stats(state, state["deck"]), state.get("combos") or []
