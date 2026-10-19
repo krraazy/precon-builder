@@ -1,0 +1,418 @@
+# Playtest: simulated games, why a deck misses its pace, and reslotting until it passes
+
+Status: design, 2026-10-19. Approved in chat by the user ("nothing, build it") after three playbacks; this document
+writes that down for the builder. The user's words are quoted where they set a requirement.
+
+## 1. Intent
+
+The builder makes decks that look right on paper (counts inside WotC's ranges, a card web, a theme). Nothing yet asks
+whether the deck *plays*: "is the deck being tested in the matrix to see how fast it finishes opponents and if the
+mechanics work cohesively together for a fluent experience?"
+
+The user wants the builder to test each deck with math in code ("using math in the matrix instead of calling a
+separate tool unless that's the most efficient way"), and when it fails, to "ask itself why the deck isn't performing
+to find the holes ... am I drawing too much? why don't I have enough creatures? why isn't my board big enough or my
+strategy working or doing something ... then we reslot cards and do the same tests until we pass a certain
+percentage." Fixes follow the player's questionnaire, and "if the swap affects flavor we need to try and search for
+something to replace it that matches; if not we do what's best for the deck."
+
+## 2. Goals
+
+- G1. Simulate many games of a built deck, in code, with a normal amount of interaction from three opponents.
+- G2. Measure pace against the user's target: "game should end somewhere between 10-15 or taking one person out by
+  turn 8 if the game has a normal amount of interaction".
+- G3. When the deck misses, diagnose why from what happened in the games, in the user's categories: mana, cards
+  (drawing too much, nothing to cast), board (too few creatures, too small), strategy (the commander's engine not
+  firing, payoffs without enablers), closing (a board but no kill).
+- G4. Reslot cards to fill the diagnosed holes, re-run the same tests, and loop until the deck passes a set share of
+  games, or stops improving; then say which holes it couldn't fill.
+- G5. Every swap carries the finding behind it, in plain words with numbers from the games, and the result is saved
+  as a revision the player can undo (like Tune).
+- G6. The Step 2 questionnaire steers the fixes; flavor first, then function, for every replacement.
+
+## 3. Non-goals
+
+- Not a rules engine. It doesn't play Magic card by card with the stack, priority or exact text; it models what each
+  card contributes (mana, cards, bodies, damage, the commander's engine) from facts code already reads.
+- No AI anywhere: no Claude call to simulate, diagnose, score, grade or pick. The user is the only judge of deck
+  quality; the playtest is a code check, like the rule checks.
+- It doesn't model opponents' actual decks, politics, or the player's own skill.
+- It doesn't replace the user's own playtests: the feedback form's playtest log stays the ground truth, and the
+  simulator's parameters are hypotheses to calibrate against it.
+
+## 4. Anti-goals (would make this a failure even if it technically works)
+
+- Swaps that cut the player's cards: pets, picks, hand swaps, cards cut by hand coming back, never-play cards coming
+  in, Design mode's concept cards.
+- A deck that "passes" by turning into an EDHREC goodstuff pile: flavor must be searched first on every swap.
+- Swaps whose reason is a number the player can't check ("score 0.73"). Each reason is a game finding.
+- Counts pushed outside WotC's ranges (or the tuned profile's, once tuned), or bracket rules broken.
+- Overfitting: a swap kept because the simulator rewards something unreal (noise, or a parser artifact).
+
+## 5. Constraints
+
+- Code only; Python stdlib (no new dependencies); offline after the card DB and cached EDHREC pages.
+- Fast enough to run in the request: a full test in a few seconds, the whole reslot loop well under a minute.
+- Deterministic: the same deck and settings give the same games (seeded), so a re-run is comparable and tests are
+  stable.
+- Every number (interaction rates, thresholds, pass share) is data, labelled a hypothesis, in one place, calibrated
+  against WotC's 75 modern precons and then the user's playtest logs.
+- Bracket rules, `rules.enforce` invariants and Tune's protections (pets, picks, `cut_by_hand`, never-play, Design
+  `keep`) hold for every swap.
+
+## 6. Shape
+
+Five new pieces, all Python stdlib, offline, no Claude call. Each mirrors something the repo already does.
+
+| Piece | Does | Modelled on |
+|---|---|---|
+| `pcb/simcards.py` | Reads each card once per deck into a `Sim` record: mana facts, body, abilities with timing, subject, effect and amount; a quality label. `PARSER_VERSION`. | `web.tags` (cached per card) |
+| `pcb/playtest.py` | The seeded game engine (me + 3 opponents), per-game logs, aggregates, the verdict. | new |
+| `pcb/diagnose.py` | Turns failing games into holes in the user's five categories, each a plain-words finding with numbers. | `impact.notes` (code-only notes) |
+| `pcb/reslot.py` | The loop: fix the top hole with a flavor-first swap, re-test, repeat; then `rules.enforce`. | `tune.tune` |
+| `data/playtest.json` + `data/playtest_model.json` + `scripts/calibrate_playtest.py` | Hand-set hypotheses; numbers fitted on WotC's 75 modern precons. | `profiles.json`; `analyze_web.py` -> `web_model.json` |
+
+Surfaces copy Tune: `POST /api/playtest` (a background job with progress, like the Design build), a Playtest panel
+next to the Tuned panel, a sidebar line, `## Playtest` in the review file, `state["playtest"]` saved with each
+revision, and CLI flags. `builder.build` / `fill_deck` are untouched (the regression test and backtest numbers hold).
+
+Prototypes from the design phase (session scratchpad, not repo code; reference only): `fidelity/` (engine, ~1 ms per
+game), `diag_design/` (diagnosis and a toy loop), `calib_skeptic/` (calibration and noise probes).
+
+## 7. Card model (`simcards.compile_card(cdb, card, info, trig) -> Sim`)
+
+Cached per (oracle_id, commander key). Built on existing reads: `web._text` (lower-cased, reminder stripped, own name
+as `cardname`), `tune.always_tapped`, `roles.land_kind`, `builder._is_fixer`, `builder.BASICS`, `engine.read_trigger`
+/ `fires`, `curate.performs`, Tagger tags.
+
+- **Cost**: generic, colored pips (hybrid -> the first identity color), X flag, cmc. Commander tax on recasts.
+- **Lands**: colors = `produced_mana` ∩ identity ("any color" and WUBRG lists become the identity); tapped =
+  `always_tapped` OR `land_kind == "tapped"`; fetches put a basic of a missing color in tapped. Builder basics are
+  stubs: map by name through `builder.BASICS`, expand qty into library positions. Spell//land MDFCs keep a land face
+  and are played as a land when no land is in hand and fewer than 5 are out.
+- **Mana sources**: rocks and dorks from "add {..}" text with amounts (Sol Ring = 2), Treasures as wildcards, cost
+  reducers only from text with an amount (Herald's Horn reduces, never adds mana).
+- **Body**: power/toughness ints; `*` reads "equal to the number of X you control" where it can, else
+  `max(1, cmc-1)/max(1, cmc)` flagged estimated. Keywords from a whitelist (Scryfall's list mixes in action words):
+  flying, menace, unblockable, trample, haste, deathtouch, lifelink, first/double strike, vigilance, defender, reach,
+  hexproof, indestructible, infect, toxic, can't block; "cardname can't be blocked" from text; types incl. changeling.
+- **Abilities**: `(when, subject, effect, amount)`.
+  - when: spell, etb, static, activated ({T} and mana cost parsed), self attack / combat damage, any creature (of a
+    subject) attacks / deals combat damage, equipped creature, enters (subject), dies (subject), upkeep, end step,
+    begin combat, cast (subject), landfall, on draw, on life gain.
+  - effects: mana, land (Cultivate-style), treasure, tokens (count, p/t, keywords, types, tapped and attacking), draw,
+    drain (each opponent), burn (one target), gain life, mill, +1/+1 counters, anthem (+p/+t, scope, "other"),
+    one-turn team pump, grant keyword, equip bonus/keyword/cost, cost reduction, removal, wipe (one-sided flag),
+    counterspell, protection, extra combat, poison/infect.
+  - amount: an int, X (all remaining mana), a count ("the number of Goblins you control"), or damage dealt (mill
+    per damage).
+  - subject markers: `nontoken` (so Lathliss doesn't loop on its own Dragon tokens), "only once each turn", "the
+    chosen type" (= the commander's types).
+- **Tokens are vanilla records** (p, t, keywords, types): they never inherit their maker's abilities (prototype: a
+  Krenko board tripled and games took 2.6 s when they did).
+- **Role defaults**, only when no effect was read and `curate.performs(card, role)` is true: removal removes one
+  blocker; a wipe only if the text mentions creatures; draw draws 1; ramp is one extra mana.
+- **The commander** compiles with the same function, so its statics, triggers and activations work (Anowon's Rogue
+  anthem and mill-per-damage, Krenko's {T} tokens, Lathliss's Dragon trigger), which `read_engine` misses today.
+  `engine.fires` still marks which cards fire its trigger (for diagnosis and flavor).
+- **Planeswalkers**: each `[+N]:` line is an activated ability used once per turn; loyalty isn't modelled.
+- **Quality label** per card: parsed (every line read), partial, vanilla (a body, abilities unread), unmodelled. The
+  unread lines are kept for the report.
+
+## 8. The game (`playtest.play(sims, cmdrs, params, seed) -> GameLog`)
+
+- **Randomness**: independent streams `random.Random(seed*16 + k)` (shuffle, my choices, each opponent); never
+  `hash()`. The library is a permutation of deck positions, so a swap puts the new card at the cut card's position and
+  every game stays identical until it's drawn (prototype: paired noise fell 2.5x).
+- **Setup**: my seat drawn 0-3 (seat 0 skips its first draw). Keep 2-5 lands (an MDFC counts); otherwise one free
+  mulligan, then London to 6 bottoming the highest-cmc spell (or an extra land); keep any 6.
+- **My turn**: untap; upkeep triggers; draw; land drop (the land adding a color the hand needs, untapped first; a
+  tapped land when nothing castable needs it this turn); then a cast loop in priority order:
+  1. mana, land and Treasure effects while turn <= 6;
+  2. the commander as soon as it can be paid;
+  3. creatures and token makers, highest cmc first (style "wide": token makers first);
+  4. engine permanents (anthems, equipment, draw / drain / mill engines, extra combats);
+  5. one-shot draw when the hand is 3 or fewer or nothing else casts;
+  6. other proactive spells (burn to face only when it's lethal). X spells spend all remaining mana.
+  Held, never cast proactively: counterspells and protection (they answer removal and wipes aimed at me, if their
+  mana is left up), instant removal. Removal goes on the target opponent's biggest blocker when that blocker would stop
+  an attack; a one-sided wipe when the target has 2+ blockers; a symmetric wipe only when opponents' blockers total 7+
+  and my board power is under 6. Then {T} abilities (token, draw, drain) on a body that wouldn't deal more by
+  attacking; equip and auras on the best evasive body. Unspent mana is logged.
+- **Combat** (1 + up to 2 extra): target = the living opponent with the fewest turns to kill (life / my damage, poison,
+  commander damage, library / mill), ties to fewer blockers. A body attacks if it's evasive against that opponent's
+  blockers, survives their best blocker, trades up, is a token while the commander rewards attacks, or if total power is
+  lethal (then everything attacks). The opponent blocks greedily: kill-and-survive first, trade only against power 3+,
+  chump only when unblocked damage is lethal; flying needs flying/reach, menace needs 2. Damage: trample overflow,
+  double/first strike, deathtouch, lifelink, infect/toxic to poison, commander damage tracked (21 = out). Attack and
+  combat-damage triggers fire (once per combat for "one or more", per creature for "each"); deaths fire dies
+  triggers; the commander returns to the command zone.
+- **Second main**, end-step triggers, discard to 7 (lands and cheap spells first, logged).
+- **Events**: entering fires etb, others' "enters" (respecting nontoken / once per turn) and landfall; casting fires
+  cast triggers. Trigger depth capped at 8, the board at 80 bodies, identical tokens stacked as one record with a count.
+- **Opponent turn** (each living opponent): see section 9; then table pressure.
+- **Logged per turn**: lands, mana available and spent, hand size, castable count, colour-blocked spells, bodies,
+  board power, damage dealt by source, trigger fires, removal and wipes received, and per card: drawn, cast, turn cast,
+  stuck in hand, damage / cards / mana / tokens produced.
+- **End**: an opponent is out at life <= 0, poison >= 10, commander damage >= 21 or a draw from an empty library. The
+  KO is mine when my deck caused at least half of what they lost on that axis (commander damage and poison always).
+  The game ends when all three are out; cap turn 20.
+
+## 9. Opponents and "a normal amount of interaction"
+
+Three opponents built like a typical WotC modern precon. Every rate is a hypothesis in `data/playtest.json`, derived
+from facts the repo measures, scaled by one fitted number, the interaction scale κ.
+
+- **Cards they see**: 7 at the start, 1 per turn, plus 1 more with p 0.3. Each is removal with p κ·9/99 (WotC's
+  median removal count), a wipe with p κ·3/99, a creature with p 29/99 (median creatures).
+- **Blockers**: a creature card becomes a blocker when the opponent can pay for it: its power, toughness, flying/reach
+  and mana value are drawn from the real creature faces of WotC's 75 precons (loaded once from `precon_cards`), and it
+  enters on the first of that opponent's turns where the turn number >= its mana value, at most one a turn, at most 6
+  on board. They die to my removal, combat and wipes, and to the table: each opponent turn every opponent loses one
+  blocker with p 0.15 (fights between opponents; hypothesis).
+- **Removal at me**: an opponent holding removal aims at my best threat (power, +4 for my commander when it has
+  abilities, +2 for any body with abilities; hexproof skipped) with p 1/3, or 0.6 when I'm clearly ahead (my board
+  power > 1.5x their average and >= 6). A share of WotC's removal hits artifacts or enchantments (the calibration
+  measures it from the 75 precons' Tagger tags): with that share the removal goes to my best noncreature engine
+  (anthem, equipment, drain / draw / token engine) instead, when I have one. Otherwise it spends it on someone else
+  with p 0.5 a turn, and half the time that kills another opponent's blocker.
+- **Wipes**: an opponent holding a wipe casts it from turn 5 when I have 4+ bodies, with p 0.5 per eligible turn. It
+  destroys every non-indestructible creature, blockers included.
+- **My answers**: a held counterspell or protection card stops one removal or wipe if its mana is up.
+- **Table pressure ("the mirror")**: each opponent turn, that opponent deals `mirror[t]` damage to one other living
+  player at random (another opponent or me). `mirror[t]` is the median damage per turn that WotC's own precons deal in
+  this same engine at this κ: a fixed point the calibration finds, not a free number. So the other three seats are
+  typical precons fighting each other and me.
+- **I never die** and opponents don't race me; my life matters only for lifegain and life payoffs. (Honesty, s.17.)
+
+## 10. Pace and the verdict
+
+- Per game: `ko1` = the turn my deck eliminates its first opponent (table kills don't count); `end` = the turn the
+  last opponent is out (any cause); both None at the cap.
+- **On pace** (the user's rule): `ko1 <= 8` OR `10 <= end <= 15`. Ruling (mine, listed in s.18): a game that ends
+  on turn 9 with no KO by turn 8 counts as on pace; it is neither slow nor below bracket 2's floor of 8 turns.
+- **Too fast** (logged, never a goal): `end < review.GAME_TURNS[bracket]` (8 at bracket 2). The loop refuses a swap
+  that pushes the too-fast share above 10%.
+- **Per deck** on the report set (section 12): pass share with a Wilson 95% interval, median `ko1` and `end`, mean end
+  (capped at 21; far more sensitive to one swap than the share), share with a KO by 8, share ending 10-15, never-ended
+  share, too-fast share, how my KOs happened, interaction received per game.
+- **Next to WotC**: the deck's percentile among WotC's 75 pass shares under the same model, WotC's p25 / median /
+  p75, and the share at κ x0.75 and κ x1.25 (a robustness band). Rankings barely move with κ (prototype Spearman
+  0.96) even where absolute shares do (WotC median 97% / 48% / 15% at κ 0.5 / 0.75 / 1.0).
+- **Target**: the pass share the user sets, default 0.60 (`data/playtest.json`), per run (API `target`, CLI
+  `--target`), stored in `state["playtest"]`. The panel says what it means against WotC ("about as strict as WotC's
+  median precon", "stricter than 9 in 10 WotC precons: the loop may stop before it"). Once calibration has run, if
+  WotC's median pass share falls outside 0.50-0.70 the default goes back to the user with the real numbers before it
+  ships (a fixed 0.60 would then mean "almost never swap" or "almost always swap").
+- **Pace by bracket**: brackets 1-2 use the user's rule. Bracket 3 and 4 decks (built directly or tuned) use the
+  profile's pace in `data/playtest.json` (b3: `ko1 <= 7` or end 8-13; b4: `ko1 <= 6` or end 6-11), labelled inferred.
+  Their opponents are still bracket-2 precons (κ is fitted on WotC's decks only), so for brackets 3-4 the playtest is
+  **report only** (no reslot) and shows no WotC comparison, saying why.
+
+## 11. Calibration (`scripts/calibrate_playtest.py` -> `data/playtest_model.json`, committed)
+
+1. **Load WotC's 75 modern precons** with real basics (the `analyze_web.deck_web` pattern) and an offline commander
+   info builder (no EDHREC). Decks whose parser coverage (parsed + partial + vanilla bodies) is under 80% are listed
+   and left out of the fit.
+2. **Blocker table**: power/toughness/flying-reach of every creature face in the 75.
+3. **Fit κ and the mirror together**: for κ on a grid (0.30-1.20 by 0.05), iterate the mirror to its fixed point
+   (change < 0.2 a turn), and pick the κ whose median-across-decks of per-deck median `end` is closest to 12.5, the
+   middle of the user's window (ties to the larger κ). This is the assumption that defines "a normal amount of
+   interaction": a pod of WotC precons ends its games mid-window. Recorded in the file and shown in the UI.
+4. **Holdout and stability checks** (recorded; any failure marks results "uncalibrated"): refit on 2023-24
+   releases and check 2025-26 decks' median end lands 12.5 ± 1; two disjoint seed sets give per-deck pass-share
+   Spearman >= 0.85; κ x0.75 vs x1.25 rank Spearman on mean end >= 0.85; at most 5% of WotC games end before turn 8;
+   at least 50 of the 75 decks pass the coverage cut. **Uncalibrated means report only**: the playtest still runs and
+   shows its numbers labelled "uncalibrated", but the loop swaps nothing. Making every check pass is not open-ended
+   work: fix what a check points at when it's a clear parser or engine gap (planeswalkers, colors, a missed template),
+   time-boxed to this build, and ship the label for the rest.
+5. **Reference distributions** at κ*, 1000 games a deck: p10/p25/p50/p75/p90 across the 75 decks of each deck's
+   pass share, mean end and median `ko1`; for every diagnosis measurement (section 13) the same percentiles of each
+   deck's median value, and of each deck's symptom rate (share of its games showing the symptom); the share of WotC
+   removal that hits artifacts or enchantments (Tagger tags, section 9).
+6. **Certify each hole**: apply a perturbation that should create it to every WotC deck (mana: 6 lands become blank
+   4-drops; colors: second-color basics become first-color; flood: 6 spells become basics; clunky: 6 cheap spells
+   become 6-drops; bodies: half the creatures become blanks; small board: power halved; strategy: trigger-firing cards
+   become blanks, trigger decks only; closing: evasion and anthems removed). A hole is **certified** when the
+   perturbation lowers the pass share or raises mean end by > 2 paired SE in >= 80% of decks, diagnose names it in its
+   top 2 in >= 70% of perturbed decks, and it fires on <= 10% of unperturbed decks. Uncertified holes are reported
+   "seen, not acted on" and never drive a swap.
+7. Writes `version`, `parser_version` (a test fails when it differs from `simcards.PARSER_VERSION`, forcing a
+   recalibration), seeds, κ*, the mirror, the references, certification and the checks, with source and date.
+8. **The user's playtest logs** stay manual (no code reads the feedback files): `--show <rev_id>` prints the sim's
+   numbers for a saved deck so the user can put them next to the turn they logged; `--kappa X` writes a hand-chosen κ
+   with source "user playtests <date>".
+
+## 12. Determinism, noise and runtime
+
+- Seed sets in `data/playtest.json`: **A** (select, 300 games), **B** (confirm, 600), **D** (the net check, 1000),
+  **C** (report, 1000). Decisions never use C; the reported number never comes from A, B or D. Same deck + params +
+  target = byte-identical record. The builder may change the game counts within the 45 s budget if the noise
+  measured in tests says so; the separation of sets may not change.
+- Paired comparison by position (section 8) for every swap test.
+- Speed target: <= 2 ms a game. A report run (C) <= 2 s; the reslot loop budget 45 s (stops cleanly, says so);
+  typical 10-25 s. Calibration is an offline script (minutes).
+
+## 13. Diagnosis (`diagnose.holes(logs, ref, deck_ctx) -> [hole]`)
+
+Each failing game is put down to the first symptom in a fixed why-chain: mana -> cards -> board -> strategy ->
+closing. A hole fires only when all three gates pass: (a) it's the first symptom in >= max(5% of all games, 20% of
+failing games); (b) its rate in failing games is >= 1.5x its rate in passing games; (c) the deck's symptom rate is
+above WotC's p75 deck (worse than 3 in 4 WotC precons; from `playtest_model.json`). The per-game cut-offs in the table
+are fixed hypotheses in `data/playtest.json`; the ones that say "WotC p25 / median" read the reference percentiles of
+per-deck medians (low is bad for bodies and power, so those use p25 or the median, never p75). Gates (a) and (b) stay
+fixed. Every hole carries: category, label, the finding sentence, the numbers, the cut kind and the add kind.
+
+| Category | Question (the user's words) | Per-game symptom | Fix (counts stay inside the ranges) |
+|---|---|---|---|
+| Mana | Am I stuck on lands? | lands on turn 4 <= 2, or 2+ missed drops turns 2-5 | +1 land (untapped, `tune.land_fits`) if lands < range high, else +1 cheap ramp, else a 3+ cmc ramp card for a <= 2 one |
+| Mana | Wrong colors? | 2+ turns (2-8) a spell was affordable by amount, not by colors | land for land: one that makes the short color |
+| Mana | Flooding / too much ramp? | 2+ turns (6-10) with 3+ mana unspent and nothing to cast | too many lands: cut a basic (if lands > low), add a threat or mana sink; too much ramp: cut the plain highest-cmc ramp (if ramp > low), add a threat |
+| Cards | Hand full of cards I can't cast yet? | 2+ turns (2-6) holding 2+ spells, none affordable | a >= 6-cmc theme card for one doing the same job at <= 3 |
+| Cards | Drawing too much, too few threats? | 4+ extra cards drawn by turn 8 and <= 3 threats cast | cut the plain weakest draw card (if draw > low), add a threat in the style's direction; at the low: a draw spell for a creature that draws |
+| Cards | Running out of gas? | 2+ turns (5-10) starting with no spell in hand, not flooding | add draw (repeatable for grind, a creature that draws otherwise) if draw < high |
+| Board | Not enough creatures? | bodies on turn 8 at or under WotC p25 | cut the weakest non-body theme card, add a body (wide: token makers; big: power >= 4) |
+| Board | Board too small to pressure? | power on turn 8 under WotC p25 (bodies fine) | big: a body with power >= max(4, cmc+1) for the lowest power-per-mana creature that fires nothing; wide: an anthem for the weakest non-body theme card |
+| Board | Does my board come back? | after a wipe or big removal, power 2 rounds later < 30% of before; or commander removed 2+ times and recast late | liked counterspell (while removal < high), else protection, recursion (grind), repeating token makers (wide), haste/shroud equipment (commander removals) |
+| Strategy | Is my commander's trigger firing? | commander out 3+ of turns 4-10 but the trigger fires on <= 2 | a card that fires it (evasive firers or the `enable` lever first for combat triggers) for the weakest theme card that doesn't |
+| Strategy | Payoffs without their enablers? | a payoff for resource r stranded 2+ turns (on board, no producer of r) | a producer of r with the highest `web.gain` for the stranded payoff with the lowest score; the web never thins |
+| Closing | A board but walled? | blocked power >= damage through (turns 4-10) with power on turn 8 >= WotC median | an evasive body / team evasion / trample for the weakest non-evasive body that fires nothing; politics liked: goad |
+| Closing | A board but no kill? | power on turn 8 >= WotC median, not walled, first KO after turn 10 | by style: team pump / overrun (wide), drain per event (grind), extra combat, a `second_axis` / `cash_in` card; combo: a tutor while under the bracket's limit |
+
+Being wiped or losing creatures is never a hole by itself; only failing to recover is. If parser coverage is under
+75%, only mana and cards holes are acted on.
+
+## 14. The reslot loop (`reslot.reslot(...) -> (deck, swaps, rounds, unfilled, warnings)`)
+
+Built like `tune.tune`, on the state's pool (Design mode: Claude-scored, gate-passing first), with the DB fallback for
+counted roles (`rules.best_anywhere` pattern).
+
+- **Never cut** (`mine`): pets / forced, tags `pick` / `tuned` / `playtest`, the commander, Design `keep`
+  (`app.design_keep`), liked-interaction cards (`preferences.card_kind` in the questionnaire's kinds), unmodelled
+  cards and cards with an unread trigger line (they'd only look useless because the test can't read them).
+- **Never add**: never-play cards, `cut_by_hand` names, a pick's `replaced`, anything cut earlier in this run,
+  `avoid`-word matches, illegal / over-limit / over-price cards.
+- **Round** (one swap a round, so every finding is re-measured; at most 8 swaps, 8 rounds, 3 per hole):
+  1. Stop if the confirm set B passes the target.
+  2. Holes from set A; drop exhausted, uncertified or capped holes; take the top one by attributed failing games.
+  3. Victims of the hole's cut kind, ordered: flavor carriers last, WotC staples last, `want`-word matches last,
+     Design cards holding a job at its minimum last, then build score ascending. Try the first 2.
+  4. For each victim, walk the flavor tiers (section 15): T1 strong flavor, T2 shares a kin signal with the victim,
+     T3 no flavor. In a tier, take the top 4 that do the hole's job (`want` matches and style first). Each candidate
+     deck must keep every RANGED count inside `rules.ranges(model, profile)`, the bodies floor (unless warn-only), the
+     tuned avg MV, GC / tutor limits, singleton and color identity.
+  5. Test on A, paired: rank candidates whose hole symptom drops by their mean-end gain (mean end is the sensitive
+     measure; one swap moves the pass share only 1-2 points, inside the noise). Confirm only the best of each tier on
+     B, paired: mean end lower by more than 2 paired standard errors, pass share not lower by more than 1 paired SE,
+     symptom lower, too-fast share <= max(before, 10%). A flavor-carrying victim needs 3 SE, and with draws lore/art
+     only T1 may replace it. The first tier with a confirmed candidate wins: flavor comes first.
+  6. Commit: new entry `{..., tag: "playtest", replaced, playtest_round, finding, flavor_note, why, impact}`; a basic
+     victim loses one copy; `cuts` gets the victim.
+  7. Nothing confirms: mark the hole exhausted (with what was tried and the best gain seen) and try the next hole. Two
+     rounds in a row with no commit: stop ("stopped improving").
+- **Finish**: `rules.enforce(..., never | cuts, keep = keep | adds | tuned / playtest names | liked, stale=True,
+  profile)`; its fixes become "Counts" swaps like Tune's stage 5. **Net check** on set D, paired against the original:
+  keep the swaps only if neither the pass share nor the mean end got worse by more than 1 paired SE and at least one
+  improved by more than 2; otherwise every swap is undone and the record says so. Then the report set C gives the
+  before and after numbers.
+- **Finding sentence**, built from counts only: "In {a} of the {nf} simulated games that missed the pace, {symptom
+  with its number} (games on pace: {b} of {np}). Cut {victim} ({why it was the cut}) for {add} ({its modelled
+  effect}). {flavor note}. Same games again: {pA}% -> {pA'}% on pace."
+- **Unfilled holes** are reported with the reason: what was tried, "lands already at WotC's maximum of 38", "the
+  simulator can't read 14 of this deck's cards", "seen, not certified".
+
+## 15. Flavor first, and the questionnaire
+
+`flavor_context(state)` once per deck; `flavor_fit(card, ctx) -> {score, strong, kin, reasons}`. Code facts only.
+
+- **Strong** (any one makes a card a flavor carrier): same world as the commander (`discover.FlavorIndex.origin`,
+  set family); the name or the shown printing's flavor text names the commander (printing pinned to
+  `state["arts"]`, so Sol Ring doesn't match "ruin" through some other printing); Design mode: on-concept name or flavor
+  text (`grounding.on_concept`, `flavor_eval.resonance` with the printing pinned); labels flavor anchor / twist / big
+  moment; spice picks that share a type.
+- **Kin** (ranks, never enough alone): fires the commander's trigger; shares a non-Human creature type; matches the
+  theme pattern; the legendary lever; WotC put it in this commander's own precon (only for cards in <= 3 precons);
+  the flavor text names its tribe; Design: holds a job or package.
+- **Baggage**: Design's excluded terms count against.
+- No `arts.db`: world and flavor text vanish; the note says "flavor checked on creature type, trigger and theme
+  only (data/arts.db missing)", never "no flavor".
+- Each add says why it fits ("first printed in Zendikar Rising like Anowon; a Rogue, so it fires Anowon") or, from
+  T3, "no card that does this job fits the deck's flavor; took X, the best for the deck".
+
+The questionnaire (`deckbrief.normalize`):
+- **style** picks the add direction inside a hole's job (never which hole): wide -> token makers, anthems, team
+  pumps; big -> power >= 4, +X equipment, trample; grind -> repeatable draw, recursion, drain per event; combo -> the
+  trigger's enablers, tutors up to the bracket limit, protection for the key piece (never a banned combo); blank ->
+  the simulator compares kinds.
+- **interaction**: liked kinds (removal role, counterspell tag, wipe role, goad for politics) are never cut and are
+  tried first when a fix needs interaction (counterspells only while removal < its high, since they count as removal).
+- **want / avoid**: words of 4+ letters, stopwords dropped, matched on word boundaries against name, type line and
+  reminder-stripped text. avoid matches are never added (the panel names them); want matches rank first in their tier
+  and are cut last.
+- **draws** lore or art: strong-flavor weights x1.5 and a flavor carrier may only be replaced from T1; art also counts
+  printing facts (commander's set, same universe) as kin.
+- **pets / never**: already hard rules (`mine`, `never`).
+
+## 16. Where it shows
+
+- **When it runs**: automatically after every build, as its own step after the original is saved (Precon: after the
+  designer pass when that runs; Design mode: after the build finishes), so the original stays the builder's deck and
+  the playtest is a revision on top. A "Playtest" button on the deck page re-runs it (with the target) after hand
+  swaps, revises or Tune. A checkbox on the build step turns the automatic run off. Not run inside `builder.build`.
+- **API**: `POST /api/playtest {build_id, target, fix: true}`: a background job with progress stages (baseline, round
+  N: <hole>, confirming, report) via the existing progress endpoint; a `playtesting` busy flag that swaps, saves,
+  revises, Tune and the designer pass respect. `fix: false` = report only (synchronous, ~2 s).
+- **State and revisions**: `state["playtest"]` = target, params and parser versions, deck signature, before / after
+  (set C stats), verdict, holes, swaps, unfilled, stopped reason, coverage and unread cards, WotC reference. Added to
+  revisions' HEAVY, save and load, and `build_payload`. With swaps: a `revised` revision, comment "Playtested: 52% ->
+  61% of games on pace (target 60%), 3 swaps". Without: the record is stored on the current revision. When the deck's
+  signature changes after the record (hand swap, revise, Tune), the record shows as stale with "Playtest again".
+  Report only (no swaps) when the model is uncalibrated, the deck is bracket 3-4 or tuned, or `fix: false`.
+- **Protection later**: Tune's `mine` protects `playtest` adds; the playtest protects `tuned` adds.
+- **Panel** (`#playtest`, beside `#tuned`): the honesty line first; before -> after on-pace share with interval, the
+  target and what it means against WotC, median KO / end turns, interaction received; holes found (category, finding);
+  swaps in order with finding and flavor note; holes left unfilled with reasons; coverage ("read 54 of 61 spells").
+- **Sidebar**: one line, "Playtest: on pace in 63% of 1,000 simulated games (WotC median 51%) · first KO turn 9".
+- **Review file**: `## Playtest` after `## Tuning`, before `## Decklist`: the same content as the panel.
+- **CLI**: runs after the build (and after `--tune`) unless `--no-playtest`; `--target 0.6`; prints the panel's
+  content; the `--out` JSON carries `playtest`.
+
+## 17. Honesty (shown, not buried)
+
+- The panel opens: "A code model of your deck against three average opponents. Your own games are the real test; log
+  them on the feedback form." Every number says "(simulated)".
+- Opponents are rates, not decks; the panel prints how much interaction actually happened per game and the band at
+  25% less and 25% more interaction. κ's assumption (WotC pods end mid-window) is stated.
+- I never die and opponents don't race me; "game ends" means the turn the table is cleared.
+- Coverage: unread cards are named; over 25% unread means low confidence (only mana and cards fixes run).
+- Not modelled, by name: politics beyond goad, the stack and instant-speed tricks, removal's value against opponents'
+  threats (so WotC's removal and wipe ranges stay enforced and the loop can't strip them), 3+-card combos and complex
+  engines (read as parts), copy / theft, exact X and `*` values, loyalty.
+- Noise is shown: "63% ± 3 of 1,000 simulated games". Findings are counts, never scores, and sit next to WotC's
+  number for the same measurement.
+
+## 18. Calls I made (check these)
+
+1. A game ending on turn 9 with no KO by turn 8 counts as on pace (s.10).
+2. "Normal interaction" = the κ at which WotC's median precon ends its games on turn 12.5 (s.11). Everything absolute
+   depends on it; the WotC percentile and the band are shown so a wrong κ can't hide.
+3. The playtest runs automatically after every build, with a checkbox to turn it off (s.16).
+4. Tuned decks are tested against inferred faster paces (s.10); the user's rule is the bracket-2 rule.
+5. `playtest` adds are protected by Tune and later playtests; liked interaction is never cut by the loop.
+6. Uncertified holes are reported but never acted on, even if that leaves the user's "am I flooding?" as an
+   observation for a while (the prototype barely reacted to land counts).
+7. The net check (its own seed set D) can undo the whole loop when the deck didn't clearly get better.
+8. Opponents' boards are mana-gated and wear down from the table (p 0.15 a turn); some of their removal hits my
+   noncreature engines, at WotC's own share (s.9). Without these the loop would favour evasion and drain engines for
+   reasons that aren't real.
+9. Swaps are judged on mean end turn (sensitive) with the pass share as a guard, at 2 paired standard errors (s.14).
+10. Uncalibrated, or bracket 3-4 / tuned: report only, no swaps (s.10, s.11).
+11. A hole is "worse than WotC" when its rate beats WotC's p75 deck (s.13).
+12. The 60% default is kept unless calibration puts WotC's median pass share outside 50-70%; then it goes back to the
+    user with the numbers (s.10).
+
+## 19. Left to the builder
+
+Exact regexes and templates in `simcards`, data structures, the progress-stage wording, panel layout details within
+the existing style, and the order of implementation, provided calibration (section 11) runs before any reslot result
+is trusted or shown as pass/fail.
