@@ -9,6 +9,27 @@
   "C": [5000, 1000]
  },
  "max_turn": 20,
+ "engine": {
+  "_about": "How the simulated player plays (spec s.8): the spec's numbers, plus this build's own hypotheses for what the card compiler only flags (cond_p: a conditional trigger happens half the time; cond_static_from: a conditional static, such as 'as long as an opponent has eight or more cards in their graveyard', holds from turn 6 on), the blocker used before calibration (a 3/3 for 3, no flying or reach), swarm (tokens that don't pass the spec's one-body attack rule still attack when they are at least twice as many as the target's blockers: most of them get through) and pump_repeats (how many times a repeatable pump such as '{1}{R}: Dragons get +1/+0' is used before combat).",
+  "hand": 7,
+  "keep_lands": [2, 5],
+  "hand_max": 7,
+  "mdfc_land_below": 5,
+  "ramp_until": 6,
+  "draw_hand_max": 3,
+  "trade_min_power": 3,
+  "one_sided_wipe_blockers": 2,
+  "wipe_blockers": 7,
+  "wipe_my_power_below": 6,
+  "extra_combats": 2,
+  "depth": 8,
+  "bodies": 80,
+  "cond_p": 0.5,
+  "cond_static_from": 6,
+  "swarm": 2,
+  "pump_repeats": 5,
+  "default_blocker": [3, 3, 0, 3]
+ },
  "pace": {
   "wotc": {"ko_by": 8, "end": [10, 15], "end9_on_pace": true,
            "source": "the user's rule (2026-10-19): the game ends turns 10-15, or one opponent is out by turn 8, with a normal amount of interaction; a game ending on turn 9 counts as on pace (spec s.18 call 1)"},

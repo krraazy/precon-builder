@@ -1,0 +1,236 @@
+"""pcb.playtest: the seeded game engine (me against three modelled opponents), the user's pace rule and the summary.
+Offline: the Anowon precon's EDHREC pages are cached; every game is seeded."""
+import functools
+import time
+import unittest
+
+from pcb import playtest, simcards
+from tests import helpers
+
+
+def params(**over):
+    """simcards.params() with top-level overrides; opponents=... merges into the opponents section."""
+    p = simcards.params()
+    opp = over.pop("opponents", None)
+    p.update(over)
+    if opp:
+        p["opponents"] = dict(p["opponents"], **opp)
+    return p
+
+
+# no removal, no wipes, no table damage and no blockers: a pure goldfish (creature cards aren't scaled by kappa)
+P0 = params(kappa=0.0, mirror=[0] * 21, opponents={"creature_per99": 0})
+
+
+def info_for(*names):
+    cards = [helpers.card(n) for n in names]
+    ci = "".join(c for c in "WUBRG" if any(c in (x["color_identity"] or "") for x in cards))
+    return {"card": cards[0], "partner": cards[1] if len(cards) > 1 else None, "names": [c["name"] for c in cards],
+            "color_identity": ci, "mechanics": [], "tribe": None}
+
+
+def deck_of(lands, spells):
+    """Entries like builder decks: [(name, qty), ...] -> deck entries with real cards."""
+    out = []
+    for slot, rows in (("land", lands), ("synergy", spells)):
+        for name, qty in rows:
+            out.append({"name": name, "qty": qty, "slot": slot, "card": helpers.card(name)})
+    return out
+
+
+def compiled(lands, spells, *commanders):
+    """(library, commanders) for a test deck; the commanders only set the colors unless they're played."""
+    return simcards.compile_deck(helpers.cdb(), deck_of(lands, spells), info_for(*commanders))
+
+
+@functools.lru_cache(maxsize=None)
+def anowon():
+    st = helpers.precon_state()
+    lib, cmdrs = simcards.compile_deck(helpers.cdb(), st["deck"], st["info"])
+    return tuple(lib), tuple(cmdrs)
+
+
+def games(lib, cmdrs, P, n, base=0):
+    return [playtest.play(list(lib), list(cmdrs), P, base + i) for i in range(n)]
+
+
+def through(logs):
+    """Combat damage that got through, over every game."""
+    return sum(t["combat"] for g in logs for t in g["turns"])
+
+
+class Rules(unittest.TestCase):
+    def test_the_users_pace_rule(self):
+        pace = simcards.params()["pace"]["wotc"]
+        self.assertTrue(playtest.on_pace(8, None, pace)); self.assertTrue(playtest.on_pace(12, 12, pace))
+        self.assertTrue(playtest.on_pace(9, 9, pace))   # the turn-9 ruling
+        self.assertFalse(playtest.on_pace(9, 16, pace)); self.assertFalse(playtest.on_pace(None, None, pace))
+        self.assertTrue(playtest.too_fast(7, 2)); self.assertFalse(playtest.too_fast(8, 2))
+        self.assertFalse(playtest.too_fast(None, 2))
+
+    def test_the_pace_a_deck_is_held_to(self):
+        self.assertEqual(playtest.pace_for("wotc")["ko_by"], 8)
+        self.assertEqual(playtest.pace_for({"bracket": 2})["key"], "wotc")
+        self.assertEqual(playtest.pace_for({"bracket": 2, "tuned": {"bracket": 3}})["key"], "b3")
+        self.assertEqual(playtest.pace_for({"bracket": 4})["end"], [6, 11])  # a direct bracket 4 build
+
+    def test_the_signature_ignores_order_and_sees_counts(self):
+        a = [{"name": "Island", "qty": 10}, {"name": "Sol Ring", "qty": 1}]
+        self.assertEqual(playtest.signature(a), playtest.signature(list(reversed(a))))
+        self.assertNotEqual(playtest.signature(a), playtest.signature([dict(a[0], qty=9), a[1]]))
+        self.assertEqual(len(playtest.signature(a)), 12)
+
+
+class Determinism(unittest.TestCase):
+    def test_same_seed_same_game_and_seeds_differ(self):
+        lib, cmdrs = anowon()
+        P = simcards.params()
+        a, b = playtest.play(list(lib), list(cmdrs), P, 7), playtest.play(list(lib), list(cmdrs), P, 7)
+        self.assertEqual(a, b)
+        self.assertNotEqual(playtest.play(list(lib), list(cmdrs), P, 1)["turns"],
+                            playtest.play(list(lib), list(cmdrs), P, 2)["turns"])
+
+    def test_a_swap_keeps_games_identical_until_the_new_card_is_drawn(self):
+        lib, cmdrs = anowon()
+        P = simcards.params()
+        i = next(k for k, s in enumerate(lib) if s.name == "Murder")
+        swapped = list(lib)
+        rager = helpers.card("Phyrexian Rager")  # a 3-drop creature for a 3-drop removal spell
+        swapped[i] = simcards.compile_card(helpers.cdb(), rager, helpers.precon_state()["info"])
+        same = differ = 0
+        for seed in range(120):
+            a, b = playtest.play(list(lib), list(cmdrs), P, seed), playtest.play(swapped, list(cmdrs), P, seed)
+            if "Murder" not in a["cards"]:
+                self.assertNotIn("Phyrexian Rager", b["cards"])
+                self.assertEqual(a, b, "seed %d: the swapped position was never drawn" % seed)
+                same += 1
+            elif a != b:
+                differ += 1
+        self.assertGreater(same, 20)
+        self.assertGreater(differ, 0)  # the swap does change the games where it's drawn
+
+    def test_run_uses_the_seed_set(self):
+        lib, cmdrs = anowon()
+        P = simcards.params()
+        logs = playtest.run(list(lib), list(cmdrs), P, "A", n=3)
+        base = P["seeds"]["A"][0]
+        self.assertEqual([g["seed"] for g in logs], [base, base + 1, base + 2])
+        self.assertEqual(logs[1], playtest.play(list(lib), list(cmdrs), P, base + 1))
+
+
+class Goldfish(unittest.TestCase):
+    def test_a_deck_of_lands_never_wins(self):
+        lib, cmdrs = compiled([("Mountain", 99)], [], "Krenko, Mob Boss")
+        for g in games(lib, [], P0, 20):
+            self.assertEqual((g["ko1"], g["end"], g["on_pace"]), (None, None, False))
+            self.assertEqual(g["ko_causes"], [])
+
+    def test_more_power_kills_sooner(self):
+        # same mana value, no keywords: only power differs (Raging Goblin, a hasty 1-drop, gets its first KO before
+        # Hill Giant does, so cost has to be equal for power to be the test)
+        raptors, _ = compiled([("Mountain", 38)], [("Frenzied Raptor", 61)], "Krenko, Mob Boss")  # 4/2 for 3
+        ogres, _ = compiled([("Mountain", 38)], [("Gray Ogre", 61)], "Krenko, Mob Boss")           # 2/2 for 3
+        big, small = games(raptors, [], P0, 60), games(ogres, [], P0, 60)
+        self.assertLess(playtest.summarize(big)["ko1_median"], playtest.summarize(small)["ko1_median"])
+        self.assertLess(playtest.summarize(big)["mean_end"], playtest.summarize(small)["mean_end"])
+        self.assertTrue(all(c == "combat" for g in big for c in g["ko_causes"]))
+
+    def test_flyers_get_through_blockers(self):
+        P = simcards.params()  # kappa 1.0: opponents have blockers
+        drakes, _ = compiled([("Island", 38)], [("Wind Drake", 61)], "Thrasios, Triton Hero")
+        bears, _ = compiled([("Forest", 38)], [("Grizzly Bears", 61)], "Thrasios, Triton Hero")
+        self.assertGreater(through(games(drakes, [], P, 60)), 1.5 * through(games(bears, [], P, 60)))
+
+    def test_anowon_mills(self):
+        lib, cmdrs = anowon()
+        logs = games(lib, cmdrs, simcards.params(), 200)
+        self.assertTrue(any(c == "mill" for g in logs for c in g["ko_causes"]))
+        self.assertTrue(any(t["fires"] for g in logs for t in g["turns"]))  # Anowon's own trigger fires
+
+
+class Interaction(unittest.TestCase):
+    def test_opponents_remove_and_wipe(self):
+        lib, cmdrs = anowon()
+        s = playtest.summarize(games(lib, cmdrs, params(kappa=1.0), 200))
+        self.assertGreater(s["received_per_game"]["removal"], 0.5)
+        self.assertGreater(s["received_per_game"]["wipes"], 0.1)
+
+    def test_no_interaction_at_kappa_zero(self):
+        lib, cmdrs = anowon()
+        s = playtest.summarize(games(lib, cmdrs, params(kappa=0.0), 50))
+        self.assertEqual(s["received_per_game"], {"removal": 0.0, "wipes": 0.0})
+
+    def test_more_interaction_slows_the_deck(self):
+        lib, cmdrs = anowon()
+        low = playtest.summarize(games(lib, cmdrs, params(kappa=0.6), 200))
+        high = playtest.summarize(games(lib, cmdrs, params(kappa=1.2), 200))
+        self.assertGreaterEqual(high["mean_end"], low["mean_end"])
+
+    def test_blockers_wait_for_mana(self):
+        lib, _ = compiled([("Mountain", 38)], [("Hill Giant", 61)], "Krenko, Mob Boss")
+        logs = games(lib, [], params(kappa=0.0, blockers=[[2, 2, 0, 4]]), 60)
+        self.assertTrue(all(t["blockers"] == 0 for g in logs for t in g["turns"] if t["t"] < 4))
+        self.assertTrue(any(t["blockers"] for g in logs for t in g["turns"] if t["t"] >= 4))
+
+    def test_blockers_wear_down(self):
+        lib, _ = compiled([("Mountain", 38)], [("Hill Giant", 61)], "Krenko, Mob Boss")
+        P = dict(kappa=0.0, mirror=[0] * 21, blockers=[[3, 3, 0, 4]])  # Hill Giant trades up into these
+        kept = games(lib, [], params(opponents={"blocker_attrition": 0.0}, **P), 60)
+        worn = games(lib, [], params(opponents={"blocker_attrition": 0.9}, **P), 60)
+        blocked = lambda logs: sum(t["blocked"] for g in logs for t in g["turns"])  # noqa: E731
+        self.assertGreater(blocked(kept), 0)
+        self.assertLess(blocked(worn), blocked(kept))
+
+    def test_removal_can_hit_my_engines(self):
+        lib, _ = compiled([("Mountain", 38)], [("Impact Tremors", 1), ("Hill Giant", 60)], "Krenko, Mob Boss")
+        gone = lambda share: sum(  # noqa: E731
+            1 for g in games(lib, [], params(kappa=1.0, opponents={"noncreature_removal_share": share}), 100)
+            if (g["cards"].get("Impact Tremors") or {}).get("gone") is not None)
+        self.assertGreater(gone(1.0), 0)
+        self.assertEqual(gone(0.0), 0)
+
+
+class Partners(unittest.TestCase):
+    def test_two_commanders_both_cast(self):
+        lib, cmdrs = compiled([("Plains", 10), ("Island", 10), ("Swamp", 9), ("Forest", 9)],
+                              [("Grizzly Bears", 61)], "Tymna the Weaver", "Thrasios, Triton Hero")
+        self.assertEqual(len(cmdrs), 2)
+        logs = games(lib, cmdrs, simcards.params(), 30)
+        cast = [{n for t in g["turns"] for n in t["cast"]} for g in logs]
+        self.assertTrue(any({"Tymna the Weaver", "Thrasios, Triton Hero"} <= c for c in cast))
+
+
+class Summary(unittest.TestCase):
+    def test_summary_fields_and_interval(self):
+        lib, cmdrs = anowon()
+        s = playtest.summarize(playtest.run(list(lib), list(cmdrs), simcards.params(), "A", n=100))
+        self.assertEqual(s["games"], 100)
+        lo, hi = s["interval"]
+        self.assertTrue(0 <= lo <= s["pass_share"] <= hi <= 1)
+        for k in ("pass_share", "ko_by8_share", "end_window_share", "never_share", "too_fast_share"):
+            self.assertTrue(0 <= s[k] <= 1, k)
+        self.assertLessEqual(s["mean_end"], 21)
+        self.assertEqual(set(s["received_per_game"]), {"removal", "wipes"})
+
+    def test_the_interval_of_a_known_share(self):
+        logs = [{"on_pace": i < 60, "too_fast": False, "ko1": 8 if i < 60 else None, "end": None,
+                 "received": {"removal": 0, "wipes": 0}, "ko_causes": []} for i in range(100)]
+        s = playtest.summarize(logs)
+        self.assertEqual(s["pass_share"], 0.6)
+        self.assertAlmostEqual(s["interval"][0], 0.502, places=2)
+        self.assertAlmostEqual(s["interval"][1], 0.691, places=2)
+        self.assertEqual((s["never_share"], s["mean_end"]), (1.0, 21))
+
+
+class Speed(unittest.TestCase):
+    def test_three_hundred_games_in_under_two_seconds(self):
+        lib, cmdrs = anowon()
+        P = simcards.params()
+        playtest.play(list(lib), list(cmdrs), P, 0)  # warm the card plans
+        t0 = time.perf_counter()
+        playtest.run(list(lib), list(cmdrs), P, "A")
+        self.assertLess(time.perf_counter() - t0, 2.0)
+
+
+if __name__ == "__main__":
+    unittest.main()
