@@ -11,7 +11,7 @@ import os
 import re
 import time
 
-from . import builder, creative, designbrief, engine, net, revisions, rules, web
+from . import builder, creative, designbrief, engine, net, revisions, rules, salt, web
 
 ROOT = os.path.join(net.DATA, "user", "reviews")
 GROUPS = ["Lands", "Ramp", "Card draw", "Removal", "Board wipes", "Theme", "Twist", "Big moments", "Flavor anchors"]
@@ -92,6 +92,8 @@ def render(cdb, model, state, ident=None, date=None):
     w = web.summary(cdb, deck, info)
     lines.append("- " + w["line"] + ".")
     lines.append("- " + w["balance_line"] + ".")
+    if salt.line(deck):
+        lines.append("- " + salt.line(deck) + ".")
 
     lines += ["", "## Counts next to %s" % ("the tuned target" if prof else "WotC's range"),
               "Lands by slot, the rest by each card's primary role: the way WotC's ranges were measured "

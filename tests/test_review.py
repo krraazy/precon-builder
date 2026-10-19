@@ -4,8 +4,9 @@ import os
 import re
 import tempfile
 import unittest
+from unittest import mock
 
-from pcb import review, rules, web
+from pcb import review, rules, salt, web
 from tests import helpers
 
 ORDER = ["Lands", "Ramp", "Card draw", "Removal", "Board wipes", "Theme", "Twist", "Big moments", "Flavor anchors"]
@@ -37,6 +38,13 @@ class Render(unittest.TestCase):
         self.assertIn("| Packages |", counts)
         for pk in web.summary(helpers.cdb(), helpers.precon_state()["deck"], helpers.precon_state()["info"])["packages"]:
             self.assertIn("| Enablers per payoff: %s |" % pk["label"], counts)
+
+    def test_the_brief_names_salty_cards(self):
+        st = helpers.precon_state()
+        name = next(e["name"] for e in st["deck"] if e["slot"] != "land")
+        with mock.patch.object(salt, "scores", return_value={name: 2.4}):
+            text = review.render(helpers.cdb(), helpers.model(), st)
+        self.assertIn("- Salt: 1 card EDHREC players rate 2+ of 4 to play against: %s 2.4" % name, text)
 
     def test_a_tuned_deck_is_counted_against_its_tuned_target_with_avg_mana_value(self):
         st = dict(copy.deepcopy(helpers.precon_state()), tuned={"bracket": 3, "label": "Tuned: bracket 3 (Upgraded)",
