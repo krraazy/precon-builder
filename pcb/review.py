@@ -89,7 +89,9 @@ def render(cdb, model, state, ident=None, date=None):
     trig = engine.trigger_summary(info, deck)
     if trig:
         lines.append("- Theme by trigger: %d cards fire “%s”." % (trig["count"], trig["phrase"]))
-    lines.append("- " + web.summary(cdb, deck, info)["line"] + ".")
+    w = web.summary(cdb, deck, info)
+    lines.append("- " + w["line"] + ".")
+    lines.append("- " + w["balance_line"] + ".")
 
     lines += ["", "## Counts next to %s" % ("the tuned target" if prof else "WotC's range"),
               "Lands by slot, the rest by each card's primary role: the way WotC's ranges were measured "
@@ -110,7 +112,6 @@ def render(cdb, model, state, ident=None, date=None):
                                                             _num(row["precon_range"][0]),
                                                             _num(row["precon_range"][1]),
                                                             _num(row["precon_median"]), row["flag"]))
-    w = web.summary(cdb, deck, info)
     ref = (web.reference().get("metrics") or {})
     if w["range"]:
         lo, hi = w["range"]
@@ -123,6 +124,18 @@ def render(cdb, model, state, ident=None, date=None):
         lines.append("| Packages | %d | %s–%s | %s | %s |" % (n, _num(p["p25"]), _num(p["p75"]), _num(p["median"]),
                                                           "ok" if p["p25"] <= n <= p["p75"] else
                                                           "low" if n < p["p25"] else "high"))
+    ratios = web.reference().get("ratios") or {}
+    for pk in w["packages"]:
+        have = "%d for %d (%s)" % (pk["producers"], pk["consumers"], _num(pk["ratio"]))
+        if pk["balance"] is None:
+            n = (ratios.get(pk["resource"]) or {}).get("n", 0)
+            lines.append("| Enablers per payoff: %s | %s | WotC built it %d time%s: no range | | |" % (
+                pk["label"], have, n, "" if n == 1 else "s"))
+        else:
+            lo, hi = pk["ratio_range"]
+            lines.append("| Enablers per payoff: %s | %s | %s–%s | %s | %s |" % (
+                pk["label"], have, _num(lo), _num(hi), _num(ratios[pk["resource"]]["median"]),
+                {"ok": "ok", "low": "low (short of enablers)", "high": "high (short of payoffs)"}[pk["balance"]]))
     floor = rules.body_floor(cdb, info)
     if floor:
         n = rules.bodies(deck)

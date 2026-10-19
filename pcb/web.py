@@ -258,18 +258,53 @@ def reference():
         return {}
 
 
+RATIO_MIN_PACKAGES = 10  # a resource WotC packaged fewer times than this gets no verdict (a hypothesis)
+
+
+def balance(resource, producers, consumers):
+    """Enablers (producers) per payoff (consumer) in one package, next to WotC's p25-p75 for the same resource
+    (data/web_model.json "ratios"). Each resource has its own normal: graveyard packages run ~0.4, combat ~3.6.
+    flag: low = short of enablers, high = short of payoffs, None = WotC packaged it too rarely to compare."""
+    ratio = round(producers / consumers, 2) if consumers else None
+    ref = (reference().get("ratios") or {}).get(resource)
+    if ratio is None or not ref or ref["n"] < RATIO_MIN_PACKAGES:
+        return {"ratio": ratio, "range": None, "flag": None}
+    lo, hi = ref["p25"], ref["p75"]
+    return {"ratio": ratio, "range": [lo, hi], "flag": "ok" if lo <= ratio <= hi else "low" if ratio < lo else "high"}
+
+
+def balance_line(packages):
+    """One line for summary()'s packages: how many sit inside WotC's enabler/payoff range, and the ones that don't."""
+    judged = [p for p in packages if p["balance"] is not None]
+    if not judged:
+        return "Enablers per payoff: %s" % ("no packages" if not packages else
+                                            "no package WotC built often enough to compare")
+    off = ["%s %d for %d (WotC %g-%g per payoff), short of %s" % (
+        p["label"], p["producers"], p["consumers"], p["ratio_range"][0], p["ratio_range"][1],
+        "enablers" if p["balance"] == "low" else "payoffs") for p in judged if p["balance"] != "ok"]
+    return "Enablers per payoff: %d of %d inside WotC's range%s" % (
+        len(judged) - len(off), len(judged), "; " + "; ".join(off) if off else "")
+
+
 def summary(cdb, deck, info):
     """The web for the sidebar, the review and the CLI: the deck's numbers next to WotC's p25-p75, its packages
-    (resources with 2+ producers and 2+ consumers) with labels, and one line saying it."""
+    (resources with 2+ producers and 2+ consumers) with labels and their enabler/payoff balance, and one line for
+    each. The balance is a report, never a fix or a warning: 42% of WotC's own modern packages sit outside their
+    resource's p25-p75, and 62 of the 75 decks have at least one that does (measured 2026-10-19)."""
     m = metrics(cdb, deck, info)
     ref = (reference().get("metrics") or {}).get("connected_share")
     lo, hi = (ref["p25"], ref["p75"]) if ref else (None, None)
     v = m["connected_share"]
     flag = "ok" if ref is None or lo <= v <= hi else "low" if v < lo else "high"
-    packages = [{"resource": r, "label": RESOURCES[r], "producers": m["resources"][r]["producers"],
-                 "consumers": m["resources"][r]["consumers"]} for r in m["packages"]]
+    packages = []
+    for r in m["packages"]:
+        pc = m["resources"][r]
+        b = balance(r, pc["producers"], pc["consumers"])
+        packages.append({"resource": r, "label": RESOURCES[r], "producers": pc["producers"], "consumers": pc["consumers"],
+                         "ratio": b["ratio"], "ratio_range": b["range"], "balance": b["flag"]})
     line = "Web: %d%% of cards feed or use 2+ others%s; %d loop%s; %d package%s%s" % (
         round(100 * v), " (WotC precons %d-%d%%)" % (round(100 * lo), round(100 * hi)) if ref else "",
         m["loops"], "" if m["loops"] == 1 else "s", len(packages), "" if len(packages) == 1 else "s",
         ": " + ", ".join(p["label"] for p in packages[:4]) if packages else "")
-    return dict(m, packages=packages, range=[lo, hi] if ref else None, flag=flag, line=line)
+    return dict(m, packages=packages, range=[lo, hi] if ref else None, flag=flag, line=line,
+                balance_line=balance_line(packages))

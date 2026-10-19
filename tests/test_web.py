@@ -110,6 +110,57 @@ class Summary(unittest.TestCase):
         self.assertIn("WotC precons", s["line"])
         self.assertTrue(all(p["label"] for p in s["packages"]))
 
+    def test_each_package_is_compared_with_wotcs_ratio_for_its_own_resource(self):
+        r = helpers.precon("Anowon, the Ruin Thief")
+        s = web.summary(helpers.cdb(), r["deck"], r["info"])
+        ratios = web.reference()["ratios"]
+        for p in s["packages"]:
+            self.assertEqual(p["ratio"], round(p["producers"] / p["consumers"], 2))
+            ref = ratios.get(p["resource"])
+            if ref and ref["n"] >= web.RATIO_MIN_PACKAGES:
+                self.assertEqual(p["ratio_range"], [ref["p25"], ref["p75"]])
+                self.assertIn(p["balance"], ("low", "ok", "high"))
+            else:
+                self.assertIsNone(p["balance"])
+        self.assertTrue(s["balance_line"].startswith("Enablers per payoff"))
+
+
+class Balance(unittest.TestCase):
+    """Enablers (producers) per payoff (consumer) in a package, next to WotC's p25-p75 for that resource."""
+
+    def test_wotc_measured_every_resource_with_enough_packages(self):
+        ratios = web.reference()["ratios"]
+        for r in ("creature_tokens", "combat", "mana", "graveyard", "team_combat"):
+            self.assertGreaterEqual(ratios[r]["n"], web.RATIO_MIN_PACKAGES)
+            self.assertLessEqual(ratios[r]["p25"], ratios[r]["median"])
+            self.assertLessEqual(ratios[r]["median"], ratios[r]["p75"])
+
+    def test_graveyard_and_combat_have_their_own_normal(self):
+        g, c = web.balance("graveyard", 3, 9), web.balance("combat", 3, 9)
+        self.assertEqual(g["flag"], "ok")   # WotC graveyard decks run more payoffs than enablers
+        self.assertEqual(c["flag"], "low")  # a combat package with 3 enablers for 9 payoffs is short of enablers
+
+    def test_too_few_payoffs_is_high(self):
+        self.assertEqual(web.balance("creature_tokens", 12, 2)["flag"], "high")
+
+    def test_a_resource_wotc_rarely_packages_gets_no_verdict(self):
+        b = web.balance("etb", 2, 9)
+        self.assertIsNone(b["flag"])
+        self.assertIsNone(b["range"])
+        self.assertEqual(b["ratio"], 0.22)
+
+    def test_the_line_names_the_packages_outside_the_range(self):
+        pk = [dict(resource="combat", label=web.RESOURCES["combat"], producers=3, consumers=9),
+              dict(resource="graveyard", label=web.RESOURCES["graveyard"], producers=3, consumers=9)]
+        for p in pk:
+            b = web.balance(p["resource"], p["producers"], p["consumers"])
+            p.update(ratio=b["ratio"], ratio_range=b["range"], balance=b["flag"])
+        line = web.balance_line(pk)
+        self.assertIn("attacks and combat damage 3 for 9 (WotC 2.5-5 per payoff)", line)
+        self.assertIn("short of enablers", line)
+        self.assertNotIn("graveyard 3 for 9", line)
+        self.assertIn("1 of 2 inside WotC's range", line)
+
 
 class Building(unittest.TestCase):
     def setUp(self):

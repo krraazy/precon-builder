@@ -5,7 +5,7 @@ import re
 import tempfile
 import unittest
 
-from pcb import review, rules
+from pcb import review, rules, web
 from tests import helpers
 
 ORDER = ["Lands", "Ramp", "Card draw", "Removal", "Board wipes", "Theme", "Twist", "Big moments", "Flavor anchors"]
@@ -35,6 +35,8 @@ class Render(unittest.TestCase):
         counts = text.split("## Counts", 1)[1].split("## Rule checks", 1)[0]
         self.assertIn("| Cards linked to 2+ others |", counts)
         self.assertIn("| Packages |", counts)
+        for pk in web.summary(helpers.cdb(), helpers.precon_state()["deck"], helpers.precon_state()["info"])["packages"]:
+            self.assertIn("| Enablers per payoff: %s |" % pk["label"], counts)
 
     def test_a_tuned_deck_is_counted_against_its_tuned_target_with_avg_mana_value(self):
         st = dict(copy.deepcopy(helpers.precon_state()), tuned={"bracket": 3, "label": "Tuned: bracket 3 (Upgraded)",

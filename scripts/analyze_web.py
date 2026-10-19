@@ -3,7 +3,9 @@
 
 Same decks as analyze_precons.py's modern era (standard products released 2023 or later): each deck's connected
 share, loops, hub share, edges and package count, summarized as p25 / median / p75 (statistics.quantiles, exclusive,
-like analyze_precons). The app compares every deck it builds with these numbers. Offline: the card DB only.
+like analyze_precons). Per resource, the producer:consumer ratio of every package that uses it (enablers per
+payoff: graveyard packages run near 0.4, combat near 3.6, so one pooled range would mislabel both). The app compares
+every deck it builds with these numbers. Offline: the card DB only.
 
     python3 scripts/analyze_web.py
 """
@@ -35,7 +37,8 @@ def deck_web(cdb, con, p):
         land = "Land" in (card.get("type_line") or "").split("//")[0]
         deck.append({"name": card["name"], "qty": r["qty"], "slot": "land" if land else "synergy", "card": card})
     m = web.metrics(cdb, deck, {"card": face, "partner": partner})
-    return dict(m, packages=len(m["packages"]))
+    ratios = {r: m["resources"][r]["producers"] / m["resources"][r]["consumers"] for r in m["packages"]}
+    return dict(m, packages=len(m["packages"]), ratios=ratios)
 
 
 def main():
@@ -53,13 +56,23 @@ def main():
         q = statistics.quantiles(v, n=4)
         summary[k] = {"p25": round(q[0], 3), "median": round(statistics.median(v), 3), "p75": round(q[2], 3),
                       "min": v[0], "max": v[-1]}
-    out = {"generated_from": len(rows), "era": "modern_2023_plus", "metrics": summary,
+    ratios = {}
+    for r in web.RESOURCES:
+        v = sorted(row["ratios"][r] for row in rows if r in row["ratios"])
+        if len(v) >= 2:
+            q = statistics.quantiles(v, n=4)
+            ratios[r] = {"n": len(v), "p25": round(q[0], 2), "median": round(statistics.median(v), 2),
+                         "p75": round(q[2], 2)}
+    out = {"generated_from": len(rows), "era": "modern_2023_plus", "metrics": summary, "ratios": ratios,
            "decks": [{k: r[k] for k in ["deck"] + KEYS} for r in rows]}
     with open(OUT, "w") as f:
         json.dump(out, f, indent=1)
     print("%d decks -> %s" % (len(rows), OUT))
     for k in KEYS:
         print("  %-16s p25 %-6s median %-6s p75 %s" % (k, summary[k]["p25"], summary[k]["median"], summary[k]["p75"]))
+    print("  enablers per payoff, by resource (packages):")
+    for r, v in sorted(ratios.items(), key=lambda kv: -kv[1]["n"]):
+        print("    %-16s n %-3d p25 %-5s median %-5s p75 %s" % (r, v["n"], v["p25"], v["median"], v["p75"]))
 
 
 if __name__ == "__main__":

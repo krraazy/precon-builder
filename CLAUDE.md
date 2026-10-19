@@ -205,6 +205,10 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   packages (resources with 2+ producers and 2+ consumers).
 - `scripts/analyze_web.py` -> `data/web_model.json` (committed): WotC's 75 modern precons, median 60% connected
   (p25-p75 44-76%), 3 loops, 4 packages (re-measured 2026-10-19 after the tag fixes).
+- Enabler/payoff balance (2026-10-19, from the fun & flavor research, `docs/research/FUN_FLAVOR_CHECK.md`): each
+  package's producers per consumer next to WotC's p25-p75 for THAT resource (`web_model.json` "ratios"; graveyard
+  0.32-0.57, combat 2.5-5, tokens 0.94-2.55), only where WotC built 10+ such packages (`web.RATIO_MIN_PACKAGES`).
+  Report only (sidebar info line, review rows, CLI): 42% of WotC's own packages and 62 of 75 decks fall outside.
 - `fill_deck(web_weight=)`, default `WEIGHTS["web"] = 0.03`: best reprint recall in the cold backtest (42.2%, holdout
   45.6%; 0 gives 42.1%), cold builds' median connected share 0.58 -> 0.64, inside WotC's range; 0.1 costs 1.4 points
   of recall and over-connects (6 packages), 0.3 costs 5.1. App-path builds (own EDHREC page, the 71 test commanders):

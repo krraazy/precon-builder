@@ -25,7 +25,8 @@ become one.
 
 ## Worth taking (ranked)
 
-1. **Enabler/payoff balance per package (rule 14).** `web.metrics()` already counts producers and consumers per
+1. **Enabler/payoff balance per package (rule 14).** BUILT 2026-10-19 as a report (per-resource WotC ranges; see
+   CLAUDE.md "Card web"). The original note: `web.metrics()` already counts producers and consumers per
    resource, so the check is cheap. The note's 1:1 to 2:1 target is its own guess: measure WotC's ratio from the same
    75 decks first, the way `analyze_web.py` measured connected share, and use their p25-p75. The playtest spec's
    "payoffs without enablers" diagnosis (`docs/superpowers/specs/2026-10-19-playtest-design.md`, G3) is the natural
