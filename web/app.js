@@ -26,7 +26,7 @@ const MODES = [
 ];
 const DESIGN_STAGES = [
   ["identity", "Reading the commander: rules text, art and story"],
-  ["discovery", "Finding candidates through six pipelines"],
+  ["discovery", "Finding candidates through up to seven pipelines"],
   ["scoring", "Scoring candidates on mechanics, theme, experience and role"],
   ["assembly", "Assembling the draft on the precon skeleton"],
   ["curation", "Comparing cards for each job and writing the reasons"],
