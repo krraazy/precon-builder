@@ -88,7 +88,7 @@ def render(cdb, model, state, ident=None, date=None):
         lines.append("- Tuned to bracket %d: %s. Target ranges: %s." % (tuned["bracket"], prof["label"], prof["source"]))
     trig = engine.trigger_summary(info, deck)
     if trig:
-        lines.append("- Theme by trigger: %d cards fire “%s”." % (trig["count"], trig["phrase"]))
+        lines.append("- " + trig["line"] + ".")
     w = web.summary(cdb, deck, info)
     lines.append("- " + w["line"] + ".")
     lines.append("- " + w["balance_line"] + ".")

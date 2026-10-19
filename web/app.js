@@ -900,7 +900,7 @@ function renderStep3() {
   const said = ["100 cards", "singleton", "color identity", "Game Changers", "2-card combo"];  // shown above
   const bodiesLow = ((rep.rules || {}).warnings || []).some((w) => w.rule === "bodies");
   if ((rep.rules || {}).bodies && !bodiesLow) checks.push(["ok", rep.rules.bodies]);
-  if (rep.trigger) checks.push(["info", `Theme by trigger: ${rep.trigger.count} cards fire “${rep.trigger.phrase}”`]);
+  if (rep.trigger) checks.push([rep.trigger.count < 7 ? "warn" : "info", rep.trigger.line]);
   if (rep.web) checks.push([rep.web.flag === "low" ? "warn" : "info", rep.web.line]);
   if (rep.web && rep.web.balance_line) checks.push([rep.web.packages.some((p) => p.balance && p.balance !== "ok") ? "info" : "ok", rep.web.balance_line]);
   if (b.review && b.review.review) checks.push(["info", `Review file: ${b.review.review} · your notes go in ${b.review.feedback}`]);

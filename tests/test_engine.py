@@ -243,6 +243,22 @@ class Trigger(unittest.TestCase):
         self.assertGreaterEqual(s["count"], 20)
         self.assertTrue(all(c["why"] for c in s["cards"]))
 
+    def test_summary_gives_the_odds_of_one_in_the_opening_hand(self):
+        r = helpers.precon("Anowon, the Ruin Thief")
+        s = engine.trigger_summary(r["info"], r["deck"])
+        self.assertEqual(s["opening"], engine.opening_odds(s["count"]))
+        self.assertIn("%d%% to see one in your opening 7" % round(100 * s["opening"]), s["line"])
+        self.assertNotIn("rarely shows up", s["line"])
+
+    def test_opening_odds_follow_the_7x9_math(self):
+        self.assertAlmostEqual(engine.opening_odds(7), 0.41, places=2)  # 7 copies in 99: about 41% in the first 7
+        self.assertEqual(engine.opening_odds(0), 0.0)
+        self.assertGreater(engine.opening_odds(30), 0.9)
+
+    def test_fewer_than_seven_cards_says_the_theme_rarely_shows_up(self):
+        self.assertIn("rarely shows up", engine.trigger_line("Whenever a land you control enters", 5))
+        self.assertNotIn("rarely shows up", engine.trigger_line("Whenever a land you control enters", 7))
+
     def test_credit_adds_the_jobs_to_cards_that_fire(self):
         jobs = [{"id": "mill_payoffs", "name": "Mill payoffs"}]
         entries = [{"name": n, "card": helpers.card(n), "jobs": []} for n in ("Changeling Outcast", "Lightning Bolt")]

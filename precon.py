@@ -235,7 +235,7 @@ def design_cli(cdb, model, a):
         print("  " + rules.body_line(cdb, st["info"], st["deck"]))
     trig = engine.trigger_summary(st["info"], st["deck"])
     if trig:
-        print("  Theme by trigger: %d cards fire \"%s\"" % (trig["count"], trig["phrase"]))
+        print("  " + trig["line"])
     w = web.summary(cdb, st["deck"], st["info"])
     print("  " + w["line"] + "\n  " + w["balance_line"])
     paths = review.write(cdb, model, st, uuid.uuid4().hex[:12])
@@ -374,7 +374,7 @@ def main():
         print("  " + rules.body_line(cdb, info, deck))
     trig = engine.trigger_summary(info, deck)
     if trig:
-        print("  Theme by trigger: %d cards fire \"%s\"" % (trig["count"], trig["phrase"]))
+        print("  " + trig["line"])
     w = web.summary(cdb, deck, info)
     print("  " + w["line"] + "\n  " + w["balance_line"])
     show_report(rep, bracket)

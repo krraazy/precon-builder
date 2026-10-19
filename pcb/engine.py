@@ -12,6 +12,7 @@ A card can push the engine through one of five levers:
 
 Rules text only: no popularity. That is the point; EDHREC already covers popularity.
 """
+import math
 import re
 
 LEVER_LABELS = {
@@ -592,9 +593,28 @@ def trigger_jobs(jobs, trig):
     return [j["id"] for j in jobs if rx.search(("%s %s" % (j["id"], j.get("name") or "")).lower().replace("_", " "))]
 
 
+THEME_FLOOR = 7  # the 7x9 rule of thumb: 7 of 99 is ~41% to see one in the opening hand. WotC's 16 modern precons
+#                with a readable trigger run 11-43 cards that fire it (median 32), so this only catches thin decks.
+
+
+def opening_odds(k, library=99, hand=7):
+    """Chance at least one of k cards in the library is in the opening hand (hypergeometric, no mulligan)."""
+    k = max(0, min(k, library))
+    return 1 - math.comb(library - k, hand) / math.comb(library, hand)
+
+
+def trigger_line(phrase, count):
+    line = "Theme by trigger: %d cards fire \u201c%s\u201d (%d%% to see one in your opening 7)" % (
+        count, phrase, round(100 * opening_odds(count)))
+    if count < THEME_FLOOR:
+        line += "; under %d cards a theme rarely shows up (7x9 rule of thumb)" % THEME_FLOOR
+    return line
+
+
 def trigger_summary(info, deck):
-    """{"phrase", "subject", "count", "cards": [{"name", "why"}]} for the deck's nonland cards that fire the
-    commander's trigger, or None when the commander has no such trigger."""
+    """{"phrase", "subject", "count", "cards": [{"name", "why"}], "opening", "line"} for the deck's nonland cards
+    that fire the commander's trigger, or None when the commander has no such trigger. opening = the odds one of them
+    is in the opening hand."""
     trig = read_trigger(info)
     if not trig:
         return None
@@ -603,7 +623,8 @@ def trigger_summary(info, deck):
         ok, why = fires(e["card"], trig) if e["slot"] != "land" else (False, None)
         if ok:
             cards.append({"name": e["name"], "why": why})
-    return {"phrase": trig["phrase"], "subject": trig["subject"], "count": len(cards), "cards": cards}
+    return {"phrase": trig["phrase"], "subject": trig["subject"], "count": len(cards), "cards": cards,
+            "opening": opening_odds(len(cards)), "line": trigger_line(trig["phrase"], len(cards))}
 
 
 def credit_jobs(entries, jobs, trig):
