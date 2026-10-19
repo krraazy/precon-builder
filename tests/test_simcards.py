@@ -219,6 +219,136 @@ class Quality(unittest.TestCase):
         bolt = sim("Lightning Bolt")  # burn to any target already does the removal job
         self.assertFalse(any(a.extra.get("default") for a in bolt.abilities))
 
+    def test_a_zero_toughness_copy_creature_is_unmodelled(self):
+        for name in ("Clone", "Phantasmal Image", "Spark Double", "Phyrexian Metamorph"):
+            self.assertEqual(sim(name).quality, "unmodelled", name)  # a 0/0 body would die on entry
+        mimic = sim("Glasspool Mimic // Glasspool Shore")
+        self.assertEqual(mimic.quality, "unmodelled")
+        self.assertTrue(simcards.land_like(mimic))  # its land face still plays
+        self.assertEqual(simcards.coverage([mimic, sim("Clone"), sim("Serra Angel")])["unread"],
+                         ["Glasspool Mimic // Glasspool Shore", "Clone"])
+
+    def test_a_zero_toughness_body_that_sizes_itself_is_read(self):
+        self.assertEqual(sim("Walking Ballista").quality, "parsed")  # enters with X +1/+1 counters
+        self.assertNotEqual(sim("Hangarback Walker").quality, "unmodelled")
+        self.assertEqual(sim("Golgari Grave-Troll").quality, "partial")  # a counter for each creature card: a floor
+
+
+class Counts(unittest.TestCase):
+    """A count is how many of something you control, the cards in your hand, or the opponents left. Any other scaling
+    phrase (counters on a card, votes, cards discarded, the greatest power, an opponent's hand) keeps its flat amount,
+    flagged approx, and its line goes on the unread list: it must never read as "creatures you control"."""
+
+    def test_counters_votes_and_discards_are_not_a_creature_count(self):
+        for name in ("Everflowing Chalice", "Hangarback Walker", "Gyre Sage", "Black Market", "Windfall",
+                     "Jeska's Will"):
+            s = sim(name)
+            self.assertFalse([a for a in s.abilities if isinstance(a.amount, tuple) and a.amount[0] == "count"], name)
+            self.assertTrue([a for a in s.abilities if a.extra.get("approx") and a.amount == 1], name)
+            self.assertEqual(s.quality, "partial", name)
+
+    def test_the_line_with_the_unread_amount_is_listed(self):
+        self.assertTrue(any(ln.startswith("when cardname dies, create") for ln in sim("Hangarback Walker").unparsed))
+        self.assertTrue(any(ln.startswith("{t}: add {c} for each charge counter")
+                            for ln in sim("Everflowing Chalice").unparsed))
+        self.assertTrue(any("target opponent's hand" in ln for ln in sim("Jeska's Will").unparsed))
+
+    def test_real_counts_still_read(self):
+        self.assertEqual(effects(sim("Collective Unconscious"), "draw")[0].amount, ("count", frozenset()))
+        self.assertEqual(effects(sim("Elvish Archdruid"), "mana")[0].amount, ("count", frozenset({"elf"})))
+        self.assertEqual(effects(sim("Inner Fire"), "mana")[0].amount, ("count", frozenset({"hand"})))
+        self.assertEqual(effects(sim("Swordsman's Steel"), "draw")[0].amount, ("count", frozenset({"equipment"})))
+        self.assertEqual(sim("Collective Unconscious").quality, "parsed")
+
+    def test_opponents_and_a_leading_for_each(self):
+        self.assertEqual(effects(sim("Chittering Witch"), "tokens")[0].amount, ("count", frozenset({"opponent"})))
+        self.assertEqual(effects(sim("Brass's Bounty"), "treasure")[0].amount, ("count", frozenset({"land"})))
+        self.assertEqual(effects(sim("Gerrard's Wisdom"), "gain")[0].amount, ("count", frozenset({"hand"}), 2))
+
+    def test_a_count_of_the_chosen_type(self):
+        (melody,) = effects(sim("Distant Melody"), "draw")  # "for each permanent you control of that type"
+        self.assertEqual(melody.amount, ("count", frozenset({simcards.CHOSEN})))
+        self.assertEqual(sim("Distant Melody").quality, "parsed")
+
+    def test_that_many_after_combat_damage_is_the_damage_dealt(self):
+        self.assertEqual(effects(sim("Professor Hulk"), "draw")[0].amount, ("damage",))
+        self.assertEqual(effects(sim("Falcon and Redwing"), "tokens")[0].amount, ("damage",))
+        self.assertEqual(sim("Professor Hulk").quality, "parsed")
+        self.assertTrue(effects(sim("Niv-Mizzet, Ghost Counsel"), "draw")[0].extra["approx"])  # life gained: a floor
+
+    def test_a_star_body_needs_a_real_count(self):
+        self.assertEqual(sim("Ulvenwald Hydra").pt_dyn, (0, frozenset({"land"})))
+        self.assertEqual(sim("Psychosis Crawler").pt_dyn, (0, frozenset({"hand"})))
+        djinn = sim("Haughty Djinn")  # instant and sorcery cards in your graveyard: estimated, never a creature count
+        self.assertTrue(djinn.pt_est)
+        self.assertIsNone(djinn.pt_dyn)
+
+
+class Scaling(unittest.TestCase):
+    """A pump, an anthem or an equipment that grows "for each X you control" or by "+X/+X where X is the number of X
+    you control" reads as a count; one whose X can't be read is a flagged floor on an unread line."""
+
+    def test_equipment_and_auras_that_grow(self):
+        lands = ("count", frozenset({"land"}))
+        (blade,) = effects(sim("Blackblade Reforged"), "equip")
+        self.assertEqual((blade.extra["p"], blade.extra["t"]), (lands, lands))
+        self.assertEqual(sim("Blackblade Reforged").quality, "parsed")
+        self.assertEqual(effects(sim("Kemba's Banner"), "equip")[0].extra["p"], ("count", frozenset()))
+        self.assertEqual(effects(sim("Nettlecyst"), "equip")[0].extra["p"],
+                         ("count", frozenset({"artifact", "enchantment"})))
+        (armor,) = effects(sim("Ethereal Armor"), "equip")
+        self.assertEqual(armor.extra["p"], ("count", frozenset({"enchantment"})))
+        self.assertTrue(armor.extra["kw"] & simcards.FIRST_STRIKE)
+        self.assertEqual(effects(sim("Swordsman's Steel"), "equip")[0].extra["p"],
+                         ("count", frozenset({"equipment"}), 2))
+
+    def test_the_legendary_equip_cost_isnt_overwritten(self):
+        (blade,) = effects(sim("Blackblade Reforged"), "equip")  # Anowon is legendary: {3}, not {7}
+        self.assertEqual((blade.amount, blade.extra["legendary"], blade.extra["any_cost"]), (3, True, 7))
+        (boots,) = effects(sim("Swiftfoot Boots"), "equip")
+        self.assertEqual((boots.amount, boots.extra["legendary"], boots.extra["any_cost"]), (1, False, 1))
+
+    def test_team_pumps_that_scale(self):
+        everyone = ("count", frozenset())
+        hoof = sim("Craterhoof Behemoth")
+        (pump,) = effects(hoof, "pump")  # "gain trample and get +X/+X ... where X is the number of creatures"
+        self.assertEqual((pump.when, pump.amount, pump.extra["t"]), ("etb", everyone, everyone))
+        self.assertTrue(effects(hoof, "grant")[0].extra["eot"])
+        self.assertEqual(hoof.quality, "parsed")
+        self.assertEqual(effects(sim("Moonshaker Cavalry"), "pump")[0].amount, everyone)
+        self.assertEqual(effects(sim("Heroes' Podium"), "anthem")[0].amount, ("count", frozenset({"legendary"})))
+        lands = ("count", frozenset({"land"}))
+        (bronto,) = effects(sim("Rampaging Brontodon"), "pump")  # "+1/+1 until end of turn for each land"
+        self.assertEqual((bronto.amount, bronto.extra["t"]), (lands, lands))
+
+    def test_a_wipe_whose_damage_it_cant_read(self):
+        for name in ("Chain Reaction", "Deluge of Doom"):  # X = creatures on the battlefield / card types
+            s = sim(name)
+            (wipe,) = effects(s, "wipe")
+            self.assertEqual((wipe.extra["dmg"], wipe.extra.get("approx")), (1, True), name)
+            self.assertEqual(s.quality, "partial", name)
+        (act,) = effects(sim("Blasphemous Act"), "wipe")
+        self.assertEqual(act.extra["dmg"], 13)
+        self.assertNotIn("approx", act.extra)
+
+    def test_a_one_target_pump_is_not_a_team_pump(self):
+        (guile,) = effects(sim("Ranger's Guile"), "pump")  # "target creature you control gets +1/+1"
+        self.assertEqual((guile.amount, guile.extra["scope"]), (1, "target"))
+        self.assertEqual([a.extra["scope"] for a in effects(sim("Xenagos, God of Revels"), "pump")], ["target"])
+        self.assertEqual(effects(sim("Craterhoof Behemoth"), "pump")[0].extra["scope"], frozenset())
+        (bobble,) = effects(sim("Endurance Bobblehead"), "pump")  # "up to X target creatures": one is a floor
+        self.assertEqual((bobble.extra["scope"], bobble.extra.get("approx")), ("target", True))
+
+    def test_a_scaling_clause_it_cant_read_is_a_flagged_floor(self):
+        for name, effect in (("Ancestral Mask", "equip"), ("Krenko, Tin Street Kingpin", "tokens"),
+                             ("Overwhelming Stampede", "pump"), ("High Sentinels of Arashin", "anthem"),
+                             ("Shared Animosity", "pump"), ("Gray Merchant of Asphodel", "drain")):
+            s = sim(name)
+            self.assertTrue(effects(s, effect), name)
+            self.assertTrue(all(a.extra.get("approx") for a in effects(s, effect)), name)
+            self.assertEqual(s.quality, "partial", name)
+            self.assertTrue(s.unparsed, name)
+
 
 class Deck(unittest.TestCase):
     def test_compile_deck_expands_basics_into_99_stable_positions(self):

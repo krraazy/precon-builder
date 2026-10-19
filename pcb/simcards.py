@@ -12,11 +12,18 @@ What it reads, one rules line at a time (the front face only; a spell // land ca
   cost       generic, colored pips (hybrid -> the first color in the deck's identity), X, mana value
   lands      the colors it makes inside the identity ("any color" = the identity), enters tapped (either rule),
              fetches (they put a basic in, tapped)
-  body       power/toughness ("*" read as "the number of X you control" where it can, else estimated and flagged),
-             keywords from a whitelist (Scryfall's list mixes in action words), creature types (changeling = all)
+  body       power/toughness ("*" read as "the number of X you control" or cards in hand where it can, else
+             estimated and flagged), keywords from a whitelist (Scryfall's list mixes in action words), creature types
+             (changeling = all)
   abilities  Ability(when, subject, effect, amount, extra): WHENS and EFFECTS below say what each field can hold
-  quality    parsed (every line read) / partial / vanilla (a body, its ability lines unread) / unmodelled; the
-             unread lines are kept for the report
+  quality    parsed (every line read, every amount included) / partial / vanilla (a body, its ability lines unread) /
+             unmodelled (nothing read, or a 0/0 whose size is unread: a copy creature would die on entry); the unread
+             lines are kept for the report
+
+Amounts are read strictly (_count): a count is only ever how many of something you control, the cards in your hand
+or the opponents. A "for each" or an X this can't read (counters on a card, votes, cards discarded, the greatest
+power) keeps the printed amount as a floor, flagged extra["approx"], and its line goes on the unread list, so the card
+is partial: never read as "creatures you control", never labelled parsed.
 
 What it can't read, by name (the playtest says so, and the reslot loop never cuts a card it couldn't read): copies
 and theft, tutors, recursion, replacement effects ("mill that many plus four"), the stack, planeswalker minus
@@ -53,7 +60,10 @@ WHENS = ("spell", "etb", "static", "act", "self_attack", "self_hit", "self_dies"
          "eq_hit", "eq_dies", "enters", "dies", "upkeep", "end", "begin_combat", "cast", "landfall", "on_draw",
          "on_gain")
 # effect -> amount: an int, "x" (all the mana left), ("count", subject) (how many of those you control; "hand" =
-# cards in hand, "opponent" = opponents left) or ("damage",) (per point of combat damage dealt, Anowon's mill).
+# cards in hand, "opponent" = opponents left), ("count", subject, n) (n per thing counted: "two life for each card
+# in your hand") or ("damage",) (per point of combat damage dealt: Anowon's mill, "draw that many cards"). The same
+# forms hold a token's p/t ("an X/X token"), a pump's or anthem's extra["t"] and an equipment's extra["p"] / ["t"].
+# extra["approx"]: the amount is a floor; the "for each" or X behind it couldn't be read.
 EFFECTS = ("mana", "land", "treasure", "tokens", "draw", "drain", "burn", "gain", "mill", "poison", "counters",
            "anthem", "pump", "grant", "equip", "reduce", "removal", "wipe", "counter", "protect", "extra_combat")
 STATIC_EFFECTS = {"anthem", "grant", "reduce", "equip"}  # what a permanent's untriggered line can do
@@ -92,7 +102,8 @@ class Sim:
     land face of a spell // land card (a Sim), else None; kw: keyword bits; types: creature types (lower case, plus
     EVERY_TYPE); ctypes: card types; abilities: a tuple of Ability; role: rules.primary; fires: it fires the
     commander's trigger (engine.fires); quality: one of QUALITIES; unparsed: the lines it couldn't read; body:
-    rules.is_body; pt_dyn: (base, subject) when power and toughness are "the number of X you control"."""
+    rules.is_body; pt_dyn: (base, subject) when power and toughness are "the number of X you control" (subject
+    {"hand"}: cards in hand)."""
     __slots__ = ("name", "cmc", "generic", "pips", "x", "land", "land_colors", "etapped", "fetch", "mdfc_land",
                  "creature", "power", "tough", "pt_est", "kw", "types", "abilities", "role", "fires", "quality",
                  "unparsed", "is_cmdr", "legendary", "perm", "ctypes", "body", "pt_dyn")
@@ -147,26 +158,71 @@ def _subject(cdb, phrase, keep=()):
     return frozenset(out)
 
 
-def _num(word, x_ok, sentence, cdb):
-    """An amount word -> int, "x" (an X spell spends everything left) or ("count", subject)."""
+def _amount(cdb, word, x_ok, sentence):
+    """(amount, exact) for an amount word: an int, "x" (an X spell's own X: everything left) or ("count", subject).
+    "x" and "a number of" read their "where x is" / "equal to" clause in the sentence through _count. Anything this
+    can't read ("that many", "equal to its power", "where x is your devotion to black") is (1, False): a floor that
+    the caller flags approx, and its line goes on the unread list."""
     word = (word or "a").strip()
     if word.isdigit():
-        return int(word)
+        return int(word), True
     if word in _NUMS:
-        return _NUMS[word]
+        return _NUMS[word], True
     if word in ("x", "a number of"):
-        m = re.search(r"(?:where x is|equal to) (?:the number of |the total number of )?([^.,;]+)", sentence)
-        if m and re.search(r"you control|in your hand", m.group(1)):
-            return _count(cdb, m.group(1))
+        m = re.search(r"\bwhere x is ([^.,;]+)", sentence) or re.search(r"\bequal to ([^.,;]+)", sentence)
+        if m:
+            c = _count(cdb, m.group(1))
+            return (c, True) if c else (1, False)
         if x_ok:
-            return "x"
-    return 1  # "that many" and an X the text doesn't define: one
+            return "x", True
+    return 1, False
+
+
+_COUNT_WORDS = {"creature", "creatures", "other", "nontoken", "and", "or"}  # allowed in a counted subject, read as any
+_COUNT_REST = re.compile(r"(?: (?:and (?:has|have|gains?|gets?|is|are)|until|this turn)\b.*)?$")  # what may follow
 
 
 def _count(cdb, phrase):
-    if "in your hand" in phrase or phrase.strip().startswith("cards in your hand"):
-        return ("count", frozenset({"hand"}))
-    return ("count", _subject(cdb, phrase.replace("you control", ""), keep={"opponent"}) - {NONTOKEN})
+    """("count", subject) when a scaling phrase counts what you control ("goblins you control": every word a creature
+    type, a card-type or color word), the cards in your hand ({"hand"}) or the opponents ({"opponent"}); else None.
+    Strict on purpose: counters on a card, votes, cards discarded, the greatest power, an opponent's hand or "creatures
+    with defender" would otherwise all read as "creatures you control"."""
+    p = re.sub(r"^(?:the (?:total )?number of |each )", "", phrase.strip())
+    chosen = bool(re.search(r" of (?:the chosen|that) type\b", p))  # "permanent you control of that type"
+    p = re.sub(r" of (?:the chosen|that) type\b", "", p)
+    for rx, subject in ((r"cards? in your hand", "hand"), (r"(?:your )?opponents?(?: you have)?", "opponent")):
+        m = re.match(rx, p)
+        if m and _COUNT_REST.match(p, m.end()):
+            return ("count", frozenset({subject}))
+    m = re.match(r"([a-z' /-]+?) you control", p)
+    if not m or not _COUNT_REST.match(p, m.end()):
+        return None
+    forms = _type_forms(cdb)
+    ok = _COUNT_WORDS | ({"permanent", "permanents"} if chosen else set())  # a permanent of a creature type
+    for w in re.findall(r"[a-z][a-z'-]*", m.group(1)):
+        if not (w in forms or w in engine._GROUPS or w in ok or engine._singular(w) in _CARD_WORDS):
+            return None
+    return ("count", (_subject(cdb, m.group(1)) - {NONTOKEN}) | ({CHOSEN} if chosen else set()))
+
+
+def _times(count, n):
+    """A count that gives n per thing counted ("two life for each card in your hand"): ("count", subject, n)."""
+    return count if n == 1 else count + (n,)
+
+
+_EACH_TAIL = re.compile(r"[^.,;]*?\bfor each ([^.,;]+)")
+
+
+def _each(body, at, end):
+    """The "for each" phrase that scales the effect matched at body[at:end], or None: after it in the same clause
+    ("+1/+1 until end of turn for each land you control", "a card for each creature you control") or leading its
+    sentence ("for each land you control, create a treasure token")."""
+    m = _EACH_TAIL.match(body, end)
+    if m:
+        return m.group(1)
+    i = body.rfind(". ", 0, at)
+    m = re.match(r"(?:then )?for each ([^.,;]+), ", body[i + 2 if i >= 0 else 0:at])
+    return m.group(1) if m else None
 
 
 def _kw_bits(text):
@@ -339,7 +395,7 @@ RX = {k: re.compile(v) for k, v in {
               r"creature tokens?([^.]*)",
     "amass": r"\bamass (?:[a-z]+ )?(\d+|x)\b",
     "draw": r"\bdraws? " + N + r" (?:additional )?cards?([^.]*)",
-    "draw_equal": r"\bdraws? cards equal to (?:the number of )?([^.]+)",
+    "draw_equal": r"\bdraws? cards equal to (?:the number of )?([^.,;]+)",
     "impulse": r"\blook at the top (?:\w+ )?cards? of your library[^.]*(?:\.[^.]*)?\bput (?:one|a card|one of them|"
                r"that card|it|those cards|a [a-z ]+ card)(?: from among them)? into your hand|\bexile the top (?:card|\w+ cards) "
                r"of your library\. (?:until [^.]*, )?you may (?:play|cast) (?:it|that card|them|those cards)",
@@ -355,19 +411,20 @@ RX = {k: re.compile(v) for k, v in {
     "mill": r"\b(each opponent|target player|target opponent|that player|each player|defending player|up to one target "
             r"player|any number of target players) mills? " + N + r" cards?",
     "mill_equal": r"\b(each opponent|target player|target opponent|that player|each player) mills? cards equal to "
-                  r"(?:the number of )?([^.]+)",
+                  r"(?:the number of )?([^.,;]+)",
     "poison": r"\bgets? " + N + r" poison counters?",
     "counters_enter": r"(?:each other |other )?" + SUBJ + r"(?:creatures? )?you control enters? with (?:(" + N[1:-1] +
                       r") )?(?:additional )?\+1/\+1 counters? on it",
     "counters_self_enter": r"\bcardname enters with " + N + r" \+1/\+1 counters? on it",
     "counters": r"\bput " + N + r" \+1/\+1 counters? on (target creature(?: you control)?|each (?:other )?" + SUBJ +
                 r"(?:creature )?you control|cardname|it|that creature|each of up to \w+ target creatures)",
-    "anthem": r"\b" + _TEAM + r"(?P<chosen>of the chosen type )?gets? \+(?P<p>\d+|x)/\+(?P<t>\d+|x)",
+    "anthem": r"\b" + _TEAM + r"(?P<chosen>of the chosen type )?(?:gains? [a-z ,]+? and )?gets? "
+              r"\+(?P<p>\d+|x)/\+(?P<t>\d+|x)",
     "self_pump": r"\b(?P<who>cardname|it|that creature) gets \+(?P<p>\d+|x)/\+(?P<t>\d+|x)",
     "grant": r"\b" + _TEAM + r"(?:get [^.]*? and )?(?:have|gain) (?P<k>[a-z ,]+)",
     "team_unblockable": r"\bcreatures you control can't be blocked",
     "evade": r"\b(?P<who>cardname|target creature(?: you control)?|it|that creature) can't be blocked this turn",
-    "equip_bonus": r"\b(equipped|enchanted) creature gets \+(\d+)/([+-]\d+)",
+    "equip_bonus": r"\b(?P<who>equipped|enchanted) creature gets \+(?P<p>\d+|x)/(?P<t>[+-](?:\d+|x))",
     "equip_kw": r"\b(equipped|enchanted) creature (?:gets [^.]*? and )?(?:has|gains) ([a-z ,]+)",
     "reduce": r"\b" + SUBJ + r"spells? (?:you cast )?(?P<chosen>of the chosen type )?costs? \{(?P<n>\d+)\} less",
     "counter": r"\bcounter target (?:(?P<k>[a-z]+(?: or [a-z]+)?) )?spell\b",
@@ -394,129 +451,187 @@ RX = {k: re.compile(v) for k, v in {
                    r"(?:hexproof|indestructible|shroud|protection)",
     "extra_combat": r"\badditional combat phase",
     "monarch": r"\byou become the monarch",
-    "investigate": r"\binvestigate\b",
+    "investigate": r"\binvestigate(?: (twice)| (\w+) times)?\b",
 }.items()}
 _ONE_SIDED = re.compile(r"^[^.]*?(?:you don't control|your opponents control|opponents control|they control)|"
                         r"attacking creatures")
 
 
+_SCALED = {"mana", "land", "treasure", "tokens", "draw", "drain", "burn", "gain", "mill", "poison", "counters",
+           "anthem", "pump", "reduce"}  # amounts a "for each" can scale
+
+
+def _plus(a, b):
+    """Two equipment bonuses on one card: (sum, exact). Ints add; a count next to a flat bonus keeps the count only."""
+    if isinstance(a, int) and isinstance(b, int):
+        return a + b, True
+    if a == 0:
+        return b, True
+    if b == 0:
+        return a, True
+    return a, False
+
+
 def _effects(cdb, body, when, subj, ci, x_ok, equip):
-    """[(when, subject, effect, amount, extra)] read from one line's body. equip collects equipment and aura bits for
-    the card (one "equip" ability at the end)."""
+    """([(when, subject, effect, amount, extra)], equipped, exact) read from one line's body. equip collects equipment
+    and aura bits for the card (one "equip" ability at the end); equipped: this line added to it; exact: False when an
+    equipment bonus on this line grows by something it couldn't read (an ability's own floor is extra["approx"])."""
     out = []
     found = set()
+    eq_exact = True
 
-    def add(effect, amount, extra=None, w=None, s=None, at=0):
+    def add(effect, amount, extra=None, w=None, s=None, m=None, end=None, exact=True, each=True):
+        """each: look for a "for each" that scales an int amount (False where the caller read it already). A scaling
+        clause that can't be read leaves the amount as a floor, flagged approx."""
+        at = m.start() if m else 0
         ex = dict(extra or {})
         if _COND.search(_sentence(body, at)):
             ex["cond"] = True  # "if", "as long as", "unless": it happens only sometimes
+        if each and exact and m is not None and effect in _SCALED and isinstance(amount, int):
+            phrase = _each(body, at, m.end() if end is None else end)
+            if phrase:
+                c = _count(cdb, phrase)
+                amount, exact = (_times(c, amount), True) if c else (amount, False)
+        if not exact:
+            ex["approx"] = True
         out.append((w or when, subj if s is None else s, effect, amount, ex))
         found.add(effect)
 
     def amt(word, m):
-        return _num(word, x_ok, _sentence(body, m.start()), cdb)
+        if word in ("that many", "that much") and when in ("hit", "self_hit", "eq_hit"):
+            return ("damage",), True  # "deals combat damage to a player, ... draw that many cards": per point dealt
+        return _amount(cdb, word, x_ok, _sentence(body, m.start()))
+
+    def pt(m):
+        """(p, t, exact) of a "+P/+T" match: an X read from its clause, or both scaled by a "for each" after it."""
+        sentence = _sentence(body, m.start())
+        vals, exact = [], True
+        for g in ("p", "t"):
+            v = m.group(g).lstrip("+")
+            if v.lstrip("-") == "x":
+                a, ok = _amount(cdb, "x", x_ok, sentence) if v == "x" else (0, False)
+            else:
+                a, ok = int(v), True
+            vals.append(a)
+            exact = exact and ok
+        phrase = _each(body, m.start(), m.end()) if all(isinstance(a, int) for a in vals) else None
+        if phrase:
+            c = _count(cdb, phrase)
+            if c:
+                vals = [_times(c, a) if a else 0 for a in vals]
+            else:
+                exact = False
+        return vals[0], vals[1], exact
 
     for m in RX["mana"].finditer(body):
         first = m.group(1)
         n = first.count("{")
         cols = frozenset(c.upper() for c in re.findall(r"\{([wubrgc])\}", first + (m.group(2) or "")))
+        amount, exact = n, True
         if m.group(3):
-            add("mana", _count(cdb, m.group(3)), {"colors": cols}, at=m.start())
-        else:
-            add("mana", n, {"colors": cols}, at=m.start())
+            c = _count(cdb, m.group(3))
+            amount, exact = (_times(c, n), True) if c else (n, False)
+        add("mana", amount, {"colors": cols}, m=m, exact=exact, each=not m.group(3))
     for m in RX["mana_any"].finditer(body):
-        add("mana", amt(m.group(1), m) if m.group(1) != "that much" else 1, {"colors": frozenset(ci or "C")},
-            at=m.start())
+        amount, exact = amt(m.group(1), m)
+        add("mana", amount, {"colors": frozenset(ci or "C")}, m=m, exact=exact)
     for m in RX["land"].finditer(body):
         hand = "into your hand" in body[m.start():]
-        add("land", 1 if hand else amt(m.group(1), m), {"hand": 1 if hand else 0}, at=m.start())
+        amount, exact = (1, True) if hand else amt(m.group(1), m)
+        add("land", amount, {"hand": 1 if hand else 0}, m=m, exact=exact)
     for m in RX["land_hand"].finditer(body):
-        add("land", 1, {"from_hand": True}, at=m.start())
+        add("land", 1, {"from_hand": True}, m=m)
     for m in RX["land_drop"].finditer(body):  # Explore, Exploration: one more land drop (a turn, or every turn)
-        add("land", 1, {"extra_drop": True}, at=m.start())
+        add("land", 1, {"extra_drop": True}, m=m)
     for m in RX["treasure"].finditer(body):
-        add("treasure", amt(m.group(1), m), at=m.start())
+        amount, exact = amt(m.group(1), m)
+        add("treasure", amount, m=m, exact=exact)
     for m in RX["tokens"].finditer(body):
         n, tapped, p, t, desc, rest = m.groups()
-        sentence = body[m.start():]
-        amount = amt(n, m) if n != "a number of" else _num("a number of", x_ok, sentence, cdb)
-        if amount == 1 and n in ("a", "an", "one"):
-            fe = re.match(r"[^.]*? for each ([^.]+)", rest or "")
-            if fe:
-                amount = _count(cdb, fe.group(1))
+        amount, exact = amt(n, m)
+        (pa, p_ok), (ta, t_ok) = (amt(v, m) for v in (p, t))  # an X/X token reads its X like an amount
         types = frozenset(w for w in re.findall(r"[a-z]+", desc) if w not in _TOKEN_FILLER)
-        add("tokens", amount, {"p": int(p) if p.isdigit() else 1, "t": int(t) if t.isdigit() else 1,
-                               "kw": _kw_bits(desc + " " + (rest or "").split(".")[0]), "types": types,
-                               "tapped": bool(tapped) or "tapped and attacking" in (rest or ""),
-                               "attacking": "attacking" in (rest or "")}, at=m.start())
+        add("tokens", amount, {"p": pa, "t": ta, "kw": _kw_bits(desc + " " + (rest or "").split(".")[0]),
+                               "types": types, "tapped": bool(tapped) or "tapped and attacking" in (rest or ""),
+                               "attacking": "attacking" in (rest or "")},
+            m=m, end=m.start(6), exact=exact and p_ok and t_ok)
     for m in RX["amass"].finditer(body):
-        n = int(m.group(1)) if m.group(1).isdigit() else 1
+        n, exact = amt(m.group(1), m)
         add("tokens", 1, {"p": n, "t": n, "kw": 0, "types": frozenset({"army"}), "tapped": False,
-                          "attacking": False, "amass": True}, at=m.start())
+                          "attacking": False, "amass": True}, m=m, exact=exact, each=False)
     for m in RX["draw"].finditer(body):
         rest = m.group(2) or ""
-        amount = amt(m.group(1), m)
-        fe = re.match(r" for each ([^.,]+)", rest)
-        if fe:
-            amount = _count(cdb, fe.group(1))
+        amount, exact = amt(m.group(1), m)
         ex = {}
         loot = re.match(r",? then discard " + N + r" cards?", rest)
         if loot:
-            ex["discard"] = _num(loot.group(1), False, "", cdb)
-        add("draw", amount, ex, at=m.start())
+            ex["discard"] = _amount(cdb, loot.group(1), False, "")[0]
+        add("draw", amount, ex, m=m, end=m.start(2), exact=exact)
     for m in RX["draw_equal"].finditer(body):
-        add("draw", _count(cdb, m.group(1)), at=m.start())
+        c = _count(cdb, m.group(1))
+        add("draw", c or 1, m=m, exact=bool(c), each=False)
     if "draw" not in found:
         for m in RX["impulse"].finditer(body):
-            add("draw", 1, {"impulse": True}, at=m.start())
+            add("draw", 1, {"impulse": True}, m=m)
     for m in RX["investigate"].finditer(body):
-        add("draw", 1, {"clue": True}, at=m.start())  # a Clue: {2} to draw
+        amount, exact = (2, True) if m.group(1) == "twice" else amt(m.group(2), m) if m.group(2) else (1, True)
+        add("draw", amount, {"clue": True}, m=m, exact=exact)  # a Clue: {2} to draw
     for m in RX["monarch"].finditer(body):  # a card at each of my end steps while I keep it: the model never attacks me
-        add("draw", 1, {"monarch": True}, w="end", s=frozenset(), at=m.start())
+        add("draw", 1, {"monarch": True}, w="end", s=frozenset(), m=m)
     for m in RX["drain_each"].finditer(body):
-        add("drain", amt(next(g for g in m.groups() if g), m), {"who": "each"}, at=m.start())
+        amount, exact = amt(next(g for g in m.groups() if g), m)
+        add("drain", amount, {"who": "each"}, m=m, exact=exact)
     for m in RX["drain_one"].finditer(body):
-        add("drain", amt(next(g for g in m.groups() if g), m), {"who": "one"}, at=m.start())
+        amount, exact = amt(next(g for g in m.groups() if g), m)
+        add("drain", amount, {"who": "one"}, m=m, exact=exact)
     for m in RX["burn"].finditer(body):
-        add("burn", amt(m.group(1), m), {"creature": True}, at=m.start())
+        amount, exact = amt(m.group(1), m)
+        add("burn", amount, {"creature": True}, m=m, exact=exact)
     for m in RX["gain"].finditer(body):
-        add("gain", amt(m.group(1), m), at=m.start())
+        amount, exact = amt(m.group(1), m)
+        add("gain", amount, m=m, exact=exact)
     for m in RX["mill_damage"].finditer(body):
-        add("mill", ("damage",), {"who": "one"}, at=m.start())
+        add("mill", ("damage",), {"who": "one"}, m=m)
     if "mill" not in found:
         for m in RX["mill"].finditer(body):
-            add("mill", amt(m.group(2), m), {"who": "each" if m.group(1).startswith("each") else "one"},
-                at=m.start())
+            amount, exact = amt(m.group(2), m)
+            add("mill", amount, {"who": "each" if m.group(1).startswith("each") else "one"}, m=m, exact=exact)
         for m in RX["mill_equal"].finditer(body):
-            add("mill", _count(cdb, m.group(2)), {"who": "each" if m.group(1).startswith("each") else "one"},
-                at=m.start())
+            c = _count(cdb, m.group(2))
+            add("mill", c or 1, {"who": "each" if m.group(1).startswith("each") else "one"}, m=m, exact=bool(c),
+                each=False)
     for m in RX["poison"].finditer(body):
-        add("poison", amt(m.group(1), m), at=m.start())
+        amount, exact = amt(m.group(1), m)
+        add("poison", amount, m=m, exact=exact)
     for m in RX["counters_enter"].finditer(body):
-        add("counters", amt(m.group(2), m), {"scope": "it", "other": "other" in m.group(0)}, w="enters",
-            s=_subject(cdb, m.group("s")), at=m.start())
+        amount, exact = amt(m.group(2), m)
+        add("counters", amount, {"scope": "it", "other": "other" in m.group(0)}, w="enters",
+            s=_subject(cdb, m.group("s")), m=m, exact=exact)
     for m in RX["counters_self_enter"].finditer(body):
-        add("counters", amt(m.group(1), m), {"scope": "self"}, w="etb", s=frozenset(), at=m.start())
+        amount, exact = amt(m.group(1), m)
+        add("counters", amount, {"scope": "self"}, w="etb", s=frozenset(), m=m, exact=exact)
     if "counters" not in found:
         for m in RX["counters"].finditer(body):
             who = m.group(2)
             scope = ("team" if who.startswith("each") and "target" not in who else
                      "self" if who in ("cardname", "it", "that creature") else "target")
-            add("counters", amt(m.group(1), m), {"scope": scope, "subject": _subject(cdb, m.group("s"))},
-                at=m.start())
+            amount, exact = amt(m.group(1), m)
+            add("counters", amount, {"scope": scope, "subject": _subject(cdb, m.group("s"))}, m=m, exact=exact)
     for m in RX["anthem"].finditer(body):
-        scope = _subject(cdb, (m.group("s") or "") + (" chosen type" if m.group("chosen") else ""))
-        eot = "until end of turn" in body[m.end():].split(".")[0]
-        p = int(m.group("p")) if m.group("p").isdigit() else 1
-        t = int(m.group("t")) if m.group("t").isdigit() else 1
-        add("pump" if eot else "anthem", p, {"t": t, "scope": scope, "other": bool(m.group("other"))}, at=m.start())
+        scope = ("target" if "target" in (m.group("s") or "") else  # "target creature you control gets": one creature
+                 _subject(cdb, (m.group("s") or "") + (" chosen type" if m.group("chosen") else "")))
+        eot = when == "spell" or "until end of turn" in _sentence(body, m.start())  # a spell's pump never lasts
+        p, t, exact = pt(m)
+        if scope == "target" and re.search(r"\b(?:x|two|three|four|five|\d+) target", m.group("s")):
+            exact = False  # "up to X target creatures": read as one, a floor
+        add("pump" if eot else "anthem", p, {"t": t, "scope": scope, "other": bool(m.group("other"))}, m=m,
+            exact=exact, each=False)
     if not found & {"anthem", "pump"}:
         for m in RX["self_pump"].finditer(body):
-            eot = "until end of turn" in body[m.end():].split(".")[0]
-            p = int(m.group("p")) if m.group("p").isdigit() else 1
-            t = int(m.group("t")) if m.group("t").isdigit() else 1
+            eot = when == "spell" or "until end of turn" in _sentence(body, m.start())
+            p, t, exact = pt(m)
             add("pump" if eot else "anthem", p, {"t": t, "scope": "self" if m.group("who") == "cardname" else "it",
-                                                 "other": False}, at=m.start())
+                                                 "other": False}, m=m, exact=exact, each=False)
     for m in RX["grant"].finditer(body):
         eot = "until end of turn" in _sentence(body, m.start())
         bits = _kw_bits(m.group("k").split(" until end of turn")[0])
@@ -524,18 +639,20 @@ def _effects(cdb, body, when, subj, ci, x_ok, equip):
             bits &= ~(HEXPROOF | INDESTRUCTIBLE)  # a one-turn shield is "protect" (below), not a keyword to attack with
         if bits:
             add("grant", bits, {"scope": _subject(cdb, m.group("s")), "eot": eot, "other": bool(m.group("other"))},
-                at=m.start())
+                m=m)
     for m in RX["team_unblockable"].finditer(body):
-        add("grant", UNBLOCKABLE, {"scope": frozenset(), "eot": "this turn" in body[m.start():], "other": False},
-            at=m.start())
+        add("grant", UNBLOCKABLE, {"scope": frozenset(), "eot": "this turn" in body[m.start():], "other": False}, m=m)
     for m in RX["evade"].finditer(body):
         add("grant", UNBLOCKABLE, {"scope": "self" if m.group("who") == "cardname" else
                                    "it" if m.group("who") in ("it", "that creature") else "target", "eot": True,
-                                   "other": False}, at=m.start())
+                                   "other": False}, m=m)
     for m in RX["equip_bonus"].finditer(body):
-        equip["p"] += int(m.group(2))
-        equip["t"] += int(m.group(3))
-        equip["aura"] = equip["aura"] or m.group(1) == "enchanted"
+        p, t, exact = pt(m)
+        equip["p"], p_ok = _plus(equip["p"], p)
+        equip["t"], t_ok = _plus(equip["t"], t)
+        if not (exact and p_ok and t_ok):
+            equip["approx"], eq_exact = True, False
+        equip["aura"] = equip["aura"] or m.group("who") == "enchanted"
         found.add("equip")
     for m in RX["equip_kw"].finditer(body):
         bits = _kw_bits(m.group(2).split('"')[0])
@@ -545,37 +662,39 @@ def _effects(cdb, body, when, subj, ci, x_ok, equip):
             found.add("equip")
     for m in RX["reduce"].finditer(body):
         s = _subject(cdb, (m.group("s") or "") + (" chosen type" if m.group("chosen") else ""), keep={"creature"})
-        add("reduce", int(m.group("n")), {}, s=s, at=m.start())
+        add("reduce", int(m.group("n")), {}, s=s, m=m)
     for m in RX["counter"].finditer(body):
-        add("counter", 1, {"only": m.group("k")}, at=m.start())
+        add("counter", 1, {"only": m.group("k")}, m=m)
     for m in RX["wipe"].finditer(body):
         dmg = next((g for g in m.groups() if g), None)
-        add("wipe", 1, {"one_sided": bool(_ONE_SIDED.search(body[m.start():])),
-                        "dmg": _num(dmg, x_ok, "", cdb) if dmg else None}, at=m.start())
+        dmg, exact = amt(dmg, m) if dmg else (None, True)  # "x damage to each creature, where x is...": a floor
+        add("wipe", 1, {"one_sided": bool(_ONE_SIDED.search(body[m.start():])), "dmg": dmg}, m=m, exact=exact)
     if "wipe" not in found:
         three = 3 if "for each opponent" in body else 1
         for m in RX["removal"].finditer(body):
-            add("removal", three, {"dmg": None}, at=m.start())
+            add("removal", three, {"dmg": None}, m=m)
         for m in RX["bounce"].finditer(body):
-            add("removal", three, {"dmg": None, "bounce": True}, at=m.start())
+            add("removal", three, {"dmg": None, "bounce": True}, m=m)
         for m in RX["damage_creature"].finditer(body):
-            add("removal", 1, {"dmg": amt(m.group(1), m)}, at=m.start())
+            dmg, exact = amt(m.group(1), m)
+            add("removal", 1, {"dmg": dmg}, m=m, exact=exact)
         for m in RX["shrink"].finditer(body):
-            add("removal", 1, {"dmg": amt(m.group(2) or m.group(3), m)}, at=m.start())
+            dmg, exact = amt(m.group(2) or m.group(3), m)
+            add("removal", 1, {"dmg": dmg}, m=m, exact=exact)
         for m in RX["shuffle"].finditer(body):
-            add("removal", 1, {"dmg": None}, at=m.start())
+            add("removal", 1, {"dmg": None}, m=m)
         for m in RX["fight"].finditer(body):
-            add("removal", 1, {"dmg": None, "fight": True}, at=m.start())
+            add("removal", 1, {"dmg": None, "fight": True}, m=m)
         for m in RX["edict"].finditer(body):
-            add("removal", 1, {"dmg": None, "edict": True}, at=m.start())
+            add("removal", 1, {"dmg": None, "edict": True}, m=m)
     for m in RX["protect_team"].finditer(body):
-        add("protect", 1, {"team": True}, at=m.start())
+        add("protect", 1, {"team": True}, m=m)
     if "protect" not in found:
         for m in RX["protect_one"].finditer(body):
-            add("protect", 1, {"team": False}, at=m.start())
+            add("protect", 1, {"team": False}, m=m)
     for m in RX["extra_combat"].finditer(body):
-        add("extra_combat", 1, at=m.start())
-    return out, "equip" in found
+        add("extra_combat", 1, m=m)
+    return out, "equip" in found, eq_exact
 
 
 def _sentence(body, at):
@@ -707,15 +826,15 @@ def _compile(cdb, card, info, trig):
             s.power, s.tough = int(card.get("power")), int(card.get("toughness"))
         except (TypeError, ValueError):
             s.pt_est = True
-            m = re.search(r"power (?:and toughness )?(?:is|are each) equal to (1 plus )?the number of ([a-z ]+?) you "
-                          r"control", text)
-            if m:
-                s.pt_dyn = (1 if m.group(1) else 0, _subject(cdb, m.group(2)))
+            m = re.search(r"power (?:and toughness )?(?:is|are each) equal to (1 plus )?the number of ", text)
+            c = m and _count(cdb, re.split(r"[.,;\n]", text[m.end():])[0])
+            if c:
+                s.pt_dyn = (1 if m.group(1) else 0, c[1])
             p, t = str(card.get("power") or ""), str(card.get("toughness") or "")
             s.power = int(p) if p.isdigit() else max(1, s.cmc - 1)
             s.tough = int(t) if t.isdigit() else max(1, s.cmc)
     abilities, unread = [], []
-    equip = {"p": 0, "t": 0, "kw": 0, "cost": None, "aura": False}
+    equip = {"p": 0, "t": 0, "kw": 0, "costs": [], "aura": False, "approx": False}
     modal = None  # (whens, subject, extras, kind) of the last "choose one —" header, for its bullet lines
     for raw in text.split("\n"):
         ln = _ABILITY_WORD.sub("", raw.strip())
@@ -726,11 +845,11 @@ def _compile(cdb, card, info, trig):
                 unread.append(raw.strip())
                 continue
             whens, subj, extra, kind = modal
-            got, read = _line_effects(cdb, ln[1:].strip(), whens, subj, extra, ci, s, equip)
+            got, read, exact = _line_effects(cdb, ln[1:].strip(), whens, subj, extra, ci, s, equip)
             for a in got:
                 a.extra["modal"] = kind  # "one": the simulator picks one bullet; "any": each bullet happens
             abilities += got
-            if not read:
+            if not (read and exact):
                 unread.append(raw.strip())
             continue
         modal = None
@@ -746,9 +865,10 @@ def _compile(cdb, card, info, trig):
         if kw_parts is not None and all(k in KEYWORDS or k in HARMLESS for k, _ in kw_parts):
             for k, part in kw_parts:  # the card's own keyword lines: Scryfall's list also names keywords it grants
                 s.kw |= KEYWORDS.get(k, 0)
-                if k == "equip":
+                if k == "equip":  # "equip {7}", "equip legendary creature {3}": every cost, the cheapest usable wins
                     cost = re.search(r"\{(\d+)\}", part)
-                    equip["cost"] = int(cost.group(1)) if cost else 0
+                    who = re.match(r"equip ([a-z ]+?) ?\{", part)
+                    equip["costs"].append((int(cost.group(1)) if cost else 0, who.group(1) if who else ""))
                 elif k == "toxic":
                     n = re.search(r"\d+", part)
                     abilities.append(Ability("self_hit", frozenset(), "poison", int(n.group(0)) if n else 1, {}))
@@ -779,16 +899,19 @@ def _compile(cdb, card, info, trig):
             # "any": each bullet happens ("choose both" when a commander is out, as it nearly always is)
             modal = (whens, subj, extra, "one" if re.search(r"choose (?:one|two) —", body) else "any")
             continue
-        got, read = _line_effects(cdb, body, whens, subj, extra, ci, s, equip)
+        got, read, exact = _line_effects(cdb, body, whens, subj, extra, ci, s, equip)
         abilities += got
-        if not read:
-            unread.append(raw.strip())
+        if not (read and exact):
+            unread.append(raw.strip())  # nothing read, or an amount read only as a floor (extra["approx"])
         elif '"' in body:
             unread.append(body[body.index('"'):])  # an ability granted inside quotes isn't modelled
-    if equip["p"] or equip["t"] or equip["kw"] or equip["cost"] is not None:
-        abilities.append(Ability("static", frozenset(), "equip", equip["cost"] or 0,
-                                 {"p": equip["p"], "t": equip["t"], "kw": equip["kw"],
-                                  "aura": equip["aura"] and equip["cost"] is None}))
+    if equip["p"] or equip["t"] or equip["kw"] or equip["costs"]:
+        cost, legendary, any_cost = _equip_cost(equip["costs"], info)
+        ex = {"p": equip["p"], "t": equip["t"], "kw": equip["kw"], "aura": equip["aura"] and cost is None,
+              "legendary": legendary, "any_cost": any_cost}
+        if equip["approx"]:
+            ex["approx"] = True
+        abilities.append(Ability("static", frozenset(), "equip", cost or 0, ex))
     abilities = _merge_tap_mana(abilities)
     read_any = bool(abilities)
     abilities += _role_defaults(cdb, card, s, abilities, ci)
@@ -802,17 +925,39 @@ def _compile(cdb, card, info, trig):
         s.quality = "vanilla"
     else:
         s.quality = "partial" if abilities else "unmodelled"
+    sized = s.pt_dyn or any(a.effect in ("counters", "anthem") and a.extra.get("scope") == "self" for a in abilities)
+    if s.creature and s.tough <= 0 and not sized:
+        s.quality = "unmodelled"  # a 0/0 whose size is unread (a copy creature): as read, it would die on entry
     return s
 
 
+def _equip_cost(costs, info):
+    """(cost, legendary, any_cost) from a card's equip lines [(n, restriction)]: the cheapest one this deck can use.
+    "Equip legendary creature {3}" counts when the commander is legendary; legendary: that cost only equips a
+    legendary creature; any_cost: the unrestricted cost (None without one). No equip line: (None, False, None)."""
+    if not costs:
+        return None, False, None
+    general = [n for n, who in costs if not who]
+    any_cost = min(general) if general else None
+    legend = [n for n, who in costs if who == "legendary creature"]
+    if legend and "Legendary" in (info["card"].get("type_line") or "") and (any_cost is None or min(legend) < any_cost):
+        return min(legend), True, any_cost
+    if any_cost is not None:
+        return any_cost, False, any_cost
+    n, who = min(costs)  # only a restricted equip ("equip Knight {1}"): read as the card's cost
+    return n, who == "legendary creature", None
+
+
 def _line_effects(cdb, body, whens, subj, extra, ci, s, equip):
-    """(abilities, read) for one line's body under its timing. read: something on the line was modelled (an ability,
-    or an equipment bonus that goes into the card's one "equip" ability)."""
+    """(abilities, read, exact) for one line's body under its timing. read: something on the line was modelled (an
+    ability, or an equipment bonus that goes into the card's one "equip" ability). exact: every amount on it was read;
+    False when one is only a floor (a "for each" or an X it couldn't read), so the caller lists the line as unread."""
     x_ok = s.x or bool(extra.get("cost") and extra["cost"].get("x"))
-    out, equipped = [], False
+    out, equipped, exact = [], False, True
     for when in whens:
-        got, eq = _effects(cdb, body, when, subj, ci, x_ok, equip)
+        got, eq, eq_exact = _effects(cdb, body, when, subj, ci, x_ok, equip)
         equipped = equipped or eq
+        exact = exact and eq_exact
         for w, sj, effect, amount, ex in got:
             if w == "static" and effect not in STATIC_EFFECTS and not ex.get("extra_drop"):
                 continue  # a one-shot effect on a permanent's untriggered line: not something it does by itself
@@ -825,7 +970,7 @@ def _line_effects(cdb, body, whens, subj, extra, ci, s, equip):
                     amount = max(0, amount - cost["generic"])  # a filter: {1}, {T}: add {U}{B} nets one
                     ab_extra["cost"] = dict(cost, generic=0)
             out.append(Ability(w, sj, effect, amount, ab_extra))
-    return out, bool(out) or equipped
+    return out, bool(out) or equipped, exact and not any(a.extra.get("approx") for a in out)
 
 
 def _merge_tap_mana(abilities):
