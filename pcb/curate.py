@@ -164,6 +164,9 @@ def _grounding(e):
     if e.get("faction"):
         parts.append("faction: %s watermark, as on the commander" % "/".join(discover.faction_label(f)
                                                                              for f in e["faction"]))
+    shield = [p["detail"] for p in e.get("pipelines") or [] if p["pipeline"] == "G"]
+    if shield:  # discover.resilience: it protects what the deck is made of or is a wipe that spares it
+        parts.append("resilience: " + shield[0])
     if e.get("baggage"):
         parts.append("BAGGAGE: " + ", ".join("%s (%s)" % (b["term"], b["where"]) for b in e["baggage"]))
     return "".join(" | " + p for p in parts)

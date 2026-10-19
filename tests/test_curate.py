@@ -114,6 +114,18 @@ class FactionEvidence(unittest.TestCase):
         self.assertIn("faction", curate.DESIGN_KEYS)
 
 
+class ResilienceEvidence(unittest.TestCase):
+    def test_the_scorer_sees_why_resilience_found_a_card(self):
+        e = {"pipelines": [{"pipeline": "D", "name": "interaction", "detail": "query: artifact payoffs"},
+                           {"pipeline": "G", "name": "resilience",
+                            "detail": "protects artifacts (41% of the candidates are artifacts)"}]}
+        self.assertEqual(curate._grounding(e), " | resilience: protects artifacts (41% of the candidates are artifacts)")
+
+    def test_other_cards_get_no_resilience_line(self):
+        e = {"pipelines": [{"pipeline": "D", "name": "interaction", "detail": "query: artifact payoffs"}]}
+        self.assertEqual(curate._grounding(e), "")
+
+
 @mock.patch.object(builder, "find_combos", return_value=[])
 class Assembly(unittest.TestCase):
     @classmethod
