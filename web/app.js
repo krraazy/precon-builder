@@ -865,6 +865,7 @@ function renderStep3() {
   const bodiesLow = ((rep.rules || {}).warnings || []).some((w) => w.rule === "bodies");
   if ((rep.rules || {}).bodies && !bodiesLow) checks.push(["ok", rep.rules.bodies]);
   if (rep.trigger) checks.push(["info", `Theme by trigger: ${rep.trigger.count} cards fire “${rep.trigger.phrase}”`]);
+  if (rep.web) checks.push([rep.web.flag === "low" ? "warn" : "info", rep.web.line]);
   if (b.review && b.review.review) checks.push(["info", `Review file: ${b.review.review} · your notes go in ${b.review.feedback}`]);
   ((rep.rules || {}).warnings || []).filter((w) => !said.includes(w.rule)).forEach((w) => checks.push(["warn", w.detail]));
   ((rep.rules || {}).fixed || []).forEach((f) => checks.push(["info", `Fixed by rule (${f.detail}): ${f.cut || ""}${f.cut && f.add ? " → " : ""}${f.add || ""}`]));

@@ -11,7 +11,7 @@ import os
 import re
 import time
 
-from . import builder, creative, designbrief, engine, net, revisions, rules
+from . import builder, creative, designbrief, engine, net, revisions, rules, web
 
 ROOT = os.path.join(net.DATA, "user", "reviews")
 GROUPS = ["Lands", "Ramp", "Card draw", "Removal", "Board wipes", "Theme", "Twist", "Big moments", "Flavor anchors"]
@@ -85,6 +85,7 @@ def render(cdb, model, state, ident=None, date=None):
     trig = engine.trigger_summary(info, deck)
     if trig:
         lines.append("- Theme by trigger: %d cards fire “%s”." % (trig["count"], trig["phrase"]))
+    lines.append("- " + web.summary(cdb, deck, info)["line"] + ".")
 
     lines += ["", "## Counts next to WotC's range",
               "Lands by slot, the rest by each card's primary role: the way WotC's ranges were measured "
@@ -102,6 +103,19 @@ def render(cdb, model, state, ident=None, date=None):
                                                             _num(row["precon_range"][0]),
                                                             _num(row["precon_range"][1]),
                                                             _num(row["precon_median"]), row["flag"]))
+    w = web.summary(cdb, deck, info)
+    ref = (web.reference().get("metrics") or {})
+    if w["range"]:
+        lo, hi = w["range"]
+        lines.append("| Cards linked to 2+ others | %d%% | %d–%d%% | %d%% | %s |" % (
+            round(100 * w["connected_share"]), round(100 * lo), round(100 * hi),
+            round(100 * ref["connected_share"]["median"]), w["flag"]))
+    if ref.get("packages"):
+        n = len(w["packages"])
+        p = ref["packages"]
+        lines.append("| Packages | %d | %s–%s | %s | %s |" % (n, _num(p["p25"]), _num(p["p75"]), _num(p["median"]),
+                                                          "ok" if p["p25"] <= n <= p["p75"] else
+                                                          "low" if n < p["p25"] else "high"))
     floor = rules.body_floor(cdb, info)
     if floor:
         n = rules.bodies(deck)

@@ -30,6 +30,12 @@ class Render(unittest.TestCase):
         self.assertIn("| Ramp |", text)
         self.assertIn("All rule checks pass.", text)
 
+    def test_the_web_is_counted_next_to_wotcs_range(self):
+        text = review.render(helpers.cdb(), helpers.model(), helpers.precon_state())
+        counts = text.split("## Counts", 1)[1].split("## Rule checks", 1)[0]
+        self.assertIn("| Cards linked to 2+ others |", counts)
+        self.assertIn("| Packages |", counts)
+
     def test_every_card_is_listed_once(self):
         st = helpers.precon_state()
         lines = card_lines(review.render(helpers.cdb(), helpers.model(), st))

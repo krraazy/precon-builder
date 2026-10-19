@@ -1,0 +1,116 @@
+"""pcb.web: what each card produces and consumes, the card-to-card edges, and the deck's web metrics. Offline."""
+import unittest
+
+from pcb import builder, web
+from tests import helpers
+
+
+def tags(name):
+    return web.tags(helpers.cdb(), helpers.card(name))
+
+
+class Tags(unittest.TestCase):
+    def test_producers_and_consumers_read_from_the_card(self):
+        cases = {
+            "Viscera Seer": ({"creature_dies"}, {"creature_tokens"}),  # a sac outlet eats bodies, makes deaths
+            "Blood Artist": ({"lifegain"}, {"creature_dies"}),
+            "Goblin Instigator": ({"creature_tokens"}, {"etb"}),
+            "Impact Tremors": (set(), {"creature_tokens"}),
+            "Cultivate": ({"lands", "spells_cast"}, set()),
+            "Lotus Cobra": ({"mana"}, {"lands"}),
+            "Young Pyromancer": ({"creature_tokens"}, {"spells_cast"}),
+            "Hardened Scales": (set(), {"plus_counters"}),
+            "Ajani's Pridemate": ({"plus_counters"}, {"lifegain"}),
+            "Soul Warden": ({"lifegain"}, {"creature_tokens"}),
+            "Eternal Witness": (set(), {"graveyard", "etb"}),
+            "Stitcher's Supplier": ({"graveyard"}, {"etb"}),
+            "Ephemerate": ({"etb", "spells_cast"}, set()),
+            "Mulldrifter": ({"cards_drawn"}, {"etb"}),
+            "Sol Ring": ({"mana"}, set()),
+            "Exsanguinate": ({"lifegain", "spells_cast"}, {"mana"}),
+            "Bident of Thassa": ({"cards_drawn"}, {"combat"}),
+            "Pawn of Ulamog": ({"creature_tokens"}, {"creature_dies"}),
+            "Tireless Provisioner": ({"artifact_tokens"}, {"lands"}),
+        }
+        for name, (prod, cons) in cases.items():
+            t = tags(name)
+            self.assertLessEqual(prod, t["produces"], (name, "produces", t))
+            self.assertLessEqual(cons, t["consumes"], (name, "consumes", t))
+
+    def test_no_false_links_on_plain_cards(self):
+        bolt = tags("Lightning Bolt")
+        self.assertEqual(bolt["consumes"], frozenset())
+        self.assertEqual(tags("Sol Ring")["consumes"], frozenset())
+
+    def test_graveyard_hate_is_anti_synergy_with_your_own_graveyard(self):
+        self.assertIn("graveyard", tags("Rest in Peace")["hates"])
+
+
+class Edges(unittest.TestCase):
+    def test_a_feeds_b_when_a_makes_what_b_uses(self):
+        self.assertIn("creature_dies", web.link(tags("Viscera Seer"), tags("Blood Artist")))
+        self.assertEqual(web.link(tags("Blood Artist"), tags("Lightning Bolt")), {})
+
+    def test_gain_grows_with_partners_and_diminishes_per_resource(self):
+        seer, artist = tags("Viscera Seer"), tags("Blood Artist")
+        one = web.gain(artist, [seer])
+        three = web.gain(artist, [seer, tags("Carrion Feeder"), tags("Bone Splinters")])
+        self.assertGreater(one, 0)
+        self.assertGreater(three, one)
+        self.assertLess(three, 3 * one)  # diminishing, so one package can't swallow the deck
+        self.assertEqual(web.gain(tags("Lightning Bolt"), [seer]), 0)
+
+    def test_a_loop_scores_more_than_a_one_way_link(self):
+        pawn, seer = tags("Pawn of Ulamog"), tags("Viscera Seer")  # Seer makes deaths, Pawn makes bodies
+        one_way = web.gain(tags("Blood Artist"), [seer])
+        self.assertGreater(web.gain(pawn, [seer]), one_way)
+
+    def test_anti_synergy_costs(self):
+        self.assertLess(web.gain(tags("Rest in Peace"), [tags("Eternal Witness"), tags("Stitcher's Supplier")]), 0)
+
+
+class Metrics(unittest.TestCase):
+    def test_deck_metrics(self):
+        r = helpers.precon("Anowon, the Ruin Thief")
+        m = web.metrics(helpers.cdb(), r["deck"], r["info"])
+        self.assertTrue(0 <= m["connected_share"] <= 1)
+        self.assertTrue(0 <= m["hub_share"] <= 1)
+        self.assertGreaterEqual(m["loops"], 0)
+        self.assertGreater(m["edges"], 0)
+        self.assertTrue(m["resources"])  # producers and consumers per resource, the deck's packages
+        self.assertEqual(set(m["resources"][next(iter(m["resources"]))]), {"producers", "consumers"})
+
+
+class Summary(unittest.TestCase):
+    def test_the_deck_is_shown_next_to_wotcs_range(self):
+        r = helpers.precon("Anowon, the Ruin Thief")
+        s = web.summary(helpers.cdb(), r["deck"], r["info"])
+        ref = web.reference()["metrics"]["connected_share"]
+        self.assertEqual(s["range"], [ref["p25"], ref["p75"]])
+        self.assertIn(s["flag"], ("low", "ok", "high"))
+        self.assertIn("%d%%" % round(100 * s["connected_share"]), s["line"])
+        self.assertIn("WotC precons", s["line"])
+        self.assertTrue(all(p["label"] for p in s["packages"]))
+
+
+class Building(unittest.TestCase):
+    def setUp(self):
+        r = helpers.precon("Anowon, the Ruin Thief")
+        self.info, self.skel, self.pool = r["info"], r["skeleton"], r["pool"]
+
+    def build(self, w):
+        return builder.fill_deck(helpers.cdb(), helpers.model(), self.info, self.skel, self.pool, 2, web_weight=w)
+
+    def test_no_weight_given_means_the_tuned_weight(self):
+        default = builder.fill_deck(helpers.cdb(), helpers.model(), self.info, self.skel, self.pool, 2)
+        self.assertEqual([e["name"] for e in default], [e["name"] for e in self.build(builder.WEIGHTS["web"])])
+
+    def test_a_web_weight_makes_the_deck_more_connected(self):
+        flat = web.metrics(helpers.cdb(), self.build(0.0), self.info)
+        woven = web.metrics(helpers.cdb(), self.build(0.6), self.info)
+        self.assertGreater(woven["connected_share"], flat["connected_share"])
+        self.assertEqual(sum(e["qty"] for e in self.build(0.6)), sum(e["qty"] for e in self.build(0.0)))
+
+
+if __name__ == "__main__":
+    unittest.main()

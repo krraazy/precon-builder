@@ -12,7 +12,7 @@ import json
 import os
 import re
 
-from . import db, edhrec, net, roles
+from . import db, edhrec, net, roles, web
 
 MODEL_PATH = os.path.join(net.DATA, "precon_model.json")
 WUBRG = "WUBRG"
@@ -254,6 +254,7 @@ WEIGHTS = {
     "precon_history": 0.43,    # (tuned) has appeared in any precon before
     "price_base": 0.21,        # (tuned) penalty once a card costs > $10
     "price_per_dollar": 0.032,  # (tuned)
+    "web": 0.0,                # card-to-card web (pcb/web.py) in fill_deck's picks; set by the cold backtest
 }
 
 
@@ -437,8 +438,12 @@ def score_pool(pool, weights=None):
 
 
 # ---------------------------------------------------------------------------------------------- step 4
-def fill_deck(cdb, model, info, skel, pool, bracket=2):
+def fill_deck(cdb, model, info, skel, pool, bracket=2, web_weight=None):
+    """web_weight: how much a pick's edges to the cards already taken count (pcb/web.gain); None = WEIGHTS["web"].
+    The commander is in the web from the start."""
     rules = BRACKET_RULES[bracket]
+    web_weight = WEIGHTS.get("web", 0.0) if web_weight is None else web_weight
+    woven = [web.tags(cdb, c) for c in (info["card"], info.get("partner")) if c] if web_weight else []
     deck, used = [], set()
     counts = collections.Counter()
     by_primary = collections.Counter()
@@ -455,6 +460,8 @@ def fill_deck(cdb, model, info, skel, pool, bracket=2):
         used.add(e["name"])
         counts[slot] += 1
         by_primary[e["primary"]] += 1
+        if web_weight and slot != "land":
+            woven.append(web.tags(cdb, e["card"]))
         if slot != "land":
             curve[min(int(e["card"]["cmc"] or 0), 7)] += 1
             if "Creature" in (e["card"]["type_line"] or "").split("//")[0]:
@@ -479,6 +486,8 @@ def fill_deck(cdb, model, info, skel, pool, bracket=2):
             s += 0.5 * min(1.0, deficit / remaining)
         if deficit <= 0 and is_creature:
             s -= 0.2
+        if web_weight and e["primary"] != "land":
+            s += web_weight * web.gain(web.tags(cdb, e["card"]), woven)
         return s
 
     def ok(e):

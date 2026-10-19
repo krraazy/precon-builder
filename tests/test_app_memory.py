@@ -155,6 +155,10 @@ class DesignerPassRules(AppCase):
 
 
 class Rules(AppCase):
+    def test_the_report_carries_the_web(self):
+        b = self.build()
+        self.assertIn("WotC precons", b["report"]["web"]["line"])
+
     def test_the_report_carries_rule_fixes_and_live_warnings(self):
         b = self.build(commander="Lathliss, Dragon Queen", theme="dragons")
         fixed = b["report"]["rules"]["fixed"]

@@ -13,7 +13,7 @@ import shlex
 import sys
 import uuid
 
-from pcb import art, builder, creative, engine, review, rules
+from pcb import art, builder, creative, engine, review, rules, web
 
 BAR = "─" * 72
 STEP_INTRO = {
@@ -234,6 +234,7 @@ def design_cli(cdb, model, a):
     trig = engine.trigger_summary(st["info"], st["deck"])
     if trig:
         print("  Theme by trigger: %d cards fire \"%s\"" % (trig["count"], trig["phrase"]))
+    print("  " + web.summary(cdb, st["deck"], st["info"])["line"])
     paths = review.write(cdb, model, st, uuid.uuid4().hex[:12])
     print("  Review: %s\n  Your notes: %s" % (paths["review"], paths["feedback"]))
     for f in (st.get("rules") or {}).get("fixed") or []:
@@ -350,6 +351,7 @@ def main():
     trig = engine.trigger_summary(info, deck)
     if trig:
         print("  Theme by trigger: %d cards fire \"%s\"" % (trig["count"], trig["phrase"]))
+    print("  " + web.summary(cdb, deck, info)["line"])
     show_report(rep, bracket)
     result["report"] = rep
     paths = review.write(cdb, model, {"info": info, "skel": skel, "deck": deck, "bracket": bracket, "theme": theme,
