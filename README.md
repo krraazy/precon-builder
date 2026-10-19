@@ -56,6 +56,18 @@ many of a role cuts the plain role cards first (a generic rock before a theme ca
 best card of that role in for the weakest theme card. Your pet cards are never cut. The sidebar lists each fix and
 any rule a later swap breaks; your own swaps are never undone. There is no AI scoring: you judge the deck.
 
+## The card web and Tuned mode
+
+Every card is tagged with what it produces and what it uses (bodies, deaths, Treasure, the graveyard, +1/+1
+counters, spells, card draw, life, landfall, mana, combat), so the builder can tell when cards feed each other and
+not only the commander. WotC's own precons have about two thirds of their cards linked to two or more others; the
+builder now matches that, and the sidebar and review file show your deck's web next to WotC's range.
+
+**Tune to bracket 3 or 4** on the deck page (or `--tune 3` in the terminal) upgrades a built deck the way people
+upgrade precons: the mana first, then card draw and interaction, then the engine, then any Game Changers the bracket
+allows, each swap listed with its reason. Bracket 3 and 4 target numbers are estimates from community data; your
+playtests are what calibrates them (the feedback form has a playtest log).
+
 ## Your review and notes
 
 Each saved deck also gets a readable file in `data/user/reviews/`: the brief at the top, the decklist grouped as

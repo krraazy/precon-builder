@@ -82,17 +82,23 @@ def render(cdb, model, state, ident=None, date=None):
                                               " · id " + ident if ident else "", date or time.strftime("%Y-%m-%d")),
              "", "## Brief"]
     lines += _brief(state)
+    tuned = state.get("tuned")
+    prof = rules.profile("b%d" % tuned["bracket"]) if tuned else None
+    if tuned:
+        lines.append("- Tuned to bracket %d: %s. Target ranges: %s." % (tuned["bracket"], prof["label"], prof["source"]))
     trig = engine.trigger_summary(info, deck)
     if trig:
         lines.append("- Theme by trigger: %d cards fire “%s”." % (trig["count"], trig["phrase"]))
     lines.append("- " + web.summary(cdb, deck, info)["line"] + ".")
 
-    lines += ["", "## Counts next to WotC's range",
+    lines += ["", "## Counts next to %s" % ("the tuned target" if prof else "WotC's range"),
               "Lands by slot, the rest by each card's primary role: the way WotC's ranges were measured "
-              "(modern precons, 25th-75th percentile).", "",
-              "| | This deck | WotC p25–p75 | WotC median | |", "|---|---|---|---|---|"]
+              "(modern precons, 25th-75th percentile)%s." % (
+                  "; the role rows use the tuned target, " + prof["source"] if prof else ""), "",
+              "| | This deck | %s | %s | |" % (("Target", "Middle") if prof else ("WotC p25–p75", "WotC median")),
+              "|---|---|---|---|---|"]
     have = rules.counts(cdb, deck)
-    for role, (lo, hi, med) in rules.ranges(model).items():
+    for role, (lo, hi, med) in rules.ranges(model, prof).items():
         v = have[role]
         lines.append("| %s | %d | %d–%d | %s | %s |" % (rules.LABELS[role], v, lo, hi, med,
                                                         "ok" if lo <= v <= hi else "low" if v < lo else "high"))
@@ -124,7 +130,7 @@ def render(cdb, model, state, ident=None, date=None):
                                                               if floor["warn_only"] else "low"))
 
     lines += ["", "## Rule checks"]
-    warnings = rules.check(cdb, model, info, deck, bracket, state.get("combos"))
+    warnings = rules.check(cdb, model, info, deck, bracket, state.get("combos"), prof)
     lines += ["- ⚠ " + w["detail"] for w in warnings] or ["All rule checks pass."]
     fixed = (state.get("rules") or {}).get("fixed") or []
     if fixed:
@@ -133,6 +139,11 @@ def render(cdb, model, state, ident=None, date=None):
         lines += ["- %s: %s%s%s" % (f["detail"], f["cut"] or "", " → " if f["cut"] and f["add"] else "",
                                     f["add"] or "") for f in fixed]
 
+    if tuned:
+        lines += ["", "## Tuning", "Ordered swaps from the deck as built (mana, then card draw and interaction, then the "
+                  "engine, then Game Changers), then the counts:"]
+        lines += ["- Stage %d (%s): %s%s%s — %s" % (s["stage"], s["stage_name"], s["cut"] or "", " → " if s["cut"] and
+                                                    s["add"] else "", s["add"] or "", s["why"]) for s in tuned["swaps"]]
     lines += ["", "## Decklist", "Commander: " + " + ".join(info["names"])]
     by_group = {g: [] for g in GROUPS}
     for e in sorted(deck, key=lambda e: (e["card"].get("cmc") or 0, e["name"])):

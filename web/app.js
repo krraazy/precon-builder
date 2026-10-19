@@ -471,6 +471,19 @@ function editBrief(p) {
   });
 }
 
+function renderTuned() {
+  const el = $("#tuned"), t = state.build && state.build.tuned;
+  el.hidden = !t;
+  if (!t) return;
+  const stages = [...new Set(t.swaps.map((s) => s.stage))];
+  el.innerHTML = `<p class="eyebrow">Tuned mode · ${esc(t.label)}</p>
+    <p class="hint">Ordered swaps from the deck as built. Target ranges: ${esc(t.source)}.</p>
+    ${stages.map((n) => {
+      const ss = t.swaps.filter((s) => s.stage === n);
+      return `<h4>${n < 5 ? `Stage ${n}: ` : ""}${esc(ss[0].stage_name)} (${ss.length})</h4><ul>${ss.map((s) => `<li>${s.cut ? `<s>${esc(s.cut)}</s> → ` : ""}<b>${esc(s.add || "")}</b> <small>${esc(s.why)}</small></li>`).join("")}</ul>`;
+    }).join("")}`;
+}
+
 function renderConcept() {
   const el = $("#concept"), b = state.build, d = b && b.design;
   clearInterval(renderConcept._t);
@@ -768,6 +781,7 @@ function renderStep3() {
     <div class="btns">
       <button class="ghost" id="saveRev">${b.revision && !b.revision.unsaved ? "Saved ✓" : "Save revision"}</button>
       <button class="ghost" id="rebuild">↻ Start over…</button>
+      ${b.bracket < 4 ? `<button class="ghost" id="tune" title="Tuned mode: ordered swaps toward a stronger bracket">Tune to bracket ${b.bracket < 3 ? 3 : 4}…</button>` : ""}
       <button class="ghost" id="back2">← Theme &amp; power</button>
       <button class="ghost" id="dl">Download .txt</button>
       <button class="primary" id="copy">Copy decklist</button>
@@ -781,6 +795,17 @@ function renderStep3() {
       toast("Saved as a revision: ☰ My decks");
     } catch (e) { toast(e.message, true); }
   };
+  if ($("#tune")) $("#tune").onclick = async () => {
+    const to = b.bracket < 3 ? 3 : 4;
+    if (!(await ask(`Tune this deck to bracket ${to}? It makes ordered swaps (mana, then card draw and interaction, then the engine, then Game Changers the bracket allows), fixes the counts to the bracket-${to} target, and saves it as a revision. Your pet cards and your own swaps stay.`, `Tune to ${to}`))) return;
+    showLoading([`Reading what bracket-${to} decks play with this commander`, "Swapping in stages: mana, draw and interaction, engine, Game Changers", `Fixing the counts to the bracket-${to} target`]);
+    try {
+      state.build = await api("/api/tune", { build_id: b.build_id, bracket: to });
+      renderStep3();
+      toast(`Tuned to bracket ${to}: ${state.build.tuned.swaps.length} swaps, saved as a revision`);
+    } catch (e) { toast(e.message, true); } finally { hideLoading(); }
+  };
+  renderTuned();
   $("#cmdrArt").onclick = () => openArt(info.commander.deck_name);
   $("#back2").onclick = () => goto(2);
   $("#copy").onclick = async () => {

@@ -29,7 +29,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer  # noqa: E40
 from urllib.parse import parse_qs, urlparse  # noqa: E402
 
 from pcb import (art, builder, claude, creative, deckbrief, designer, designmode, discover, impact,  # noqa: E402
-                 engine, net, packages, preferences, review, revise, revisions, roles, rules, taste, web)
+                 engine, net, packages, preferences, review, revise, revisions, roles, rules, taste, tune, web)
 
 designer.load_env(os.path.join(ROOT, ".env"))  # ANTHROPIC_API_KEY for the Claude designer; never logged
 
@@ -152,8 +152,10 @@ def report_payload(state):
         rep["issues"] += ["2-card combo in deck: " + " + ".join(c["cards"])
                           for c in combos if builder.banned_combo(c, bracket)]
     rep["combos"] = combos
+    prof = rules.profile("b%d" % state["tuned"]["bracket"]) if state.get("tuned") else None
+    rep["profile"] = {"label": prof["label"], "source": prof["source"], "ranges": prof["ranges"]} if prof else None
     rep["rules"] = {"fixed": (state.get("rules") or {}).get("fixed", []),
-                    "warnings": rules.check(CDB, MODEL, info, deck, bracket, combos),
+                    "warnings": rules.check(CDB, MODEL, info, deck, bracket, combos, prof),
                     "bodies": rules.body_line(CDB, info, deck)}
     rep["trigger"] = engine.trigger_summary(info, deck)
     rep["web"] = web.summary(CDB, deck, info)
@@ -196,7 +198,7 @@ def build_payload(build_id, state):
             "mode": state.get("mode", "precon"), "design_mode": design_checks(state),
             "revision": _rev_public(state), "max_price": state.get("max_price"),
             "deck_brief": state.get("deck_brief") or deckbrief.normalize(None),
-            "revise": state.get("revise"), "revising": bool(state.get("revising")),
+            "revise": state.get("revise"), "revising": bool(state.get("revising")), "tuned": state.get("tuned"),
             "decklist": builder.to_text({"info": state["info"], "deck": state["deck"]}, arts),
             "review": {k: os.path.relpath(v, ROOT) for k, v in (state.get("review") or {}).items()}}
 
@@ -591,6 +593,31 @@ def api_revisions():
     return {"groups": REVS.list_groups()}
 
 
+def api_tune(body):
+    """Tuned mode: tune the deck to bracket 3 or 4 by ordered swaps (pcb/tune.py) and save it as a revision."""
+    state = _state(body["build_id"])
+    bracket = int(body.get("bracket") or 3)
+    if bracket not in (3, 4):
+        raise ValueError("Tuned mode targets bracket 3 or 4.")
+    if _busy(state):
+        raise ValueError("Claude is still working on this deck; tune it once it's done.")
+    with state["lock"]:
+        info = state["info"]
+        pool = builder.candidate_pool(CDB, MODEL, info, state.get("theme"), bracket, state.get("max_price"))
+        deck, swaps, _ = tune.tune(CDB, MODEL, info, state["deck"], bracket, state.get("max_price"), state.get("theme"),
+                                   pool=pool, never=designer.never_set(CDB, state), combos=state.get("combos"),
+                                   recheck=lambda d: builder.find_combos(info, d))
+        names = {e["name"] for e in state["pool"]}
+        prof = rules.profile("b%d" % bracket)
+        state.update(deck=deck, bracket=bracket, pool=state["pool"] + [e for e in pool if e["name"] not in names],
+                     combos=builder.find_combos(info, deck) or [], unsaved=False,
+                     tuned={"bracket": bracket, "label": prof["label"], "source": prof["source"], "swaps": swaps})
+        _save_rev(body["build_id"], state, "revised", comment="Tuned to bracket %d (%s)" % (bracket, prof["label"]))
+        refresh_arts(state)
+        prefetch_images(shown_images(state))
+        return build_payload(body["build_id"], state)
+
+
 def api_revisions_save(body):
     state = _state(body["build_id"])
     if state.get("designing") or state.get("revising"):
@@ -806,7 +833,7 @@ def api_art(body):
 
 
 ROUTES_POST = {"/api/analyze": api_analyze, "/api/build": api_build, "/api/design": api_design,
-               "/api/design/continue": api_design_continue,
+               "/api/design/continue": api_design_continue, "/api/tune": api_tune,
                "/api/alternatives": api_alternatives, "/api/swap": api_swap, "/api/vote": api_vote,
                "/api/arts": api_arts, "/api/art": api_art,
                "/api/revisions/save": api_revisions_save, "/api/revisions/open": api_revisions_open,

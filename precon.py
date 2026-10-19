@@ -13,7 +13,7 @@ import shlex
 import sys
 import uuid
 
-from pcb import art, builder, creative, engine, review, rules, web
+from pcb import art, builder, creative, engine, review, rules, tune, web
 
 BAR = "─" * 72
 STEP_INTRO = {
@@ -284,6 +284,8 @@ def main():
                     help="Design mode: stop at the design brief (one Claude call) and save it as JSON to edit "
                          "(--out FILE, default data/user/briefs/<commander>.json)")
     ap.add_argument("--brief", metavar="FILE", help="Design mode: build from this (edited) design brief JSON")
+    ap.add_argument("--tune", type=int, choices=[3, 4],
+                    help="Tuned mode: after the build, tune the deck to bracket 3 or 4 by ordered swaps")
     a = ap.parse_args()
     auto = a.yes
 
@@ -338,13 +340,29 @@ def main():
         deck = review_loop(cdb, model, info, skel, deck, pool, bracket)
         result["deck"] = deck
 
+    tuned = None
+    if a.tune:
+        print("\n  Tuning to bracket %d: mana, then card draw and interaction, then the engine, then Game Changers."
+              % a.tune)
+        tpool = builder.candidate_pool(cdb, model, info, theme, a.tune, a.max_price or None)
+        deck, tswaps, _ = tune.tune(cdb, model, info, deck, a.tune, a.max_price or None, theme, pool=tpool, combos=combos,
+                                    recheck=lambda d: builder.find_combos(info, d))
+        for s in tswaps:
+            print("    %s: %s%s%s  (%s)" % (s["stage_name"], s["cut"] or "", " -> " if s["cut"] and s["add"] else "",
+                                          s["add"] or "", s["why"]))
+        prof = rules.profile("b%d" % a.tune)
+        tuned = {"bracket": a.tune, "label": prof["label"], "source": prof["source"], "swaps": tswaps}
+        bracket = a.tune
+        combos = builder.find_combos(info, deck) or []
+        result["deck"] = deck
+
     header(6)
     rep = builder.validate(cdb, model, info, skel, deck, bracket)
     rep["combos"] = combos
     if not builder.BRACKET_RULES[bracket]["two_card_combos"]:
         rep["issues"] += ["2-card combo left in deck: " + " + ".join(c["cards"])
                           for c in combos if builder.banned_combo(c, bracket)]
-    rep["issues"] += [w["detail"] for w in rules.check(cdb, model, info, deck, bracket)
+    rep["issues"] += [w["detail"] for w in rules.check(cdb, model, info, deck, bracket, None, rules.profile("b%d" % a.tune) if a.tune else None)
                       if w["rule"] not in rules.IN_VALIDATE]
     if rules.body_line(cdb, info, deck):
         print("  " + rules.body_line(cdb, info, deck))
@@ -356,7 +374,7 @@ def main():
     result["report"] = rep
     paths = review.write(cdb, model, {"info": info, "skel": skel, "deck": deck, "bracket": bracket, "theme": theme,
                                       "mode": "precon", "creativity": a.creativity, "engine": eng, "combos": combos,
-                                      "rules": {"fixed": fixes}}, uuid.uuid4().hex[:12])
+                                      "rules": {"fixed": fixes}, "tuned": tuned}, uuid.uuid4().hex[:12])
     print("\n  Review: %s\n  Your notes: %s" % (paths["review"], paths["feedback"]))
 
     print("\n" + BAR + "\nWHERE WotC WOULD PRINT NEW CARDS\n" + BAR)

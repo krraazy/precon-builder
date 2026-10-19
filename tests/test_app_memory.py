@@ -196,6 +196,33 @@ class PetCombos(AppCase):
         self.assertEqual(b["report"]["rules"]["warnings"], [])
 
 
+class Tuning(AppCase):
+    def tune(self, b, bracket=3):
+        from tests import test_tune
+        _, pool = test_tune.setup()
+        with mock.patch.object(app.builder, "candidate_pool", lambda *a, **k: list(pool)):
+            return app.api_tune({"build_id": b["build_id"], "bracket": bracket})
+
+    def test_tuning_swaps_by_stage_saves_a_revision_and_keeps_its_bracket(self):
+        b = self.build()
+        t = self.tune(b)
+        self.assertEqual((t["bracket"], t["tuned"]["bracket"]), (3, 3))
+        self.assertTrue(t["tuned"]["swaps"])
+        self.assertEqual(t["revision"]["source"], "revised")
+        self.assertIn("Tuned to bracket 3", t["revision"]["comment"])
+        self.assertEqual(sum(e["qty"] for e in t["deck"]) + 1, 100)
+        self.assertIn("Tuned: bracket 3", t["report"]["profile"]["label"])
+        with open(app._state(b["build_id"])["review"]["review"]) as f:
+            self.assertIn("## Tuning", f.read())
+        opened = app.api_revisions_open({"rev_id": t["revision"]["rev_id"]})
+        self.assertEqual((opened["bracket"], opened["tuned"]["bracket"]), (3, 3))
+
+    def test_only_brackets_three_and_four(self):
+        b = self.build()
+        with self.assertRaises(ValueError):
+            app.api_tune({"build_id": b["build_id"], "bracket": 2})
+
+
 class Reviews(AppCase):
     def test_every_saved_revision_writes_a_review_and_a_feedback_form(self):
         b = self.build()

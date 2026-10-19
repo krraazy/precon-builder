@@ -206,6 +206,23 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   and over-connects (6 packages), 0.3 costs 5.5. Applies to role and theme picks, both modes (Design assembles with
   fill_deck). Sidebar, review file and CLI show the web next to WotC's range. `test_regression` pins it to 0.
 
+## Tuned mode and combo tags (built 2026-10-19, same research note)
+- `data/profiles.json`: the target profiles the WotC / Tuned toggle swaps. `wotc` = the measured precon ranges;
+  `b3` / `b4` ranges, avg MV, web weight (0.06 / 0.1) and per-stage swap caps are the research note's INFERENCES,
+  labelled so in the file and the UI: calibrate with playtests. `rules.ranges/check/enforce(profile=)` use them.
+- `pcb/tune.py` `tune()`: from a built deck, ordered swaps toward bracket 3 or 4, scored by the candidate pool at that
+  bracket (EDHREC's upgraded/optimized pages, one fetch per commander, cached), never an AI grade: 1 mana (lands that
+  always enter tapped -> better untapped lands), 2 card draw and interaction (same role, weakest by score + web cut
+  first, instants favoured for removal), 3 engine (uncounted theme cards only, never thinning the web), 4 Game Changers
+  up to the bracket's limit; then `rules.enforce` to the tuned profile. Pets, picks and the commander stay.
+  Web: "Tune to bracket 3/4…" on the deck page (`POST /api/tune`), the Tuned panel lists swaps by stage, saved as a
+  revision with its bracket and swaps (revisions now store `bracket` and `tuned`). CLI: `--tune 3|4`. Direct bracket
+  3/4 builds are unchanged.
+- `builder.banned_combo(c, bracket)` is the one combo rule: brackets 1-2 ban every 2-card infinite, bracket 3 only
+  Commander Spellbook's R (Ruthless) / B tags or untagged ones, 4-5 none. `find_combos` keeps `bracket_tag` and
+  `salt` (checked against the live API 2026-10-19).
+- The feedback form has a playtest log (turn it ended vs WotC's 9/8/6/4 turns, how it ended, interactions, fun 1-5).
+
 ## Review and feedback files (built 2026-10-15)
 - `pcb/review.py`: every saved revision (the build's original, manual saves, comment revises, the designer pass) writes
   `data/user/reviews/<date>-<commander>-<rev_id>.md`: the brief on top (Design: the design brief; Precon: engine read

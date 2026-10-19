@@ -23,10 +23,13 @@ import collections
 import functools
 import json
 import math
+import os
 import re
 import statistics
 
-from . import builder, db, engine, roles
+from . import builder, db, engine, net, roles
+
+PROFILES_PATH = os.path.join(net.DATA, "profiles.json")
 
 RANGED = ["lands", "wipe", "removal", "ramp", "draw"]  # fix order: the role priority, lands first
 LABELS = {"lands": "Lands", "ramp": "Ramp", "draw": "Card draw", "removal": "Removal", "wipe": "Board wipes"}
@@ -143,8 +146,26 @@ def _body_detail(have, floor):
     return out + "."
 
 
-def ranges(model):
-    """{role: (low, high, median)}: WotC's modern p25-p75 as whole cards."""
+@functools.lru_cache(maxsize=1)
+def _profiles():
+    with open(PROFILES_PATH) as f:
+        return json.load(f)
+
+
+def profile(key):
+    """A target profile from data/profiles.json: "wotc" (the measured precon ranges), "b3" or "b4" (tuned)."""
+    return _profiles()[key]
+
+
+def _range_name(profile):
+    return "the %s range" % profile["label"] if profile and profile.get("ranges") else "WotC's range"
+
+
+def ranges(model, profile=None):
+    """{role: (low, high, median)}: a tuned profile's ranges, else WotC's modern p25-p75 as whole cards."""
+    if profile and profile.get("ranges"):
+        r = profile["ranges"]
+        return {k: (r[k][0], r[k][1], (r[k][0] + r[k][1]) / 2) for k in _MODEL_KEYS}
     era = model["by_era"]["modern_2023_plus"]
     return {k: (math.ceil(era[m]["p25"] - 0.01), math.floor(era[m]["p75"] + 0.01), era[m]["median"])
             for k, m in _MODEL_KEYS.items()}
@@ -193,7 +214,7 @@ def _bad_combos(info, deck, bracket, combos):
     return [c for c in combos or [] if builder.banned_combo(c, bracket) and set(c["cards"]) <= have]
 
 
-def check(cdb, model, info, deck, bracket=2, combos=None):
+def check(cdb, model, info, deck, bracket=2, combos=None, profile=None):
     """Every rule the deck breaks, as [{"rule", "detail"}]. Empty when it passes."""
     rules = builder.BRACKET_RULES[bracket]
     out = []
@@ -225,16 +246,16 @@ def check(cdb, model, info, deck, bracket=2, combos=None):
     if floor and bodies(deck) < floor["n"]:
         out.append({"rule": "bodies", "detail": _body_detail(bodies(deck), floor)})
     have = counts(cdb, deck)
-    for role, (lo, hi, med) in ranges(model).items():
+    for role, (lo, hi, med) in ranges(model, profile).items():
         v = have[role]
         if not lo <= v <= hi:
-            out.append({"rule": role, "detail": "%s %d is %s WotC's range %d-%d (median %s)."
-                        % (LABELS[role], v, "below" if v < lo else "above", lo, hi, med)})
+            out.append({"rule": role, "detail": "%s %d is %s %s %d-%d (median %s)."
+                        % (LABELS[role], v, "below" if v < lo else "above", _range_name(profile), lo, hi, med)})
     return out
 
 
 def enforce(cdb, model, info, deck, candidates, bracket=2, max_price=None, never=(), keep=(), jobs=None, combos=None,
-            recheck=None, stale=False):
+            recheck=None, stale=False, profile=None):
     """Fix what check() finds. candidates: pool entries ({name, card, score, ...}), best first: the first legal one
     is used (Precon passes its pool by score; Design mode passes Claude-scored, gate-passing cards first, so a fix
     never prefers an unscored EDHREC favourite). A role the pool has no legal card for comes from the whole card
@@ -256,7 +277,7 @@ def enforce(cdb, model, info, deck, candidates, bracket=2, max_price=None, never
         if c["name"] not in by_name and c["name"] not in cmd and c["name"] not in never:
             by_name[c["name"]] = c
             pool.append(c)
-    rng = ranges(model)
+    rng = ranges(model, profile)
     db_pool = []  # filled on first need: every legal card, for a role the candidate pool lacks
     fixes = []
 
@@ -464,8 +485,8 @@ def enforce(cdb, model, info, deck, candidates, bracket=2, max_price=None, never
             break
         role = out[0]
         lo, hi, _med = rng[role]
-        detail = "%s %d %s WotC's range %d-%d" % (LABELS[role], have[role], "below" if have[role] < lo else "above",
-                                                 lo, hi)
+        detail = "%s %d %s %s %d-%d" % (LABELS[role], have[role], "below" if have[role] < lo else "above",
+                                        _range_name(profile), lo, hi)
         if have[role] > hi:
             mine = [i for i, e in enumerate(deck) if kind(cdb, e) == role and not protected(e)]
             if role == "lands":
@@ -500,7 +521,7 @@ def enforce(cdb, model, info, deck, candidates, bracket=2, max_price=None, never
     if recheck and not rules["two_card_combos"] and any(f["add"] for f in fixes[asked[0]:]):
         if ask() is not None:
             fix_combos()
-    return deck, fixes, check(cdb, model, info, deck, bracket, combos), combos
+    return deck, fixes, check(cdb, model, info, deck, bracket, combos, profile), combos
 
 
 def _victim(cdb, deck, protected, staple, strength, jobs, also=None):
