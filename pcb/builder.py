@@ -590,7 +590,12 @@ def _basics(deck, ci, n, info):
 
 
 # ---------------------------------------------------------------------------------------------- step 5
-def validate(cdb, model, info, skel, deck, bracket=2):
+TUNED_ROWS = {"Lands": "lands", "Ramp": "ramp", "Card draw": "draw", "Removal": "removal", "Board wipes": "wipe"}
+
+
+def validate(cdb, model, info, skel, deck, bracket=2, profile=None):
+    """profile: a tuned target (rules.profile): its ranges and avg mana value replace WotC's in the comparison, and
+    those rows say "tuned": True. Creatures keep WotC's range (no tuned profile has one)."""
     era = model["by_era"]["modern_2023_plus"]
     issues = []
     total = 1 + (1 if info["partner"] else 0) + sum(e["qty"] for e in deck)
@@ -619,10 +624,14 @@ def validate(cdb, model, info, skel, deck, bracket=2):
             ("Removal", by_slot["removal"], era["primary_removal"]), ("Board wipes", by_slot["wipe"], era["primary_wipe"]),
             ("Avg mana value", round(sum(mvs) / max(1, len(mvs)), 2), era["avg_mv"])]
     comparison = []
+    tuned = dict((profile or {}).get("ranges") or {}, avg_mv=(profile or {}).get("avg_mv"))
     for label, val, s in rows:
+        target = tuned.get(TUNED_ROWS.get(label, "avg_mv" if label == "Avg mana value" else ""))
+        if target:
+            s = {"p25": target[0], "p75": target[1], "median": round((target[0] + target[1]) / 2, 2)}
         flag = "ok" if s["p25"] - 0.01 <= val <= s["p75"] + 0.01 else ("low" if val < s["p25"] else "high")
-        comparison.append({"metric": label, "value": val, "precon_median": s["median"],
-                           "precon_range": [s["p25"], s["p75"]], "flag": flag})
+        comparison.append(dict({"metric": label, "value": val, "precon_median": s["median"],
+                                "precon_range": [s["p25"], s["p75"]], "flag": flag}, **({"tuned": True} if target else {})))
     # Land-fetching (Cultivate, Evolving Wilds...) is tagged "tutor" too, but no bracket restricts it.
     tutors = sum(1 for e in nonland if {"tutor"} <= cdb.tags.get(e["card"].get("oracle_id"), set())
                  and "land-ramp" not in cdb.tags.get(e["card"].get("oracle_id"), set()))

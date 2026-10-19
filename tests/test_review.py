@@ -36,6 +36,14 @@ class Render(unittest.TestCase):
         self.assertIn("| Cards linked to 2+ others |", counts)
         self.assertIn("| Packages |", counts)
 
+    def test_a_tuned_deck_is_counted_against_its_tuned_target_with_avg_mana_value(self):
+        st = dict(copy.deepcopy(helpers.precon_state()), tuned={"bracket": 3, "label": "Tuned: bracket 3 (Upgraded)",
+                                                               "source": "inferred", "swaps": []})
+        counts = review.render(helpers.cdb(), helpers.model(), st).split("## Counts", 1)[1].split("## Rule checks")[0]
+        self.assertIn("| Target | Middle |", counts)
+        self.assertRegex(counts, r"\| Lands \| \d+ \| 35–37 \|")
+        self.assertRegex(counts, r"\| Avg mana value \| [\d.]+ \| 2\.9–3\.3 \|")
+
     def test_every_card_is_listed_once(self):
         st = helpers.precon_state()
         lines = card_lines(review.render(helpers.cdb(), helpers.model(), st))

@@ -20,8 +20,8 @@ def curve(skel, deck):
     return [{"mv": k, "count": counts[k], "target": round(skel["curve"].get(k, 0) * scale, 1)} for k in range(8)]
 
 
-def stats(cdb, model, info, skel, deck, bracket):
-    rep = builder.validate(cdb, model, info, skel, deck, bracket)
+def stats(cdb, model, info, skel, deck, bracket, profile=None):
+    rep = builder.validate(cdb, model, info, skel, deck, bracket, profile)
     return {"rows": {r["metric"]: r for r in rep["comparison"]}, "curve": curve(skel, deck),
             "game_changers": len(rep["game_changers"]), "tutors": rep["tutors"]}
 
@@ -43,7 +43,7 @@ def notes(before, after, bracket):
             continue
         lo, hi = a["precon_range"]
         moved = "%s %s → %s" % (metric, _num(b["value"]), _num(a["value"]))
-        rng = "precons %s–%s" % (_num(lo), _num(hi))
+        rng = "%s %s–%s" % ("target" if a.get("tuned") else "precons", _num(lo), _num(hi))
         if _out(a["value"], lo, hi) > _out(b["value"], lo, hi):
             side = "below" if a["value"] < lo else "above"
             out.append({"text": "%s, %s the range (%s)" % (moved, side, rng), "level": "warn"})

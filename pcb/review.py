@@ -83,7 +83,7 @@ def render(cdb, model, state, ident=None, date=None):
              "", "## Brief"]
     lines += _brief(state)
     tuned = state.get("tuned")
-    prof = rules.profile("b%d" % tuned["bracket"]) if tuned else None
+    prof = rules.state_profile(state)
     if tuned:
         lines.append("- Tuned to bracket %d: %s. Target ranges: %s." % (tuned["bracket"], prof["label"], prof["source"]))
     trig = engine.trigger_summary(info, deck)
@@ -94,7 +94,8 @@ def render(cdb, model, state, ident=None, date=None):
     lines += ["", "## Counts next to %s" % ("the tuned target" if prof else "WotC's range"),
               "Lands by slot, the rest by each card's primary role: the way WotC's ranges were measured "
               "(modern precons, 25th-75th percentile)%s." % (
-                  "; the role rows use the tuned target, " + prof["source"] if prof else ""), "",
+                  "; the role rows and avg mana value use the tuned target (%s), creatures and the web WotC's"
+                  % prof["source"] if prof else ""), "",
               "| | This deck | %s | %s | |" % (("Target", "Middle") if prof else ("WotC p25–p75", "WotC median")),
               "|---|---|---|---|---|"]
     have = rules.counts(cdb, deck)
@@ -102,7 +103,7 @@ def render(cdb, model, state, ident=None, date=None):
         v = have[role]
         lines.append("| %s | %d | %d–%d | %s | %s |" % (rules.LABELS[role], v, lo, hi, med,
                                                         "ok" if lo <= v <= hi else "low" if v < lo else "high"))
-    rep = builder.validate(cdb, model, info, state["skel"], deck, bracket)
+    rep = builder.validate(cdb, model, info, state["skel"], deck, bracket, prof)
     for row in rep["comparison"]:
         if row["metric"] in ("Creatures", "Avg mana value"):
             lines.append("| %s | %s | %s–%s | %s | %s |" % (row["metric"], _num(row["value"]),

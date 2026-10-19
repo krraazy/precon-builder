@@ -48,6 +48,20 @@ class Profiles(unittest.TestCase):
         self.assertIn("inferred", p["source"])
         self.assertIsNone(rules.profile("wotc")["ranges"])  # WotC mode keeps the measured precon ranges
 
+    def test_the_comparison_uses_a_tuned_profile_with_avg_mana_value(self):
+        st, _ = setup()
+        b3 = rules.profile("b3")
+        rows = {r["metric"]: r for r in builder.validate(helpers.cdb(), helpers.model(), st["info"], st["skel"],
+                                                         st["deck"], 3, profile=b3)["comparison"]}
+        wotc = {r["metric"]: r for r in builder.validate(helpers.cdb(), helpers.model(), st["info"], st["skel"],
+                                                         st["deck"], 3)["comparison"]}
+        self.assertEqual(rows["Lands"]["precon_range"], b3["ranges"]["lands"])
+        self.assertEqual(rows["Board wipes"]["precon_range"], b3["ranges"]["wipe"])
+        self.assertEqual(rows["Avg mana value"]["precon_range"], b3["avg_mv"])
+        self.assertTrue(rows["Lands"]["tuned"] and not wotc["Lands"].get("tuned"))
+        self.assertEqual(rows["Creatures"], wotc["Creatures"])  # no tuned creature count: WotC's stays
+        self.assertNotIn("web_weight", rules.profile("wotc"))  # WotC mode's web weight is builder.WEIGHTS["web"]
+
     def test_a_profile_changes_the_ranges_the_rules_check(self):
         self.assertEqual(rules.ranges(helpers.model())["lands"][:2], (37, 38))
         self.assertEqual(rules.ranges(helpers.model(), rules.profile("b4"))["lands"][:2], (31, 34))

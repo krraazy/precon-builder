@@ -157,6 +157,12 @@ def profile(key):
     return _profiles()[key]
 
 
+def state_profile(state):
+    """The target a built deck is held to: its tuned profile once Tune ran on it, else None (WotC's ranges)."""
+    t = state.get("tuned")
+    return profile("b%d" % t["bracket"]) if t else None
+
+
 def _range_name(profile):
     return "the %s range" % profile["label"] if profile and profile.get("ranges") else "WotC's range"
 

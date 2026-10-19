@@ -8,7 +8,7 @@ lands) and writes the impact notes; Claude never states a stat.
 import collections
 import os
 
-from . import builder, claude, curate, designer, engine, impact, net, roles
+from . import builder, claude, curate, designer, engine, impact, net, roles, rules
 
 CACHE_DIR = os.path.join(net.CACHE, "revise")
 MAX_CHANGES = 8
@@ -103,7 +103,7 @@ def _limit(n):
 
 def build_prompt(cdb, model, state, comment, memory="", earlier=()):
     info, bracket, max_price = state["info"], state["bracket"], state.get("max_price")
-    rules = builder.BRACKET_RULES[bracket]
+    limits = builder.BRACKET_RULES[bracket]
     by_pool = {e["name"]: e for e in state["pool"]}
     lines = ["# Commander"]
     for c in (info["card"], info.get("partner")):
@@ -112,7 +112,7 @@ def build_prompt(cdb, model, state, comment, memory="", earlier=()):
     lines.append("Color identity: %s. Bracket %d (%s): Game Changers %s, tutors up to %s, 2-card infinite combos %s. "
                  "Price cap: %s per card." % (
                      info["color_identity"] or "colorless", bracket, builder.BRACKET_NAMES[bracket],
-                     _limit(rules["max_gc"]), _limit(rules["max_tutors"]),
+                     _limit(limits["max_gc"]), _limit(limits["max_tutors"]),
                      builder.COMBO_RULE[bracket],
                      "$%.0f" % max_price if max_price else "none"))
     s = (state.get("engine") or engine.read_engine(info)).get("summary") or {}
@@ -125,14 +125,18 @@ def build_prompt(cdb, model, state, comment, memory="", earlier=()):
                     key=lambda d: (d["slot"], d["card"].get("cmc") or 0, d["name"])):
         lines.append("%s | %s | %s | %s%s" % (d["slot"], roles.primary_role(cdb.roles(d["card"])), d.get("tag", "proven"),
                                               designer._card_line(d["card"]), " [keep]" if _keep(by_pool, d) else ""))
-    st = impact.stats(cdb, model, info, state["skel"], state["deck"], bracket)
-    lines.append("\n# The numbers vs real precons")
-    lines += ["%s %s (precons %s–%s)" % (m, impact._num(r["value"]), impact._num(r["precon_range"][0]),
-                                         impact._num(r["precon_range"][1])) for m, r in st["rows"].items()]
+    prof = rules.state_profile(state)
+    st = impact.stats(cdb, model, info, state["skel"], state["deck"], bracket, prof)
+    lines.append("\n# The numbers vs real precons" if not prof else
+                 "\n# The numbers vs the tuned target (%s; %s), real precons where it has none"
+                 % (prof["label"], prof["source"]))
+    lines += ["%s %s (%s %s–%s)" % (m, impact._num(r["value"]), "target" if r.get("tuned") else "precons",
+                                    impact._num(r["precon_range"][0]), impact._num(r["precon_range"][1]))
+              for m, r in st["rows"].items()]
     lines.append("Curve (mana value: count, precon ≈ target): " + ", ".join(
         "%s: %d (≈%s)" % ("7+" if c["mv"] == 7 else c["mv"], c["count"], impact._num(c["target"])) for c in st["curve"]))
     lines.append("Game Changers %d (bracket allows %s); non-land tutors %d (allows %s)." % (
-        st["game_changers"], _limit(rules["max_gc"]), st["tutors"], _limit(rules["max_tutors"])))
+        st["game_changers"], _limit(limits["max_gc"]), st["tutors"], _limit(limits["max_tutors"])))
     if memory:
         lines.append("\n" + memory)
     if earlier:
@@ -186,7 +190,7 @@ def apply(cdb, model, state, result):
         if reason:
             rejected.append(dict(ch, reason=reason))
             continue
-        before = impact.stats(cdb, model, info, state["skel"], deck, bracket)
+        before = impact.stats(cdb, model, info, state["skel"], deck, bracket, rules.state_profile(state))
         e = by_pool.get(card["name"]) or {}
         new = {"name": card["name"], "qty": 1, "slot": old["slot"], "card": card,
                "score": round(e.get("score", 0.0), 2), "why": ch.get("why") or "revised for your comment",
@@ -196,7 +200,8 @@ def apply(cdb, model, state, result):
             curate.attach_self_scores(new, curate.add_scores(card, by_pool, ch))
         deck[i] = new
         cuts.add(old["name"])
-        new["impact"] = impact.notes(before, impact.stats(cdb, model, info, state["skel"], deck, bracket), bracket)
+        new["impact"] = impact.notes(before, impact.stats(cdb, model, info, state["skel"], deck, bracket,
+                                                          rules.state_profile(state)), bracket)
         applied.append({"cut": old["name"], "add": card["name"], "why": new["why"], "impact": new["impact"],
                         "self_scored": bool(new.get("self_scored"))})
     return deck, applied, rejected

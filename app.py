@@ -147,14 +147,14 @@ def info_payload(info, arts=None, mine=()):
 
 def report_payload(state):
     info, skel, deck, bracket = state["info"], state["skel"], state["deck"], state["bracket"]
-    rep = builder.validate(CDB, MODEL, info, skel, deck, bracket)
+    prof = rules.state_profile(state)
+    rep = builder.validate(CDB, MODEL, info, skel, deck, bracket, prof)
     combos = state.get("combos") or []
     if not builder.BRACKET_RULES[bracket]["two_card_combos"]:
         rep["issues"] += ["2-card combo in deck: " + " + ".join(c["cards"])
                           for c in combos if builder.banned_combo(c, bracket)]
     rep["combos"] = combos
-    prof = rules.profile("b%d" % state["tuned"]["bracket"]) if state.get("tuned") else None
-    rep["profile"] = {"label": prof["label"], "source": prof["source"], "ranges": prof["ranges"]} if prof else None
+    rep["profile"] = {k: prof[k] for k in ("label", "source", "ranges", "avg_mv")} if prof else None
     rep["rules"] = {"fixed": (state.get("rules") or {}).get("fixed", []),
                     "warnings": rules.check(CDB, MODEL, info, deck, bracket, combos, prof),
                     "bodies": rules.body_line(CDB, info, deck)}
@@ -414,7 +414,7 @@ def _save_original(build_id, state, source):
 
 
 def _stats(state, deck):
-    return impact.stats(CDB, MODEL, state["info"], state["skel"], deck, state["bracket"])
+    return impact.stats(CDB, MODEL, state["info"], state["skel"], deck, state["bracket"], rules.state_profile(state))
 
 
 def _alt_impact(state, old, cards):
@@ -466,13 +466,14 @@ def api_design(body):
                 out["applied"] = [a for a in out["applied"] if a["add"] not in bad]
                 combos = builder.find_combos(state["info"], deck) or combos
         never = designer.never_set(CDB, state)  # the card-database fallback must skip them too
+        prof = rules.state_profile(state)  # a tuned deck keeps its tuned counts
         if combos is not None:
             deck, fixes, _, combos = rules.enforce(CDB, MODEL, state["info"], deck, state["pool"], state["bracket"],
                                                    state.get("max_price"), never, combos=combos,
-                                                   recheck=lambda d: builder.find_combos(state["info"], d))
+                                                   recheck=lambda d: builder.find_combos(state["info"], d), profile=prof)
         else:
             deck, fixes, _, _ = rules.enforce(CDB, MODEL, state["info"], deck, state["pool"], state["bracket"],
-                                              state.get("max_price"), never)
+                                              state.get("max_price"), never, profile=prof)
         state["rules"] = {"fixed": (state.get("rules") or {}).get("fixed", []) + fixes}
         votes = {e["name"]: e["vote"] for e in state["deck"] if e.get("vote")}  # cast while Claude was working
         for e in deck:

@@ -227,6 +227,37 @@ class Tuning(AppCase):
         for card in [e for e in t["deck"] if e["slot"] == "synergy"][:3]:
             self.assertIn("alternatives", app.api_alternatives({"build_id": b["build_id"], "name": card["name"]}))
 
+    def test_a_tuned_deck_is_compared_with_its_tuned_target_everywhere(self):
+        b = self.build()
+        t = self.tune(b)
+        state = app._state(b["build_id"])
+        rows = {r["metric"]: r for r in t["report"]["comparison"]}
+        self.assertEqual(rows["Lands"]["precon_range"], [35, 37])
+        self.assertEqual(rows["Avg mana value"]["precon_range"], [2.9, 3.3])
+        self.assertEqual(t["report"]["profile"]["avg_mv"], [2.9, 3.3])
+        self.assertEqual(app._stats(state, state["deck"])["rows"]["Lands"]["precon_range"], [35, 37])
+        land = next(e for e in state["deck"] if e["slot"] == "land" and rules.is_basic(e["card"]))
+        before = app._stats(state, state["deck"])
+        fewer = [dict(e, qty=e["qty"] - 1) if e is land else e for e in state["deck"]]
+        lands = before["rows"]["Lands"]["value"]
+        if lands - 1 < 35:
+            notes = app.impact.notes(before, app._stats(state, fewer), 3)
+            self.assertTrue(any("target 35–37" in n["text"] for n in notes), notes)
+        prompt = app.revise.build_prompt(app.CDB, app.MODEL, state, "more removal")
+        self.assertIn("tuned target", prompt)
+        self.assertIn("Lands %d (target 35–37)" % lands, prompt)
+
+    def test_the_designer_pass_after_tuning_fixes_counts_to_the_tuned_target(self):
+        b = self.build()
+        self.tune(b)
+        state = app._state(b["build_id"])
+        fake = {"deck": state["deck"], "concept": {"name": "x"}, "engine": None, "applied": [], "rejected": [],
+                "usage": {}, "cost_usd": 0.0, "seconds": 0, "cached": True, "model": "m", "billing": "subscription"}
+        with mock.patch.object(app.designer, "design", return_value=fake), \
+                mock.patch.object(app.rules, "enforce", wraps=app.rules.enforce) as spy:
+            app.api_design({"build_id": b["build_id"]})
+        self.assertEqual(spy.call_args.kwargs.get("profile"), rules.profile("b3"))
+
     def test_design_mode_concept_cards_are_kept(self):
         b = self.build()
         state = app._state(b["build_id"])

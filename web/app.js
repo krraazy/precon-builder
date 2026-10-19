@@ -471,13 +471,18 @@ function editBrief(p) {
   });
 }
 
+const TARGET_NAMES = { lands: "lands", ramp: "ramp", draw: "card draw", removal: "removal", wipe: "wipes" };
+
 function renderTuned() {
   const el = $("#tuned"), t = state.build && state.build.tuned;
   el.hidden = !t;
   if (!t) return;
   const stages = [...new Set(t.swaps.map((s) => s.stage))];
+  const prof = state.build.report.profile;
+  const targets = prof ? Object.entries(prof.ranges).map(([k, [lo, hi]]) => `${TARGET_NAMES[k] || k} ${lo}–${hi}`)
+    .concat(prof.avg_mv ? [`avg mana value ${prof.avg_mv[0]}–${prof.avg_mv[1]}`] : []).join(", ") : "";
   el.innerHTML = `<p class="eyebrow">Tuned mode · ${esc(t.label)}</p>
-    <p class="hint">Ordered swaps from the deck as built. Target ranges: ${esc(t.source)}.</p>
+    <p class="hint">Ordered swaps from the deck as built.${targets ? ` Targets: ${esc(targets)}.` : ""} Source: ${esc(t.source)}.</p>
     ${stages.map((n) => {
       const ss = t.swaps.filter((s) => s.stage === n);
       return `<h4>${n < 5 ? `Stage ${n}: ` : ""}${esc(ss[0].stage_name)} (${ss.length})</h4><ul>${ss.map((s) => `<li>${s.cut ? `<s>${esc(s.cut)}</s> → ` : ""}<b>${esc(s.add || "")}</b> <small>${esc(s.why)}</small></li>`).join("")}</ul>`;
@@ -865,8 +870,13 @@ function renderStep3() {
   renderRevise();
   // sidebar
   renderEngine(b.engine, b.design && b.design.engine);
-  $("#compare").innerHTML = `<tr><th>Metric</th><th>This deck</th><th>Precon</th><th></th></tr>` + rep.comparison.map((r) => `
-    <tr><td>${esc(r.metric)}</td><td>${r.value}</td><td title="typical range ${r.precon_range[0]}–${r.precon_range[1]}">${r.precon_median}</td>
+  const prof = rep.profile;
+  $("#compare-title").textContent = prof ? "Compared with the tuned target" : "Compared with real precons";
+  $("#compare-hint").textContent = prof
+    ? `${prof.label}: lands, ramp, draw, removal, wipes and avg mana value use its target (${prof.source}); creatures use WotC's precons. ✓ means inside the range.`
+    : "Medians of 75 WotC precons from 2023 on. ✓ means inside the typical range.";
+  $("#compare").innerHTML = `<tr><th>Metric</th><th>This deck</th><th>${prof ? "Target" : "Precon"}</th><th></th></tr>` + rep.comparison.map((r) => `
+    <tr><td>${esc(r.metric)}</td><td>${r.value}</td><td title="${r.tuned ? "tuned target" : "typical range"} ${r.precon_range[0]}–${r.precon_range[1]}">${r.tuned ? `${r.precon_range[0]}–${r.precon_range[1]}` : r.precon_median}</td>
     <td class="flag ${r.flag}">${r.flag === "ok" ? "✓" : r.flag === "low" ? "↓ low" : "↑ high"}</td></tr>`).join("");
 
   const max = Math.max(...rep.curve.map((c) => Math.max(c.count, c.target)), 1);
