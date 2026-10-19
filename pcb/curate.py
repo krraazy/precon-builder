@@ -11,7 +11,7 @@ import collections
 import os
 import re
 
-from . import builder, claude, designbrief, designer, directions, edhrec, net
+from . import builder, claude, designbrief, designer, directions, discover, edhrec, net
 
 CACHE_DIR = os.path.join(net.CACHE, "design")
 WEIGHTS = {"M": 0.35, "T": 0.30, "E": 0.20, "R": 0.15}  # spec I: E replaced D, which mostly tracked obscurity
@@ -151,8 +151,8 @@ def _edhrec(e):
     return "EDHREC: no data"
 
 
-CONFIRMS = {"name": {"name"}, "flavor_text": {"flavor_text", "speaker", "direct"}, "set": {"world"},
-            "rules": {"rules_keyword"}, "art": {"art_tag"}}  # model evidence label -> code evidence that confirms it
+CONFIRMS = {"name": {"name"}, "flavor_text": {"flavor_text", "speaker", "direct"}, "set": {"world", "faction"},
+            "lore": {"faction"}, "rules": {"rules_keyword"}, "art": {"art_tag"}}  # model evidence label -> code evidence that confirms it
 
 
 def _grounding(e):
@@ -161,6 +161,9 @@ def _grounding(e):
         parts.append("string match: " + ", ".join("%s=%s" % (c["channel"], c["match"]) for c in e["verified"]))
     if e.get("world"):
         parts.append("world: first printed in %s" % e["world"])
+    if e.get("faction"):
+        parts.append("faction: %s watermark, as on the commander" % "/".join(discover.faction_label(f)
+                                                                             for f in e["faction"]))
     if e.get("baggage"):
         parts.append("BAGGAGE: " + ", ".join("%s (%s)" % (b["term"], b["where"]) for b in e["baggage"]))
     return "".join(" | " + p for p in parts)
@@ -222,12 +225,14 @@ def score_candidates(brief, candidates, memory="", client=None, cache_dir=None):
             if hit and hit["name"] != e["name"] and hit["name"] not in links:
                 links.append(hit["name"])
         evidence = [x for x in s.get("evidence") or [] if x in EVIDENCE]
-        channels = {c["channel"] for c in e.get("verified") or []} | ({"world"} if e.get("world") else set())
+        channels = {c["channel"] for c in e.get("verified") or []} | ({"world"} if e.get("world") else set()) | \
+            ({"faction"} if e.get("faction") else set())
         scored.append(dict(e, M=m, T=t, E=x, R=r, total=total(m, t, x, r),
                            purpose=s.get("purpose") if s.get("purpose") in PURPOSES else "", links=links[:MAX_LINKS],
                            jobs=[j for j in s.get("jobs") or [] if j in job_ids], evidence=evidence,
                            confirmed=[x for x in evidence if CONFIRMS.get(x, set()) & channels],
                            verified=e.get("verified") or [], baggage=e.get("baggage") or [], world=e.get("world"),
+                           faction=e.get("faction"),
                            reason=s.get("reason") or ""))
     limitations = []
     if unknown:
@@ -242,7 +247,7 @@ def score_candidates(brief, candidates, memory="", client=None, cache_dir=None):
 # ------------------------------------------------------------------------------------------ assembly
 STAPLE = 0.5  # same bar as fill_deck's WotC auto-includes (Sol Ring, Arcane Signet, Command Tower)
 DESIGN_KEYS = ("jobs", "M", "T", "E", "R", "total", "purpose", "pipelines", "reason", "verified", "baggage", "confirmed",
-               "world")
+               "world", "faction")
 
 
 # A role slot needs a card whose own rules text does the job. Scryfall's tags alone aren't enough: the first judge run

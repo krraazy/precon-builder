@@ -102,6 +102,18 @@ def scored_for(found, info):
                                        d)["scored"]
 
 
+class FactionEvidence(unittest.TestCase):
+    def test_the_scorer_sees_a_shared_faction_watermark(self):
+        line = curate._grounding({"faction": ["dimir"], "world": "ZNR"})
+        self.assertIn("faction: Dimir watermark, as on the commander", line)
+        self.assertIn("world: first printed in ZNR", line)
+
+    def test_a_faction_confirms_a_set_or_lore_claim(self):
+        self.assertIn("faction", curate.CONFIRMS["set"])
+        self.assertIn("faction", curate.CONFIRMS["lore"])
+        self.assertIn("faction", curate.DESIGN_KEYS)
+
+
 @mock.patch.object(builder, "find_combos", return_value=[])
 class Assembly(unittest.TestCase):
     @classmethod

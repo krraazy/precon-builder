@@ -132,6 +132,33 @@ class Grounding(unittest.TestCase):
         self.assertNotIn("verified", cands[0])  # inputs untouched
 
 
+class Factions(unittest.TestCase):
+    """A card that shares a faction watermark with the commander says so, like world: evidence, never a theme link."""
+
+    @classmethod
+    def setUpClass(cls):
+        from tests.test_discover import fake_arts
+        cls.info = builder.analyze_commander(helpers.cdb(), "Anowon, the Ruin Thief")
+        thief, rager = helpers.card("Master Thief"), helpers.card("Phyrexian Rager")
+        cls.flavor = discover.FlavorIndex(fake_arts([
+            (cls.info["card"]["oracle_id"], "ZNR", "dimir"), (thief["oracle_id"], "M19", "dimir"),
+            (rager["oracle_id"], "APC", "phyrexian")]))
+        cls.cands = [discover.new_entry(helpers.cdb(), thief), discover.new_entry(helpers.cdb(), rager)]
+
+    def test_the_concept_carries_the_commanders_factions(self):
+        concept = grounding.build_concept(self.info, identity.normalize(helpers.FAKE_IDENTITY), self.flavor)
+        self.assertEqual(concept["factions"], ["dimir"])
+
+    def test_a_shared_faction_is_attached(self):
+        concept = grounding.build_concept(self.info, identity.normalize(helpers.FAKE_IDENTITY), self.flavor)
+        out = grounding.attach_resonance(self.cands, concept, flavor_eval.Printings(NO_ARTS), self.flavor)
+        self.assertEqual(out[0]["faction"], ["dimir"])
+        self.assertIsNone(out[1]["faction"])
+
+    def test_a_faction_alone_is_not_on_concept(self):
+        self.assertFalse(grounding.on_concept({"faction"}))
+
+
 class Audit(unittest.TestCase):
     """F4/F6/F7: report-only deck metrics from flavor_eval.audit_deck."""
 

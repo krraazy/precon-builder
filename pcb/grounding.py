@@ -30,6 +30,8 @@ def build_concept(info, brief, flavor=None):
     concept = flavor_eval.make_concept(info["card"]["name"], terms=c.get("terms") or [], types=c.get("types") or [],
                                        excluded=c.get("excluded") or [], characters=c.get("characters") or [])
     concept["world"] = flavor.origin(info["card"]["oracle_id"]) if flavor and flavor.available else None
+    cmdrs = [c for c in (info.get("card"), info.get("partner")) if c]
+    concept["factions"] = sorted(set().union(*(flavor.factions(c["oracle_id"]) for c in cmdrs))) if flavor else []
     return concept
 
 
@@ -132,17 +134,20 @@ def grade_directions(cdb, info, brief, bracket, max_price, concept, printings=No
 
 def attach_resonance(candidates, concept, printings=None, flavor=None):
     """verified = string matches code found on the card (rules hits renamed rules_keyword: a word in rules text is
-    not a mechanical metaphor); world = the card's world when it is the commander's, else None; baggage = excluded
-    terms on the card."""
+    not a mechanical metaphor); world = the card's world when it is the commander's, else None; faction = the faction
+    watermarks it shares with the commander (Orzhov, Abzan...), else None; baggage = excluded terms on the card.
+    World and faction are evidence for the scorer, never a theme link on their own (on_concept)."""
     printings = printings or flavor_eval.Printings()
-    world = concept.get("world")
+    world, factions = concept.get("world"), concept.get("factions") or []
     out = []
     for e in candidates:
         r = flavor_eval.resonance(e["card"], concept, printings=printings)
         verified = [dict(c, channel="rules_keyword") if c["channel"] == "rules" else c for c in r["channels"]
                     if c["channel"] != "home_setting"]
         mine = flavor.origin(e["card"]["oracle_id"]) if flavor and world else None
-        out.append(dict(e, verified=verified, baggage=r["baggage"], world=world if mine and mine == world else None))
+        shared = sorted(set(factions) & flavor.factions(e["card"]["oracle_id"])) if flavor and factions else []
+        out.append(dict(e, verified=verified, baggage=r["baggage"], world=world if mine and mine == world else None,
+                        faction=shared or None))
     return out
 
 

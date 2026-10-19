@@ -39,7 +39,8 @@ CREATE TABLE IF NOT EXISTS arts (
     flavor_text TEXT,
     flavor_name TEXT,
     highres INTEGER,
-    image TEXT                     -- Scryfall 'normal' image of the front face
+    image TEXT,                    -- Scryfall 'normal' image of the front face
+    watermark TEXT                 -- guild / clan / faction mark (Scryfall), last so older rows still line up
 );
 CREATE INDEX IF NOT EXISTS arts_oracle ON arts(oracle_id);
 
@@ -112,12 +113,13 @@ def row_from_scryfall(c, families):
             c.get("released_at"), c.get("artist") or face.get("artist"), c.get("frame"),
             json.dumps(c.get("frame_effects") or []), c.get("border_color"), 1 if c.get("full_art") else 0,
             1 if c.get("promo") else 0, c.get("flavor_text") or face.get("flavor_text"),
-            c.get("flavor_name") or face.get("flavor_name"), 1 if c.get("highres_image") else 0, _image(c))
+            c.get("flavor_name") or face.get("flavor_name"), 1 if c.get("highres_image") else 0, _image(c),
+            c.get("watermark") or face.get("watermark"))
 
 
 COLUMNS = ["scryfall_id", "oracle_id", "illustration_id", "name", "set_code", "set_name", "set_type", "set_family",
            "collector_number", "released_at", "artist", "frame", "frame_effects", "border_color", "full_art", "promo",
-           "flavor_text", "flavor_name", "highres", "image"]
+           "flavor_text", "flavor_name", "highres", "image", "watermark"]
 
 
 def set_families(sets):

@@ -1,9 +1,11 @@
 """Discovery stage: six pipelines, provenance, quotas, eligibility, logged failures. Offline."""
 import copy
 import os
+import sqlite3
+import tempfile
 import unittest
 
-from pcb import builder, discover, roles
+from pcb import art, builder, discover, roles
 from tests import helpers
 
 NO_ARTS = "/nonexistent/arts.db"
@@ -130,6 +132,50 @@ class Merge(unittest.TestCase):
         card = {"name": "X"}
         out = discover.merge({"A": [(card, "in 40% of decks")], "F": [(card, "flavor")]})
         self.assertEqual([p["pipeline"] for p in out[0]["pipelines"]], ["A", "F"])
+
+
+def fake_arts(rows, watermark=True):
+    """A temporary arts.db with (oracle_id, set_code, watermark) rows; watermark=False builds the pre-2026-10-19
+    table, which has no watermark column."""
+    d = tempfile.mkdtemp()
+    path = os.path.join(d, "arts.db")
+    con = sqlite3.connect(path)
+    con.executescript(art.SCHEMA if watermark else
+                      "CREATE TABLE arts (scryfall_id TEXT PRIMARY KEY, oracle_id TEXT, set_code TEXT, set_family TEXT,"
+                      " set_type TEXT, released_at TEXT, flavor_text TEXT)")
+    for i, (oid, set_code, mark) in enumerate(rows):
+        con.execute("INSERT INTO arts (scryfall_id, oracle_id, set_code, set_family, set_type, released_at%s) "
+                    "VALUES (?, ?, ?, ?, 'expansion', '2019-01-25'%s)" % ((", watermark", ", ?") if watermark else ("", "")),
+                    (str(i), oid, set_code, set_code) + ((mark,) if watermark else ()))
+    con.commit()
+    con.close()
+    return path
+
+
+class Factions(unittest.TestCase):
+    """Faction watermarks (guilds, clans, colleges, families, nations, Phyrexian/Mirran) from data/arts.db."""
+
+    def test_a_cards_faction_watermarks(self):
+        path = fake_arts([("a", "RNA", "orzhov"), ("a", "GK2", "orzhov"), ("b", "WAR", "azorius"),
+                          ("c", "A25", "set"), ("d", "M19", None), ("e", "PRM", "fnm")])
+        f = discover.FlavorIndex(path)
+        self.assertEqual(f.factions("a"), {"orzhov"})
+        self.assertEqual(f.factions("b"), {"azorius"})
+        self.assertEqual(f.factions("c"), set())  # the set symbol, an event or a mechanic mark is no faction
+        self.assertEqual(f.factions("d"), set())
+        self.assertEqual(f.factions("e"), set())
+
+    def test_an_arts_db_without_the_column_gives_no_factions(self):
+        f = discover.FlavorIndex(fake_arts([("a", "RNA", None)], watermark=False))
+        self.assertTrue(f.available)
+        self.assertEqual(f.factions("a"), set())
+
+    def test_no_arts_db_gives_no_factions(self):
+        self.assertEqual(discover.FlavorIndex(NO_ARTS).factions("a"), set())
+
+    def test_the_label_reads_like_the_watermark(self):
+        self.assertEqual(discover.faction_label("orzhov"), "Orzhov")
+        self.assertEqual(discover.faction_label("firenation"), "Fire Nation")
 
 
 @unittest.skipUnless(os.path.exists(discover.ARTS_DB), "needs data/arts.db")

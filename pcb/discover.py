@@ -27,8 +27,23 @@ MAX_REGEX = 200
 NESTED = re.compile(r"\((?:\?:)?[^()]*[+*][^()]*\)[+*{]")
 
 
+# Watermarks that mark an event, a product, a mechanic or the set itself, not a story group
+NOT_FACTIONS = {"set", "wotc", "planeswalker", "dci", "fnm", "arena", "grandprix", "conspiracy", "foretell", "colorpie",
+                "judgeacademy", "magicfest", "protour", "junior", "mtg", "herospath"}
+FACTION_WORDS = {"firenation": "Fire Nation", "earthkingdom": "Earth Kingdom", "watertribe": "Water Tribe",
+                 "airnomads": "Air Nomads", "leagueofdastardlydoom": "League of Dastardly Doom",
+                 "orderofthewidget": "Order of the Widget", "agentsofsneak": "Agents of S.N.E.A.K.",
+                 "crossbreedlabs": "Crossbreed Labs", "goblinexplosioneers": "Goblin Explosioneers",
+                 "cutiemark": "Cutie Mark"}
+
+
+def faction_label(mark):
+    return FACTION_WORDS.get(mark) or mark.title()
+
+
 class FlavorIndex:
-    """Flavor text and each card's world from data/arts.db (scripts/fetch_arts.py); empty but usable without it.
+    """Flavor text, each card's world and its faction watermarks from data/arts.db (scripts/fetch_arts.py); empty but
+    usable without it.
 
     A card's world is the set family of its first printing in an expansion, or in a Commander set that belongs to an
     expansion (ZNC -> ZNR). Core sets, masters, Secret Lair, promos and standalone Commander products (C15) are not
@@ -37,12 +52,16 @@ class FlavorIndex:
     def __init__(self, path=ARTS_DB):
         self.available = os.path.exists(path)
         self.flavor, self.family_of_set, self.families = {}, {}, {}
-        self._origin, self._world_members = {}, {}
+        self._origin, self._world_members, self._factions = {}, {}, {}
         if not self.available:
             return
         con = sqlite3.connect(path)
         first = {}
         try:
+            if "watermark" in {r[1] for r in con.execute("PRAGMA table_info(arts)")}:  # arts.db built 2026-10-19 on
+                for oid, mark in con.execute("SELECT oracle_id, watermark FROM arts WHERE watermark IS NOT NULL"):
+                    if oid and mark not in NOT_FACTIONS:
+                        self._factions.setdefault(oid, set()).add(mark)
             for oid, text, set_code, fam, set_type, released in con.execute(
                     "SELECT oracle_id, flavor_text, set_code, set_family, set_type, released_at FROM arts"):
                 if text:
@@ -67,6 +86,10 @@ class FlavorIndex:
     def origin(self, oid):
         """The card's world (a set family code), or None."""
         return self._origin.get(oid)
+
+    def factions(self, oid):
+        """The card's faction watermarks across its printings (orzhov, abzan, phyrexian, firenation...)."""
+        return set(self._factions.get(oid) or ())
 
     def world_members(self, family):
         return self._world_members.get((family or "").upper(), set())
