@@ -31,19 +31,23 @@ become one.
    75 decks first, the way `analyze_web.py` measured connected share, and use their p25-p75. The playtest spec's
    "payoffs without enablers" diagnosis (`docs/superpowers/specs/2026-10-19-playtest-design.md`, G3) is the natural
    place to use it.
-2. **Signature effect count (rule 11, the 7x9 half).** Seven copies gives about 41% to see one in an opening hand.
+2. **Signature effect count (rule 11, the 7x9 half).** BUILT 2026-10-19 as opening-hand odds on the trigger line
+   (WotC measured: 16 readable triggers, 11-43 cards fire them, so no WotC target is shown). The original note: Seven copies gives about 41% to see one in an opening hand.
    Grounding already reports the odds a signature card is in the first 10 cards (F6). Adding "the main plan's effect
    has N cards, WotC-style decks have M" to the review and sidebar is small. Measure M from WotC before showing a target.
-3. **Faction watermarks as flavor evidence (rule 13).** Guild, clan and faction watermarks (Scryfall `watermark`) are
+3. **Faction watermarks as flavor evidence (rule 13).** BUILT 2026-10-19 (story groups only; scorer evidence like
+   world). The original note: Guild, clan and faction watermarks (Scryfall `watermark`) are
    a checkable lore link we don't store. `fetch_arts.py` could add the column; grounding (not `flavor_eval.py`, which
    the other session owns) would read it. `story_spotlight` is a weaker signal: optional.
-4. **Salt flag (rule 7), lower value than it looks.** 8 of EDHREC's 2025 top-10 saltiest cards are already blocked at
+4. **Salt flag (rule 7), lower value than it looks.** BUILT 2026-10-19 as a line in every mode (not only Tune):
+   about 19 of the 65 cards at 2+ get past bracket 2's rules. The original note: 8 of EDHREC's 2025 top-10 saltiest cards are already blocked at
    brackets 1-3: Stasis, Winter Orb, Static Orb and Armageddon are tagged mass-land-denial; Rhystic Study, Tergrid,
    Thassa's Oracle and Tabernacle are Game Changers. Vivi Ornitier and Vorinclex, Voice of Hunger are not blocked.
    Data cost: commander pages carry no per-card salt (cardviews have lift/synergy/inclusion only); salt sits on each
    card's own EDHREC page (`card.salt`) or the top-salt list. So: a warning (never a block) in Tune to bracket 3/4,
    fed by the top-salt list, one fetch. EDHREC calls salt "not a ban list".
-5. **Command Zone 2025 template as a second source for the b3 profile.** CZ: 38 lands, 10 ramp, 12 card advantage,
+5. **Command Zone 2025 template as a second source for the b3 profile.** DONE 2026-10-19 (`_second_source`).
+   The original note: CZ: 38 lands, 10 ramp, 12 card advantage,
    12 targeted, 6 mass disruption. Our `b3` inference: 35-37 lands, 10-13 ramp, 10-13 draw, 8-11 removal, 2-3 wipes.
    The land count disagrees. Note it in `profiles.json`'s labels; change numbers only after the user's playtests.
 
