@@ -1,8 +1,10 @@
-"""Step 2 of Design mode: gather candidates through six independent pipelines so no single source writes the deck.
+"""Step 2 of Design mode: gather candidates through seven independent pipelines so no single source writes the deck.
 
   A Proven      EDHREC inclusion          D Interaction  Claude's rules-text queries on every legal card
   B Association EDHREC lift               E Alternatives role cards, theme-matching ones (role compressors) first
   C Themes      EDHREC theme subpages     F Flavor       Claude's flavor queries + the commander's set family
+  G Resilience  only when the deck is built around one type (main_types): cards that protect it and wipes that
+                spare it, on top of the cap
 
 Each card remembers every pipeline that found it. EDHREC numbers ride along as evidence for the scorer (pcb.curate);
 nothing here produces a score, and edhrec_rank only orders query matches so the most-played come first.
@@ -19,8 +21,20 @@ CAP = 220
 PER_QUERY = 15
 QUOTA = {"A": 50, "B": 40, "C": 30, "F": 30}
 E_ROLES = {"ramp": 12, "draw": 12, "removal": 12, "protection": 6, "wipe": 6}
-ORDER = ["A", "B", "C", "D", "E", "F"]
-NAMES = {"A": "proven", "B": "association", "C": "theme", "D": "interaction", "E": "alternative", "F": "flavor"}
+ORDER = ["A", "B", "C", "D", "E", "F", "G"]
+NAMES = {"A": "proven", "B": "association", "C": "theme", "D": "interaction", "E": "alternative", "F": "flavor",
+         "G": "resilience"}
+G_QUOTA = 10
+# Share of the nonland candidates that makes a deck "built around" a type. WotC's 2023+ precons run artifacts at a
+# median 19% (p90 43%) and enchantments at 8% (p90 21%). Hypotheses: tune on dev commanders only.
+MAIN_TYPE_SHARE = {"artifact": 1 / 3, "enchantment": 1 / 4}
+# Subtypes the builder's tribal: tag can pick up that no "choose a creature type" card can name (Ygra -> tribal:Food)
+NOT_CREATURE_TYPES = {"Food", "Treasure", "Clue", "Equipment", "Vehicle", "Blood", "Gold", "Map", "Powerstone",
+                      "Incubator", "Junk", "Aura", "Saga", "Class", "Role", "Shrine", "Cartouche", "Curse"}
+SHIELD = r"(?:indestructible|hexproof|shroud|protection from|can't be destroyed)"
+EVERY_PERMANENT = re.compile(r"\b(?:other )?(?:nonland )?permanents you control\b[^.]{0,30}?\b(?:have|gain)\b"
+                             r"[^.]{0,40}indestructible", re.I)
+NOT_CHOSEN_TYPE = re.compile(r"creatures? (?:that )?(?:isn't|aren't) (?:of )?the chosen (?:creature )?type", re.I)
 FIELDS = ("oracle", "type", "name", "flavor")
 MAX_REGEX = 200
 # A quantified group that itself contains + or * ("(\w+\s?)+") can backtrack for minutes on one card.
@@ -170,6 +184,63 @@ def merge(lists, cap=CAP):
     return out
 
 
+def _front(card):
+    return (card.get("type_line") or "").split("//")[0]
+
+
+def main_types(info, candidates):
+    """What the deck is built around, as [(word, why)]: artifact or enchantment when its share of the nonland
+    candidates reaches MAIN_TYPE_SHARE, and each creature type the commander's tribal: mechanics name. Creatures in
+    general never count: creature decks already get mass creature protection from pipelines A, B and E."""
+    cards = [e["card"] for e in candidates if "Land" not in _front(e["card"])]
+    out = []
+    for t, share in MAIN_TYPE_SHARE.items():
+        n = sum(t.capitalize() in _front(c) for c in cards)
+        if cards and n / len(cards) >= share:
+            out.append((t, "%d%% of the candidates are %ss" % (round(100 * n / len(cards)), t)))
+    for m in info.get("mechanics") or []:
+        tribe = m.split(":", 1)[1] if m.startswith("tribal:") else ""
+        if tribe and tribe not in NOT_CREATURE_TYPES:
+            out.append((tribe, "the commander's creature type"))
+    return out
+
+
+def _plural(word):
+    w = re.escape(word)
+    return "%ss|%sves" % (w, re.escape(word[:-1])) if word.lower().endswith("f") else w + "s"
+
+
+def resilience(cdb, info, legal, entry, candidates):
+    """Pipeline G: when the deck is built around one type (main_types), the legal cards that protect it ("artifacts
+    you control have indestructible"), wipes that spare it ("each nonartifact creature", "creatures that aren't of the
+    chosen type") and, for artifact and enchantment decks, cards that make every permanent you control indestructible.
+    Indestructible turns the deck's own destroy and damage wipes one-sided (Darksteel Forge with Blasphemous Act).
+    Each list in legal's order (EDHREC rank), interleaved, up to G_QUOTA. Returns ([(entry, detail)], main types)."""
+    mains = main_types(info, candidates)
+    if not mains:
+        return [], mains
+    rules = [(word, why, word not in MAIN_TYPE_SHARE,
+              re.compile(r"\b(?:other )?(?:%s|%s creatures) you control\b[^.]{0,30}?\b(?:have|has|gain|gains)\b"
+                         r"[^.]{0,40}%s" % (_plural(word), re.escape(word), SHIELD), re.I),
+              re.compile(r"\b(?:all|each) non-?%s\b" % re.escape(word), re.I)) for word, why in mains]
+    protect, spare = [], []
+    for c in legal:
+        text = c.get("oracle_text") or ""
+        wipe = "wipe" in cdb.roles(c)
+        for word, why, tribe, protects, spares in rules:
+            if protects.search(text):
+                protect.append((entry(c), "protects %ss (%s)" % (word, why)))
+                break
+            if wipe and (spares.search(text) or (tribe and NOT_CHOSEN_TYPE.search(text))):
+                spare.append((entry(c), "a wipe that spares %ss (%s)" % (word, why)))
+                break
+    every = []
+    if any(word in MAIN_TYPE_SHARE for word, _ in mains):  # a one-type deck: indestructible for everything, last
+        every = [(entry(c), "makes every permanent you control indestructible") for c in legal
+                 if EVERY_PERMANENT.search(c.get("oracle_text") or "")]
+    return _interleave([protect, spare, every])[:G_QUOTA], mains
+
+
 def _theme_pipeline(info, brief, entry, eligible, fetch_theme, limitations):
     d = directions.chosen(brief.get("directions"))
     text = " ".join([d.get("summary") or ""] + directions.package_names(d)
@@ -265,5 +336,12 @@ def discover(cdb, model, info, brief, bracket=2, max_price=25.0, flavor=None, ba
                              + [[(entry(c), "from the commander's world (%s)" % world)
                                  for c in family[:QUOTA["F"]]]])[:QUOTA["F"]]
 
-    return {"candidates": merge(lists), "limitations": limitations, "base_pool": base,
+    candidates = merge(lists)
+    lists["G"], _ = resilience(cdb, info, legal, entry, candidates)
+    if lists["G"]:  # on top of the cap and after it: every other card keeps its place, G adds to their provenance
+        every = {e["name"]: e for e in merge(lists, cap=sum(len(v) for v in lists.values()))}  # uncapped
+        have = {e["name"] for e in candidates}
+        candidates = [every[e["name"]] for e in candidates] + [every[e["name"]] for e, _ in lists["G"]
+                                                               if e["name"] not in have]
+    return {"candidates": candidates, "limitations": limitations, "base_pool": base,
             "counts": {k: len(lists.get(k, [])) for k in ORDER}}

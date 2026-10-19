@@ -1,9 +1,10 @@
-"""Discovery stage: six pipelines, provenance, quotas, eligibility, logged failures. Offline."""
+"""Discovery stage: seven pipelines, provenance, quotas, eligibility, logged failures. Offline."""
 import copy
 import os
 import sqlite3
 import tempfile
 import unittest
+from unittest import mock
 
 from pcb import art, builder, discover, roles
 from tests import helpers
@@ -27,12 +28,13 @@ class Discover(unittest.TestCase):
     @classmethod
     def run_with(cls, brief, **kw):
         kw.setdefault("fetch_theme", no_theme)
-        return discover.discover(helpers.cdb(), helpers.model(), cls.info, brief, 2, 25.0, cls.flavor,
+        info = kw.pop("info", cls.info)
+        return discover.discover(helpers.cdb(), helpers.model(), info, brief, 2, 25.0, cls.flavor,
                                  base_pool=cls.base, **kw)
 
     def test_candidates_are_eligible_unique_nonland_with_provenance(self):
         cands = self.out["candidates"]
-        self.assertLessEqual(len(cands), discover.CAP)
+        self.assertLessEqual(len(cands), discover.CAP + discover.G_QUOTA)  # resilience rides on top of the cap
         self.assertEqual(len({e["name"] for e in cands}), len(cands))
         for e in cands:
             with self.subTest(card=e["name"]):
@@ -115,6 +117,24 @@ class Discover(unittest.TestCase):
                                 base_pool=self.base, fetch_theme=no_theme)
         self.assertTrue(any("didn't load" in x for x in out["limitations"]))
 
+    def test_resilience_pushes_no_other_card_out(self):
+        with mock.patch.object(discover, "resilience", return_value=([], [])):
+            without = self.run_with(helpers.FAKE_IDENTITY)
+        names = {e["name"] for e in self.out["candidates"]}
+        self.assertLessEqual({e["name"] for e in without["candidates"]}, names)
+        g = [p["detail"] for e in self.out["candidates"] for p in e["pipelines"] if p["pipeline"] == "G"]
+        self.assertTrue(any("spares Rogues" in d for d in g), g)  # Anowon's Rogues: Kindred Dominance and the like
+        self.assertEqual(self.out["counts"]["G"], len(g))
+        self.assertEqual(discover.NAMES["G"], "resilience")
+
+    def test_no_main_type_leaves_discovery_unchanged(self):
+        info = dict(self.info, mechanics=[m for m in self.info["mechanics"] if not m.startswith("tribal:")])
+        with mock.patch.object(discover, "resilience", return_value=([], [])):
+            before = self.run_with(helpers.FAKE_IDENTITY, info=info)
+        self.assertEqual(discover.main_types(info, before["candidates"]), [])
+        after = self.run_with(helpers.FAKE_IDENTITY, info=info)
+        self.assertEqual(after["candidates"], before["candidates"])  # so the scoring prompt stays byte-identical
+
 
 class Merge(unittest.TestCase):
     def test_round_robin_gives_every_pipeline_a_share(self):
@@ -176,6 +196,60 @@ class Factions(unittest.TestCase):
     def test_the_label_reads_like_the_watermark(self):
         self.assertEqual(discover.faction_label("orzhov"), "Orzhov")
         self.assertEqual(discover.faction_label("firenation"), "Fire Nation")
+
+
+def pool(*names):
+    return [{"name": n, "card": helpers.card(n)} for n in names]
+
+
+class Resilience(unittest.TestCase):
+    """Pipeline G: when the deck is built around one type, cards that protect it and wipes that spare it."""
+    LEGAL = ["Darksteel Forge", "Whipflare", "Blasphemous Act", "The Walls of Ba Sing Se", "Kindred Dominance",
+             "Raise the Palisade", "Heroic Intervention", "Sol Ring", "Padeem, Consul of Innovation", "Sterling Grove"]
+    ARTIFACTS = ("Sol Ring", "Darksteel Forge", "Opt", "Swords to Plowshares", "Wrath of God", "Llanowar Elves")
+
+    def g(self, candidates, mechanics=()):
+        cdb = helpers.cdb()
+        found, mains = discover.resilience(cdb, {"mechanics": list(mechanics)}, [helpers.card(n) for n in self.LEGAL],
+                                           lambda c: discover.new_entry(cdb, c), candidates)
+        return {e["name"]: d for e, d in found}, [w for w, _ in mains]
+
+    def test_an_artifact_deck_finds_what_protects_artifacts_and_wipes_that_spare_them(self):
+        why, mains = self.g(pool(*self.ARTIFACTS))  # 2 of 6 nonland candidates are artifacts: exactly a third
+        self.assertEqual(mains, ["artifact"])
+        self.assertIn("protects artifacts (33% of the candidates are artifacts)", why["Darksteel Forge"])
+        self.assertIn("protects artifacts", why["Padeem, Consul of Innovation"])
+        self.assertIn("a wipe that spares artifacts", why["Whipflare"])
+        self.assertIn("every permanent you control indestructible", why["The Walls of Ba Sing Se"])
+        self.assertIn("every permanent you control indestructible", why["Heroic Intervention"])
+        for name in ("Blasphemous Act", "Sol Ring", "Kindred Dominance", "Raise the Palisade", "Sterling Grove"):
+            self.assertNotIn(name, why)  # a wipe that hits artifacts too, a plain artifact, tribal wipes
+        self.assertLessEqual(len(why), discover.G_QUOTA)
+
+    def test_lands_dont_count_toward_the_share(self):
+        _, mains = self.g(pool(*self.ARTIFACTS, "Command Tower", "Island"))
+        self.assertEqual(mains, ["artifact"])
+
+    def test_under_a_third_artifacts_is_no_artifact_deck(self):
+        why, mains = self.g(pool(*self.ARTIFACTS, "Counterspell"))  # 2 of 7
+        self.assertEqual((why, mains), ({}, []))
+
+    def test_an_enchantment_deck_at_a_quarter(self):
+        why, mains = self.g(pool("Sterling Grove", "Opt", "Swords to Plowshares", "Wrath of God"))
+        self.assertEqual(mains, ["enchantment"])
+        self.assertIn("protects enchantments", why["Sterling Grove"])
+
+    def test_a_tribe_finds_wipes_that_spare_it(self):
+        why, mains = self.g(pool("Opt", "Llanowar Elves"), ["tribal:Dragon"])
+        self.assertEqual(mains, ["Dragon"])
+        self.assertIn("a wipe that spares Dragons (the commander's creature type)", why["Kindred Dominance"])
+        self.assertIn("a wipe that spares Dragons", why["Raise the Palisade"])
+        for name in ("Whipflare", "The Walls of Ba Sing Se", "Darksteel Forge"):
+            self.assertNotIn(name, why)  # every-permanent protection is for artifact and enchantment decks only
+
+    def test_a_tribal_tag_that_no_creature_type_choice_can_name_is_ignored(self):
+        why, mains = self.g(pool("Opt", "Llanowar Elves"), ["tribal:Food"])  # Ygra's tag
+        self.assertEqual((why, mains), ({}, []))
 
 
 @unittest.skipUnless(os.path.exists(discover.ARTS_DB), "needs data/arts.db")
