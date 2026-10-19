@@ -1,15 +1,18 @@
 """Creativity level 0 must reproduce the decks the tuned builder made before the creative layer existed, plus the
-rule checks' fixes (pcb/rules.py, 2026-10-15): each fix cuts one card and adds one, and nothing else moves."""
+rule checks' fixes (pcb/rules.py, 2026-10-15): each fix cuts one card and adds one, and nothing else moves. The card
+web's weight (2026-10-19) is pinned to 0 here, so this keeps guarding the old core; tests/test_web.py covers the web."""
 import collections
 import json
 import os
 import unittest
+from unittest import mock
 
 from pcb import builder
 from tests import helpers
 
 
 class BaselineDecks(unittest.TestCase):
+    @mock.patch.dict(builder.WEIGHTS, {"web": 0.0})
     def test_level0_matches_baseline(self):
         with open(os.path.join(helpers.FIXTURES, "baseline_decks.json")) as f:
             baseline = json.load(f)

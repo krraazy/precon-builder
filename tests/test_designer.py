@@ -16,8 +16,8 @@ def make_state(name="Anowon, the Ruin Thief", level=2, bracket=2):
     builder.resolve_theme(cdb, info, None)
     skel = builder.make_skeleton(model, info, None)
     pool = builder.candidate_pool(cdb, model, info, None, bracket, 25.0)
-    deck = builder.fill_deck(cdb, model, info, skel, pool, bracket)
-    eng = engine.read_engine(info)
+    deck = builder.fill_deck(cdb, model, info, skel, pool, bracket, web_weight=0.0)  # without the web: the tests
+    eng = engine.read_engine(info)  # add Quietus Spike, which the web alone already picks for Anowon
     deck = creative.apply_creativity(info, deck, pool, eng, level)
     return {"info": info, "skel": skel, "pool": pool, "deck": deck, "bracket": bracket, "theme": None,
             "combos": [], "engine": eng, "creativity": level, "max_price": 25.0}

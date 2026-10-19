@@ -192,6 +192,20 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   `rogue_bodies`), after scoring, after assembly and at the end. A card that fires it is never "plain" for the rules'
   trims. The sidebar and CLI show "Theme by trigger: N cards fire ...".
 
+## Card web (built 2026-10-19, from the research in the user's compass_artifact note)
+- `pcb/web.py`: each card's produces / consumes / hates over 12 resources (bodies, artifact tokens, deaths, enter
+  triggers, graveyard, +1/+1 counters, spells cast, cards drawn, life gained, lands entering, mana, combat) from its
+  own text (reminder stripped, `create` not `creates`) plus Tagger tags; `gain()` = edges to the cards already picked,
+  diminishing per resource (DECAY 0.6), +0.5 per loop (max 3), -1 per anti-synergy (Rest in Peace vs recursion).
+  Code only, no popularity, no AI. `metrics()`: connected share (nonland cards linked to 2+ others), loops, hub share,
+  packages (resources with 2+ producers and 2+ consumers).
+- `scripts/analyze_web.py` -> `data/web_model.json` (committed): WotC's 75 modern precons, median 64% connected
+  (p25-p75 48-79%), 4 packages. Our Precon builds for commanders that never led a precon sat at a median 56%.
+- `fill_deck(web_weight=)`, default `WEIGHTS["web"] = 0.03`: the cold backtest keeps reprint recall (42.1%, holdout
+  45.5%) and cold builds' median connected share rises 0.59 -> 0.64, WotC's own median; 0.1 costs 1.5 points of recall
+  and over-connects (6 packages), 0.3 costs 5.5. Applies to role and theme picks, both modes (Design assembles with
+  fill_deck). Sidebar, review file and CLI show the web next to WotC's range. `test_regression` pins it to 0.
+
 ## Review and feedback files (built 2026-10-15)
 - `pcb/review.py`: every saved revision (the build's original, manual saves, comment revises, the designer pass) writes
   `data/user/reviews/<date>-<commander>-<rev_id>.md`: the brief on top (Design: the design brief; Precon: engine read

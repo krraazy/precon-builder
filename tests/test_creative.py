@@ -1,5 +1,6 @@
 import collections
 import unittest
+from unittest import mock
 
 from pcb import builder, creative, engine
 from tests import helpers
@@ -67,8 +68,10 @@ class Creativity(unittest.TestCase):
             def affinity(self, name):
                 return 0.9 if name == "Quietus Spike" else 0
 
-        self.assertNotIn("Quietus Spike", {d["name"] for d in self.deck})
-        _, _, deck = build("Anowon, the Ruin Thief", taste=Likes())
+        with mock.patch.dict(builder.WEIGHTS, {"web": 0.0}):  # the web alone picks Quietus Spike for Anowon now
+            _, _, plain = build("Anowon, the Ruin Thief")
+            self.assertNotIn("Quietus Spike", {d["name"] for d in plain})
+            _, _, deck = build("Anowon, the Ruin Thief", taste=Likes())
         self.assertIn("Quietus Spike", {d["name"] for d in deck})
 
     def test_game_changer_cap(self):

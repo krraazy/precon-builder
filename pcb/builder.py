@@ -254,7 +254,8 @@ WEIGHTS = {
     "precon_history": 0.43,    # (tuned) has appeared in any precon before
     "price_base": 0.21,        # (tuned) penalty once a card costs > $10
     "price_per_dollar": 0.032,  # (tuned)
-    "web": 0.0,                # card-to-card web (pcb/web.py) in fill_deck's picks; set by the cold backtest
+    "web": 0.03,               # (tuned) card-to-card web (pcb/web.py) in fill_deck's picks: the cold backtest keeps
+                               # recall at 0.03 and cold builds match WotC's web (median 64% connected, 4 packages)
 }
 
 
@@ -443,7 +444,8 @@ def fill_deck(cdb, model, info, skel, pool, bracket=2, web_weight=None):
     The commander is in the web from the start."""
     rules = BRACKET_RULES[bracket]
     web_weight = WEIGHTS.get("web", 0.0) if web_weight is None else web_weight
-    woven = [web.tags(cdb, c) for c in (info["card"], info.get("partner")) if c] if web_weight else []
+    woven = collections.Counter(web.signature(web.tags(cdb, c)) for c in (info["card"], info.get("partner"))
+                                if c and web_weight)
     deck, used = [], set()
     counts = collections.Counter()
     by_primary = collections.Counter()
@@ -461,7 +463,7 @@ def fill_deck(cdb, model, info, skel, pool, bracket=2, web_weight=None):
         counts[slot] += 1
         by_primary[e["primary"]] += 1
         if web_weight and slot != "land":
-            woven.append(web.tags(cdb, e["card"]))
+            woven[web.signature(web.tags(cdb, e["card"]))] += 1
         if slot != "land":
             curve[min(int(e["card"]["cmc"] or 0), 7)] += 1
             if "Creature" in (e["card"]["type_line"] or "").split("//")[0]:

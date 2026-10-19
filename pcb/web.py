@@ -12,6 +12,7 @@ gain(c, deck)          what adding c adds to a deck: edges to the cards already 
 metrics(cdb, deck, info)  connected share, loops, hub share, edges, packages: the same numbers for WotC's precons in
                        data/web_model.json (scripts/analyze_web.py), so a deck is compared with real ones
 """
+import collections
 import functools
 import json
 import os
@@ -144,19 +145,28 @@ def link(a, b):
     return {r: WEIGHT[r] for r in a["produces"] & b["consumes"]}
 
 
+def signature(t):
+    return t["produces"], t["consumes"], t["hates"]
+
+
 def gain(c, deck):
-    """What adding card tags c to a deck (a list of card tags) adds to its web."""
-    per = {}
-    loops = 0
-    anti = 0
-    for x in deck:
-        out, back = link(c, x), link(x, c)
-        for r in set(out) | set(back):
-            per[r] = per.get(r, 0) + 1
-        if out and back:
-            loops += 1
-        anti += sum(1 for r in c["hates"] if r in x["consumes"] | x["produces"])
-        anti += sum(1 for r in x["hates"] if r in c["consumes"] | c["produces"])
+    """What adding card tags c to a deck adds to its web. deck: a list of card tags, or a Counter of their
+    signature() (fill_deck keeps one: cards with the same tags are counted once, times how many there are)."""
+    groups = deck if isinstance(deck, collections.Counter) else collections.Counter(signature(x) for x in deck)
+    cp, cc, ch = c["produces"], c["consumes"], c["hates"]
+    per = collections.Counter()
+    loops = anti = 0
+    for (xp, xc, xh), m in groups.items():
+        out, back = cp & xc, xp & cc
+        if out or back:
+            for r in out | back:
+                per[r] += m
+            if out and back:
+                loops += m
+        if ch:
+            anti += m * len(ch & (xc | xp))
+        if xh:
+            anti += m * len(xh & (cc | cp))
     score = sum(WEIGHT[r] * (1 - DECAY ** k) / (1 - DECAY) for r, k in per.items())
     return score + LOOP * min(loops, MAX_LOOPS) - ANTI * min(anti, 3)
 

@@ -3,8 +3,9 @@ import copy
 import json
 import tempfile
 import unittest
+from unittest import mock
 
-from pcb import claude, curate, designer, designmode, discover, flavor_eval, packages, rules
+from pcb import builder, claude, curate, designer, designmode, discover, flavor_eval, packages, rules
 from tests import helpers
 
 
@@ -265,6 +266,7 @@ class Run(unittest.TestCase):
         self.assertTrue(all("Ninjas sneak in and every hit strips a library." in x for x in later))
         self.assertTrue(all("No twist" in x for x in later))
 
+    @mock.patch.dict(builder.WEIGHTS, {"web": 0.0})  # this fake draft runs 15 card draw without the web
     def test_the_finished_deck_passes_the_rule_checks(self):
         st = helpers.run_fake_design()
         self.assertTrue(st["rules"]["fixed"])  # the fake draft runs 15 card draw, one over WotC's range
@@ -274,8 +276,9 @@ class Run(unittest.TestCase):
         self.assertIn("total", fixed)  # a card Claude scored, not an unscored EDHREC favourite
         self.assertIsNot(curate.defensible(fixed), False)
 
+    @mock.patch.dict(builder.WEIGHTS, {"web": 0.0})  # this fake draft runs 15 card draw without the web
     def test_rule_fixes_spare_the_concept_and_the_record_matches_the_final_deck(self):
-        cut = helpers.design_state()["rules"]["fixed"][0]["cut"]  # the plain draw card the rules trim
+        cut = helpers.run_fake_design()["rules"]["fixed"][0]["cut"]  # the plain draw card the rules trim
         sig = [{"name": cut, "role": "draw", "purpose": "mechanical", "concept_link": "x", "over": ""}]
         st = helpers.run_fake_design(curation_reply={"signature": sig})
         names = {d["name"] for d in st["deck"]}
