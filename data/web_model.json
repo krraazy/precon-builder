@@ -3,37 +3,37 @@
  "era": "modern_2023_plus",
  "metrics": {
   "connected_share": {
-   "p25": 0.475,
-   "median": 0.639,
-   "p75": 0.789,
-   "min": 0.267,
+   "p25": 0.443,
+   "median": 0.597,
+   "p75": 0.758,
+   "min": 0.167,
    "max": 0.984
   },
   "loops": {
-   "p25": 3.0,
-   "median": 9,
-   "p75": 28.0,
+   "p25": 1.0,
+   "median": 3,
+   "p75": 20.0,
    "min": 0,
-   "max": 115
+   "max": 83
   },
   "hub_share": {
-   "p25": 0.005,
-   "median": 0.049,
-   "p75": 0.084,
+   "p25": 0.006,
+   "median": 0.047,
+   "p75": 0.081,
    "min": 0.0,
-   "max": 0.182
+   "max": 0.19
   },
   "edges": {
-   "p25": 123.0,
-   "median": 244,
-   "p75": 378.0,
-   "min": 48,
-   "max": 910
+   "p25": 97.0,
+   "median": 174,
+   "p75": 352.0,
+   "min": 25,
+   "max": 822
   },
   "packages": {
    "p25": 3.0,
    "median": 4,
-   "p75": 4.0,
+   "p75": 5.0,
    "min": 1,
    "max": 7
   }
@@ -41,210 +41,210 @@
  "decks": [
   {
    "deck": "Corrupting Influence",
-   "connected_share": 0.361,
+   "connected_share": 0.295,
    "loops": 66,
-   "hub_share": 0.011,
-   "edges": 175,
-   "packages": 2
+   "hub_share": 0.006,
+   "edges": 166,
+   "packages": 1
   },
   {
    "deck": "Rebellion Rising",
    "connected_share": 0.803,
-   "loops": 22,
+   "loops": 20,
    "hub_share": 0.0,
-   "edges": 518,
-   "packages": 4
-  },
-  {
-   "deck": "Call for Backup",
-   "connected_share": 0.885,
-   "loops": 115,
-   "hub_share": 0.08,
-   "edges": 910,
+   "edges": 476,
    "packages": 5
   },
   {
-   "deck": "Cavalry Charge",
-   "connected_share": 0.567,
-   "loops": 24,
-   "hub_share": 0.107,
-   "edges": 244,
+   "deck": "Call for Backup",
+   "connected_share": 0.869,
+   "loops": 83,
+   "hub_share": 0.068,
+   "edges": 822,
    "packages": 4
   },
   {
+   "deck": "Cavalry Charge",
+   "connected_share": 0.55,
+   "loops": 20,
+   "hub_share": 0.11,
+   "edges": 200,
+   "packages": 5
+  },
+  {
    "deck": "Divine Convocation",
-   "connected_share": 0.9,
+   "connected_share": 0.883,
    "loops": 40,
-   "hub_share": 0.039,
-   "edges": 569,
+   "hub_share": 0.038,
+   "edges": 552,
    "packages": 4
   },
   {
    "deck": "Growing Threat",
    "connected_share": 0.41,
    "loops": 1,
-   "hub_share": 0.046,
-   "edges": 131,
+   "hub_share": 0.058,
+   "edges": 103,
    "packages": 3
   },
   {
    "deck": "Tinker Time",
    "connected_share": 0.639,
-   "loops": 18,
+   "loops": 13,
    "hub_share": 0.051,
-   "edges": 410,
-   "packages": 4
+   "edges": 352,
+   "packages": 5
   },
   {
    "deck": "Elven Council",
    "connected_share": 0.443,
-   "loops": 3,
-   "hub_share": 0.071,
-   "edges": 85,
-   "packages": 4
+   "loops": 2,
+   "hub_share": 0.055,
+   "edges": 73,
+   "packages": 5
   },
   {
    "deck": "Food and Fellowship",
-   "connected_share": 0.75,
-   "loops": 57,
-   "hub_share": 0.105,
-   "edges": 534,
+   "connected_share": 0.717,
+   "loops": 39,
+   "hub_share": 0.096,
+   "edges": 468,
    "packages": 5
   },
   {
    "deck": "Riders of Rohan",
    "connected_share": 0.623,
    "loops": 3,
-   "hub_share": 0.046,
-   "edges": 153,
-   "packages": 3
+   "hub_share": 0.049,
+   "edges": 144,
+   "packages": 4
   },
   {
    "deck": "The Hosts of Mordor",
    "connected_share": 0.869,
-   "loops": 6,
-   "hub_share": 0.089,
-   "edges": 302,
-   "packages": 5
+   "loops": 3,
+   "hub_share": 0.087,
+   "edges": 253,
+   "packages": 6
   },
   {
    "deck": "Eldrazi Unbound",
-   "connected_share": 0.475,
+   "connected_share": 0.443,
    "loops": 2,
    "hub_share": 0.0,
-   "edges": 114,
-   "packages": 4
+   "edges": 92,
+   "packages": 3
   },
   {
    "deck": "Enduring Enchantments",
-   "connected_share": 0.484,
+   "connected_share": 0.452,
    "loops": 0,
-   "hub_share": 0.018,
-   "edges": 114,
+   "hub_share": 0.022,
+   "edges": 89,
    "packages": 2
   },
   {
    "deck": "Planeswalker Party",
-   "connected_share": 0.475,
-   "loops": 13,
-   "hub_share": 0.009,
-   "edges": 112,
-   "packages": 4
+   "connected_share": 0.393,
+   "loops": 4,
+   "hub_share": 0.015,
+   "edges": 68,
+   "packages": 3
   },
   {
    "deck": "Sliver Swarm",
-   "connected_share": 0.371,
+   "connected_share": 0.323,
    "loops": 0,
-   "hub_share": 0.182,
-   "edges": 66,
-   "packages": 2
+   "hub_share": 0.19,
+   "edges": 63,
+   "packages": 1
   },
   {
    "deck": "Fae Dominion",
-   "connected_share": 0.567,
-   "loops": 2,
-   "hub_share": 0.054,
-   "edges": 149,
+   "connected_share": 0.3,
+   "loops": 0,
+   "hub_share": 0.062,
+   "edges": 97,
    "packages": 3
   },
   {
    "deck": "Virtue and Valor",
-   "connected_share": 0.317,
+   "connected_share": 0.283,
    "loops": 1,
    "hub_share": 0.0,
-   "edges": 55,
+   "edges": 39,
    "packages": 2
   },
   {
    "deck": "Blast from the Past",
-   "connected_share": 0.435,
+   "connected_share": 0.403,
    "loops": 2,
-   "hub_share": 0.075,
-   "edges": 80,
+   "hub_share": 0.102,
+   "edges": 59,
    "packages": 4
   },
   {
    "deck": "Masters of Evil",
    "connected_share": 0.516,
-   "loops": 9,
-   "hub_share": 0.062,
-   "edges": 161,
-   "packages": 4
-  },
-  {
-   "deck": "Paradox Power",
-   "connected_share": 0.484,
-   "loops": 3,
-   "hub_share": 0.009,
+   "loops": 2,
+   "hub_share": 0.053,
    "edges": 113,
    "packages": 4
   },
   {
+   "deck": "Paradox Power",
+   "connected_share": 0.387,
+   "loops": 1,
+   "hub_share": 0.013,
+   "edges": 77,
+   "packages": 2
+  },
+  {
    "deck": "Timey-Wimey",
-   "connected_share": 0.328,
-   "loops": 4,
-   "hub_share": 0.143,
-   "edges": 98,
-   "packages": 3
+   "connected_share": 0.197,
+   "loops": 3,
+   "hub_share": 0.14,
+   "edges": 50,
+   "packages": 2
   },
   {
    "deck": "Ahoy Mateys",
-   "connected_share": 0.613,
-   "loops": 31,
-   "hub_share": 0.024,
-   "edges": 287,
+   "connected_share": 0.597,
+   "loops": 1,
+   "hub_share": 0.047,
+   "edges": 149,
    "packages": 3
   },
   {
    "deck": "Blood Rites",
-   "connected_share": 0.758,
-   "loops": 19,
-   "hub_share": 0.087,
-   "edges": 357,
-   "packages": 4
+   "connected_share": 0.726,
+   "loops": 13,
+   "hub_share": 0.089,
+   "edges": 327,
+   "packages": 3
   },
   {
    "deck": "Explorers of the Deep",
-   "connected_share": 0.635,
+   "connected_share": 0.556,
    "loops": 28,
-   "hub_share": 0.059,
-   "edges": 254,
+   "hub_share": 0.026,
+   "edges": 228,
    "packages": 4
   },
   {
    "deck": "Veloci-Ramp-Tor",
-   "connected_share": 0.267,
+   "connected_share": 0.217,
    "loops": 0,
    "hub_share": 0.0,
-   "edges": 48,
+   "edges": 25,
    "packages": 2
   },
   {
    "deck": "Blame Game",
    "connected_share": 0.306,
    "loops": 1,
-   "hub_share": 0.159,
-   "edges": 107,
+   "hub_share": 0.08,
+   "edges": 88,
    "packages": 1
   },
   {
@@ -252,79 +252,79 @@
    "connected_share": 0.435,
    "loops": 0,
    "hub_share": 0.0,
-   "edges": 76,
-   "packages": 3
+   "edges": 63,
+   "packages": 4
   },
   {
    "deck": "Deep Clue Sea",
-   "connected_share": 0.919,
-   "loops": 52,
-   "hub_share": 0.076,
-   "edges": 590,
+   "connected_share": 0.903,
+   "loops": 42,
+   "hub_share": 0.081,
+   "edges": 559,
    "packages": 6
   },
   {
    "deck": "Revenant Recon",
-   "connected_share": 0.919,
-   "loops": 30,
-   "hub_share": 0.087,
-   "edges": 518,
-   "packages": 5
+   "connected_share": 0.758,
+   "loops": 28,
+   "hub_share": 0.09,
+   "edges": 479,
+   "packages": 3
   },
   {
    "deck": "Hail, Caesar",
-   "connected_share": 0.81,
-   "loops": 12,
-   "hub_share": 0.107,
-   "edges": 347,
-   "packages": 5
+   "connected_share": 0.778,
+   "loops": 9,
+   "hub_share": 0.12,
+   "edges": 300,
+   "packages": 6
   },
   {
    "deck": "Mutant Menace",
-   "connected_share": 0.85,
-   "loops": 61,
-   "hub_share": 0.044,
-   "edges": 504,
+   "connected_share": 0.833,
+   "loops": 51,
+   "hub_share": 0.036,
+   "edges": 440,
    "packages": 6
   },
   {
    "deck": "Science!",
    "connected_share": 0.435,
-   "loops": 6,
-   "hub_share": 0.005,
-   "edges": 184,
+   "loops": 5,
+   "hub_share": 0.007,
+   "edges": 149,
    "packages": 3
   },
   {
    "deck": "Scrappy Survivors",
-   "connected_share": 0.525,
+   "connected_share": 0.443,
    "loops": 1,
-   "hub_share": 0.115,
-   "edges": 96,
-   "packages": 5
+   "hub_share": 0.133,
+   "edges": 83,
+   "packages": 4
   },
   {
    "deck": "Desert Bloom",
    "connected_share": 0.797,
-   "loops": 13,
-   "hub_share": 0.07,
-   "edges": 313,
+   "loops": 1,
+   "hub_share": 0.026,
+   "edges": 267,
    "packages": 4
   },
   {
    "deck": "Grand Larceny",
    "connected_share": 0.656,
-   "loops": 28,
-   "hub_share": 0.055,
-   "edges": 362,
+   "loops": 0,
+   "hub_share": 0.091,
+   "edges": 220,
    "packages": 2
   },
   {
    "deck": "Most Wanted",
    "connected_share": 0.758,
-   "loops": 21,
-   "hub_share": 0.106,
-   "edges": 274,
+   "loops": 10,
+   "hub_share": 0.056,
+   "edges": 179,
    "packages": 7
   },
   {
@@ -338,306 +338,306 @@
   {
    "deck": "Creative Energy",
    "connected_share": 0.492,
-   "loops": 22,
-   "hub_share": 0.1,
-   "edges": 261,
-   "packages": 3
+   "loops": 13,
+   "hub_share": 0.057,
+   "edges": 174,
+   "packages": 4
   },
   {
    "deck": "Eldrazi Incursion",
-   "connected_share": 0.557,
-   "loops": 8,
+   "connected_share": 0.508,
+   "loops": 7,
    "hub_share": 0.0,
-   "edges": 181,
-   "packages": 4
+   "edges": 156,
+   "packages": 5
   },
   {
    "deck": "Graveyard Overdrive",
-   "connected_share": 0.617,
+   "connected_share": 0.6,
    "loops": 22,
-   "hub_share": 0.032,
-   "edges": 252,
-   "packages": 4
+   "hub_share": 0.034,
+   "edges": 234,
+   "packages": 5
   },
   {
    "deck": "Tricky Terrain",
    "connected_share": 0.582,
    "loops": 0,
    "hub_share": 0.0,
-   "edges": 122,
+   "edges": 119,
    "packages": 2
   },
   {
    "deck": "Animated Army",
-   "connected_share": 0.475,
+   "connected_share": 0.459,
    "loops": 1,
-   "hub_share": 0.04,
-   "edges": 124,
+   "hub_share": 0.028,
+   "edges": 109,
    "packages": 3
   },
   {
    "deck": "Family Matters",
    "connected_share": 0.656,
-   "loops": 11,
-   "hub_share": 0.013,
-   "edges": 230,
+   "loops": 9,
+   "hub_share": 0.009,
+   "edges": 214,
    "packages": 3
   },
   {
    "deck": "Peace Offering",
    "connected_share": 0.607,
-   "loops": 9,
-   "hub_share": 0.062,
-   "edges": 177,
+   "loops": 8,
+   "hub_share": 0.054,
+   "edges": 168,
    "packages": 3
   },
   {
    "deck": "Squirreled Away",
    "connected_share": 0.738,
-   "loops": 72,
+   "loops": 54,
    "hub_share": 0.0,
-   "edges": 579,
+   "edges": 461,
    "packages": 4
   },
   {
    "deck": "Death Toll",
-   "connected_share": 0.77,
-   "loops": 42,
-   "hub_share": 0.097,
-   "edges": 443,
-   "packages": 3
+   "connected_share": 0.721,
+   "loops": 41,
+   "hub_share": 0.092,
+   "edges": 411,
+   "packages": 2
   },
   {
    "deck": "Endless Punishment",
-   "connected_share": 0.377,
+   "connected_share": 0.295,
    "loops": 3,
-   "hub_share": 0.034,
-   "edges": 89,
-   "packages": 3
+   "hub_share": 0.014,
+   "edges": 74,
+   "packages": 2
   },
   {
    "deck": "Jump Scare!",
-   "connected_share": 0.557,
+   "connected_share": 0.541,
    "loops": 0,
-   "hub_share": 0.102,
-   "edges": 127,
-   "packages": 3
+   "hub_share": 0.112,
+   "edges": 116,
+   "packages": 4
   },
   {
    "deck": "Miracle Worker",
-   "connected_share": 0.484,
-   "loops": 5,
-   "hub_share": 0.059,
-   "edges": 118,
-   "packages": 5
+   "connected_share": 0.468,
+   "loops": 2,
+   "hub_share": 0.072,
+   "edges": 97,
+   "packages": 4
   },
   {
    "deck": "Eternal Might",
-   "connected_share": 0.717,
+   "connected_share": 0.7,
    "loops": 3,
-   "hub_share": 0.158,
-   "edges": 222,
+   "hub_share": 0.16,
+   "edges": 219,
    "packages": 4
   },
   {
    "deck": "Living Energy",
-   "connected_share": 0.459,
-   "loops": 16,
+   "connected_share": 0.443,
+   "loops": 10,
    "hub_share": 0.0,
-   "edges": 224,
+   "edges": 162,
    "packages": 4
   },
   {
    "deck": "Abzan Armor",
-   "connected_share": 0.541,
+   "connected_share": 0.443,
    "loops": 3,
-   "hub_share": 0.037,
-   "edges": 107,
+   "hub_share": 0.051,
+   "edges": 79,
    "packages": 3
   },
   {
    "deck": "Jeskai Striker",
-   "connected_share": 0.952,
+   "connected_share": 0.903,
    "loops": 0,
-   "hub_share": 0.005,
-   "edges": 579,
-   "packages": 4
+   "hub_share": 0.002,
+   "edges": 564,
+   "packages": 3
   },
   {
    "deck": "Mardu Surge",
    "connected_share": 0.823,
-   "loops": 53,
+   "loops": 47,
    "hub_share": 0.0,
-   "edges": 630,
-   "packages": 4
+   "edges": 539,
+   "packages": 5
   },
   {
    "deck": "Sultai Arisen",
    "connected_share": 0.839,
-   "loops": 34,
-   "hub_share": 0.109,
-   "edges": 612,
+   "loops": 29,
+   "hub_share": 0.097,
+   "edges": 576,
    "packages": 4
   },
   {
    "deck": "Temur Roar",
-   "connected_share": 0.677,
-   "loops": 3,
+   "connected_share": 0.323,
+   "loops": 0,
    "hub_share": 0.0,
-   "edges": 123,
+   "edges": 62,
    "packages": 2
   },
   {
    "deck": "Counter Blitz (FINAL FANTASY X)",
    "connected_share": 0.758,
-   "loops": 55,
-   "hub_share": 0.084,
-   "edges": 572,
+   "loops": 52,
+   "hub_share": 0.088,
+   "edges": 545,
    "packages": 4
   },
   {
    "deck": "Limit Break (FINAL FANTASY VII)",
    "connected_share": 0.419,
-   "loops": 10,
-   "hub_share": 0.093,
-   "edges": 151,
-   "packages": 2
+   "loops": 1,
+   "hub_share": 0.073,
+   "edges": 109,
+   "packages": 3
   },
   {
    "deck": "Revival Trance (FINAL FANTASY VI)",
-   "connected_share": 0.645,
-   "loops": 9,
-   "hub_share": 0.16,
-   "edges": 307,
+   "connected_share": 0.581,
+   "loops": 6,
+   "hub_share": 0.139,
+   "edges": 244,
    "packages": 3
   },
   {
    "deck": "Scions & Spellcraft (FINAL FANTASY XIV)",
    "connected_share": 0.823,
    "loops": 11,
-   "hub_share": 0.05,
-   "edges": 378,
+   "hub_share": 0.053,
+   "edges": 361,
    "packages": 5
   },
   {
    "deck": "Counter Intelligence",
    "connected_share": 0.695,
    "loops": 61,
-   "hub_share": 0.013,
-   "edges": 320,
-   "packages": 6
-  },
-  {
-   "deck": "World Shaper",
-   "connected_share": 0.789,
-   "loops": 22,
-   "hub_share": 0.051,
+   "hub_share": 0.007,
    "edges": 296,
    "packages": 6
   },
   {
+   "deck": "World Shaper",
+   "connected_share": 0.754,
+   "loops": 6,
+   "hub_share": 0.025,
+   "edges": 201,
+   "packages": 5
+  },
+  {
    "deck": "Blight Curse",
-   "connected_share": 0.317,
+   "connected_share": 0.167,
    "loops": 3,
    "hub_share": 0.0,
-   "edges": 57,
-   "packages": 3
+   "edges": 27,
+   "packages": 2
   },
   {
    "deck": "Dance of the Elements",
-   "connected_share": 0.525,
-   "loops": 7,
+   "connected_share": 0.492,
+   "loops": 6,
    "hub_share": 0.0,
-   "edges": 156,
-   "packages": 3
+   "edges": 152,
+   "packages": 2
   },
   {
    "deck": "Turtle Power!",
-   "connected_share": 0.767,
-   "loops": 19,
-   "hub_share": 0.055,
-   "edges": 329,
+   "connected_share": 0.733,
+   "loops": 17,
+   "hub_share": 0.04,
+   "edges": 274,
    "packages": 5
   },
   {
    "deck": "Lorehold Spirit",
-   "connected_share": 0.677,
-   "loops": 13,
-   "hub_share": 0.078,
-   "edges": 358,
+   "connected_share": 0.581,
+   "loops": 10,
+   "hub_share": 0.104,
+   "edges": 269,
    "packages": 3
   },
   {
    "deck": "Prismari Artistry",
-   "connected_share": 0.836,
+   "connected_share": 0.754,
    "loops": 3,
-   "hub_share": 0.016,
-   "edges": 442,
-   "packages": 3
+   "hub_share": 0.008,
+   "edges": 399,
+   "packages": 2
   },
   {
    "deck": "Quandrix Unlimited",
    "connected_share": 0.984,
-   "loops": 63,
-   "hub_share": 0.049,
-   "edges": 741,
+   "loops": 59,
+   "hub_share": 0.05,
+   "edges": 719,
    "packages": 4
   },
   {
    "deck": "Silverquill Influence",
    "connected_share": 0.371,
-   "loops": 6,
+   "loops": 1,
    "hub_share": 0.0,
-   "edges": 137,
+   "edges": 111,
    "packages": 2
   },
   {
    "deck": "Witherbloom Pestilence",
-   "connected_share": 0.887,
-   "loops": 85,
-   "hub_share": 0.043,
-   "edges": 765,
-   "packages": 6
+   "connected_share": 0.871,
+   "loops": 71,
+   "hub_share": 0.049,
+   "edges": 668,
+   "packages": 7
   },
   {
    "deck": "Avengers Assemble",
-   "connected_share": 0.656,
-   "loops": 32,
-   "hub_share": 0.003,
-   "edges": 300,
-   "packages": 2
+   "connected_share": 0.639,
+   "loops": 3,
+   "hub_share": 0.006,
+   "edges": 154,
+   "packages": 3
   },
   {
    "deck": "Doom Prevails",
-   "connected_share": 0.645,
-   "loops": 9,
-   "hub_share": 0.058,
-   "edges": 259,
+   "connected_share": 0.548,
+   "loops": 2,
+   "hub_share": 0.042,
+   "edges": 120,
    "packages": 3
   },
   {
    "deck": "The Fantastic Four",
-   "connected_share": 0.742,
-   "loops": 15,
-   "hub_share": 0.058,
-   "edges": 312,
-   "packages": 3
+   "connected_share": 0.629,
+   "loops": 5,
+   "hub_share": 0.073,
+   "edges": 245,
+   "packages": 2
   },
   {
    "deck": "Wakanda Forever",
    "connected_share": 0.656,
-   "loops": 2,
-   "hub_share": 0.014,
-   "edges": 140,
-   "packages": 5
+   "loops": 1,
+   "hub_share": 0.016,
+   "edges": 123,
+   "packages": 6
   },
   {
    "deck": "Multiverse Reforged",
-   "connected_share": 0.917,
+   "connected_share": 0.833,
    "loops": 2,
    "hub_share": 0.0,
-   "edges": 206,
-   "packages": 5
+   "edges": 189,
+   "packages": 4
   }
  ]
 }

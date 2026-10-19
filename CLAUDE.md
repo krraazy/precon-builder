@@ -193,18 +193,24 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   trims. The sidebar and CLI show "Theme by trigger: N cards fire ...".
 
 ## Card web (built 2026-10-19, from the research in the user's compass_artifact note)
-- `pcb/web.py`: each card's produces / consumes / hates over 12 resources (bodies, artifact tokens, deaths, enter
-  triggers, graveyard, +1/+1 counters, spells cast, cards drawn, life gained, lands entering, mana, combat) from its
-  own text (reminder stripped, `create` not `creates`) plus Tagger tags; `gain()` = edges to the cards already picked,
+- `pcb/web.py`: each card's produces / consumes / hates over 13 resources (bodies, artifact tokens, deaths, enter
+  triggers, graveyard, +1/+1 counters, spells cast, cards drawn, life gained, lands entering, mana, combat,
+  team_combat) from its own text (reminder stripped, `create` not `creates`, a nonlegendary card's first word isn't a
+  nickname) plus Tagger tags. Only creature deaths are deaths (sac-outlet / board-wipe tags are checked against the
+  text: Harrow, Sunfall, Evacuation make none). A creature's own attack trigger consumes team_combat, which only
+  team-wide evasion, pumps and extra combats make, so one flyer doesn't feed another; `gain()` = edges to the cards
+  already picked,
   diminishing per resource (DECAY 0.6), +0.5 per loop (max 3), -1 per anti-synergy (Rest in Peace vs recursion).
   Code only, no popularity, no AI. `metrics()`: connected share (nonland cards linked to 2+ others), loops, hub share,
   packages (resources with 2+ producers and 2+ consumers).
-- `scripts/analyze_web.py` -> `data/web_model.json` (committed): WotC's 75 modern precons, median 64% connected
-  (p25-p75 48-79%), 4 packages. Our Precon builds for commanders that never led a precon sat at a median 56%.
-- `fill_deck(web_weight=)`, default `WEIGHTS["web"] = 0.03`: the cold backtest keeps reprint recall (42.1%, holdout
-  45.5%) and cold builds' median connected share rises 0.59 -> 0.64, WotC's own median; 0.1 costs 1.5 points of recall
-  and over-connects (6 packages), 0.3 costs 5.5. Applies to role and theme picks, both modes (Design assembles with
-  fill_deck). Sidebar, review file and CLI show the web next to WotC's range. `test_regression` pins it to 0.
+- `scripts/analyze_web.py` -> `data/web_model.json` (committed): WotC's 75 modern precons, median 60% connected
+  (p25-p75 44-76%), 3 loops, 4 packages (re-measured 2026-10-19 after the tag fixes).
+- `fill_deck(web_weight=)`, default `WEIGHTS["web"] = 0.03`: best reprint recall in the cold backtest (42.2%, holdout
+  45.6%; 0 gives 42.1%), cold builds' median connected share 0.58 -> 0.64, inside WotC's range; 0.1 costs 1.4 points
+  of recall and over-connects (6 packages), 0.3 costs 5.1. App-path builds (own EDHREC page, the 71 test commanders):
+  level 0 median 0.56 -> 0.59, level 2 (UI default) 0.64 either way, since the creative layer already adds linked
+  cards. Applies to role and theme picks, both modes (Design assembles with fill_deck). Sidebar, review file and CLI
+  show the web next to WotC's range. `test_regression` pins it to 0. `backtest.evaluate` builds with `weights["web"]`.
 
 ## Tuned mode and combo tags (built 2026-10-19, same research note)
 - `data/profiles.json`: the target profiles the WotC / Tuned toggle swaps. `wotc` = the measured precon ranges;
@@ -214,7 +220,11 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   bracket (EDHREC's upgraded/optimized pages, one fetch per commander, cached), never an AI grade: 1 mana (lands that
   always enter tapped -> better untapped lands), 2 card draw and interaction (same role, weakest by score + web cut
   first, instants favoured for removal), 3 engine (uncounted theme cards only, never thinning the web), 4 Game Changers
-  up to the bracket's limit; then `rules.enforce` to the tuned profile. Pets, picks and the commander stay.
+  up to the bracket's limit; then `rules.enforce` to the tuned profile, keeping every stage's adds and cuts. Pets,
+  picks, the player's hand cuts (never re-added), Design mode's concept cards (`app.design_keep`) and the commander
+  stay; the mana stage keeps the deck's colors (`tune.land_fits`: no colorless land for a dual, no Command Tower in a
+  mono or colorless deck). A tuned deck is compared with its target everywhere (`rules.state_profile`,
+  `builder.validate(profile=)`: sidebar, impact notes, revise prompt, review, designer pass), avg MV included.
   Web: "Tune to bracket 3/4…" on the deck page (`POST /api/tune`), the Tuned panel lists swaps by stage, saved as a
   revision with its bracket and swaps (revisions now store `bracket` and `tuned`). CLI: `--tune 3|4`. Direct bracket
   3/4 builds are unchanged.

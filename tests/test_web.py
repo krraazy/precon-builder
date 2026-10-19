@@ -120,8 +120,9 @@ class Building(unittest.TestCase):
         return builder.fill_deck(helpers.cdb(), helpers.model(), self.info, self.skel, self.pool, 2, web_weight=w)
 
     def test_the_default_is_the_backtested_weight(self):
-        """Cold backtest 2026-10-19: 0.03 keeps reprint recall (42.1%, holdout 45.5%) and lifts cold builds' median
-        connected share 0.59 -> 0.64, WotC's own median; heavier weights cost recall and over-connect."""
+        """Cold backtest 2026-10-19 (after the tag fixes): 0.03 has the best reprint recall (42.2%, holdout 45.6%) and
+        lifts cold builds' median connected share 0.58 -> 0.64, inside WotC's 44-76%; heavier weights cost recall and
+        over-connect."""
         self.assertEqual(builder.WEIGHTS["web"], 0.03)
 
     def test_no_weight_given_means_the_tuned_weight(self):

@@ -60,13 +60,15 @@ any rule a later swap breaks; your own swaps are never undone. There is no AI sc
 
 Every card is tagged with what it produces and what it uses (bodies, deaths, Treasure, the graveyard, +1/+1
 counters, spells, card draw, life, landfall, mana, combat), so the builder can tell when cards feed each other and
-not only the commander. WotC's own precons have about two thirds of their cards linked to two or more others; the
-builder now matches that, and the sidebar and review file show your deck's web next to WotC's range.
+not only the commander. In WotC's own precons about 60% of the cards are linked to two or more others (44–76% for
+the middle half); the builder's decks land inside that range, and the sidebar and review file show your deck's web
+next to WotC's.
 
 **Tune to bracket 3 or 4** on the deck page (or `--tune 3` in the terminal) upgrades a built deck the way people
 upgrade precons: the mana first, then card draw and interaction, then the engine, then any Game Changers the bracket
-allows, each swap listed with its reason. Bracket 3 and 4 target numbers are estimates from community data; your
-playtests are what calibrates them (the feedback form has a playtest log).
+allows, each swap listed with its reason. Cards you cut by hand stay out, and once a deck is tuned the sidebar and
+review compare it with the tuned target instead of WotC's precons. Bracket 3 and 4 target numbers are estimates from
+community data; your playtests are what calibrates them (the feedback form has a playtest log).
 
 ## Your review and notes
 
