@@ -160,6 +160,16 @@ class Balance(unittest.TestCase):
         self.assertIn("short of enablers", line)
         self.assertNotIn("graveyard 3 for 9", line)
         self.assertIn("1 of 2 inside WotC's range", line)
+        self.assertNotIn("not compared", line)
+
+    def test_the_line_names_packages_it_could_not_compare(self):
+        pk = [dict(resource="etb", label=web.RESOURCES["etb"], producers=2, consumers=4),
+              dict(resource="graveyard", label=web.RESOURCES["graveyard"], producers=3, consumers=9)]
+        for p in pk:
+            b = web.balance(p["resource"], p["producers"], p["consumers"])
+            p.update(ratio=b["ratio"], ratio_range=b["range"], balance=b["flag"])
+        self.assertIn("1 of 1 inside WotC's range; not compared (WotC built too few): enter-the-battlefield",
+                      web.balance_line(pk))
 
 
 class Building(unittest.TestCase):

@@ -282,8 +282,10 @@ def balance_line(packages):
     off = ["%s %d for %d (WotC %g-%g per payoff), short of %s" % (
         p["label"], p["producers"], p["consumers"], p["ratio_range"][0], p["ratio_range"][1],
         "enablers" if p["balance"] == "low" else "payoffs") for p in judged if p["balance"] != "ok"]
-    return "Enablers per payoff: %d of %d inside WotC's range%s" % (
-        len(judged) - len(off), len(judged), "; " + "; ".join(off) if off else "")
+    unjudged = [p["label"] for p in packages if p["balance"] is None]
+    return "Enablers per payoff: %d of %d inside WotC's range%s%s" % (
+        len(judged) - len(off), len(judged), "; " + "; ".join(off) if off else "",
+        "; not compared (WotC built too few): " + ", ".join(unjudged) if unjudged else "")
 
 
 def summary(cdb, deck, info):

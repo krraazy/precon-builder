@@ -902,8 +902,8 @@ function renderStep3() {
   if ((rep.rules || {}).bodies && !bodiesLow) checks.push(["ok", rep.rules.bodies]);
   if (rep.trigger) checks.push([rep.trigger.count < 7 ? "warn" : "info", rep.trigger.line]);
   if (rep.web) checks.push([rep.web.flag === "low" ? "warn" : "info", rep.web.line]);
-  if (rep.salt) checks.push(["info", rep.salt]);
   if (rep.web && rep.web.balance_line) checks.push([rep.web.packages.some((p) => p.balance && p.balance !== "ok") ? "info" : "ok", rep.web.balance_line]);
+  if (rep.salt) checks.push(["info", rep.salt]);
   if (b.review && b.review.review) checks.push(["info", `Review file: ${b.review.review} · your notes go in ${b.review.feedback}`]);
   ((rep.rules || {}).warnings || []).filter((w) => !said.includes(w.rule)).forEach((w) => checks.push(["warn", w.detail]));
   ((rep.rules || {}).fixed || []).forEach((f) => checks.push(["info", `Fixed by rule (${f.detail}): ${f.cut || ""}${f.cut && f.add ? " → " : ""}${f.add || ""}`]));
