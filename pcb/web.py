@@ -35,9 +35,10 @@ RESOURCES = {
     "lands": "lands entering (landfall)",
     "mana": "extra mana (X spells)",
     "combat": "attacks and combat damage",
+    "team_combat": "evasion, pumps and extra combats for your whole team",
 }
 WEIGHT = dict.fromkeys(RESOURCES, 1.0)
-WEIGHT.update(mana=0.5, combat=0.75)  # generic: every rock feeds every X spell, every flyer every Bident
+WEIGHT.update(mana=0.5, combat=0.75, team_combat=0.75)  # generic: every rock feeds every X spell, every flyer every Bident
 DECAY = 0.6  # the k-th partner through one resource adds DECAY**(k-1)
 LOOP = 0.5   # per partner that also feeds this card back, up to MAX_LOOPS
 MAX_LOOPS = 3
@@ -68,6 +69,7 @@ _PRODUCES = {
     "combat": r"\bcreatures you control (?:get|gain|have)[^.]*(?:flying|menace|trample|haste|can't be blocked|"
               r"double strike|\+\d)|\badditional combat phase\b",
 }
+_PRODUCES["team_combat"] = _PRODUCES["combat"]  # a flyer only helps itself; a card that gives the team flying helps all
 _CONSUMES = {
     "creature_tokens": r"\bwhenever (?:a|another|one or more) (?:other )?(?:nontoken )?(?:\w+ )?creatures? "
                        r"(?:you control )?enters?\b|\bfor each creature you control\b|\bnumber of creatures you control\b"
@@ -93,8 +95,10 @@ _CONSUMES = {
                 r"life this turn\b|\blife you(?:'ve)? gained\b",
     "lands": r"\bwhenever a land (?:card )?(?:you control )?enters\b",
     "combat": r"\bwhenever (?:a|another|one or more) (?:other )?(?:\w+ )?creatures? (?:you control )?(?:attacks?|deals? "
-              r"combat damage)|\bwhenever (?:%s|equipped creature|enchanted creature) (?:attacks|deals combat damage)|"
-              r"\bwhenever you attack\b|\b(?:ninjutsu|battle cry|exalted|melee|raid)\b" % _SELF,
+              r"combat damage)|\bwhenever (?:equipped|enchanted) creature (?:attacks|deals combat damage)|"
+              r"\bwhenever you attack\b|\b(?:ninjutsu|exalted|raid)\b",
+    # its own attack trigger: another flyer doesn't help it, a card that gives the team evasion does
+    "team_combat": r"\bwhenever %s (?:attacks|deals combat damage)|\b(?:battle cry|melee)\b" % _SELF,
 }
 _HATES = {
     "graveyard": r"\bexile all (?:cards from all )?graveyards\b|\bwould be put into a graveyard from anywhere, exile it"
@@ -102,15 +106,39 @@ _HATES = {
 }
 _TAG_PRODUCES = {"sacrifice-outlet": "creature_dies", "board-wipe": "creature_dies", "blink": "etb",
                  "draw": "cards_drawn", "lifegain": "lifegain", "land-ramp": "lands", "mana-rock": "mana",
-                 "mana-dork": "mana", "evasion": "combat", "extra-combat": "combat"}
+                 "mana-dork": "mana", "evasion": "combat", "extra-combat": "team_combat"}
 _TAG_CONSUMES = {"sacrifice-outlet": "creature_tokens", "anthem": "creature_tokens", "reanimate": "graveyard",
                  "landfall": "lands"}
+# Tagger's sacrifice-outlet and board-wipe tags also cover sacrificing a land (Harrow) and wipes that exile or bounce
+# (Sunfall, Evacuation): only creatures dying count as deaths, and only a creature sacrifice eats bodies.
+_SAC_RX = re.compile(r"\bsacrifices? (?:a|an|another|one or more|two|three|x|any number of|up to \w+) (?:other )?"
+                     r"(?:nontoken )?(?:untapped )?([\w-]+)")
+_NOT_BODIES = {"land", "lands", "artifact", "artifacts", "enchantment", "enchantments", "treasure", "treasures", "food",
+               "foods", "clue", "clues", "blood", "map", "forest", "island", "swamp", "mountain", "plains", "snow",
+               "basic", "nonbasic"}
+_DEATHS_RX = re.compile(r"\b(?:destroy|sacrifices?)\b[^.]*\bcreatures?\b|\bcreatures?\b[^.]{0,40}\bgets? -(?:\d|x)|"
+                        r"\bdamage to each\b[^.]*\bcreature")
 _PRODUCES_RX = {k: re.compile(v) for k, v in _PRODUCES.items()}
 _CONSUMES_RX = {k: re.compile(v) for k, v in _CONSUMES.items()}
 _HATES_RX = {k: re.compile(v) for k, v in _HATES.items()}
 _ETB_RX = re.compile(r"\bwhen(?:ever)? %s enters\b|\bwhen(?:ever)? %s enters or\b" % (_SELF, _SELF))
 _CACHE = {}
 EMPTY = {"produces": frozenset(), "consumes": frozenset(), "hates": frozenset()}
+
+
+def _text(card):
+    """Rules text, lowercased, reminder text dropped, the card's own name as "cardname". Unlike engine._commander_text,
+    a nonlegendary card's first word isn't a nickname: Treasure Vault's "Treasure tokens" stay Treasure tokens."""
+    text = card.get("oracle_text") or ""
+    full = card.get("front_name") or card["name"]
+    names = {card["name"], full}
+    if "Legendary" in (card.get("type_line") or ""):
+        names |= {engine.short_name(card), full.split()[0]}
+    for n in sorted(names, key=len, reverse=True):
+        if len(n) >= 4:
+            text = re.sub(r"\b%s\b" % re.escape(n), "CARDNAME", text)
+    text = re.sub(r"\bthis creature\b", "CARDNAME", text, flags=re.I)
+    return re.sub(r"\([^)]*\)", "", text).lower()
 
 
 def tags(cdb, card):
@@ -121,11 +149,18 @@ def tags(cdb, card):
     key = (id(cdb), oid)
     if key in _CACHE:
         return _CACHE[key]
-    text = engine._commander_text(card).lower()
+    text = _text(card)
     front = (card.get("type_line") or "").split("//")[0]
-    tagset = cdb.tags.get(oid, set())
+    tagset = set(cdb.tags.get(oid, set()))
+    sacs = _SAC_RX.findall(text)
+    if sacs and all(w in _NOT_BODIES for w in sacs):
+        tagset.discard("sacrifice-outlet")
+    if not _DEATHS_RX.search(text):
+        tagset.discard("board-wipe")
     prod = {r for r, rx in _PRODUCES_RX.items() if rx.search(text)} | {r for t, r in _TAG_PRODUCES.items() if t in tagset}
     cons = {r for r, rx in _CONSUMES_RX.items() if rx.search(text)} | {r for t, r in _TAG_CONSUMES.items() if t in tagset}
+    if "extra-combat" in tagset:  # an extra combat helps every attack trigger, the team's and a creature's own
+        prod |= {"combat", "team_combat"}
     if re.search(r"\b(?:Instant|Sorcery)\b", front):
         prod.add("spells_cast")
     if "Creature" in front and _ETB_RX.search(text):

@@ -42,6 +42,24 @@ class Tags(unittest.TestCase):
         self.assertEqual(bolt["consumes"], frozenset())
         self.assertEqual(tags("Sol Ring")["consumes"], frozenset())
 
+    def test_a_flyer_doesnt_feed_another_creatures_own_attack_trigger(self):
+        rabble, selkie = tags("Goblin Rabblemaster"), tags("Cold-Eyed Selkie")  # "whenever this creature attacks"
+        self.assertEqual(web.link(tags("Serra Angel"), rabble), {})
+        self.assertEqual(web.link(selkie, tags("Bladegriff Prototype")), {})  # two such cards are no loop
+        self.assertTrue(web.link(tags("Levitation"), rabble))  # a card that gives your creatures flying does
+        self.assertTrue(web.link(tags("Serra Angel"), tags("Bident of Thassa")))  # any creature's damage: still
+
+    def test_only_creature_deaths_count_as_deaths(self):
+        for n in ("Harrow", "Evacuation", "Sunfall"):  # sacrifices a land; bounces; exiles
+            self.assertNotIn("creature_dies", tags(n)["produces"], n)
+        self.assertNotIn("creature_tokens", tags("Harrow")["consumes"])
+        for n in ("Viscera Seer", "Wrath of God", "Bone Splinters"):
+            self.assertIn("creature_dies", tags(n)["produces"], n)
+
+    def test_a_cards_first_word_is_still_read(self):
+        self.assertIn("artifact_tokens", tags("Treasure Vault")["produces"])
+        self.assertIn("artifact_tokens", tags("Blood Fountain")["produces"])
+
     def test_graveyard_hate_is_anti_synergy_with_your_own_graveyard(self):
         self.assertIn("graveyard", tags("Rest in Peace")["hates"])
 
