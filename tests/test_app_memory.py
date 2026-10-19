@@ -217,6 +217,32 @@ class Tuning(AppCase):
         opened = app.api_revisions_open({"rev_id": t["revision"]["rev_id"]})
         self.assertEqual((opened["bracket"], opened["tuned"]["bracket"]), (3, 3))
 
+    def test_after_tuning_alternatives_still_work_and_never_play_cards_stay_out(self):
+        b = self.build()
+        app._state(b["build_id"])["deck_brief"]["never"] = ["Notion Thief"]
+        t = self.tune(b)
+        state = app._state(b["build_id"])
+        self.assertNotIn("Notion Thief", {e["name"] for e in state["pool"]})
+        self.assertNotIn("Notion Thief", {e["name"] for e in t["deck"]})
+        for card in [e for e in t["deck"] if e["slot"] == "synergy"][:3]:
+            self.assertIn("alternatives", app.api_alternatives({"build_id": b["build_id"], "name": card["name"]}))
+
+    def test_design_mode_concept_cards_are_kept(self):
+        b = self.build()
+        state = app._state(b["build_id"])
+        theme = [e["name"] for e in state["deck"] if e["slot"] == "synergy"]
+        state.update(mode="design", design_mode={
+            "signature": [{"name": theme[0]}], "creative_brief": {"interactions": [{"cards": [theme[1]]}]},
+            "relationships": [{"cards": [theme[2], theme[3]], "evidence": "quoted"},
+                              {"cards": [theme[4]], "evidence": "thematic"}],
+            "closing_paths": {"primary": {"cards": [theme[5]]}}})
+        self.assertEqual(app.design_keep(state), {theme[i] for i in (0, 1, 2, 3, 5)})
+        with mock.patch.object(app.tune, "tune", wraps=app.tune.tune) as spy, \
+                mock.patch.object(app, "design_checks", lambda s: None):  # a stand-in design_mode, not a real one
+            self.tune(b)
+        self.assertEqual(spy.call_args.kwargs["keep"], app.design_keep(state))
+        self.assertEqual(app.design_keep({"mode": "precon"}), set())
+
     def test_only_brackets_three_and_four(self):
         b = self.build()
         with self.assertRaises(ValueError):

@@ -29,7 +29,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer  # noqa: E40
 from urllib.parse import parse_qs, urlparse  # noqa: E402
 
 from pcb import (art, builder, claude, creative, deckbrief, designer, designmode, discover, impact,  # noqa: E402
-                 engine, net, packages, preferences, review, revise, revisions, roles, rules, taste, tune, web)
+                 engine, net, packages, preferences, reopen, review, revise, revisions, roles, rules, taste, tune,
+                 web)
 
 designer.load_env(os.path.join(ROOT, ".env"))  # ANTHROPIC_API_KEY for the Claude designer; never logged
 
@@ -165,6 +166,17 @@ def report_payload(state):
     rep["new_card_slots"] = [{"name": e["name"], "mv": int(e["card"].get("cmc") or 0),
                               "brief": builder.design_brief(e, info, state["theme"])} for e in weakest]
     return rep
+
+
+def design_keep(state):
+    """Design mode's concept cards, which Tune never cuts: the signature picks, every card of a quoted relationship or
+    an intended interaction (reopen.signature_cards) and the primary closing path. Empty for a Precon build."""
+    dm = state.get("design_mode") or {}
+    if state.get("mode") != "design":
+        return set()
+    sig = [s["name"] for s in dm.get("signature") or []]
+    closing = ((dm.get("closing_paths") or {}).get("primary") or {}).get("cards") or []
+    return set(sig) | reopen.signature_cards(dm.get("relationships") or [], sig, dm.get("creative_brief")) | set(closing)
 
 
 def design_checks(state):
@@ -603,13 +615,16 @@ def api_tune(body):
         raise ValueError("Claude is still working on this deck; tune it once it's done.")
     with state["lock"]:
         info = state["info"]
-        pool = builder.candidate_pool(CDB, MODEL, info, state.get("theme"), bracket, state.get("max_price"))
+        never = designer.never_set(CDB, state)
+        pool = [e for e in builder.candidate_pool(CDB, MODEL, info, state.get("theme"), bracket, state.get("max_price"))
+                if e["name"] not in never]
         deck, swaps, _ = tune.tune(CDB, MODEL, info, state["deck"], bracket, state.get("max_price"), state.get("theme"),
-                                   pool=pool, never=designer.never_set(CDB, state), combos=state.get("combos"),
-                                   recheck=lambda d: builder.find_combos(info, d))
+                                   pool=pool, never=never, combos=state.get("combos"),
+                                   recheck=lambda d: builder.find_combos(info, d), keep=design_keep(state))
         names = {e["name"] for e in state["pool"]}
+        new = creative.annotate_pool([e for e in pool if e["name"] not in names], state["engine"])  # for alternatives
         prof = rules.profile("b%d" % bracket)
-        state.update(deck=deck, bracket=bracket, pool=state["pool"] + [e for e in pool if e["name"] not in names],
+        state.update(deck=deck, bracket=bracket, pool=state["pool"] + new,
                      combos=builder.find_combos(info, deck) or [], unsaved=False,
                      tuned={"bracket": bracket, "label": prof["label"], "source": prof["source"], "swaps": swaps})
         _save_rev(body["build_id"], state, "revised", comment="Tuned to bracket %d (%s)" % (bracket, prof["label"]))

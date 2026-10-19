@@ -22,8 +22,23 @@ def setup(gc=True):
     return st, pool
 
 
-def run(st, pool, bracket=3):
-    return tune.tune(helpers.cdb(), helpers.model(), st["info"], st["deck"], bracket, 25.0, pool=pool)
+def run(st, pool, bracket=3, **kw):
+    return tune.tune(helpers.cdb(), helpers.model(), st["info"], st["deck"], bracket, 25.0, pool=pool, **kw)
+
+
+class Lands(unittest.TestCase):
+    def test_only_a_land_that_always_enters_tapped(self):
+        self.assertTrue(tune.always_tapped(helpers.card("Dimir Guildgate")))
+        for n in ("Hive of the Eye Tyrant", "Castle Locthwain", "Watery Grave"):  # sometimes tapped, or by choice
+            self.assertFalse(tune.always_tapped(helpers.card(n)), n)
+
+    def test_a_better_land_still_makes_the_colors_the_cut_one_did(self):
+        gate = helpers.card("Dimir Guildgate")
+        self.assertTrue(tune.land_fits(gate, helpers.card("Watery Grave"), "UB"))
+        self.assertFalse(tune.land_fits(gate, helpers.card("Treasure Vault"), "UB"))
+        self.assertFalse(tune.land_fits(gate, helpers.card("Castle Locthwain"), "UB"))  # one color for two
+        self.assertFalse(tune.land_fits(helpers.card("Temple of Malice"), helpers.card("Command Tower"), "B"))
+        self.assertFalse(tune.land_fits(helpers.card("Dimir Guildgate"), helpers.card("Command Tower"), ""))  # colorless
 
 
 class Profiles(unittest.TestCase):
@@ -98,6 +113,39 @@ class Tune(unittest.TestCase):
         self.assertTrue([s for s in swaps3 if s["stage"] == 3])
         before = web.metrics(cdb, st["deck"], st["info"])["connected_share"]
         self.assertGreaterEqual(web.metrics(cdb, alone, st["info"])["connected_share"], before)
+
+    def test_the_count_fix_never_undoes_a_stage_swap(self):
+        for bracket in (3, 4):
+            st, pool = setup()
+            deck, swaps, _ = run(st, pool, bracket)
+            names = {e["name"] for e in deck}
+            for s in (s for s in swaps if s["stage"] < 5):
+                self.assertIn(s["add"], names, (bracket, s))
+                if not rules.is_basic(helpers.card(s["cut"])):
+                    self.assertNotIn(s["cut"], names, (bracket, s))
+
+    def test_cards_the_player_cut_by_hand_never_come_back(self):
+        added = [s["add"] for s in run(*setup())[1] if s["stage"] < 5]
+        self.assertGreater(len(added), 1)
+        st, pool = setup()
+        theme = [e for e in st["deck"] if e["slot"] == "synergy"]
+        theme[0].update(tag="pick", replaced=added[0])
+        theme[1]["cut_by_hand"] = added[1:]
+        deck, _, _ = run(st, pool)
+        self.assertFalse(set(added) & {e["name"] for e in deck})
+
+    def test_the_callers_protected_cards_stay(self):
+        cut = [s["cut"] for s in run(*setup())[1] if s["stage"] in (2, 3, 4)]
+        self.assertTrue(cut)
+        st, pool = setup()
+        deck, swaps, _ = run(st, pool, keep=set(cut))  # Design mode passes its concept cards
+        self.assertTrue(set(cut) <= {e["name"] for e in deck})
+
+    def test_bracket_four_has_no_game_changer_limit(self):
+        _, swaps, _ = run(*setup(), 4)
+        gc = [s for s in swaps if s["stage"] == 4]
+        self.assertTrue(gc)
+        self.assertTrue(all("no limit" in s["why"] and "99" not in s["why"] for s in gc), gc)
 
     def test_bracket_two_is_refused(self):
         st, pool = setup()
