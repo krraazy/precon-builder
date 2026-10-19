@@ -73,7 +73,7 @@ the deck. Add theme cards: no lands and no board wipes. A theme card that also d
 - kind "engine" = a card chosen for how its rules text pushes the engine. kind "spice" = a surprise or flavor pick; \
 it must still do something for the deck, or say plainly that it's a flavor pick (lever "flavor").
 - You may use fewer changes than allowed. Prefer the shortlist, but your own ideas are welcome.
-- Don't create 2-card infinite combos at brackets 1-3.
+- Don't create a 2-card infinite combo the bracket bans (see the bracket line).
 
 Writing:
 - notes: one entry for every nonland card in the final deck (after your changes). Each "why" is one or two short \
@@ -185,7 +185,7 @@ def build_prompt(cdb, state, memory=""):
     lines.append("Bracket %d (%s): %s Game Changers allowed, mass land denial %s, extra turns %s, 2-card infinite combos %s."
                  % (bracket, builder.BRACKET_NAMES[bracket], "no" if rules["max_gc"] == 0 else rules["max_gc"],
                     "allowed" if rules["mld"] else "banned", "allowed" if rules["extra_turns"] else "banned",
-                    "allowed" if rules["two_card_combos"] else "banned"))
+                    builder.COMBO_RULE[bracket]))
     lines.append("Price cap: %s per card." % ("$%.0f" % state["max_price"] if state.get("max_price") else "none"))
     name, n_engine, n_spice = creative.LEVELS[level]
     have = sum(1 for d in deck if d.get("tag") in ("engine", "spice"))

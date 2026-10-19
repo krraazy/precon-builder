@@ -78,7 +78,7 @@ def combo_notes(before, after, bracket):
         if not c["cards"] or frozenset(c["cards"]) in seen:
             continue
         cards = " + ".join(c["cards"])
-        if banned and c["size"] <= 2 and c["infinite"]:
+        if banned and builder.banned_combo(c, bracket):
             out.append({"text": "Completes a 2-card combo (%s); bracket %d doesn't allow it." % (cards, bracket),
                         "level": "warn"})
         else:

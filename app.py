@@ -150,7 +150,7 @@ def report_payload(state):
     combos = state.get("combos") or []
     if not builder.BRACKET_RULES[bracket]["two_card_combos"]:
         rep["issues"] += ["2-card combo in deck: " + " + ".join(c["cards"])
-                          for c in combos if c["size"] <= 2 and c["infinite"]]
+                          for c in combos if builder.banned_combo(c, bracket)]
     rep["combos"] = combos
     rep["rules"] = {"fixed": (state.get("rules") or {}).get("fixed", []),
                     "warnings": rules.check(CDB, MODEL, info, deck, bracket, combos),
@@ -445,7 +445,7 @@ def api_design(body):
         combos = builder.find_combos(state["info"], deck)
         if combos is not None and not builder.BRACKET_RULES[state["bracket"]]["two_card_combos"]:
             added = {a["add"] for a in out["applied"]}
-            bad = {n for c in combos if c["size"] <= 2 and c["infinite"] for n in c["cards"] if n in added}
+            bad = {n for c in combos if builder.banned_combo(c, state["bracket"]) for n in c["cards"] if n in added}
             if bad:
                 deck = creative.revert(deck, bad, state["pool"])
                 out["rejected"] += [{"add": n, "cut": "", "reason": "completes a 2-card infinite combo"} for n in bad]

@@ -458,7 +458,7 @@ removal, protection, tutor or wipe), the added card must perform that same role:
 replace a ramp card; a card that doesn't ramp may not.
 - Every added card must be a real Magic card spelled exactly as its English Oracle name, legal in Commander, inside \
 the color identity, within the bracket rules and price cap, and not already in the deck. No lands and no board wipes \
-as adds. No 2-card infinite combos at brackets 1-3. At most 15 changes; fewer is fine.
+as adds. No 2-card infinite combo the bracket bans (see the bracket line). At most 15 changes; fewer is fine.
 - Score every card you add on the scoring rubric (M, T, E, R and its purpose). Code checks those scores for a \
 defensible purpose; when the scorer already rated the card, its scores are used instead of yours, so score honestly.
 
@@ -564,7 +564,7 @@ def curate_prompt(cdb, info, brief, skel, deck, pool, bracket, max_price, memory
                      info["color_identity"] or "colorless", bracket, builder.BRACKET_NAMES[bracket],
                      rules["max_gc"] if rules["max_gc"] < 99 else "any",
                      rules["max_tutors"] if rules["max_tutors"] < 99 else "any",
-                     "allowed" if rules["two_card_combos"] else "banned",
+                     builder.COMBO_RULE[bracket],
                      "$%.0f" % max_price if max_price else "none"))
     lines.append("\n# Identity (from step 1)")
     lines += _identity_lines(brief)
@@ -804,7 +804,7 @@ def revert_combos(info, deck, bracket, combos, refill=None):
         return deck, [c for c in combos or [] if c["cards"]] + [builder.COMBO_CHECK_SKIPPED], []
     added = {d["name"]: d for d in deck if d.get("_was") and not d.get("pet")}  # a pick's combo: rules.enforce cuts the
     # other, unprotected piece
-    bad = {n for c in found if c["size"] <= 2 and c["infinite"] for n in c["cards"] if n in added}
+    bad = {n for c in found if builder.banned_combo(c, bracket) for n in c["cards"] if n in added}
     if not bad:
         return deck, found, []
     rejected = [{"add": n, "cut": added[n]["_was"]["name"], "reason": "completes a 2-card infinite combo"}
@@ -832,7 +832,7 @@ def report(cdb, model, info, skel, deck, bracket, brief, combos, rejected, limit
     issues = list(rep["issues"])
     if combos and not builder.BRACKET_RULES[bracket]["two_card_combos"]:
         issues += ["2-card combo in deck: " + " + ".join(c["cards"])
-                   for c in combos if c["cards"] and c["size"] <= 2 and c["infinite"]]
+                   for c in combos if builder.banned_combo(c, bracket)]
     slots = collections.Counter(d["slot"] for d in deck)
     counts = job_counts(deck, brief["jobs"])
     b = brief["brief"]

@@ -635,6 +635,21 @@ COMBO_CHECK_SKIPPED = {"cards": [], "produces": ["(Commander Spellbook unreachab
                        "infinite": False}
 
 
+def banned_combo(c, bracket):
+    """Does the bracket ban this combo? Brackets 1-2: every 2-card infinite. Bracket 3: only fast ones, WotC's "no
+    two-card combos that win before turn six" read as Commander Spellbook's R (Ruthless) tag, or B (a banned card);
+    an untagged answer counts as fast. Brackets 4-5: none."""
+    if BRACKET_RULES[bracket]["two_card_combos"] or not c.get("cards"):
+        return False
+    if not (c.get("size", 0) <= 2 and c.get("infinite")):
+        return False
+    return bracket <= 2 or c.get("bracket_tag") in ("R", "B", None)
+
+
+COMBO_RULE = {1: "banned", 2: "banned", 3: "only slow ones (not Commander Spellbook's Ruthless tag)", 4: "allowed",
+              5: "allowed"}
+
+
 def find_combos(info, deck):
     """Complete combos in the deck, via Commander Spellbook. Returns [{cards, produces, size}]."""
     payload = {"commanders": [{"card": c["name"]} for c in [info["card"], info["partner"]] if c],
@@ -646,13 +661,13 @@ def find_combos(info, deck):
     for v in (res.get("results") or {}).get("included", []):
         produces = [p["feature"]["name"] for p in v.get("produces", [])]
         out.append({"cards": [u["card"]["name"] for u in v["uses"]], "produces": produces,
-                    "size": len(v["uses"]),
+                    "size": len(v["uses"]), "bracket_tag": v.get("bracketTag"), "salt": v.get("salt"),
                     "infinite": any("Infinite" in p or "Win the game" in p or "Lose the game" in p for p in produces)})
     return out
 
 
 def enforce_combos(cdb, model, info, skel, deck, pool, bracket, max_rounds=4):
-    """Brackets 1-3 forbid (early) 2-card infinites: cut the non-commander piece, refill, repeat."""
+    """Brackets 1-3 forbid (early) 2-card infinites (banned_combo): cut the non-commander piece, refill, repeat."""
     if BRACKET_RULES[bracket]["two_card_combos"]:
         return deck, find_combos(info, deck) or []
     cmd_names = set(info["names"]) | {info["card"]["name"]} | ({info["partner"]["name"]} if info["partner"] else set())
@@ -662,7 +677,7 @@ def enforce_combos(cdb, model, info, skel, deck, pool, bracket, max_rounds=4):
         combos = find_combos(info, deck)
         if combos is None:
             return deck, [COMBO_CHECK_SKIPPED]
-        bad = [c for c in combos if c["size"] <= 2 and c["infinite"]]
+        bad = [c for c in combos if banned_combo(c, bracket)]
         if not bad:
             return deck, combos
         for c in bad:
@@ -695,7 +710,7 @@ def add_creativity(cdb, info, deck, pool, bracket, level, combos, taste=None):
             combos = [c for c in combos if c["cards"]] + [COMBO_CHECK_SKIPPED]
         else:
             picks = {d["name"] for d in deck if d["tag"] != "proven"}
-            bad = {n for c in found if c["size"] <= 2 and c["infinite"] for n in c["cards"] if n in picks}
+            bad = {n for c in found if banned_combo(c, bracket) for n in c["cards"] if n in picks}
             if bad:
                 deck = creative.revert(deck, bad, pool)
                 found = find_combos(info, deck) or found

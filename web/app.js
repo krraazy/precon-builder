@@ -31,6 +31,7 @@ const DESIGN_STAGES = [
   ["assembly", "Assembling the draft on the precon skeleton"],
   ["curation", "Comparing cards for each job and writing the reasons"],
 ];
+const COMBO_TAGS = { E: "Exhibition", C: "Core", O: "Oddball", P: "Powerful", S: "Spicy", R: "Ruthless", B: "banned card" };  // Commander Spellbook's bracket tags
 const CLAIM_LABELS = { "card-data": "on the card", "model-recall": "from memory, unverified", interpretation: "interpretation", player: "yours" };
 const DIR_NAMES = { A: "A · Proven engine", B: "B · Thematic", C: "C · Hybrid" };
 const EVIDENCE_LABELS = { quoted: "card text quoted", inferred: "inferred", thematic: "thematic" };
@@ -858,7 +859,7 @@ function renderStep3() {
   checks.push(["ok", `${rep.game_changers.length} Game Changers (bracket ${b.bracket} allows ${b.bracket <= 2 ? 0 : b.bracket === 3 ? 3 : "any"})`]);
   checks.push([rep.tutors <= 1 || b.bracket >= 4 ? "ok" : "info", `${rep.tutors} non-land tutor${rep.tutors === 1 ? "" : "s"}`]);
   (rep.combos || []).forEach((c) => c.cards.length
-    ? checks.push([c.size <= 2 && c.infinite && b.bracket <= 3 ? "warn" : "info", `${c.size}-card combo: ${c.cards.join(" + ")} → ${c.produces.slice(0, 2).join(", ")}`])
+    ? checks.push([c.size <= 2 && c.infinite && (b.bracket <= 2 || (b.bracket === 3 && !["S", "P", "O", "C", "E"].includes(c.bracket_tag))) ? "warn" : "info", `${c.size}-card combo${c.bracket_tag ? ` [${c.bracket_tag}: ${COMBO_TAGS[c.bracket_tag] || c.bracket_tag}]` : ""}: ${c.cards.join(" + ")} → ${c.produces.slice(0, 2).join(", ")}`])
     : checks.push(["info", c.produces[0]]));
   if (!(rep.combos || []).length) checks.push(["ok", "No combos found by Commander Spellbook"]);
   const said = ["100 cards", "singleton", "color identity", "Game Changers", "2-card combo"];  // shown above

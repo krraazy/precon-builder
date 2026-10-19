@@ -338,6 +338,34 @@ class EnforceLegality(unittest.TestCase):
         self.assertIn("2-card combo", {w["rule"] for w in warnings})
 
 
+class ComboTags(unittest.TestCase):
+    """Commander Spellbook tags every combo: E Exhibition, C Core, O Oddball, P Powerful, S Spicy, R Ruthless,
+    B banned card. WotC: brackets 1-2 allow no 2-card infinite; bracket 3 none that wins early (Ruthless)."""
+    def combo(self, tag, size=2, infinite=True):
+        return {"cards": ["A", "B"][:size], "produces": ["x"], "size": size, "infinite": infinite, "bracket_tag": tag}
+
+    def test_banned_by_bracket_and_tag(self):
+        self.assertTrue(builder.banned_combo(self.combo("C"), 2))
+        self.assertTrue(builder.banned_combo(self.combo("E"), 1))
+        self.assertFalse(builder.banned_combo(self.combo("S"), 3))
+        self.assertFalse(builder.banned_combo(self.combo("P"), 3))
+        self.assertTrue(builder.banned_combo(self.combo("R"), 3))
+        self.assertTrue(builder.banned_combo(self.combo(None), 3))  # untagged (an old answer): treated as fast
+        self.assertFalse(builder.banned_combo(self.combo("R"), 4))
+        self.assertFalse(builder.banned_combo(self.combo("C", size=3), 2))
+        self.assertFalse(builder.banned_combo(self.combo("C", infinite=False), 2))
+        self.assertFalse(builder.banned_combo(builder.COMBO_CHECK_SKIPPED, 2))
+
+    def test_the_rule_checks_follow_the_tag(self):
+        info, deck, _ = base()
+        a, b = [e["name"] for e in deck if e["slot"] == "synergy"][:2]
+        slow = {"cards": [a, b], "produces": ["x"], "size": 2, "infinite": True, "bracket_tag": "S"}
+        self.assertNotIn("2-card combo", {w["rule"] for w in rules.check(helpers.cdb(), helpers.model(), info, deck, 3,
+                                                                         [slow])})
+        self.assertIn("2-card combo", {w["rule"] for w in rules.check(helpers.cdb(), helpers.model(), info, deck, 2,
+                                                                      [slow])})
+
+
 class Bodies(unittest.TestCase):
     def test_bodies_are_creatures_and_cards_that_make_creature_tokens_for_you(self):
         yes = ["Dragon Fodder", "Hordeling Outburst", "Secure the Wastes", "Batterskull", "Kaldra Compleat",

@@ -190,8 +190,7 @@ def _bad_combos(info, deck, bracket, combos):
     if builder.BRACKET_RULES[bracket]["two_card_combos"]:
         return []
     have = {e["name"] for e in deck} | _cmd_names(info)
-    return [c for c in combos or [] if c.get("size", 0) <= 2 and c.get("infinite") and c.get("cards")
-            and set(c["cards"]) <= have]
+    return [c for c in combos or [] if builder.banned_combo(c, bracket) and set(c["cards"]) <= have]
 
 
 def check(cdb, model, info, deck, bracket=2, combos=None):

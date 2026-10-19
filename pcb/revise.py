@@ -34,7 +34,7 @@ Prefer the shortlist; your own ideas are allowed and are checked the same way.
 - Keep the numbers in the precon range where you can. If a swap the player asked for pushes one out (less removal, \
 a heavier curve), make it anyway and say so in its "why".
 - Respect the player's notes for this deck and their craft lessons; they never override these rules.
-- Don't create 2-card infinite combos at brackets 1-3.
+- Don't create a 2-card infinite combo the bracket bans (see the bracket line).
 - Score every card you add (M, T, E, R and its purpose) on the rubric at the end. In Design decks code checks those \
 scores for a defensible purpose, and the deck scorer's own scores win when it already rated the card, so score \
 honestly.
@@ -113,7 +113,7 @@ def build_prompt(cdb, model, state, comment, memory="", earlier=()):
                  "Price cap: %s per card." % (
                      info["color_identity"] or "colorless", bracket, builder.BRACKET_NAMES[bracket],
                      _limit(rules["max_gc"]), _limit(rules["max_tutors"]),
-                     "allowed" if rules["two_card_combos"] else "banned",
+                     builder.COMBO_RULE[bracket],
                      "$%.0f" % max_price if max_price else "none"))
     s = (state.get("engine") or engine.read_engine(info)).get("summary") or {}
     lines.append("Engine (rules-based read): trigger %s; scales with %s; payoff %s." % (

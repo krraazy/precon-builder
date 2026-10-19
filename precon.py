@@ -343,7 +343,7 @@ def main():
     rep["combos"] = combos
     if not builder.BRACKET_RULES[bracket]["two_card_combos"]:
         rep["issues"] += ["2-card combo left in deck: " + " + ".join(c["cards"])
-                          for c in combos if c["size"] <= 2 and c["infinite"]]
+                          for c in combos if builder.banned_combo(c, bracket)]
     rep["issues"] += [w["detail"] for w in rules.check(cdb, model, info, deck, bracket)
                       if w["rule"] not in rules.IN_VALIDATE]
     if rules.body_line(cdb, info, deck):
