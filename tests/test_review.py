@@ -84,7 +84,8 @@ class Write(unittest.TestCase):
             with open(paths["feedback"]) as f:
                 form = f.read()
             for s in ("Date: 2026-10-15", "Commander: Anowon, the Ruin Thief", "## What's wrong",
-                      "## “WotC would never” cards", "## Missing cards"):
+                      "## “WotC would never” cards", "## Missing cards", "## Playtest log", "| Turn it ended |",
+                      "8 turns"):
                 self.assertIn(s, form)
             with open(paths["feedback"], "a") as f:
                 f.write("my notes\n")

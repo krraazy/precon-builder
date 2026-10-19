@@ -152,7 +152,12 @@ def render(cdb, model, state, ident=None, date=None):
     return "\n".join(lines) + "\n"
 
 
+# WotC's expected shortest satisfying game per bracket (Commander Brackets update, 2025-10-21)
+GAME_TURNS = {1: 9, 2: 8, 3: 6, 4: 4, 5: 1}
+
+
 def _feedback(state, review_name, date):
+    turns = GAME_TURNS.get(state.get("bracket") or 2, 8)
     return "\n".join([
         "# Feedback: %s" % revisions.deck_name(state),
         "Date: %s" % date,
@@ -163,6 +168,13 @@ def _feedback(state, review_name, date):
         "", "## What's wrong", "", "",
         "## “WotC would never” cards", "", "",
         "## Missing cards", "", "",
+        "## Playtest log",
+        "One row per game. WotC expects a bracket %d game to last at least %d turns%s; the turn it ended is the best "
+        "test of the bracket." % (state.get("bracket") or 2, turns,
+                                   "" if turns > 1 else " (cEDH: any turn)"),
+        "", "| Date | Pod (brackets) | Turn it ended | How it ended (who won, with what) | Interactions that fired | "
+            "Fun (1-5) | Notes |",
+        "|---|---|---|---|---|---|---|", "| | | | | | | |", "",
         "## Anything else", "", ""])
 
 
