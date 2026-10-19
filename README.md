@@ -119,7 +119,9 @@ Precon mode starts from what players already run and then adds creative swaps. *
 commander. Claude reads its rules text, its art and its story into an identity brief, and labels every claim as
 printed on the card, recalled from memory (unverified), or interpretation. It weighs three directions (proven engine,
 thematic, hybrid) and names the theme jobs the deck has to fill. Code then gathers candidates through six pipelines
-(EDHREC inclusion, lift and theme pages, plus Claude's rules-text, role and flavor searches over the local card DB).
+(EDHREC inclusion, lift and theme pages, plus Claude's rules-text, role and flavor searches over the local card DB),
+and a seventh when the deck is built around one type (artifacts, enchantments or the commander's creature type): cards
+that protect that type and wipes that spare it, so the deck's own wipes can turn one-sided.
 Claude scores each candidate 0–5 on mechanics, theme, experience and role, and names its purpose (mechanical,
 thematic, experiential or role). A theme card needs a defensible purpose: a generic staple or a weak look-alike doesn't
 qualify. EDHREC numbers count as evidence, never as points. Code builds the deck on the proven precon skeleton (lands, ramp, draw, removal, curve), and Claude

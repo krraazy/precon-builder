@@ -60,7 +60,10 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
 ## Design mode (built 2026-10-13, spec docs/superpowers/specs/2026-10-13-design-mode-design.md)
 - Second mode beside Precon, which is unchanged. `pcb/designmode.py` runs: `identity.py` (Claude call 1: brief with
   labelled claims card-data / model-recall / interpretation, directions A/B/C, theme jobs, pool queries) ->
-  `discover.py` (6 pipelines, round-robin cap 220, provenance) -> `curate.py` (call 2: M/T/E/R scores and a purpose,
+  `discover.py` (6 pipelines, round-robin cap 220, provenance; a 7th, resilience, on top of the cap for decks built
+  around one type: >= 1/3 artifacts, >= 1/4 enchantments, or the commander's tribe. It finds cards that protect that
+  type and wipes that spare it, spec docs/superpowers/specs/2026-10-15-resilience-pipeline-proposal.md) ->
+  `curate.py` (call 2: M/T/E/R scores and a purpose,
   total = 8 x (.35M+.30T+.20E+.15R), no popularity term; assembly on the precon skeleton + job balancing; call 3: per-job
   comparisons and swaps, validated with role floor; confidence report). Functions are protected, cards aren't
   (audit P1, docs/audits/2026-10-14-design-audit.md): role slots (ramp/draw/removal/wipe/protection/tutor) start from

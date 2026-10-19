@@ -5,7 +5,8 @@
                             in Claude's ranking; thin optional jobs lighten it, thin essential ones are conflicts
     designbrief             the chosen direction's design brief (main plan, 0-2 twists, big moments, flavor
                             anchors). prepare() stops here so the player can read and edit it; finish() goes on.
-  2 discover.discover       six candidate pipelines; EDHREC is evidence, never a score
+  2 discover.discover       six candidate pipelines, plus resilience when the deck is built around one type;
+                            EDHREC is evidence, never a score
     grounding.attach_resonance  code-verified flavor evidence and baggage on every candidate
   3 curate.score_candidates Claude scores M/T/E/R and a purpose; code computes the total
   4 curate.assemble         the precon skeleton filled by design score, then job balancing; the brief's cards go
