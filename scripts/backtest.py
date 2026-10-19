@@ -117,7 +117,8 @@ def actual_skeleton(cdb, d):
 
 def evaluate(cdb, model, d, prep, weights, bracket=2):
     builder.score_pool(prep["pool"], weights)
-    deck = builder.fill_deck(cdb, model, prep["info"], prep["skel"], prep["pool"], bracket)
+    deck = builder.fill_deck(cdb, model, prep["info"], prep["skel"], prep["pool"], bracket,
+                             web_weight=weights.get("web", 0.0))  # --tune varies it with the rest
     built = {e["name"] for e in deck if e["name"] not in BASIC_NAMES}
     got = collections.Counter()
     for e in deck:

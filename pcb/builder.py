@@ -254,8 +254,8 @@ WEIGHTS = {
     "precon_history": 0.43,    # (tuned) has appeared in any precon before
     "price_base": 0.21,        # (tuned) penalty once a card costs > $10
     "price_per_dollar": 0.032,  # (tuned)
-    "web": 0.03,               # (tuned) card-to-card web (pcb/web.py) in fill_deck's picks: the cold backtest keeps
-                               # recall at 0.03 and cold builds match WotC's web (median 64% connected, 4 packages)
+    "web": 0.03,               # (tuned) card-to-card web (pcb/web.py) in fill_deck's picks: best cold-backtest recall;
+                               # cold builds' median connected share 58% -> 64%, inside WotC's 44-76% (2026-10-19)
 }
 
 
@@ -771,5 +771,5 @@ def to_json(result):
                   "type": e["card"].get("type_line"), "score": e["score"], "why": e["why"],
                   "tag": e.get("tag", "proven"), "label": e.get("label")} for e in result["deck"]],
         "creativity": result.get("creativity", 0), "engine": result.get("engine"),
-        "report": result.get("report"),
+        "report": result.get("report"), "tuned": result.get("tuned"),
     }

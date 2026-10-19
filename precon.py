@@ -165,7 +165,9 @@ def review_loop(cdb, model, info, skel, deck, pool, bracket):
         if pick and pick.isdigit() and 1 <= int(pick) <= len(alts):
             new = alts[int(pick) - 1]
             deck[idx] = {"name": new["name"], "qty": 1, "slot": old["slot"], "card": new["card"],
-                         "score": round(new["score"], 2), "why": "; ".join(new["why"]) or "your pick"}
+                         "score": round(new["score"], 2), "why": "; ".join(new["why"]) or "your pick", "tag": "pick",
+                         "replaced": old["name"],  # the player's pick: rule fixes and --tune keep it and its cuts
+                         "cut_by_hand": list(old.get("cut_by_hand") or []) + [old["name"]]}
             print("  ✓ %s → %s" % (old["name"], new["name"]))
 
 
@@ -287,6 +289,8 @@ def main():
     ap.add_argument("--tune", type=int, choices=[3, 4],
                     help="Tuned mode: after the build, tune the deck to bracket 3 or 4 by ordered swaps")
     a = ap.parse_args()
+    if a.design and a.tune:
+        ap.error("--tune tunes a Precon build; it doesn't run with --design")
     auto = a.yes
 
     model = builder.load_model()
@@ -354,15 +358,16 @@ def main():
         tuned = {"bracket": a.tune, "label": prof["label"], "source": prof["source"], "swaps": tswaps}
         bracket = a.tune
         combos = builder.find_combos(info, deck) or []
-        result["deck"] = deck
+        result.update(deck=deck, bracket=bracket, tuned=tuned)
 
     header(6)
-    rep = builder.validate(cdb, model, info, skel, deck, bracket)
+    prof = rules.profile("b%d" % a.tune) if a.tune else None
+    rep = builder.validate(cdb, model, info, skel, deck, bracket, prof)
     rep["combos"] = combos
     if not builder.BRACKET_RULES[bracket]["two_card_combos"]:
         rep["issues"] += ["2-card combo left in deck: " + " + ".join(c["cards"])
                           for c in combos if builder.banned_combo(c, bracket)]
-    rep["issues"] += [w["detail"] for w in rules.check(cdb, model, info, deck, bracket, None, rules.profile("b%d" % a.tune) if a.tune else None)
+    rep["issues"] += [w["detail"] for w in rules.check(cdb, model, info, deck, bracket, None, prof)
                       if w["rule"] not in rules.IN_VALIDATE]
     if rules.body_line(cdb, info, deck):
         print("  " + rules.body_line(cdb, info, deck))

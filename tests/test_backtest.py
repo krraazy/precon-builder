@@ -1,7 +1,9 @@
 """scripts/backtest.py: each test deck is held out of the precon-derived features (audit P3)."""
+import copy
 import importlib.util
 import os
 import unittest
+from unittest import mock
 
 from pcb import db
 from tests import helpers
@@ -40,3 +42,14 @@ class LeaveOneOut(unittest.TestCase):
             r = backtest.staples_only(self.cdb, model, self.deck)
         self.assertGreater(r, 0.0)
         self.assertLess(r, 1.0)
+
+
+class Evaluate(unittest.TestCase):
+    def test_the_weights_web_weight_is_the_one_built_with(self):
+        """--tune's random search varies "web" with the rest: evaluate must build with it, not WEIGHTS["web"]."""
+        r = helpers.precon()
+        d = next(d for d in backtest.test_decks(db.connect(), "2025-01-01", 0) if d["deck_id"] == "TemurRoar_TDC")
+        prep = {"info": r["info"], "skel": r["skeleton"], "pool": copy.deepcopy(r["pool"]), "theme": None}
+        with mock.patch.object(backtest.builder, "fill_deck", wraps=backtest.builder.fill_deck) as spy:
+            backtest.evaluate(helpers.cdb(), helpers.model(), d, prep, dict(backtest.builder.WEIGHTS, web=0.5))
+        self.assertEqual(spy.call_args.kwargs.get("web_weight"), 0.5)

@@ -1,10 +1,12 @@
-"""precon.py's Design CLI: --out writes the decklist and the design record. Offline: designmode.run is faked."""
+"""precon.py: the Design CLI (--out writes the decklist and the design record; designmode.run is faked) and the Precon
+CLI's review loop and --tune. Offline."""
 import argparse
 import contextlib
 import copy
 import io
 import json
 import os
+import sys
 import tempfile
 import types
 import unittest
@@ -91,6 +93,44 @@ class DesignOut(unittest.TestCase):
         self.assertEqual(rec["design_mode"]["concept"]["name"], "Library Heist")
         self.assertNotIn("card", rec["deck"][0])
         self.assertEqual([r["metric"] for r in rec["comparison"]][:2], ["Lands", "Creatures"])
+
+
+class PreconCli(unittest.TestCase):
+    def main(self, argv):
+        from tests import test_tune
+        _, pool = test_tune.setup()
+        reviews = tempfile.TemporaryDirectory()
+        self.addCleanup(reviews.cleanup)
+        with mock.patch.object(sys, "argv", ["precon.py"] + argv), \
+                mock.patch.object(precon.builder, "candidate_pool", lambda *a, **k: copy.deepcopy(pool)), \
+                mock.patch.object(precon.builder, "find_combos", return_value=[]), \
+                mock.patch.object(precon, "design_cli", side_effect=AssertionError("Design mode ran")), \
+                mock.patch.object(review, "ROOT", reviews.name), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            return precon.main()
+
+    def test_a_swap_in_the_review_loop_is_the_players_pick(self):
+        st = copy.deepcopy(helpers.precon_state())
+        old = next(e for e in st["deck"] if e["slot"] == "synergy")
+        answers = iter([old["name"], "1", ""])
+        with mock.patch.object(precon, "ask", lambda *a, **k: next(answers)), contextlib.redirect_stdout(io.StringIO()):
+            deck = precon.review_loop(helpers.cdb(), helpers.model(), st["info"], st["skel"], st["deck"], st["pool"], 2)
+        new = next(e for e in deck if e.get("replaced") == old["name"])
+        self.assertEqual((new["tag"], new["cut_by_hand"]), ("pick", [old["name"]]))  # Tune never undoes it
+
+    def test_tune_out_records_the_tuned_bracket_and_target(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "anowon.txt")
+            self.main(["Anowon, the Ruin Thief", "--yes", "--bracket", "2", "--tune", "3", "--out", out])
+            with open(os.path.join(d, "anowon.json")) as f:
+                rec = json.load(f)
+        self.assertEqual((rec["bracket"], rec["tuned"]["bracket"]), (3, 3))
+        lands = next(r for r in rec["report"]["comparison"] if r["metric"] == "Lands")
+        self.assertEqual(lands["precon_range"], [35, 37])
+
+    def test_design_and_tune_together_are_refused(self):
+        with self.assertRaises(SystemExit):
+            self.main(["Anowon, the Ruin Thief", "--design", "--tune", "3"])
 
 
 if __name__ == "__main__":
