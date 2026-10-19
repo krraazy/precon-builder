@@ -1,5 +1,6 @@
 {
  "_about": "Target profiles: the only thing the WotC / Tuned toggle swaps (research note 2026-10-19). 'wotc' uses the measured ranges of WotC's 75 modern precons (data/precon_model.json). The tuned profiles' ranges are the research note's inferences from community data (ScryCheck, ScrollVault, cEDH lists), not measured here: calibrate them with playtests. Ranges are p25-p75 style [low, high], inclusive. 'swaps' caps each tuning stage: 1 mana, 2 card draw and interaction, 3 engine, 4 Game Changers. 'web_weight' weighs the card web in Tune's engine stage; WotC mode's is builder.WEIGHTS['web'] (cold backtest).",
+ "_second_source": "The Command Zone's 2025 deckbuilding template (ep. 658, Feb 2025, per the episode's pinned comment; quoted in the fun & flavor research, docs/research/FUN_FLAVOR_CHECK.md): 38 lands, 10 ramp, 12 card advantage, 12 targeted disruption, 6 mass disruption, 30 plan cards. A general template, not tied to a bracket. Against b3: it agrees on ramp and draw, runs more lands (38 vs 35-37), more removal (12 vs 8-11) and counts 6 mass disruption where b3 has 2-3 wipes. Not used by any code; the numbers above change only with the user's playtests.",
  "wotc": {
   "label": "WotC precon",
   "source": "75 modern WotC precons (data/precon_model.json)",
