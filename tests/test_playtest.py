@@ -289,6 +289,58 @@ class CostReducers(unittest.TestCase):
             self.assertTrue(any(g["cards"].get(cmdrs[0].name, {}).get("cast") for g in logs))
 
 
+class TokenStacks(unittest.TestCase):
+    """Identical tokens are one record with a count, so a trigger about them comes once with times = the count."""
+
+    def deck(self):
+        return compiled([("Plains", 19), ("Forest", 19)],
+                        [("Champion of Lambholt", 1), ("Cathars' Crusade", 1), ("Griffin Protector", 1),
+                         ("Goldnight Commander", 1), ("Primal Forcemage", 1), ("Raise the Alarm", 1),
+                         ("Grizzly Bears", 55)],
+                        "Rhys the Redeemed")[0]
+
+    def test_identical_tokens_are_one_record(self):
+        g = table(self.deck())
+        put(g, "Raise the Alarm")
+        put(g, "Raise the Alarm")               # two 1/1 Soldiers each time
+        g._merge_stacks()                       # as my turn starts
+        self.assertEqual([b.n for b in g.bodies if b.token], [4])
+        self.assertEqual(g.nb, 4)
+
+    def test_a_counter_on_itself_per_token(self):
+        g = table(self.deck())
+        champ = put(g, "Champion of Lambholt")
+        stack(g, 5)
+        self.assertEqual(champ.ctr, 5)
+
+    def test_a_counter_on_each_creature_per_token(self):
+        g = table(self.deck())
+        bear = put(g, "Grizzly Bears")
+        put(g, "Cathars' Crusade")
+        goblins = stack(g, 5)
+        self.assertEqual((bear.ctr, goblins.ctr), (5, 5))  # five triggers: the new tokens get all five too
+
+    def test_one_turn_pumps_per_token(self):
+        # measured from before the stack enters: these two also trigger on their own entering (the compiler loses
+        # "another" when the effect has its own "other" key), which isn't what this test is about
+        g = table(self.deck())
+        griffin = put(g, "Griffin Protector")   # gets +1/+1 for each other creature that enters
+        was = griffin.p, griffin.t
+        stack(g, 5)
+        self.assertEqual((griffin.p - was[0], griffin.t - was[1]), (5, 5))
+        g = table(self.deck())
+        gold = put(g, "Goldnight Commander")    # creatures you control get +1/+1 for each other one that enters
+        was = gold.p
+        goblins = stack(g, 5)
+        self.assertEqual((gold.p - was, goblins.p), (5, 6))
+
+    def test_a_boost_on_the_entering_creature_comes_once_each(self):
+        g = table(self.deck())
+        put(g, "Primal Forcemage")              # that creature gets +3/+3: each of the five once, not five times
+        goblins = stack(g, 5)
+        self.assertEqual((goblins.p, goblins.t), (4, 4))
+
+
 class Partners(unittest.TestCase):
     def test_two_commanders_both_cast(self):
         lib, cmdrs = compiled([("Plains", 10), ("Island", 10), ("Swamp", 9), ("Forest", 9)],

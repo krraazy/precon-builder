@@ -14,7 +14,8 @@ for a blocker that would stop an attack, wipes for their rules, counterspells an
 removal and wipes. Then {T} abilities on bodies that wouldn't deal more by attacking, planeswalkers' plus lines,
 equipment and auras on the best evasive body they leave alive (one that pays off on its creature's death, Skullclamp,
 only on a token it kills), combat (1 + up to 2 extra) against the opponent closest to dying, a second main phase
-(casts, removal, mana sinks, Clues), end step, discard to 7.
+(casts, removal, mana sinks, Clues), end step, discard to 7. Identical tokens are one record with a count; a trigger
+about a stack of them happens once per token.
 
 The opponents (spec s.9) are rates, not decks: each card they see is removal or a wipe (WotC's counts, scaled by
 kappa, the interaction scale), a creature (a blocker drawn from WotC's real creatures once P["blockers"] exists, else a
@@ -1186,7 +1187,9 @@ class _Game:
 
     def _boost(self, a, src, body, xval, times):
         """Counters (they stay), one-turn pumps and keyword grants: on the card itself, the creature the trigger is
-        about, the team (a subject) or my best body (a target)."""
+        about, the team (a subject) or my best body (a target). times: the trigger happened that many times at once (a
+        stack of n tokens entered or attacked), so counters and pumps come n times; but when they go on the stack the
+        trigger is about, each of its n gets them once (they're per member already). Grants come once."""
         e, ex = a.effect, a.extra
         scope = ex.get("scope")
         if isinstance(scope, frozenset) or e == "counters" and scope == "team":
@@ -1197,6 +1200,8 @@ class _Game:
             b = src if scope == "self" and isinstance(src, _Body) else body if isinstance(body, _Body) else (
                 src if isinstance(src, _Body) else None)
             tgts = [b] if b is not None and b in self.bodies else []
+            if b is body:
+                times = 1
         else:
             if not self.bodies:
                 return
@@ -1209,14 +1214,14 @@ class _Game:
             return
         self.dirty = True
         if e == "counters":
-            n = self._amt(a.amount, 0, xval) * (times if scope == "target" else 1)
+            n = self._amt(a.amount, 0, xval) * times
             for b in tgts:
                 b.ctr += n
         elif e == "grant":
             for b in tgts:
                 b.eot_kw |= a.amount
         else:
-            p, t = self._amt(a.amount, 0, xval), self._amt(ex.get("t", 0), 0, xval)
+            p, t = self._amt(a.amount, 0, xval) * times, self._amt(ex.get("t", 0), 0, xval) * times
             for b in tgts:
                 b.eot_p += p
                 b.eot_t += t
