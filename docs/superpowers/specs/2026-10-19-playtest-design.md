@@ -160,8 +160,38 @@ as `cardname`), `tune.always_tapped`, `roles.land_kind`, `builder._is_fixer`, `b
 
 ## 9. Opponents and "a normal amount of interaction"
 
-Three opponents built like a typical WotC modern precon. Every rate is a hypothesis in `data/playtest.json`, derived
-from facts the repo measures, scaled by one fitted number, the interaction scale κ.
+**Revised 2026-10-20 (research check, s.20).** The first engine modelled opponents as rates and never let me die.
+Probes on the committed model showed why that can't reach real game lengths: 46% of all table damage landed on my
+immortal seat and was wasted, the last opponent could only be killed by my deck (80% of game-ending KOs were mine),
+and no interaction level κ (even 0) shortened WotC pods below a median of 11-12 rounds, against the real 9. Mill and
+burn never finished anyone (0% vs 21% non-combat endings in real games). So:
+
+- **Opponents are real decks.** Each game draws three of WotC's 75 modern precons from `pcb/wotcdecks.load()`
+  (seeded, never the deck under test's own commander), compiled with `simcards` and piloted by the same engine as me
+  (one `_Game` state per seat: library, hand, mana, board, life, commander tax). They attack, block, remove, wipe and
+  drain each other and me with their own cards. The "mirror" fixed point and the blocker table go away; blockers,
+  interaction and table damage now fall out of the decks. The attack target rule is the same for every seat (the
+  player closest to dying, ties to fewer blockers). Removal targeting is the same for every seat (the biggest threat
+  on the table, with the commander and noncreature-engine bonuses). An opponent's decision depth is the same as
+  mine; no seat gets a smarter pilot.
+- **I can die.** My life is tracked and checked like theirs; a game where I'm out before the table is cleared ends for
+  me there (`end` = the turn I died, `ko1` as earned; a KO by me still counts). The report says how often I died and
+  on which turn (median).
+- **One knob, κ, scales how often opponents aim interaction at me vs each other**, replacing the interaction scale on
+  card rates. Interaction *timing* follows Playgroup.gg's published curves (spot removal rises to a peak on round 7,
+  wipes peak on round 7 and stay high; wipe likelihood 1.0x / 1.3x / 2.5x for a target with 0-1 / 2 / 3+ creatures;
+  from 21,480 interaction spells in 6,934 tracked games, playgroup.gg/playgroup-live/how-sparring-works, read
+  2026-10-20): a held removal or wipe is cast when the curve says so and a target qualifies, not on a flat per-turn
+  roll. Rates per 99 cards come from the decks themselves.
+- **My answers**: unchanged (a held counterspell or protection card stops one removal or wipe if its mana is up).
+- Speed: four piloted seats cost about 4x one; the budget in s.12 is kept by cutting games per test, not fidelity
+  (the Python engine ran 0.8 ms a game with one pilot; the target is <= 4 ms with four).
+
+The old rate model (below, kept for the record) is the fallback only when `wotcdecks` can't load (no DB), and the
+report then says "opponents modelled as rates".
+
+Rate model (superseded): three opponents built like a typical WotC modern precon. Every rate is a hypothesis in
+`data/playtest.json`, derived from facts the repo measures, scaled by one fitted number, the interaction scale κ.
 
 - **Cards they see**: 7 at the start, 1 per turn, plus 1 more with p 0.3. Each is removal with p κ·9/99 (WotC's
   median removal count), a wipe with p κ·3/99, a creature with p 29/99 (median creatures).
@@ -183,7 +213,7 @@ from facts the repo measures, scaled by one fitted number, the interaction scale
   player at random (another opponent or me). `mirror[t]` is the median damage per turn that WotC's own precons deal in
   this same engine at this κ: a fixed point the calibration finds, not a free number. So the other three seats are
   typical precons fighting each other and me.
-- **I never die** and opponents don't race me; my life matters only for lifegain and life payoffs. (Honesty, s.17.)
+- (Superseded) I never die and opponents don't race me.
 
 ## 10. Pace and the verdict
 
@@ -206,6 +236,8 @@ from facts the repo measures, scaled by one fitted number, the interaction scale
   stored in `state["playtest"]`. The panel shows the target as "as good as 3 in 4 WotC precons (87% of games)". The
   earlier 60% default was dropped: real precons miss the pace in about 1 game in 12, so 60% only caught decks far
   worse than anything WotC ships.
+- After the s.9 revision every WotC reference number (pass shares, percentiles, p25 target) is recomputed by the
+  calibration; the 87% above is the first engine's figure and will move.
 - **Pace by bracket**: brackets 1-2 use the user's rule. Bracket 3 and 4 decks (built directly or tuned) use the
   profile's pace in `data/playtest.json` (b3: `ko1 <= 7` or end 8-13; b4: `ko1 <= 6` or end 6-11), labelled inferred.
   Their opponents are still bracket-2 precons (κ is fitted on WotC's decks only), so for brackets 3-4 the playtest is
@@ -217,14 +249,26 @@ from facts the repo measures, scaled by one fitted number, the interaction scale
    info builder (no EDHREC). Decks whose parser coverage (parsed + partial + vanilla bodies) is under 80% are listed
    and left out of the fit.
 2. **Blocker table**: power/toughness/flying-reach of every creature face in the 75.
-3. **Fit κ and the mirror together**: for κ on a grid (0.30-1.20 by 0.05), iterate the mirror to its fixed point
-   (change < 0.2 a turn), and pick the κ whose median-across-decks of per-deck median `end` is closest to 12.5, the
-   middle of the user's window (ties to the larger κ). This is the assumption that defines "a normal amount of
-   interaction": a pod of WotC precons ends its games mid-window. Recorded in the file and shown in the UI.
+3. **Fit κ to real game lengths** (revised 2026-10-20; the first fit's "WotC pods end on turn 12.5" was my
+   assumption, and real four-player games are shorter). Ground truth: Playgroup.gg's four-player single-winner games
+   (284,950 games, computed 19 Oct 2026 from 577,284 finished multiplayer games; playgroup.gg/commander/turn-order,
+   read 2026-10-20): game length `<= 6 rounds 15.5%, 7-9 44.3%, 10-13 34.1%, >= 14 6.1%`, median 9 rounds; and how
+   games end (playgroup.gg/commander/how-to-play, 386,128 multiplayer games with a recorded ending, read 2026-10-20):
+   combat 53.3%, non-combat damage 20.9%, combo 8.1%, commander damage 8.0%, alt-win 6.6%, mill 1.8%, poison 1.2%.
+   A "round" there is one full table cycle, the same as the app's turn. Caveats, recorded in the model file:
+   self-logged, all brackets and power levels mixed (a declared bracket explains only 2-3% of the spread), and about
+   2.7% of games end in round 1 (concessions or logging noise), so the `<= 6` bucket is read as 13-16%. For κ on a
+   grid (0.00-1.50 by 0.10, then +-0.05), run WotC-only pods (the deck under test is itself a WotC precon) and pick
+   the κ that minimises the sum of absolute bucket differences against the length histogram; record the KO-cause
+   shares at that κ next to Playgroup's (combat, non-combat damage = drain + burn, commander, mill, poison; combo and
+   alt-win have no engine counterpart and are left out of the comparison). Recorded in the file and shown in the UI
+   as "interaction set so that a pod of WotC precons ends its games like real four-player games (median 9 rounds)".
 4. **Holdout and stability checks** (recorded; any failure marks results "uncalibrated"): refit on 2023-24
-   releases and check 2025-26 decks' median end lands 12.5 ± 1; two disjoint seed sets give per-deck pass-share
-   Spearman >= 0.85; κ x0.75 vs x1.25 rank Spearman on mean end >= 0.85; at most 5% of WotC games end before turn 8;
-   at least 50 of the 75 decks pass the coverage cut. **Uncalibrated means report only**: the playtest still runs and
+   releases and check 2025-26 decks' length histogram is within 8 points per bucket of the fit's; two disjoint seed
+   sets give per-deck pass-share Spearman >= 0.85; κ x0.75 vs x1.25 rank Spearman on mean end >= 0.85; the pooled
+   `<= 6` share is 8-25% and the median end is 8-10 (Playgroup's shape, with room for precon pods being slower than
+   the all-bracket mix); KO-cause shares within 10 points of Playgroup's for combat and non-combat damage; at least
+   50 of the 75 decks pass the coverage cut. **Uncalibrated means report only**: the playtest still runs and
    shows its numbers labelled "uncalibrated", but the loop swaps nothing. Making every check pass is not open-ended
    work: fix what a check points at when it's a clear parser or engine gap (planeswalkers, colors, a missed template),
    time-boxed to this build, and ship the label for the rest.
@@ -422,10 +466,70 @@ The questionnaire (`deckbrief.normalize`):
 10. Uncalibrated, or bracket 3-4 / tuned: report only, no swaps (s.10, s.11).
 11. A hole fires when the deck is below target and its own number is worse than 3 in 4 WotC precons (s.13): the user
     chose this over diagnosing from lost games alone (2026-10-20).
-12. The target is WotC's p25 deck (87%), the user's decision (2026-10-20, s.10); 60% was dropped.
+12. The target is WotC's p25 deck (87% on the first engine; recomputed after s.9), the user's decision (2026-10-20,
+    s.10); 60% was dropped.
+13. (2026-10-20, after the research check, s.20) Opponents are real WotC precons piloted by the engine, and I can
+    die; κ is fitted to Playgroup.gg's four-player game-length histogram, not to an assumed turn. Forge is an offline
+    referee only, never in the build loop. Pace and closing holes stay report-only until the Forge cross-check agrees
+    (s.20).
 
 ## 19. Left to the builder
 
 Exact regexes and templates in `simcards`, data structures, the progress-stage wording, panel layout details within
 the existing style, and the order of implementation, provided calibration (section 11) runs before any reslot result
 is trusted or shown as pass/fail.
+
+## 20. Research check (2026-10-20) and the offline referee
+
+A researcher compared ways to simulate real games (report: "Simulating 4-Player Commander to Grade Precon Builds",
+2026-10-20; it ran no code and had no repo access). Four verification agents re-checked its claims against sources
+and against the committed code (scratch: session scratchpad `verify/`). What stands, what doesn't, and what changes.
+
+**Confirmed and adopted**
+- Real four-player games are shorter than my 12.5-turn assumption: Playgroup.gg median 9 rounds (s.11, numbers
+  there). The κ fit now targets that histogram, and KO causes are checked against Playgroup's shares.
+- The structural reason the engine couldn't match them (my immortal seat soaking up 46% of table damage; opponents
+  that never attack; mill and burn never finishing anyone) is fixed by real, piloted opponents and by letting me die
+  (s.9).
+- Playgroup's interaction timing curves and wipe likelihood by creature count (s.9) replace flat per-turn rolls.
+- Forge (github.com/Card-Forge/forge, GPL-3.0-or-later, release 2.0.15) runs headless four-player Commander AI vs AI:
+  `sim -d A.dck B.dck C.dck D.dck -f commander -n N -c 600 -s SEED` (format case-insensitive on the first letter;
+  `-c` defaults to 120 wall-clock seconds and a timed-out game is a draw; `-s` exists since Forge PR #11365,
+  2026-07-24; `-a` picks an AI profile; there is no `-o`, output is stdout). It is thousands of times too slow for the
+  build loop (10-55 s a game, 2-3 cores per game) and does not replay a game exactly from its seed. Its AI is
+  heuristic ("best with aggro and midrange, poor to ok in control, pretty bad for most combo"). XMage has no
+  user-facing batch mode. So Forge is an **offline referee only**: a separate script
+  (`scripts/forge_referee.py`, a later task) exports decks to `.dck`, runs pods overnight, and compares rankings and
+  category rates with the engine's. It needs Java 17+, which this Mac doesn't have; installing it is the user's call.
+  Reading Forge's log: rounds come from the per-player "Turn: Turn N (player)" lines (the end-of-game "Turn N" is
+  ceil(global turn / 2), a two-player formula: "Turn 18" in a pod is round 9); elimination turns are inferred from a
+  player's last turn line; damage is logged as combat or non-combat with its source; drain and other life loss has no
+  cause; commander damage shows only as the final loss reason.
+- Validation tiers before any category drives a swap: (0) the engine's "<= 2 lands on turn 4" rate on a deck whose
+  spells are inert matches exact hypergeometric math with the engine's mulligan rule within 0.5 points (it does:
+  +0.01 to +0.13 points at 100,000 games; the logged count on a real deck runs 0.9-2.4 points under exact because
+  ramp and draw are counted, so the test must blank the spells); (1) certification on the real-opponent engine
+  (s.11.6); (2) WotC-pod length and KO-cause shape against Playgroup (s.11.4); (3) the Forge cross-check: Spearman
+  >= 0.6 between engine and Forge per category across WotC's precons; **pace and closing holes (walled, no reach)
+  stay report-only until the Forge check passes**, since they depend most on opponents' play; (4) the user's own
+  logged games, read only when the user asks (no code reads the feedback files).
+
+**Checked and rejected**
+- "κ at the bottom of the grid means the fit wanted less interaction than allowed": no; game length rose with κ and
+  the 12.5 target sat between 0.30 and 0.35. The real problem was the target and the immortal seat.
+- "Fit was to a mean": it was to a median. "Blockers are rates, removal doesn't target the commander, add paired
+  seeds, Wilson intervals, coverage reporting": all already built (mana-gated blockers that wear down; removal at
+  the commander and at noncreature engines at WotC's 42% share; paired games by library position, 4x less noise than
+  independent runs; Wilson intervals; coverage with an 80% cut).
+- "10,000 games per swap test": 8.5 s a candidate, which can't fit the 45 s budget; the paired design makes 300-600
+  games enough for swap decisions (paired SE 0.6 points at 300). 10,000 games are used for the reference and report
+  runs only.
+- "One JVM per core, 6 in parallel": a Forge game drives 2-3 cores; two at once were slower than one on a 4-CPU box.
+- Karsten's 31.42 intercept already includes the 1.35-land mulligan adjustment; don't subtract it again.
+- The precon tier list on Playgroup ranks stock precons against upgraded decks, not against each other; it isn't a
+  ranking reference for precon-only pods.
+- The Command Zone figures (turn 10.29 average, 70% in rounds 8-12) come from a June 2020 episode on ~100 games at
+  power 6-8 (secondhand recap); low weight.
+
+**Coverage, honestly**: "read" counts fully parsed, partly parsed and vanilla bodies: per deck p10/p50/p90 = 79/90/96%.
+Fully parsed alone is a median 36%. The report shows both numbers.
