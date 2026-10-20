@@ -217,12 +217,56 @@ class Interaction(unittest.TestCase):
 
 
 class Equipment(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # every body is X/1 but Gray Ogre (2/2); the commander is Rograkh, a 0/1 with menace (evasive: equipment's
+        # first pick). Skullclamp (+1/-1, draw two when its creature dies), Barbed Battlegear (+4/-1) and Guise of
+        # Fire (an aura, +1/-1) would kill an X/1; Bonesplitter (+2/+0) wouldn't
+        lib, cmdrs = compiled([("Mountain", 38)],
+                              [("Skullclamp", 10), ("Barbed Battlegear", 10), ("Bonesplitter", 10),
+                               ("Guise of Fire", 5), ("Goblin Piker", 10), ("Gray Ogre", 6), ("Krenko's Command", 10)],
+                              "Rograkh, Son of Rohgahh")
+        cls.logs = games(lib, cmdrs, P0, 200)  # a goldfish: nothing of mine dies unless my own cards kill it
+
     def test_equipment_that_kills_its_body_never_crashes(self):
-        # Skullclamp (+1/-1) kills a toughness-1 body; the next equipment then finds no body left (the calibration hit
-        # this on Squirreled Away: Skullclamp on Nested Shambler, then Sword of the Squeak)
-        lib, _ = compiled([("Plains", 38)], [("Skullclamp", 30), ("Savannah Lions", 31)], "Isamaru, Hound of Konda")
-        logs = games(lib, [], P0, 40)
-        self.assertTrue(any((g["cards"].get("Skullclamp") or {}).get("cards") for g in logs))  # a body died: it drew
+        # Skullclamp kills a toughness-1 body; the next equipment then found no body left (the calibration hit this on
+        # Squirreled Away: Skullclamp on Nested Shambler, then Sword of the Squeak). 200 games ran in setUpClass
+        self.assertTrue(any((g["cards"].get("Skullclamp") or {}).get("cards") for g in self.logs))  # it killed: drew
+
+    def test_equipment_never_kills_a_card_or_the_commander(self):
+        # a toughness-lowering equipment or aura only goes on a body it leaves alive; Skullclamp kills tokens only
+        for g in self.logs:
+            self.assertEqual({n: c["gone"] for n, c in g["cards"].items() if c["gone"] is not None}, {})
+            self.assertLessEqual(g["cards"]["Rograkh, Son of Rohgahh"]["cast"], 1)
+
+    def test_skullclamp_goes_on_a_token_it_kills(self):
+        lib, _ = compiled([("Mountain", 38)], [("Skullclamp", 1), ("Gray Ogre", 60)], "Rograkh, Son of Rohgahh")
+        g = table(lib)
+        ogre = put(g, "Gray Ogre")
+        clamp = put(g, "Skullclamp")
+        g.pool = [(frozenset("R"), None)] * 3
+        g._equip_all()
+        self.assertIsNone(clamp.on)            # no token to kill: it waits (on the Ogre it would only be +1/-1)
+        g.lib = [g.plans[0]] * 5               # something to draw
+        stack(g, 2, "Soldier")
+        g._equip_all()
+        g._fresh()
+        self.assertEqual((g.nb, len(g.hand)), (2, 2))  # one Soldier died, Skullclamp drew two
+        self.assertIn(ogre, g.bodies)
+
+    def test_a_shrinking_equipment_goes_on_a_body_it_leaves_alive(self):
+        lib, _ = compiled([("Mountain", 38)], [("Barbed Battlegear", 1), ("Gray Ogre", 30), ("Dragon Hatchling", 30)],
+                          "Rograkh, Son of Rohgahh")
+        g = table(lib)
+        hatchling = put(g, "Dragon Hatchling")  # 0/1 flying: evasive, so equipment's first pick, but +4/-1 kills it
+        ogre = put(g, "Gray Ogre")
+        gear = put(g, "Barbed Battlegear")
+        g.pool = [(frozenset("R"), None)] * 3
+        g._equip_all()
+        g._fresh()
+        self.assertIs(gear.on, ogre)
+        self.assertEqual((ogre.p, ogre.t), (6, 1))
+        self.assertIn(hatchling, g.bodies)
 
 
 class CostReducers(unittest.TestCase):

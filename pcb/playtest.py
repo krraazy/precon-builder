@@ -12,8 +12,9 @@ a fixed order: ramp while turn <= 6, the commander, bodies and token makers (big
 first), engine permanents, one-shot draw when the hand is 3 or fewer or nothing else casts, the rest. Removal is held
 for a blocker that would stop an attack, wipes for their rules, counterspells and protection for the opponents'
 removal and wipes. Then {T} abilities on bodies that wouldn't deal more by attacking, planeswalkers' plus lines,
-equipment on the best evasive body, combat (1 + up to 2 extra) against the opponent closest to dying, a second main
-phase (casts, removal, mana sinks, Clues), end step, discard to 7.
+equipment and auras on the best evasive body they leave alive (one that pays off on its creature's death, Skullclamp,
+only on a token it kills), combat (1 + up to 2 extra) against the opponent closest to dying, a second main phase
+(casts, removal, mana sinks, Clues), end step, discard to 7.
 
 The opponents (spec s.9) are rates, not decks: each card they see is removal or a wipe (WotC's counts, scaled by
 kappa, the interaction scale), a creature (a blocker drawn from WotC's real creatures once P["blockers"] exists, else a
@@ -286,6 +287,11 @@ def _ukey(u):
 
 def _first(u):
     return u[0] if type(u) is tuple else u
+
+
+def _rank(b):
+    """The best body for equipment, an aura or a one-target pump: evasive, nontoken, then power."""
+    return bool(b.kw & EVASIVE), not b.token, b.p
 
 
 # ------------------------------------------------------------------------------------------------ the game
@@ -688,6 +694,8 @@ class _Game:
         t, wide = self.t, self.style == "wide"
         opts = []
         ready = None
+        if self.bodies and any(p.aura for p in self.hand):
+            self._fresh()  # before the loop: a death in _fresh can draw or discard
         for i, p in enumerate(self.hand):
             cls = p.cls
             if cls is None:
@@ -696,8 +704,8 @@ class _Game:
                 cls = p.late
             if cls == 4 and not last_resort and len(self.hand) > self.draw_hand_max:
                 continue
-            if p.aura and not self.bodies:
-                continue
+            if p.aura and (not self.bodies or self._equip_target(p) is None):
+                continue  # an aura needs a body it leaves alive (+2/-1 on an X/1 would kill it)
             if p.combat:
                 if ready is None:
                     ready = precombat and any(not b.sick or b.kw & HASTE for b in self.bodies)
@@ -779,7 +787,8 @@ class _Game:
             self._stat(pm.name)[MANA] += k
             self.cur["mana"] += k
         if plan.aura and self.bodies:
-            b = self._best_body()
+            self._fresh()
+            b = self._equip_target(plan)
             if b is not None:
                 self._attach(pm, b)
         for u in plan.when.get("etb", ()):
@@ -978,37 +987,54 @@ class _Game:
             self._draw(1, None)
 
     def _equip_all(self):
-        """Unattached equipment goes on the best evasive body, paying its equip cost (the legendary-only cost only
-        for a legendary body)."""
-        for pm in self.perms:
+        """Unattached equipment goes on the body _equip_target picks, paying its equip cost (the legendary-only cost
+        only for a legendary body)."""
+        for pm in list(self.perms):  # an equipped token can die here (Skullclamp) and take an aura with it
             eq = pm.plan.equip
-            if eq is None or pm.on is not None or pm.plan.aura or not self.bodies or self.over:
+            if (eq is None or pm.on is not None or pm.plan.aura or not self.bodies or self.over
+                    or pm not in self.perms):
                 continue
             ex = eq.extra
-            tgt = self._best_body()
+            self._fresh()
+            tgt = self._equip_target(pm.plan)
             if tgt is None:
-                break
+                continue
             cost = eq.amount
             if ex.get("legendary") and not tgt.legendary:
                 cost = ex.get("any_cost")
                 if cost is None:
-                    legends = [b for b in self.bodies if b.legendary]
-                    if not legends:
+                    tgt, cost = self._equip_target(pm.plan, [b for b in self.bodies if b.legendary]), eq.amount
+                    if tgt is None:
                         continue
-                    tgt, cost = self._best_body(legends), eq.amount
             paid = self._pay(cost or 0, {}, treasure=False)
             if paid is None:
                 continue
             self._commit(paid)
             self._attach(pm, tgt)
 
+    def _equip_target(self, plan, bodies=None):
+        """The body an equipment or aura goes on (from bodies, all of mine by default; the caller has run _fresh):
+        the best one (_rank) that its toughness change leaves alive, never one it would kill, the commander included.
+        One that shrinks its creature and pays off when that creature dies (Skullclamp: +1/-1, draw two) goes only on
+        a token it kills, the smallest first, and waits while there's none: on a body that lives it would only be
+        +1/-1. A body's toughness here leaves out this turn's pumps, which wear off at the end of the turn. None when
+        no body fits."""
+        pool = self.bodies if bodies is None else [b for b in bodies if b in self.bodies]
+        dt = self._amt(plan.equip.extra["t"])
+        if dt >= 0:
+            return max(pool, key=_rank, default=None)
+        if "eq_dies" in plan.when:
+            fodder = [b for b in pool if b.token and b.t - b.eot_t + dt <= 0]
+            return min(fodder, key=lambda b: b.p, default=None)
+        return max((b for b in pool if b.t - b.eot_t + dt > 0), key=_rank, default=None)
+
     def _best_body(self, bodies=None):
-        """My best body for equipment, an aura or a one-target pump: evasive, nontoken, then power. None when none
-        is left (a body at toughness 0 dies in _fresh: Skullclamp on a 1-toughness body)."""
+        """My best body for a one-target pump (_rank). None when none is left (a body at toughness 0 dies in
+        _fresh)."""
         self._fresh()
         live = [b for b in bodies if b in self.bodies] if bodies else None
         pick = live or self.bodies
-        return max(pick, key=lambda b: (bool(b.kw & EVASIVE), not b.token, b.p)) if pick else None
+        return max(pick, key=_rank) if pick else None
 
     # ---------------------------------------------------------------- abilities
     def _run(self, u, src, body=None, dmg=0, opp=None, xval=0, times=1):
