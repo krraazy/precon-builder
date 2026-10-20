@@ -223,6 +223,22 @@ class Interaction(unittest.TestCase):
         self.assertEqual(gone(0.0), 0)
 
 
+class RateBoard(unittest.TestCase):
+    def test_blocking_never_removes_a_surviving_rate_blocker(self):
+        # the rate model's units are its real board: a block must not delete the blocker (the final review's finding)
+        lib, _ = compiled([("Mountain", 38)], [("Raging Goblin", 61)], "Krenko, Mob Boss")
+        g = table(lib, P=params(kappa=0.0, blockers=[[10, 10, 0, 1]]))
+        opp = g.opps[0]
+        wall = [10, 10, 0, 1, None]
+        opp.board.append(wall)
+        goblin = put(g, "Raging Goblin")
+        blocks = g._blocks([goblin], opp)
+        self.assertEqual(blocks, [[wall]])           # the 10/10 blocks the 1/1
+        self.assertEqual(opp.board, [wall])          # and is still there afterwards
+        self.assertEqual(opp.units(), [wall])
+        self.assertIsNot(opp.units(), opp.board)     # a copy, like a pilot's units()
+
+
 class Equipment(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

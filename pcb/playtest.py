@@ -99,7 +99,7 @@ import math
 import random
 import statistics
 
-from . import builder, review, simcards, wotcdecks
+from . import builder, simcards, wotcdecks
 from .simcards import (CHOSEN, DEATHTOUCH, DEFENDER, DOUBLE_STRIKE, EVERY_TYPE, FIRST_STRIKE, FLYING, HASTE,
                        HEXPROOF, INDESTRUCTIBLE, INFECT, LIFELINK, MENACE, NONTOKEN, ONCE, REACH, TRAMPLE,
                        UNBLOCKABLE, VIGILANCE)
@@ -2266,7 +2266,7 @@ class _Rate:
 
     # the other seats' view
     def units(self):
-        return self.board if self.out is None else []
+        return list(self.board) if self.out is None else []  # a copy: a block takes from the attacker's list
 
     def nb_units(self):
         return len(self.board) if self.out is None else 0
@@ -2623,6 +2623,7 @@ def on_pace(ko1, end, pace):
 
 def too_fast(end, bracket):
     """The table cleared before the bracket's shortest satisfying game (review.GAME_TURNS: 8 at bracket 2)."""
+    from . import review  # imported here: review reads this module for its Playtest section
     return end is not None and end < review.GAME_TURNS.get(bracket, 8)
 
 

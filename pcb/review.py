@@ -11,7 +11,7 @@ import os
 import re
 import time
 
-from . import builder, creative, designbrief, engine, net, revisions, rules, salt, web
+from . import builder, creative, designbrief, engine, net, playtest, revisions, rules, salt, web
 
 ROOT = os.path.join(net.DATA, "user", "reviews")
 GROUPS = ["Lands", "Ramp", "Card draw", "Removal", "Board wipes", "Theme", "Twist", "Big moments", "Flavor anchors"]
@@ -160,8 +160,14 @@ def render(cdb, model, state, ident=None, date=None):
                   "engine, then Game Changers), then the counts:"]
         lines += ["- Stage %d (%s): %s%s%s — %s" % (s["stage"], s["stage_name"], s["cut"] or "", " → " if s["cut"] and
                                                     s["add"] else "", s["add"] or "", s["why"]) for s in tuned["swaps"]]
-    if state.get("playtest"):
-        lines += ["", "## Playtest"] + playtest_lines(state["playtest"])
+    pt = state.get("playtest")
+    if pt:
+        stale = playtest.signature(deck) != pt.get("signature")
+        lines += ["", "## Playtest" + (" (stale)" if stale else "")]
+        if stale:
+            lines.append("Stale: the deck changed after this playtest ran, so these numbers and swaps are an earlier "
+                         "deck's. Playtest again for this one.")
+        lines += playtest_lines(pt)
     lines += ["", "## Decklist", "Commander: " + " + ".join(info["names"])]
     by_group = {g: [] for g in GROUPS}
     for e in sorted(deck, key=lambda e: (e["card"].get("cmc") or 0, e["name"])):

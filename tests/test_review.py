@@ -79,6 +79,20 @@ class Render(unittest.TestCase):
         self.assertLess(text.index("## Tuning"), text.index("## Playtest"))
         self.assertNotIn("## Playtest", review.render(helpers.cdb(), helpers.model(), helpers.precon_state()))
 
+    def test_a_stale_playtest_record_is_marked_in_the_review(self):
+        # the review file is the durable record: a record of an earlier deck must not read as this deck's
+        st = copy.deepcopy(helpers.precon_state())
+        rec = helpers.fake_playtest(st)
+        st["deck"] = rec.pop("deck")
+        st["playtest"] = rec
+        fresh = review.render(helpers.cdb(), helpers.model(), st).split("## Playtest", 1)[1].split("## Decklist")[0]
+        self.assertNotIn("stale", fresh.lower())
+        st["playtest"] = dict(rec, signature="000000000000")
+        text = review.render(helpers.cdb(), helpers.model(), st)
+        section = text.split("## Playtest", 1)[1].split("## Decklist")[0]
+        self.assertIn("stale", section.lower())
+        self.assertIn("the deck changed after", section)
+
     def test_every_card_is_listed_once(self):
         st = helpers.precon_state()
         lines = card_lines(review.render(helpers.cdb(), helpers.model(), st))

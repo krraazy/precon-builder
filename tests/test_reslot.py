@@ -155,6 +155,29 @@ class FlavorFirst(unittest.TestCase):
             self.assertFalse(flavorfit.matches(add["card"], flavorfit.words("Rogue")), s["add"])
 
 
+class Colors(unittest.TestCase):
+    def test_stub_basics_count_as_sources_and_the_short_colors_basics_are_never_victims(self):
+        # builder basics are stubs without produced_mana (the final review's finding): the colors plan must read
+        # their color from the name, count them as sources, and never cut one that makes the short color
+        st = helpers.precon_state()
+        deck = st["deck"]
+        island = next(e for e in deck if e["name"] == "Island")
+        self.assertNotIn("produced_mana", island["card"])
+        self.assertEqual(reslot._produced(island["card"]), {"U"})
+        self.assertEqual(reslot._produced(helpers.card("Command Tower")), set(helpers.card("Command Tower")["produced_mana"]))
+        L = reslot._Loop(helpers.cdb(), helpers.model(), st, None, True, (), None, None, params())
+        short = L.short_color(deck)
+        self.assertIn(short, "UB")
+        hole = next(h for h in diagnose.HOLES if h["key"] == "colors")
+        victims, adds, _ = L.plans(hole, deck)[0]
+        basic = next(i for i, e in enumerate(deck) if e["name"] == {"U": "Island", "B": "Swamp"}[short])
+        self.assertNotIn(basic, victims)
+        for i in victims:
+            self.assertNotIn(short, reslot._produced(deck[i]["card"]), deck[i]["name"])
+        for c in adds:
+            self.assertIn(short, reslot._produced(c["card"]), c["name"])
+
+
 class Findings(unittest.TestCase):
     def test_every_swap_carries_a_finding_from_counts(self):
         rec = run(weak_state(), target=0.99)

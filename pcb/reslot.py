@@ -85,6 +85,16 @@ def net_ok(d, R):
     return not worse and better
 
 
+def _produced(card):
+    """The colors a land makes: its produced_mana, or, for the builder's basic stubs (no Scryfall fields), the
+    basic's own color from its name."""
+    pm = card.get("produced_mana")
+    if pm is not None:
+        return set(pm)
+    name = (card.get("name") or "").replace("Snow-Covered ", "")
+    return {c for c, n in builder.BASICS.items() if n == name}
+
+
 def _unread_trigger(sim):
     """A card whose trigger line the compiler couldn't read: it would only look useless because the test can't
     read it."""
@@ -270,7 +280,7 @@ class _Loop:
         pips, sources = collections.Counter(), collections.Counter()
         for e in deck:
             if e["slot"] == "land":
-                for c in e["card"].get("produced_mana") or []:
+                for c in _produced(e["card"]):
                     sources[c] += e["qty"]
             else:
                 for c in (e["card"].get("mana_cost") or ""):
@@ -308,10 +318,8 @@ class _Loop:
         elif key == "colors":
             short = self.short_color(deck)
             if short:
-                lands = [i for i in free if deck[i]["slot"] == "land"
-                         and short not in (deck[i]["card"].get("produced_mana") or [])]
-                adds = [c for c in pool if self.role(c["card"]) == "land"
-                        and short in (c["card"].get("produced_mana") or [])]
+                lands = [i for i in free if deck[i]["slot"] == "land" and short not in _produced(deck[i]["card"])]
+                adds = [c for c in pool if self.role(c["card"]) == "land" and short in _produced(c["card"])]
                 out.append((sorted(lands, key=lambda i: (-deck[i]["qty"], deck[i].get("score") or 0)), adds,
                             "no land makes the short color"))
         elif key == "flood":
