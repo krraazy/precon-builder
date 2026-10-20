@@ -199,12 +199,13 @@ from facts the repo measures, scaled by one fitted number, the interaction scale
 - **Next to WotC**: the deck's percentile among WotC's 75 pass shares under the same model, WotC's p25 / median /
   p75, and the share at κ x0.75 and κ x1.25 (a robustness band). Rankings barely move with κ (prototype Spearman
   0.96) even where absolute shares do (WotC median 97% / 48% / 15% at κ 0.5 / 0.75 / 1.0).
-- **Target**: the pass share the user sets, default 0.60 (`data/playtest.json`), per run (API `target`, CLI
-  `--target`), stored in `state["playtest"]`. The panel says what it means against WotC ("about as strict as WotC's
-  median precon", "stricter than 9 in 10 WotC precons: the loop may stop before it"). Calibration (2026-10-20) put
-  WotC's median pass share at 92% (p25 87%, p75 96%) with no hole certified, so 0.60 means "almost never swap". The
-  user was shown this and chose to keep the rule and the 60% bar as they are, even if the playtest mostly reports and
-  rarely swaps. Don't re-propose a sharper bar unless the user asks.
+- **Target** (the user's decision, 2026-10-20): **at least as good as 3 in 4 WotC precons**, i.e. WotC's p25 deck's
+  pass share from `playtest_model.json` (87% at the 2026-10-20 calibration: WotC's median deck is on pace in 92% of
+  simulated games, p25 87%, p75 96%). `data/playtest.json` says `"default_target": "wotc_p25"`, resolved at run time
+  (fallback 0.87 without a model). The user can still set a number per run (API `target`, CLI `--target`); it's
+  stored in `state["playtest"]`. The panel shows the target as "as good as 3 in 4 WotC precons (87% of games)". The
+  earlier 60% default was dropped: real precons miss the pace in about 1 game in 12, so 60% only caught decks far
+  worse than anything WotC ships.
 - **Pace by bracket**: brackets 1-2 use the user's rule. Bracket 3 and 4 decks (built directly or tuned) use the
   profile's pace in `data/playtest.json` (b3: `ko1 <= 7` or end 8-13; b4: `ko1 <= 6` or end 6-11), labelled inferred.
   Their opponents are still bracket-2 precons (κ is fitted on WotC's decks only), so for brackets 3-4 the playtest is
@@ -235,9 +236,13 @@ from facts the repo measures, scaled by one fitted number, the interaction scale
    4-drops; colors: second-color basics become first-color; flood: 6 spells become basics; clunky: 6 cheap spells
    become 6-drops; bodies: half the creatures become blanks; small board: power halved; strategy: trigger-firing cards
    become blanks, trigger decks only; closing: evasion and anthems removed). A hole is **certified** when the
-   perturbation lowers the pass share or raises mean end by > 2 paired SE in >= 80% of decks, diagnose names it in its
-   top 2 in >= 70% of perturbed decks, and it fires on <= 10% of unperturbed decks. Uncertified holes are reported
-   "seen, not acted on" and never drive a swap.
+   perturbation lowers the pass share or raises mean end by > 2 paired SE in >= 80% of decks; the hole is among the
+   top 2 holes past WotC's line (rule 2 of section 13, without the target gate: this tests whether the "why" points at
+   the right thing) in >= 70% of perturbed decks; and the full rule (target gate included) fires it on <= 10% of
+   unperturbed decks. Holes with no perturbation (too much draw, out of gas, no recovery, stranded payoffs) get one
+   where a fair one exists (too much draw: 6 threats become draw-1 cantrips; out of gas: the deck's draw cards become
+   blanks; stranded: the producers of the deck's biggest web resource become blanks); otherwise they stay "seen, not
+   acted on". Uncertified holes are reported and never drive a swap.
 7. Writes `version`, `parser_version` (a test fails when it differs from `simcards.PARSER_VERSION`, forcing a
    recalibration), seeds, κ*, the mirror, the references, certification and the checks, with source and date.
 8. **The user's playtest logs** stay manual (no code reads the feedback files): `--show <rev_id>` prints the sim's
@@ -256,13 +261,20 @@ from facts the repo measures, scaled by one fitted number, the interaction scale
 
 ## 13. Diagnosis (`diagnose.holes(logs, ref, deck_ctx) -> [hole]`)
 
-Each failing game is put down to the first symptom in a fixed why-chain: mana -> cards -> board -> strategy ->
-closing. A hole fires only when all three gates pass: (a) it's the first symptom in >= max(5% of all games, 20% of
-failing games); (b) its rate in failing games is >= 1.5x its rate in passing games; (c) the deck's symptom rate is
-above WotC's p75 deck (worse than 3 in 4 WotC precons; from `playtest_model.json`). The per-game cut-offs in the table
-are fixed hypotheses in `data/playtest.json`; the ones that say "WotC p25 / median" read the reference percentiles of
-per-deck medians (low is bad for bodies and power, so those use p25 or the median, never p75). Gates (a) and (b) stay
-fixed. Every hole carries: category, label, the finding sentence, the numbers, the cut kind and the add kind.
+**The deck against WotC, not only its lost games** (the user's decision, 2026-10-20). Even a weak deck misses the pace
+in only 10-15% of games, too few to diagnose from lost games alone (the first certification, with gates on failing
+games, certified nothing). So a hole fires when both hold:
+1. the deck is below its target (section 10); and
+2. the deck's own number for that hole is worse than 3 in 4 WotC precons: its **symptom rate** (share of all its
+   games showing the symptom) is above WotC's p75 deck, or, for a measure where low is bad (bodies and power on turn
+   8, trigger fires), the deck's median is below WotC's p25 deck. All from `playtest_model.json`'s per-deck references.
+Holes that fire are ranked by how far past WotC's line the deck sits (in units of WotC's p25-p75 spread). The why-chain
+(mana -> cards -> board -> strategy -> closing: each game that missed the pace is put down to its first symptom)
+still counts the lost games for the finding sentence, and when there are 20+ lost games a hole whose rate is no higher
+in lost games than in games on pace (lift < 1.0) is dropped as noise. The per-game cut-offs in the table are fixed
+hypotheses in `data/playtest.json`. The finding sentence adds the WotC comparison: "... (games on pace: {b} of {np}).
+Across all {n} games it happened in {r}% of games; WotC precons: {w}% (3 in 4 do better)." Every hole carries:
+category, label, the finding sentence, the numbers, the cut kind and the add kind.
 
 | Category | Question (the user's words) | Per-game symptom | Fix (counts stay inside the ranges) |
 |---|---|---|---|
@@ -295,7 +307,7 @@ counted roles (`rules.best_anywhere` pattern).
   `avoid`-word matches, illegal / over-limit / over-price cards.
 - **Round** (one swap a round, so every finding is re-measured; at most 8 swaps, 8 rounds, 3 per hole):
   1. Stop if the confirm set B passes the target.
-  2. Holes from set A; drop exhausted, uncertified or capped holes; take the top one by attributed failing games.
+  2. Holes from set A; drop exhausted, uncertified or capped holes; take the top one by distance past WotC's line.
   3. Victims of the hole's cut kind, ordered: flavor carriers last, WotC staples last, `want`-word matches last,
      Design cards holding a job at its minimum last, then build score ascending. Try the first 2.
   4. For each victim, walk the flavor tiers (section 15): T1 strong flavor, T2 shares a kin signal with the victim,
@@ -408,9 +420,9 @@ The questionnaire (`deckbrief.normalize`):
    reasons that aren't real.
 9. Swaps are judged on mean end turn (sensitive) with the pass share as a guard, at 2 paired standard errors (s.14).
 10. Uncalibrated, or bracket 3-4 / tuned: report only, no swaps (s.10, s.11).
-11. A hole is "worse than WotC" when its rate beats WotC's p75 deck (s.13).
-12. The 60% default: calibration put WotC's median pass share at 92%; the user kept the rule and 60% anyway
-    (2026-10-20, s.10). Settled.
+11. A hole fires when the deck is below target and its own number is worse than 3 in 4 WotC precons (s.13): the user
+    chose this over diagnosing from lost games alone (2026-10-20).
+12. The target is WotC's p25 deck (87%), the user's decision (2026-10-20, s.10); 60% was dropped.
 
 ## 19. Left to the builder
 
