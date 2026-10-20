@@ -190,6 +190,15 @@ class Interaction(unittest.TestCase):
         self.assertEqual(gone(0.0), 0)
 
 
+class Equipment(unittest.TestCase):
+    def test_equipment_that_kills_its_body_never_crashes(self):
+        # Skullclamp (+1/-1) kills a toughness-1 body; the next equipment then finds no body left (the calibration hit
+        # this on Squirreled Away: Skullclamp on Nested Shambler, then Sword of the Squeak)
+        lib, _ = compiled([("Plains", 38)], [("Skullclamp", 30), ("Savannah Lions", 31)], "Isamaru, Hound of Konda")
+        logs = games(lib, [], P0, 40)
+        self.assertTrue(any((g["cards"].get("Skullclamp") or {}).get("cards") for g in logs))  # a body died: it drew
+
+
 class Partners(unittest.TestCase):
     def test_two_commanders_both_cast(self):
         lib, cmdrs = compiled([("Plains", 10), ("Island", 10), ("Swamp", 9), ("Forest", 9)],

@@ -779,7 +779,9 @@ class _Game:
             self._stat(pm.name)[MANA] += k
             self.cur["mana"] += k
         if plan.aura and self.bodies:
-            self._attach(pm, self._best_body())
+            b = self._best_body()
+            if b is not None:
+                self._attach(pm, b)
         for u in plan.when.get("etb", ()):
             self._run(u, pm, xval=xval)
         self._enters(pm, 1, False)
@@ -984,6 +986,8 @@ class _Game:
                 continue
             ex = eq.extra
             tgt = self._best_body()
+            if tgt is None:
+                break
             cost = eq.amount
             if ex.get("legendary") and not tgt.legendary:
                 cost = ex.get("any_cost")
@@ -999,8 +1003,12 @@ class _Game:
             self._attach(pm, tgt)
 
     def _best_body(self, bodies=None):
+        """My best body for equipment, an aura or a one-target pump: evasive, nontoken, then power. None when none
+        is left (a body at toughness 0 dies in _fresh: Skullclamp on a 1-toughness body)."""
         self._fresh()
-        return max(bodies or self.bodies, key=lambda b: (bool(b.kw & EVASIVE), not b.token, b.p))
+        live = [b for b in bodies if b in self.bodies] if bodies else None
+        pick = live or self.bodies
+        return max(pick, key=lambda b: (bool(b.kw & EVASIVE), not b.token, b.p)) if pick else None
 
     # ---------------------------------------------------------------- abilities
     def _run(self, u, src, body=None, dmg=0, opp=None, xval=0, times=1):
@@ -1168,6 +1176,8 @@ class _Game:
                 return
             att = [b for b in self.attackers or () if b in self.bodies]
             b = self._best_body(att or None)
+            if b is None:
+                return
             tgts = [self._split(b) if b.n > 1 else b]
         if not tgts:
             return
