@@ -113,6 +113,11 @@
           </label>
           <p class="hint" id="designerOff" hidden></p>
           </div>
+          <label class="designer-opt" id="playtestOpt">
+            <input type="checkbox" id="autoPlaytest" checked>
+            <span><b>Playtest after building</b>: a code model plays 1,000 simulated games against WotC precons,
+              looks for holes, and swaps flavor-first to fill them (saved as a revision you can undo). No AI.</span>
+          </label>
 
           <h3>Budget</h3>
           <div class="budget">
@@ -133,6 +138,7 @@
       <div class="deck-head" id="deckHead"></div>
       <div class="concept" id="concept" hidden></div>
       <div class="concept" id="tuned" hidden></div>
+      <div class="concept playtest" id="playtest" hidden></div>
       <div class="revise panel" id="revise" hidden></div>
       <div class="deck-layout">
         <div class="decklist" id="decklist"></div>

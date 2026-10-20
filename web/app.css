@@ -413,3 +413,32 @@ main { max-width: 1280px; margin: 0 auto; padding: 32px; }
 .bf-row.twist > div { display: grid; gap: 6px; }
 .bf-card { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 @media (max-width: 600px) { .bf-row { grid-template-columns: 1fr; } }
+
+/* the Playtest panel (spec s.16) */
+.playtest .honesty { font-size: 14px; margin: 0 0 12px; color: var(--text); }
+.playtest .pt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.playtest .pt-grid h4, .playtest > h4 { font-family: Cinzel, serif; font-size: 13px; color: var(--gold2); margin: 14px 0 6px; letter-spacing: .05em; }
+.playtest .pt-grid h4 { margin-top: 0; }
+.playtest .pt-grid p, .playtest li { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.playtest .big { font-size: 26px; color: var(--text); margin: 0 0 4px; font-family: Cinzel, serif; }
+.playtest ul { margin: 0; padding-left: 18px; }
+.playtest li b { color: var(--text); }
+.playtest li .cat { color: var(--gold); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+.playtest li .flavor { color: var(--spice); }
+.playtest .pt-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+.playtest .pt-tools input { width: 70px; }
+.playtest .stale { color: var(--warn); }
+.playtest .meta { margin: 12px 0 0; font-size: 12px; color: var(--muted); }
+.replay table { border-collapse: collapse; font-size: 12px; margin-top: 10px; width: 100%; }
+.replay th, .replay td { border-top: 1px solid var(--line); padding: 4px 6px; text-align: left; vertical-align: top; }
+.replay th { color: var(--gold2); font-weight: 600; }
+.replay .out { color: var(--warn); }
+.reads { font-size: 13px; margin-top: 10px; }
+.reads .card { padding: 6px 0; border-top: 1px solid var(--line); }
+.reads .card b { color: var(--text); }
+.reads .q { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--gold); margin-left: 6px; }
+.reads .unread .q { color: var(--warn); }
+.reads .lines { color: var(--muted); }
+.reads .miss { color: var(--warn); }
+#playtestTarget { width: 80px; }
+@media (max-width: 900px) { .playtest .pt-grid { grid-template-columns: 1fr; } }

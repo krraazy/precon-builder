@@ -31,6 +31,12 @@ const DESIGN_STAGES = [
   ["assembly", "Assembling the draft on the precon skeleton"],
   ["curation", "Comparing cards for each job and writing the reasons"],
 ];
+const PLAYTEST_STAGES = [
+  ["playtest-baseline", "Playing 1,000 games against WotC precons (simulated)"],
+  ["playtest-round", "Finding holes and trying flavor-first swaps"],
+  ["playtest-confirm", "Confirming swaps on fresh games"],
+  ["playtest-report", "The report games (simulated)"],
+];
 const COMBO_TAGS = { E: "Exhibition", C: "Core", O: "Oddball", P: "Powerful", S: "Spicy", R: "Ruthless", B: "banned card" };  // Commander Spellbook's bracket tags
 const CLAIM_LABELS = { "card-data": "on the card", "model-recall": "from memory, unverified", interpretation: "interpretation", player: "yours" };
 const DIR_NAMES = { A: "A · Proven engine", B: "B · Thematic", C: "C · Hybrid" };
@@ -309,6 +315,7 @@ async function build() {
     return;
   } finally { hideLoading(); }
   if (state.designing) runDesigner();
+  else if (state.autoPlaytest) runPlaytest();
 }
 
 async function runDesigner() {
@@ -330,6 +337,7 @@ async function runDesigner() {
     state.designError = e.message;
     renderConcept();
   }
+  if (state.autoPlaytest) runPlaytest();  // after the designer pass, so the original stays the builder's deck
 }
 
 async function buildDesign() {
@@ -362,7 +370,132 @@ async function buildDesign() {
     toast(`Designed “${(res.design_mode.concept || {}).name || res.info.names[0]}” · ${!fresh ? "from cache" : r.billing === "subscription" ? "on your Claude plan" : "$" + r.cost_usd.toFixed(2)}`);
   } catch (e) {
     toast(e.message, true);
+    return;
   } finally { hideLoading(); }
+  if (state.autoPlaytest) runPlaytest();
+}
+
+// ---------------------------------------------------------------------------- the playtest (spec s.16-17)
+const pct = (x) => `${Math.round(100 * (x || 0))}%`;
+
+async function runPlaytest(target, fix = true) {
+  const b = state.build, buildId = b.build_id;
+  try { await api("/api/playtest", { build_id: buildId, target: target ?? null, fix }); }
+  catch (e) { return toast(e.message, true); }
+  state.playtesting = true;
+  state.playtestMsg = PLAYTEST_STAGES[0][1];
+  renderPlaytest();
+  try {
+    const res = await pollPlaytest(buildId);
+    if (state.build.build_id !== buildId) return;  // the player rebuilt meanwhile
+    state.build = res;
+    state.playtesting = false;
+    renderStep3();
+    const pt = res.playtest;
+    const n = pt.swaps.length;
+    toast(`Playtest: ${pct(pt.before.pass_share)} → ${pct(pt.after.pass_share)} of games on pace (simulated) · ${n} swap${n === 1 ? "" : "s"}${n && !pt.reverted ? ", saved as a revision" : ""}${pt.reverted ? ", undone by the net check" : ""}`);
+  } catch (e) {
+    if (state.build.build_id !== buildId) return;
+    state.playtesting = false;
+    renderPlaytest();
+    toast(e.message, true);
+  }
+}
+
+async function pollPlaytest(buildId) {
+  for (;;) {
+    await new Promise((r) => setTimeout(r, 1500));
+    const p = await api("/api/progress?build_id=" + encodeURIComponent(buildId));
+    if (p.stage === "done") return p.build;
+    if (p.stage === "error") throw new Error(p.error || "The playtest failed");
+    const st = PLAYTEST_STAGES.find(([id]) => id === p.stage);
+    state.playtestMsg = p.message || (st ? st[1] : p.stage);
+    renderPlaytest();
+  }
+}
+
+function renderPlaytest() {
+  const el = $("#playtest"), b = state.build, pt = b && b.playtest;
+  if (state.playtesting) {
+    el.hidden = false;
+    el.className = "concept playtest busy";
+    el.innerHTML = `<div class="spinner"></div><div><p class="eyebrow">Playtest</p><p>${esc(state.playtestMsg || "Playing simulated games…")}</p></div>`;
+    return;
+  }
+  el.className = "concept playtest";
+  el.hidden = !pt;
+  if (!pt) return;
+  const a = pt.after, bf = pt.before, w = pt.wotc, band = pt.band || {}, r = a.received_per_game || {}, cov = pt.coverage || {};
+  const pace = pt.pace || {};
+  const causes = Object.entries(a.causes || {}).map(([k, n]) => `${k} ${n}`).join(", ") || "nothing";
+  const swaps = pt.swaps || [], real = swaps.filter((s) => s.round !== "Counts");
+  el.innerHTML = `
+    <p class="eyebrow">Playtest${pt.stale ? ` <span class="stale">· stale: the deck changed since this ran</span>` : ""}</p>
+    <p class="honesty">${esc(pt.honesty[0])}</p>
+    <div class="pt-grid">
+      <div>
+        <h4>On pace (simulated)</h4>
+        <p class="big">${pct(bf.pass_share)} → ${pct(a.pass_share)}</p>
+        <p>of ${a.games.toLocaleString()} games; 95% interval ${pct(a.interval[0])}–${pct(a.interval[1])}. Target ${pct(pt.target)}${w && pt.target === w.p25 ? " = as good as 3 in 4 WotC precons" : ""}.</p>
+        ${w ? `<p>WotC's precons under the same model: p25 ${pct(w.p25)}, median ${pct(w.p50)}, p75 ${pct(w.p75)} · this deck sits at WotC's percentile ${w.percentile ?? "?"}.</p>` : `<p>No WotC comparison: the opponents are bracket-2 precons and this deck's pace is inferred.</p>`}
+        <p>With 25% less / more interaction aimed at you: ${pct(band.low)} / ${pct(band.high)} on pace.</p>
+      </div>
+      <div>
+        <h4>How games went (simulated)</h4>
+        <p>First KO turn ${a.ko1_median}, game over turn ${a.end_median} (medians); mean end ${a.mean_end}; your deck died in ${pct(a.died_share)} of games${a.died_median != null ? ` (median turn ${a.died_median})` : ""}.</p>
+        <p>Interaction received a game: ${r.removal} removal, ${r.wipes} wipes. KOs by ${esc(causes)}.</p>
+        <p class="hint">Pace: one opponent out by turn ${pace.ko_by} or the game over on turns ${(pace.end || ["?", "?"]).join("–")}${pace.key && pace.key !== "wotc" ? " (bracket " + pace.key.slice(1) + ", inferred)" : ""}.</p>
+      </div>
+      <div>
+        <h4>Holes found</h4>
+        ${(pt.holes || []).length ? `<ul>${pt.holes.map((h) => `<li><span class="cat">${esc(h.category)}</span> <b>${esc(h.question)}</b> ${esc(h.finding)}${h.acted_on ? "" : " <i>(seen, not acted on)</i>"}</li>`).join("")}</ul>` : `<p>None: the deck is at its target, or no number is worse than 3 in 4 WotC precons.</p>`}
+      </div>
+    </div>
+    <h4>Swaps (${real.length}${swaps.length > real.length ? ` + ${swaps.length - real.length} count fixes` : ""})</h4>
+    ${swaps.length ? `<ul>${swaps.map((s) => s.round === "Counts"
+      ? `<li><span class="cat">counts</span> <s>${esc(s.cut)}</s> → <b>${esc(s.add)}</b> <small>${esc(s.finding)}</small></li>`
+      : `<li><span class="cat">round ${s.round} · ${esc(s.category)}</span> <s>${esc(s.cut)}</s> → <b>${esc(s.add)}</b> <small>${esc(s.finding)}</small>${s.flavor_note ? ` <small class="flavor">${esc(s.flavor_note)}</small>` : ""}</li>`).join("")}</ul>` : "<p class=\"hint\">No swap.</p>"}
+    ${(pt.unfilled || []).length ? `<h4>Left unfilled</h4><ul>${pt.unfilled.map((u) => `<li><b>${esc(u.question)}</b> ${esc(u.reason)}</li>`).join("")}</ul>` : ""}
+    <p class="meta">Read ${cov.read} of ${cov.total} spells${(cov.unread || []).length ? `; unread: ${esc(cov.unread.join(", "))}` : ""}${pt.low_confidence ? " · low confidence (only mana and cards fixes)" : ""} · stopped: ${esc(pt.stopped)}${pt.reverted ? " (every swap undone)" : ""} · ${pt.seconds}s</p>
+    <details><summary>What this model is and isn't</summary><ul>${pt.honesty.slice(1).map((h) => `<li>${esc(h)}</li>`).join("")}</ul></details>
+    <div class="pt-tools">
+      <button class="ghost" id="ptReplay" type="button">Replay game</button>
+      <input id="ptGame" type="number" min="1" max="${a.games}" value="1" title="game number in the report set">
+      <button class="ghost" id="ptCards" type="button">What the sim read in each card</button>
+      ${pt.stale ? `<button class="primary" id="ptAgain" type="button">Playtest again</button>` : ""}
+    </div>
+    <div id="ptView"></div>`;
+  $("#ptReplay").onclick = () => showReplay(+$("#ptGame").value || 1);
+  $("#ptCards").onclick = showCardReads;
+  if ($("#ptAgain")) $("#ptAgain").onclick = () => runPlaytest(pt.target);
+}
+
+async function showReplay(game) {
+  const view = $("#ptView");
+  view.innerHTML = `<p class="hint">Replaying game ${game}…</p>`;
+  let g;
+  try { g = await api(`/api/playtest/replay?build_id=${encodeURIComponent(state.build.build_id)}&game=${game}`); }
+  catch (e) { return toast(e.message, true); }
+  const names = g.opponents || ["opponent 1", "opponent 2", "opponent 3"];
+  const outcome = g.died != null ? `your deck died on turn ${g.died}` : g.end != null ? `the table was cleared on turn ${g.end}` : "not over by turn 20";
+  const outs = (g.outs || []).map(([t, cause, mine], i) => `turn ${t}: an opponent out by ${cause}${mine ? " (your KO)" : ""}`).join("; ");
+  view.innerHTML = `<div class="replay">
+    <p class="hint">Game ${game} (seed ${g.seed}), seat ${g.seat + 1} of 4, ${g.mulligans} mulligan${g.mulligans === 1 ? "" : "s"}; ${esc(outcome)}; first KO ${g.ko1 ?? "none"}; ${g.on_pace ? "on pace" : "not on pace"}. Opponents (${g.opponents_modelled === "decks" ? "WotC precons" : "rates"}): ${esc(names.join(", "))}. ${esc(outs)}</p>
+    <table><tr><th>Turn</th><th>Lands</th><th>Mana (spent)</th><th>Hand</th><th>Cast</th><th>Board</th><th>Damage</th><th>Hit by</th>${names.map((n) => `<th>${esc(n)}</th>`).join("")}</tr>
+    ${g.turns.map((t) => `<tr><td>${t.t}</td><td>${t.lands}</td><td>${t.mana} (${t.spent})</td><td>${t.hand}</td><td>${esc(t.cast.join(", ")) || "—"}</td><td>${t.bodies} bodies, ${t.power} power${t.fires ? `, trigger ×${t.fires}` : ""}</td><td>${t.damage}${t.blocked ? ` (${t.blocked} blocked)` : ""}</td><td>${t.wiped ? "wipe" : ""}${t.removed ? `${t.wiped ? ", " : ""}${t.removed} removal` : ""}${!t.wiped && !t.removed ? "—" : ""}</td>${(t.table || []).map((o, i) => `<td class="${g.out_turns && g.out_turns[i] != null && g.out_turns[i] <= t.t ? "out" : ""}">${o.life} life, ${o.bodies} bodies${o.cast.length ? `: ${esc(o.cast.join(", "))}` : ""}</td>`).join("")}</tr>`).join("")}
+    </table></div>`;
+}
+
+async function showCardReads() {
+  const view = $("#ptView");
+  view.innerHTML = `<p class="hint">Reading the deck…</p>`;
+  let out;
+  try { out = await api(`/api/playtest/cards?build_id=${encodeURIComponent(state.build.build_id)}`); }
+  catch (e) { return toast(e.message, true); }
+  const order = (c) => c.commander ? 0 : !c.read ? 1 : c.quality === "partial" ? 2 : c.quality === "vanilla" ? 3 : c.quality === "land" ? 5 : 4;
+  const cards = out.cards.slice().sort((x, y) => order(x) - order(y) || x.name.localeCompare(y.name));
+  view.innerHTML = `<div class="reads"><p class="hint">What the simulator understood each card to do: ${out.coverage.read} of ${out.coverage.total} spells read (parsed, partly parsed, or a plain body). Unread cards are played as blanks and never cut by the loop.</p>
+    ${cards.map((c) => `<div class="card ${c.read ? "" : "unread"}"><b>${esc(c.name)}</b>${c.commander ? '<span class="q">commander</span>' : ""}<span class="q">${esc(c.quality)}${c.read ? "" : " · unread"}</span>${c.body ? ` <span class="lines">${esc(c.body)}</span>` : ""}${c.reads.length ? `<div class="lines">${c.reads.map(esc).join("; ")}</div>` : ""}${c.unread.length ? `<div class="miss">Couldn't read: ${c.unread.map(esc).join(" / ")}</div>` : ""}</div>`).join("")}</div>`;
 }
 
 async function pollDesign(buildId) {
@@ -787,6 +920,8 @@ function renderStep3() {
       <button class="ghost" id="saveRev">${b.revision && !b.revision.unsaved ? "Saved ✓" : "Save revision"}</button>
       <button class="ghost" id="rebuild">↻ Start over…</button>
       ${b.bracket < 4 ? `<button class="ghost" id="tune" title="Tuned mode: ordered swaps toward a stronger bracket">Tune to bracket ${b.bracket < 3 ? 3 : 4}…</button>` : ""}
+      <button class="ghost" id="playtestBtn" title="Simulated games against WotC precons, then flavor-first swaps for the holes found">Playtest…</button>
+      <input id="playtestTarget" type="number" min="1" max="100" step="1" placeholder="target %" title="Target share of games on pace (blank: as good as 3 in 4 WotC precons)">
       <button class="ghost" id="back2">← Theme &amp; power</button>
       <button class="ghost" id="dl">Download .txt</button>
       <button class="primary" id="copy">Copy decklist</button>
@@ -811,6 +946,14 @@ function renderStep3() {
     } catch (e) { toast(e.message, true); } finally { hideLoading(); }
   };
   renderTuned();
+  if (b.playtesting && !state.playtesting) { state.playtesting = true; pollPlaytest(b.build_id).then((res) => { state.build = res; state.playtesting = false; renderStep3(); }).catch((e) => { state.playtesting = false; renderPlaytest(); toast(e.message, true); }); }
+  renderPlaytest();
+  $("#playtestBtn").onclick = async () => {
+    const v = $("#playtestTarget").value.trim();
+    const target = v ? Math.min(100, Math.max(1, +v)) / 100 : null;
+    if (!(await ask(`Playtest this deck? A code model plays simulated games against WotC precons, looks for holes, and swaps flavor-first to fill them${target ? ` until ${Math.round(100 * target)}% of games are on pace` : " until it's as good as 3 in 4 WotC precons"}. Swaps are saved as a revision you can undo; your pet cards, picks and tuned cards stay.`, "Playtest"))) return;
+    runPlaytest(target);
+  };
   $("#cmdrArt").onclick = () => openArt(info.commander.deck_name);
   $("#back2").onclick = () => goto(2);
   $("#copy").onclick = async () => {
@@ -904,6 +1047,7 @@ function renderStep3() {
   if (rep.web) checks.push([rep.web.flag === "low" ? "warn" : "info", rep.web.line]);
   if (rep.web && rep.web.balance_line) checks.push([rep.web.packages.some((p) => p.balance && p.balance !== "ok") ? "info" : "ok", rep.web.balance_line]);
   if (rep.salt) checks.push(["info", rep.salt]);
+  if (rep.playtest_line) checks.push([rep.playtest_line.includes("stale") ? "warn" : "info", rep.playtest_line]);
   if (b.review && b.review.review) checks.push(["info", `Review file: ${b.review.review} · your notes go in ${b.review.feedback}`]);
   ((rep.rules || {}).warnings || []).filter((w) => !said.includes(w.rule)).forEach((w) => checks.push(["warn", w.detail]));
   ((rep.rules || {}).fixed || []).forEach((f) => checks.push(["info", `Fixed by rule (${f.detail}): ${f.cut || ""}${f.cut && f.add ? " → " : ""}${f.add || ""}`]));
@@ -1089,6 +1233,7 @@ async function openRevision(revId) {
     state.whyFor = null;
     state.designing = false;
     state.revising = false;
+    state.playtesting = false;
     state.designError = null;
     restoreSettings(res);
     renderStep3();
@@ -1258,5 +1403,11 @@ function markStage(i, message) {
 function hideLoading() { clearTimeout(showLoading._t); $("#loading").hidden = true; }
 
 api("/api/status").then((s) => { state.designer = s.designer; state.arts = s.arts || state.arts; }).catch(() => {});
+try { state.autoPlaytest = localStorage.getItem("autoPlaytest") !== "0"; } catch { state.autoPlaytest = true; }
+$("#autoPlaytest").checked = state.autoPlaytest;
+$("#autoPlaytest").onchange = () => {
+  state.autoPlaytest = $("#autoPlaytest").checked;
+  try { localStorage.setItem("autoPlaytest", state.autoPlaytest ? "1" : "0"); } catch { /* private mode: not remembered */ }
+};
 goto(1);
 $("#search").focus();
