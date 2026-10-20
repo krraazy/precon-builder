@@ -80,7 +80,7 @@
   "small_board": {"turn": 8, "wotc": "p25"},
   "no_recovery": {"rounds": 2, "share": 0.30, "big_loss": 0.5, "cmdr_removed": 2, "late_turns": 2},
   "trigger_idle": {"turns": [4, 10], "min_out": 3, "max_fires": 2},
-  "stranded": {"min_turns": 2},
+  "stranded": {"min_turns": 2, "turns": [4, 10]},
   "walled": {"turns": [4, 10], "power_turn": 8, "wotc": "p50"},
   "no_reach": {"power_turn": 8, "wotc": "p50", "ko_after": 10}
  },

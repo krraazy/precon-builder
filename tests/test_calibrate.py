@@ -1,5 +1,6 @@
 """pcb.wotcdecks and scripts/calibrate_playtest.py: WotC's modern precons loaded offline as decks the simulator plays,
 the opponents' blocker table, and the calibration's model file. Offline: the card DB only; every game is seeded."""
+import collections
 import contextlib
 import functools
 import importlib.util
@@ -10,7 +11,8 @@ import tempfile
 import unittest
 from unittest import mock
 
-from pcb import db, revisions, simcards, wotcdecks
+from pcb import db, diagnose, engine, revisions, simcards, wotcdecks
+from pcb.simcards import FLYING, MENACE, TRAMPLE, UNBLOCKABLE
 from tests import helpers
 
 _path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts", "calibrate_playtest.py")
@@ -215,7 +217,19 @@ class Calibrate(unittest.TestCase):
         self.assertIn(m["kappa"], (0.5, 1.0))
         for k in ("pass_share", "mean_end", "ko1_median"):
             self.assertEqual(set(m["reference"][k]), {"p10", "p25", "p50", "p75", "p90"})
-        self.assertEqual((m["reference"]["measures"], m["reference"]["symptoms"], m["certified"]), ({}, {}, {}))
+        measures, symptoms = m["reference"]["measures"], m["reference"]["symptoms"]
+        for k in ("lands_t4", "bodies_t8", "power_t8", "extra_draws", "blocked"):  # WotC's per-deck medians
+            self.assertEqual(set(measures[k]), {"p10", "p25", "p50", "p75", "p90"}, k)
+        self.assertEqual(set(symptoms), set(diagnose.KEYS))  # each deck's share of games showing it
+        for k, v in symptoms.items():
+            self.assertTrue(all(x is None or 0 <= x <= 1 for x in v.values()), k)  # None: no deck it applies to
+        self.assertEqual(set(m["certified"]), set(diagnose.KEYS))
+        for k, c in m["certified"].items():
+            self.assertIn(c["ok"], (True, False), k)
+        for k in ("too_much_draw", "out_of_gas", "no_recovery", "stranded"):  # no perturbation in spec s.11.6
+            self.assertIs(m["certified"][k]["ok"], False)
+            self.assertIn("not acted on", m["certified"][k]["note"])
+        self.assertIn("certified", printed)
         self.assertEqual(m["checks"]["decks_kept"]["ok"], False)  # 3 decks, not the 50 the check needs
         for c in m["checks"].values():
             self.assertIn("value", c); self.assertIn("ok", c)
@@ -279,6 +293,129 @@ class Calibrate(unittest.TestCase):
         self.assertIn("on pace", out)
 
 
+def deck_named(name):
+    d = next(d for d in decks() if d["name"] == name)
+    lib, cmdrs = simcards.compile_deck(helpers.cdb(), d["deck"], d["info"])
+    return d, lib, cmdrs
+
+
+def ctx_of(d, lib):
+    st = {"deck": d["deck"], "info": d["info"], "bracket": 2}
+    return diagnose.context(helpers.cdb(), helpers.model(), st, lib)
+
+
+class Perturbations(unittest.TestCase):
+    """Spec s.11.6: each change that should create a hole, made position by position so the games stay paired."""
+
+    def perturbed(self, kind, name="Rebellion Rising"):
+        d, lib, _ = deck_named(name)
+        new = calibrate.perturb(kind, lib, ctx_of(d, lib))
+        if new is not None:
+            self.assertEqual(len(new), len(lib))
+        changed = [] if new is None else [i for i, (a, b) in enumerate(zip(lib, new)) if a is not b]
+        return lib, new, changed
+
+    def test_mana_turns_6_lands_into_blank_4_drops(self):
+        lib, new, changed = self.perturbed("mana")
+        self.assertEqual(len(changed), 6)
+        for i in changed:
+            self.assertTrue(lib[i].land)
+            s = new[i]
+            self.assertEqual((s.land, s.creature, s.perm, s.cmc, s.generic, s.pips, s.abilities),
+                             (False, False, False, 4, 4, {}, ()))
+        self.assertGreater(len({lib[i].name for i in changed}), 1)  # spread over the deck's lands, not one basic
+
+    def test_colors_turns_second_color_basics_into_the_first(self):
+        lib, new, changed = self.perturbed("colors")
+        basics = collections.Counter(next(iter(s.land_colors)) for s in lib if s.land and s.name in calibrate.BASICS)
+        first, second = sorted(basics, key=lambda c: (-basics[c], "WUBRG".index(c)))[:2]
+        self.assertEqual(len(changed), basics[second])
+        for i in changed:
+            self.assertEqual(lib[i].land_colors, frozenset(second))
+            self.assertEqual(new[i].land_colors, frozenset(first))
+        st = helpers.precon_state("Krenko, Mob Boss")  # no WotC modern precon has one color
+        lib, _ = simcards.compile_deck(helpers.cdb(), st["deck"], st["info"])
+        self.assertIsNone(calibrate.perturb("colors", lib, ctx_of(st, lib)))  # one color: nothing to get wrong
+
+    def test_flood_turns_6_spells_into_basics(self):
+        lib, new, changed = self.perturbed("flood")
+        self.assertEqual(len(changed), 6)
+        for i in changed:
+            self.assertFalse(lib[i].land)
+            self.assertTrue(new[i].land and new[i].name in calibrate.BASICS)
+
+    def test_clunky_makes_6_cheap_spells_cost_6(self):
+        lib, new, changed = self.perturbed("clunky")
+        self.assertEqual(len(changed), 6)
+        for i in changed:
+            self.assertLessEqual(lib[i].cmc, 3)
+            self.assertEqual(new[i].cmc, 6)
+            self.assertEqual(new[i].generic + sum(new[i].pips.values()), 6)
+            self.assertEqual((new[i].abilities, new[i].power, new[i].name), (lib[i].abilities, lib[i].power,
+                                                                             lib[i].name))
+
+    def test_bodies_blanks_half_the_creatures(self):
+        lib, new, changed = self.perturbed("bodies")
+        creatures = [i for i, s in enumerate(lib) if s.creature]
+        self.assertEqual(changed, creatures[::2])
+        for i in changed:
+            self.assertFalse(new[i].creature or new[i].abilities or new[i].perm)
+            self.assertEqual((new[i].cmc, new[i].pips), (lib[i].cmc, lib[i].pips))
+
+    def test_small_board_halves_power(self):
+        lib, new, changed = self.perturbed("small_board")
+        self.assertTrue(changed)
+        for i, (a, b) in enumerate(zip(lib, new)):
+            if a.creature:
+                self.assertEqual(b.power, a.power // 2)
+            for x, y in zip(a.abilities, b.abilities):
+                if x.effect == "tokens" and isinstance(x.extra["p"], int):
+                    self.assertEqual(y.extra["p"], x.extra["p"] // 2)
+
+    def test_strategy_blanks_the_cards_that_fire_the_trigger(self):
+        lib, new, changed = self.perturbed("strategy", "Blood Rites")  # "whenever you attack": read
+        self.assertEqual(changed, [i for i, s in enumerate(lib) if s.fires])
+        name = next(d["name"] for d in decks() if engine.read_trigger(d["info"]) is None)
+        self.assertIsNone(self.perturbed("strategy", name)[1])  # trigger decks only
+        self.assertIsNone(self.perturbed("strategy", "Rebellion Rising")[1])  # its trigger isn't read: can't idle
+
+    def test_closing_removes_evasion_and_anthems(self):
+        lib, new, changed = self.perturbed("closing")
+        self.assertTrue(changed)
+        evasion = FLYING | MENACE | UNBLOCKABLE | TRAMPLE
+        for s in new:
+            self.assertFalse(s.kw & evasion, s.name)
+            self.assertFalse([a for a in s.abilities if a.effect == "anthem"], s.name)
+            for a in s.abilities:
+                if a.effect == "grant":  # a grant of haste stays; flying, menace, trample go
+                    self.assertFalse(a.amount & evasion, s.name)
+                if a.effect in ("tokens", "equip"):
+                    self.assertFalse(a.extra["kw"] & evasion, s.name)
+
+    def test_unchanged_positions_keep_their_card(self):
+        for kind in calibrate.PERTURBATIONS:
+            lib, new, changed = self.perturbed(kind)
+            if new is not None:
+                self.assertEqual([i for i in range(len(lib)) if lib[i] is not new[i]], changed)
+
+
+class CertifyRules(unittest.TestCase):
+    def test_a_hole_certifies_on_all_three_counts(self):
+        ok = calibrate.certify_hole
+        self.assertIs(ok(moved=0.8, named=0.7, alarm=0.10, decks=40)["ok"], True)
+        self.assertIs(ok(moved=0.79, named=0.9, alarm=0.0, decks=40)["ok"], False)  # the change didn't hurt enough
+        self.assertIs(ok(moved=1.0, named=0.69, alarm=0.0, decks=40)["ok"], False)  # diagnose didn't name it
+        self.assertIs(ok(moved=1.0, named=1.0, alarm=0.11, decks=40)["ok"], False)  # it fires on healthy decks
+        self.assertIs(ok(moved=1.0, named=1.0, alarm=0.0, decks=0)["ok"], False)    # never tested
+
+    def test_moved_by_more_than_2_paired_se(self):
+        moved = calibrate.moved
+        self.assertTrue(moved({"pass": -0.05, "pass_se": 0.02, "end": 0.0, "end_se": 0.1}))
+        self.assertTrue(moved({"pass": 0.0, "pass_se": 0.0, "end": 0.5, "end_se": 0.2}))
+        self.assertFalse(moved({"pass": -0.04, "pass_se": 0.02, "end": 0.4, "end_se": 0.2}))  # exactly 2 SE
+        self.assertFalse(moved({"pass": 0.05, "pass_se": 0.01, "end": -1.0, "end_se": 0.1}))  # better
+
+
 class CommittedModel(unittest.TestCase):
     def test_the_committed_model_matches_the_parser(self):
         with open(simcards.MODEL_PATH) as f:
@@ -287,6 +424,14 @@ class CommittedModel(unittest.TestCase):
                          "the card compiler changed: re-run scripts/calibrate_playtest.py")
         for k in MODEL_KEYS:
             self.assertIn(k, m)
+
+    def test_the_committed_model_has_wotcs_diagnosis_references(self):
+        with open(simcards.MODEL_PATH) as f:
+            m = json.load(f)
+        self.assertEqual(set(m["reference"]["symptoms"]), set(diagnose.KEYS))
+        for k in ("bodies_t8", "power_t8"):  # the board holes' cut-offs
+            self.assertIsNotNone(m["reference"]["measures"][k]["p25"])
+        self.assertEqual(set(m["certified"]), set(diagnose.KEYS))
 
 
 if __name__ == "__main__":

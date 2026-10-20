@@ -2897,8 +2897,248 @@
     }
    }
   ],
-  "measures": {},
-  "symptoms": {}
+  "measures": {
+   "big_losses": {
+    "p10": 0.3169,
+    "p25": 0.3554,
+    "p50": 0.3985,
+    "p75": 0.4259,
+    "p90": 0.4452
+   },
+   "blocked": {
+    "p10": 3.0667,
+    "p25": 4.2568,
+    "p50": 6.0255,
+    "p75": 8.5582,
+    "p90": 12.8558
+   },
+   "bodies_t8": {
+    "p10": 3.5646,
+    "p25": 4.0369,
+    "p50": 4.4787,
+    "p75": 5.1779,
+    "p90": 6.0644
+   },
+   "clunky_turns": {
+    "p10": 0.1475,
+    "p25": 0.1803,
+    "p50": 0.2782,
+    "p75": 0.4246,
+    "p90": 0.5404
+   },
+   "cmdr_out_turns": {
+    "p10": 4.8232,
+    "p25": 5.4997,
+    "p50": 6.0458,
+    "p75": 6.544,
+    "p90": 6.7267
+   },
+   "cmdr_removed": {
+    "p10": 0.1588,
+    "p25": 0.2519,
+    "p50": 0.369,
+    "p75": 0.4967,
+    "p90": 0.6298
+   },
+   "color_turns": {
+    "p10": 0.0878,
+    "p25": 0.1964,
+    "p50": 0.2981,
+    "p75": 0.4364,
+    "p90": 0.4927
+   },
+   "empty_turns": {
+    "p10": 0.0097,
+    "p25": 0.0219,
+    "p50": 0.0408,
+    "p75": 0.0631,
+    "p90": 0.0895
+   },
+   "extra_draws": {
+    "p10": 0.5118,
+    "p25": 0.8551,
+    "p50": 2.0052,
+    "p75": 3.6634,
+    "p90": 6.6983
+   },
+   "fire_turns": {
+    "p10": 0.0,
+    "p25": 0.0,
+    "p50": 0.0,
+    "p75": 3.8137,
+    "p90": 5.3639
+   },
+   "flood_turns": {
+    "p10": 0.0196,
+    "p25": 0.0339,
+    "p50": 0.0571,
+    "p75": 0.0863,
+    "p90": 0.1163
+   },
+   "ko1": {
+    "p10": 8.066,
+    "p25": 8.405,
+    "p50": 9.0379,
+    "p75": 9.5037,
+    "p90": 10.8458
+   },
+   "lands_t4": {
+    "p10": 3.8396,
+    "p25": 3.8628,
+    "p50": 3.8875,
+    "p75": 4.0064,
+    "p90": 4.1158
+   },
+   "late_recasts": {
+    "p10": 0.0184,
+    "p25": 0.0385,
+    "p50": 0.0546,
+    "p75": 0.0739,
+    "p90": 0.0945
+   },
+   "missed_drops": {
+    "p10": 0.2278,
+    "p25": 0.2698,
+    "p50": 0.3278,
+    "p75": 0.3711,
+    "p90": 0.3977
+   },
+   "power_t8": {
+    "p10": 10.2056,
+    "p25": 12.0364,
+    "p50": 13.6279,
+    "p75": 15.2486,
+    "p90": 16.9305
+   },
+   "stopped": {
+    "p10": 10.8059,
+    "p25": 13.674,
+    "p50": 16.8769,
+    "p75": 19.5286,
+    "p90": 22.4792
+   },
+   "stranded_turns": {
+    "p10": 0.0014,
+    "p25": 0.0728,
+    "p50": 0.1583,
+    "p75": 0.3646,
+    "p90": 1.3372
+   },
+   "threats": {
+    "p10": 4.5001,
+    "p25": 5.1342,
+    "p50": 5.7116,
+    "p75": 6.3074,
+    "p90": 7.1081
+   },
+   "through": {
+    "p10": 24.2256,
+    "p25": 30.0214,
+    "p50": 34.6521,
+    "p75": 41.8393,
+    "p90": 49.8824
+   },
+   "unrecovered": {
+    "p10": 0.0173,
+    "p25": 0.0229,
+    "p50": 0.0319,
+    "p75": 0.0435,
+    "p90": 0.0565
+   }
+  },
+  "symptoms": {
+   "screw": {
+    "p10": 0.1167,
+    "p25": 0.14,
+    "p50": 0.1515,
+    "p75": 0.167,
+    "p90": 0.187
+   },
+   "colors": {
+    "p10": 0.0928,
+    "p25": 0.171,
+    "p50": 0.249,
+    "p75": 0.3055,
+    "p90": 0.3508
+   },
+   "flood": {
+    "p10": 0.0117,
+    "p25": 0.018,
+    "p50": 0.029,
+    "p75": 0.046,
+    "p90": 0.0579
+   },
+   "clunky": {
+    "p10": 0.0371,
+    "p25": 0.048,
+    "p50": 0.079,
+    "p75": 0.1028,
+    "p90": 0.1438
+   },
+   "too_much_draw": {
+    "p10": 0.001,
+    "p25": 0.002,
+    "p50": 0.009,
+    "p75": 0.018,
+    "p90": 0.04
+   },
+   "out_of_gas": {
+    "p10": 0.0,
+    "p25": 0.001,
+    "p50": 0.003,
+    "p75": 0.006,
+    "p90": 0.0093
+   },
+   "few_bodies": {
+    "p10": 0.3136,
+    "p25": 0.407,
+    "p50": 0.5035,
+    "p75": 0.586,
+    "p90": 0.7058
+   },
+   "small_board": {
+    "p10": 0.013,
+    "p25": 0.0312,
+    "p50": 0.054,
+    "p75": 0.0917,
+    "p90": 0.1722
+   },
+   "no_recovery": {
+    "p10": 0.056,
+    "p25": 0.0793,
+    "p50": 0.093,
+    "p75": 0.1072,
+    "p90": 0.1299
+   },
+   "trigger_idle": {
+    "p10": 0.032,
+    "p25": 0.0335,
+    "p50": 0.045,
+    "p75": 0.5707,
+    "p90": 0.96
+   },
+   "stranded": {
+    "p10": 0.0007,
+    "p25": 0.0795,
+    "p50": 0.1605,
+    "p75": 0.3292,
+    "p90": 0.474
+   },
+   "walled": {
+    "p10": 0.0237,
+    "p25": 0.0478,
+    "p50": 0.0735,
+    "p75": 0.0963,
+    "p90": 0.1315
+   },
+   "no_reach": {
+    "p10": 0.0137,
+    "p25": 0.0195,
+    "p50": 0.0275,
+    "p75": 0.036,
+    "p90": 0.0503
+   }
+  }
  },
  "checks": {
   "decks_kept": {
@@ -2931,7 +3171,100 @@
   }
  },
  "calibrated": true,
- "certified": {},
+ "certified": {
+  "screw": {
+   "ok": false,
+   "decks": 66,
+   "moved": 0.985,
+   "named": 0.591,
+   "false_alarm": 0.061,
+   "perturbation": "6 lands become blank 4-drops"
+  },
+  "colors": {
+   "ok": false,
+   "decks": 65,
+   "moved": 0.308,
+   "named": 0.077,
+   "false_alarm": 0.015,
+   "perturbation": "the second color's basics become the first color's"
+  },
+  "flood": {
+   "ok": false,
+   "decks": 66,
+   "moved": 0.303,
+   "named": 0.0,
+   "false_alarm": 0.0,
+   "perturbation": "6 spells become basics"
+  },
+  "clunky": {
+   "ok": false,
+   "decks": 66,
+   "moved": 0.818,
+   "named": 0.0,
+   "false_alarm": 0.0,
+   "perturbation": "6 spells of mana value 3 or less cost 6"
+  },
+  "too_much_draw": {
+   "ok": false,
+   "decks": 0,
+   "note": "spec s.11.6 gives no change that creates it: seen, not acted on"
+  },
+  "out_of_gas": {
+   "ok": false,
+   "decks": 0,
+   "note": "spec s.11.6 gives no change that creates it: seen, not acted on"
+  },
+  "few_bodies": {
+   "ok": false,
+   "decks": 66,
+   "moved": 0.985,
+   "named": 0.045,
+   "false_alarm": 0.015,
+   "perturbation": "half the creatures become blanks"
+  },
+  "small_board": {
+   "ok": false,
+   "decks": 66,
+   "moved": 1.0,
+   "named": 0.0,
+   "false_alarm": 0.0,
+   "perturbation": "creatures and creature tokens at half power"
+  },
+  "no_recovery": {
+   "ok": false,
+   "decks": 0,
+   "note": "spec s.11.6 gives no change that creates it: seen, not acted on"
+  },
+  "trigger_idle": {
+   "ok": false,
+   "decks": 6,
+   "moved": 1.0,
+   "named": 0.0,
+   "false_alarm": 0.0,
+   "perturbation": "the cards that fire the commander's trigger become blanks"
+  },
+  "stranded": {
+   "ok": false,
+   "decks": 0,
+   "note": "spec s.11.6 gives no change that creates it: seen, not acted on"
+  },
+  "walled": {
+   "ok": false,
+   "decks": 66,
+   "moved": 1.0,
+   "named": 0.0,
+   "false_alarm": 0.0,
+   "perturbation": "evasion, trample and anthems removed"
+  },
+  "no_reach": {
+   "ok": false,
+   "decks": 66,
+   "moved": 1.0,
+   "named": 0.0,
+   "false_alarm": 0.0,
+   "perturbation": "evasion, trample and anthems removed"
+  }
+ },
  "excluded": [
   "Planeswalker Party",
   "Blast from the Past",
@@ -3137,6 +3470,14 @@
      "p90": 14.168
     }
    }
+  },
+  "cert_games": 200,
+  "cert_seeds": 9000,
+  "certify": {
+   "moved": 0.8,
+   "named": 0.7,
+   "false_alarm": 0.1,
+   "se": 2.0
   }
  }
 }
