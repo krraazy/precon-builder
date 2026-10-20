@@ -162,7 +162,9 @@ class Goldfish(unittest.TestCase):
         self.assertTrue(all(c == "combat" for g in big for c in g["ko_causes"]))
 
     def test_flyers_get_through_blockers(self):
-        P = simcards.params()  # kappa 1.0: opponents have blockers
+        # kappa 1.0 and the hypothesis blocker (a 3/3 for 3 that neither flies nor reaches), no table damage: pinned,
+        # since the calibrated model's blockers include WotC's own flyers
+        P = params(kappa=1.0, mirror=[], blockers=None)
         drakes, _ = compiled([("Island", 38)], [("Wind Drake", 61)], "Thrasios, Triton Hero")
         bears, _ = compiled([("Forest", 38)], [("Grizzly Bears", 61)], "Thrasios, Triton Hero")
         self.assertGreater(through(games(drakes, [], P, 60)), 1.5 * through(games(bears, [], P, 60)))
