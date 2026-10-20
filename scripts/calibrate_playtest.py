@@ -8,10 +8,10 @@ standard precons, from one assumption: a pod of WotC precons with a normal amoun
 middle of the user's window, turn 12.5. Code only: no AI, no network (the card DB only), no popularity input.
 
 1. Load the decks (pcb/wotcdecks.py) and compile them; decks whose distinct spells the parser reads under 80%
-   (parsed, partial or a vanilla body) are listed and left out of everything below: their numbers would be the
-   parser's, not the deck's.
-2. The opponents' blocker table (every creature in the decks) and the share of WotC's removal that can hit an artifact
-   or enchantment (Tagger tags).
+   (parsed, partial or a vanilla body) are listed and left out of the fit, the checks and the references (3-5): their
+   numbers would be the parser's, not the deck's.
+2. The opponents' blocker table (every creature in all the decks: card data, not a parser read) and the share of
+   WotC's removal that can hit an artifact or enchantment (Tagger tags).
 3. For each kappa, iterate the mirror to its fixed point: play every deck against the current mirror and set mirror[t]
    to the median damage those games dealt on turn t (interpolated inside whole points, statistics.median_grouped, so
    it moves smoothly with kappa instead of jumping a point), until no turn moves by 0.2 (at most 4 rounds; 8 for the
