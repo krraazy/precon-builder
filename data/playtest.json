@@ -1,5 +1,5 @@
 {
- "_about": "Playtest hypotheses (spec docs/superpowers/specs/2026-10-19-playtest-design.md): every number the simulator, the diagnosis and the reslot loop use. Hand-set from WotC's own counts and the design-phase prototypes; calibrated on WotC's 75 modern precons by scripts/calibrate_playtest.py, then the user's playtest logs. Fitted values (kappa, mirror, blockers, the noncreature removal share, the references) live in data/playtest_model.json and win over these when that file exists.",
+ "_about": "Playtest hypotheses (spec docs/superpowers/specs/2026-10-19-playtest-design.md): every number the simulator, the diagnosis and the reslot loop use. Hand-set from WotC's own counts, the design-phase prototypes and Playgroup.gg's published game data (the playgroup section); calibrated on WotC's 75 modern precons by scripts/calibrate_playtest.py, then the user's playtest logs. Fitted values (kappa, the noncreature removal share, the references) live in data/playtest_model.json and win over these when that file exists. mirror is the superseded rate model's table damage, empty unless a caller sets it.",
  "version": 1,
  "seeds": {
   "_about": "[base, games]: game i of a set uses seed base + i. A selects candidates, B confirms them, D is the net check against the original deck, C is the reported number. Decisions never read C; the reported number never comes from A, B or D.",
@@ -31,8 +31,8 @@
   "default_blocker": [3, 3, 0, 3]
  },
  "pace": {
-  "wotc": {"ko_by": 8, "end": [10, 15], "end9_on_pace": true,
-           "source": "the user's rule (2026-10-19): the game ends turns 10-15, or one opponent is out by turn 8, with a normal amount of interaction; a game ending on turn 9 counts as on pace (spec s.18 call 1)"},
+  "wotc": {"ko_by": 8, "end": [10, 15], "end9_on_pace": true, "death_in_window_counts": false,
+           "source": "the user's rule (2026-10-19): the game ends turns 10-15, or one opponent is out by turn 8, with a normal amount of interaction; a game ending on turn 9 counts as on pace (spec s.18 call 1). death_in_window_counts (2026-10-20, Task 4c ruling): a game my deck died in before the table was cleared has no end turn (it ended for me, not by my deck), so it is on pace only through a KO by turn 8; true counts the death turn as the game's end instead (the literal reading of spec s.9, under which a deck with six blank lands passed as often as the real one, since it died inside the window)"},
   "b3": {"ko_by": 7, "end": [8, 13],
          "source": "inferred for bracket 3 (Upgraded), not measured; calibrate with playtests"},
   "b4": {"ko_by": 6, "end": [6, 11],
@@ -43,7 +43,12 @@
  "default_target": "wotc_p25",
  "target_fallback": 0.87,
  "opponents": {
-  "_about": "Three opponents built like a typical WotC modern precon (spec s.9). Card rates are per card seen and scaled by kappa (the interaction scale) where they are interaction. Every number is a hypothesis.",
+  "_about": "Three opponents (spec s.9, revised 2026-10-20). mode 'decks': three of WotC's modern precons, drawn per game from the pod source (pcb/wotcdecks.pods; never the deck under test's own commander), piloted by the same engine as my seat; they attack the player closest to dying, remove the biggest threat on the table (power, +4 for a commander with abilities, +2 for a body with abilities; a noncreature engine, mana value + engine_score, when the spell can hit one; nothing under threat_min), and cast held removal and wipes when Playgroup's timing curves say so (the 'playgroup' section). A wipe's likelihood is the curve times wipe_base times the width multiplier (never before the curve's from_round, never on an empty table, and, with wipe_behind_only, never a symmetric wipe when the caster's own board is the biggest). kappa (top level) weighs my seat as a removal target. The rate numbers below are the superseded model, kept as the fallback when no pod source is given (no DB): the report then says 'opponents modelled as rates'.",
+  "mode": "decks",
+  "threat_min": 3,
+  "engine_score": 1,
+  "wipe_base": 0.4,
+  "wipe_behind_only": true,
   "life": 40,
   "library": 92,
   "extra_card_p": 0.3,
@@ -63,6 +68,55 @@
   "wipe_from_turn": 5,
   "wipe_min_bodies": 4,
   "wipe_p": 0.5
+ },
+ "_kappa": "The one fitted number (spec s.9, s.11.3): how much the opponents aim their removal at my seat against each other, as a weight on my seat's threat score (1.0: like any other seat; 0: never me). Fitted by scripts/calibrate_playtest.py so that a pod of WotC precons ends its games like Playgroup's real four-player games; the model file's value wins. In the rate fallback it scales the removal and wipe rates instead.",
+ "_play_out": "play_out true keeps the table playing after my seat is out, until one seat is left (game_end, game_end_cause): the calibration's length histogram. A playtest stops at my death (end = that turn).",
+ "play_out": false,
+ "playgroup": {
+  "_about": "Playgroup.gg's measured four-player numbers (read 2026-10-20), the ground truth the calibration fits and checks against (spec s.11.3-4). Self-logged games, every bracket mixed.",
+  "length_buckets": {
+   "_about": "Four-player single-winner games by length in rounds (one round = one full table cycle = the engine's turn). 'published' is the page's histogram; 'target' takes out the round1_noise share (games over in round 1: concessions or logging noise) and renormalises: what the kappa fit minimises its absolute bucket differences against.",
+   "source": "https://playgroup.gg/commander/turn-order",
+   "read": "2026-10-20",
+   "computed": "2026-10-19 by Playgroup, from 577,284 finished multiplayer games",
+   "games": 284950,
+   "counts": {"<=6": 44198, "7-9": 126045, "10-13": 96935, ">=14": 17256},
+   "published": {"<=6": 15.5, "7-9": 44.3, "10-13": 34.1, ">=14": 6.1},
+   "round1_noise": 2.7,
+   "target": {"<=6": 13.2, "7-9": 45.5, "10-13": 35.0, ">=14": 6.3},
+   "median": 9
+  },
+  "ko_causes": {
+   "_about": "How multiplayer games ended, percent of games with a recorded winning condition. The engine's KO causes: combat; noncombat = drain + burn; commander; mill; poison. combo and alt_win have no engine counterpart and are left out of the comparison (ko_target renormalises the rest).",
+   "source": "https://playgroup.gg/commander/how-to-play",
+   "read": "2026-10-20",
+   "games": 386128,
+   "published": {"combat": 53.3, "noncombat": 20.9, "combo": 8.1, "commander": 8.0, "alt_win": 6.6, "mill": 1.8, "poison": 1.2},
+   "compared": ["combat", "noncombat", "commander", "mill", "poison"],
+   "within_points": 10
+  },
+  "timing": {
+   "_about": "When interaction is cast: each archetype's share of its casts by round, as the page's bar heights in percent of the peak round (rounds 1-11, then 12 and later). The engine reads a held spell's likelihood of being cast on round t as height[t] / 100 (the last value past round 12) when a target qualifies; counters are stored for the record and used only as answers to removal and wipes, like mine.",
+   "source": "https://playgroup.gg/playgroup-live/how-sparring-works",
+   "read": "2026-10-20",
+   "updated": "2026-10-07 by Playgroup",
+   "casts": 21480,
+   "games": 6934,
+   "mix": {"removal": 58, "counter": 19, "wipe": 13, "bounce": 7, "edict": 3},
+   "removal": [9.5, 16.5, 35.4, 54.4, 80.4, 98.1, 100.0, 81.0, 58.9, 41.1, 23.4, 32.9],
+   "counter": [6.4, 10.5, 22.1, 45.3, 59.9, 100.0, 98.3, 79.1, 64.0, 41.3, 18.6, 35.5],
+   "wipe": [5.5, 11.7, 16.0, 36.8, 60.1, 70.6, 100.0, 92.0, 69.9, 52.8, 36.8, 55.8]
+  },
+  "wipe": {
+   "_about": "How much more likely a wipe is cast against a player by creatures out (from 606 real wipe casts; 20% of wipes hit 0-1 creatures, 49% hit 3+). The engine multiplies the wipe curve by opponents.wipe_base and the widest opposing board's multiplier. The signal first appears around round 5: no wipe before from_round.",
+   "source": "https://playgroup.gg/playgroup-live/how-sparring-works",
+   "read": "2026-10-20",
+   "wipes": 606,
+   "multiplier": {"0-1": 1.0, "2": 1.3, "3+": 2.5},
+   "baseline_share": 0.20,
+   "three_plus_share": 0.49,
+   "from_round": 5
+  }
  },
  "kappa": 1.0,
  "mirror": [],
@@ -101,10 +155,11 @@
   "net_better_se": 2.0
  },
  "flavor": {
-  "_about": "Flavor-first weights (spec s.15). Strong signals make a card a flavor carrier; kin signals only rank. Code facts only.",
+  "_about": "Flavor-first weights (spec s.15, pcb/flavorfit.py). Strong signals make a card a flavor carrier; kin signals only rank (printing: with draws 'art', a shown printing from the commander's set or world). wotc_precon counts only for cards in at most wotc_precon_max precons (staples WotC ships everywhere say nothing). Code facts only.",
   "strong": {"world": 4.0, "names_commander": 1.5, "concept_name": 2.0, "concept_flavor": 1.5},
   "kin": {"fires": 1.0, "shares_type": 0.5, "theme": 0.5, "legendary": 0.5, "wotc_precon": 1.0, "tribe_flavor": 0.5,
-          "job": 1.0},
+          "job": 1.0, "printing": 0.5},
+  "wotc_precon_max": 3,
   "baggage": -2.0,
   "lore_art_multiplier": 1.5
  }

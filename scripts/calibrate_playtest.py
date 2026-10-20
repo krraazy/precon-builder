@@ -1,51 +1,54 @@
 #!/usr/bin/env python3
 """Calibrate the playtest simulator on WotC's modern precons -> data/playtest_model.json (spec
-docs/superpowers/specs/2026-10-19-playtest-design.md section 11).
+docs/superpowers/specs/2026-10-19-playtest-design.md section 11, revised 2026-10-20).
 
-The simulator's opponents are rates scaled by one number, kappa (the interaction scale), and the table's damage (the
-mirror) is what WotC's own precons deal in this same engine. Both are fitted here, together, on WotC's modern (2023+)
-standard precons, from one assumption: a pod of WotC precons with a normal amount of interaction ends its games in the
-middle of the user's window, turn 12.5. Code only: no AI, no network (the card DB only), no popularity input.
+The opponents are WotC's own precons piloted by the engine (spec s.9), so the only fitted number is kappa: how much
+they aim their removal at the deck under test against each other. It is fitted on WotC's modern (2023+) standard
+precons against Playgroup.gg's measured four-player game lengths (data/playtest.json "playgroup": 284,950
+single-winner games, median 9 rounds). Code only: no AI, no network (the card DB only), no popularity input.
 
-1. Load the decks (pcb/wotcdecks.py) and compile them; decks whose distinct spells the parser reads under 80%
-   (parsed, partial or a vanilla body) are listed and left out of the fit, the checks and the references (3-5): their
-   numbers would be the parser's, not the deck's.
-2. The opponents' blocker table (every creature in all the decks: card data, not a parser read) and the share of
-   WotC's removal that can hit an artifact or enchantment (Tagger tags).
-3. For each kappa, iterate the mirror to its fixed point: play every deck against the current mirror and set mirror[t]
-   to the median damage those games dealt on turn t (interpolated inside whole points, statistics.median_grouped, so
-   it moves smoothly with kappa instead of jumping a point), until no turn moves by 0.2 (at most 4 rounds; 8 for the
-   first kappa, which starts from no table damage). The same seeds every round and every kappa, so the numbers move
-   only with the inputs. Pick the kappa whose median, across decks, of each deck's median end turn (interpolated the
-   same way: whole-turn medians step 12 -> 13 -> 14 and never land on 12.5) is closest to 12.5, ties to the larger
-   kappa. The default grid goes coarse (0.30-1.20 by 0.15), then by 0.05 within 0.10 of the best.
+1. Load the decks (pcb/wotcdecks.pods: every modern precon compiled once; they are also the pods every game draws
+   three opponents from). Decks whose distinct spells the parser reads under 80% (parsed, partial or a vanilla body)
+   are listed and left out as the deck under test (the fit, the checks and the references 3-5): their numbers would
+   be the parser's, not the deck's. They still play as opponents, as they do in the app.
+2. The share of WotC's removal that can hit an artifact or enchantment (Tagger tags): the rate fallback's number.
+3. For each kappa on the grid (0.00-1.50 by 0.10, then by 0.05 around the best), play every kept deck against
+   WotC-only pods with the table playing on after the deck's own death (P["play_out"]), and bucket the whole game's
+   length (game_end: one seat left; the cap counts as 14+) like Playgroup: 6 or fewer rounds, 7-9, 10-13, 14 or
+   more. Pick the kappa whose buckets are closest to Playgroup's (the sum of absolute differences against the
+   published histogram with its 2.7% round-1 games taken out), ties to the larger kappa. When every grid point is
+   within FIT_TOL points of the best, the fit is flat (the histogram can't tell kappa apart): kappa falls back to
+   data/playtest.json's hand-set value and the kappa_fit check fails. The same seeds every kappa.
 4. Checks, each recorded with its number (any failure means uncalibrated: the playtest reports, the loop swaps
-   nothing): at least 50 decks kept; a refit on the 2023-24 releases puts the 2025-26 decks' median end at 12.5 +- 1;
-   two halves of the reference games rank the decks' pass shares alike (Spearman >= 0.85); kappa x0.75 and x1.25 rank
-   the decks' mean end alike (>= 0.85, both with kappa*'s mirror: the band varies the interaction, not the table); at
-   most 5% of WotC's games end before turn 8.
-5. Reference distributions at kappa*, on seed set C (1000 games a deck, like a playtest's reported number): p10 / p25
-   / p50 / p75 / p90 across the decks of each deck's pass share, mean end and median first KO, and each deck's own
-   numbers (a playtest's WotC percentile; its p25 deck's pass share is the default target, spec s.10). From the same
-   games, the diagnosis references (pcb/diagnose.py): the percentiles of each deck's median of every diagnosis measure
-   (the board holes' cut-offs read p25 / p50 of these; WotC's line for creatures, power and the trigger's fires is the
-   p25), then of each deck's symptom rate, the share of its games showing each hole (WotC's line for the rest is the
-   p75). A hole's references count only the decks it can happen in (diagnose.applies and measure_applies: a trigger the
-   compiler read to sit idle, two colors to get wrong).
-6. Certify each hole (spec s.11.6, revised 2026-10-20): make a change that should create it in every kept deck,
-   position by position so the games stay paired, and play both on the same seeds (--cert-games, twice --games by
+   nothing): at least 50 decks kept; the fit isn't flat; a refit on the 2023-24 releases puts the 2025-26 decks'
+   buckets within 8 points each of the refit's own; two halves of the reference games rank the decks' pass shares
+   alike (Spearman >= 0.85); kappa x0.75 and x1.25 rank the decks' mean end alike (>= 0.85); the pooled share of
+   games over by round 6 is 8-25% and the pooled median game length 8-10 (Playgroup's shape, with room for precon
+   pods being slower than the all-bracket mix); the game-ending KO causes are within 10 points of Playgroup's for
+   combat and non-combat damage (combo and alternative wins have no engine counterpart and are left out); at most 5%
+   of WotC's games are won before turn 8.
+5. Reference distributions at kappa*, on seed set C (1000 games a deck, like a playtest's reported number, the
+   table stopping at the deck's own death as a playtest does): p10 / p25 / p50 / p75 / p90 across the decks of each
+   deck's pass share, mean end, median first KO and death share, and each deck's own numbers (a playtest's WotC
+   percentile; its p25 deck's pass share is the default target, spec s.10). From the same games, the diagnosis
+   references (pcb/diagnose.py): the percentiles of each deck's median of every diagnosis measure (the board holes'
+   cut-offs read p25 / p50 of these; WotC's line for creatures, power and the trigger's fires is the p25), then of
+   each deck's symptom rate, the share of its games showing each hole (WotC's line for the rest is the p75). A
+   hole's references count only the decks it can happen in (diagnose.applies and measure_applies).
+6. Certify each hole (spec s.11.6): make a change that should create it in every kept deck, position by position so
+   the games stay paired, and play both on the same seeds (and so the same pods; --cert-games, twice --games by
    default). PERTURBATIONS names each change. A hole is certified when the change lowers the pass share or raises the
    mean end by more than 2 paired standard errors in at least 80% of the decks; the hole is among the top 2 holes past
    WotC's line on the changed deck, without the target gate (does the why point at the right hole?), in at least 70%
    of the changed decks; and the full rule, target gate included, fires it on at most 10% of the unchanged ones. Only
-   the 99 change; the commander stays. No recovery has no fair change (a deck can't be made to rebuild slower without
-   taking its creatures, which is few bodies): it's reported "seen, not acted on".
+   the 99 change; the commander stays. No recovery has no fair change: it's reported "seen, not acted on".
 
 What it can't know: the user's own games (no code reads the feedback files). --kappa X writes a hand-chosen kappa
-with source "user playtests <date>" and refits only the mirror and the references around it; --show REV_ID prints a
-saved deck's simulated numbers, so the user can put them next to the turn a real game ended.
+with source "user playtests <date>" and plays the references at it; --no-histogram skips the fit and keeps the
+hand-set kappa; --show REV_ID prints a saved deck's simulated numbers, so the user can put them next to the turn a
+real game ended.
 
-    python3 scripts/calibrate_playtest.py                  # about 10 minutes of CPU
+    python3 scripts/calibrate_playtest.py                  # about 40 minutes of CPU
     python3 scripts/calibrate_playtest.py --kappa 0.55     # the user's playtests say so
     python3 scripts/calibrate_playtest.py --show 0123456789ab
 """
@@ -63,14 +66,15 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from pcb import builder, db, diagnose, playtest, revisions, simcards, web, wotcdecks  # noqa: E402
 from pcb.simcards import FLYING, MENACE, TRAMPLE, UNBLOCKABLE  # noqa: E402
 
-MODEL_VERSION = 1
-TARGET_END = 12.5            # the middle of the user's 10-15 window
-COARSE = [0.30, 0.45, 0.60, 0.75, 0.90, 1.05, 1.20]
-FINE_STEP, FINE_REACH, GRID_RANGE = 0.05, 0.10, (0.30, 1.20)
-MIRROR_TOL, MIRROR_ROUNDS = 0.2, 4
+MODEL_VERSION = 2
+BUCKETS = ("<=6", "7-9", "10-13", ">=14")
+COARSE = [round(0.1 * i, 2) for i in range(16)]   # 0.00 .. 1.50
+FINE_STEP, FINE_REACH, GRID_RANGE = 0.05, 0.05, (0.0, 1.5)
+FIT_TOL = 2.0                # distance points: the pooled buckets' noise at the fit's game count; closer is a tie
 MIN_COVERAGE, MIN_DECKS = 0.80, 50
-HOLDOUT_FROM, HOLDOUT_TOL = "2025", 1.0   # fit on releases before 2025, check the ones from 2025 on
+HOLDOUT_FROM, HOLDOUT_POINTS = "2025", 8   # fit on releases before 2025, check the ones from 2025 on, by bucket
 SPEARMAN_MIN, TOO_FAST_MAX, BAND = 0.85, 0.05, (0.75, 1.25)
+SHAPE_LE6, SHAPE_MEDIAN = (8.0, 25.0), (8, 10)
 FIT_SEEDS = 7000             # the fit's and the band's games: no playtest seed set (A 1000, B 2000, D 3000, C 5000)
 CERT_SEEDS = 9000            # the certification's games, unchanged and changed decks alike
 CERT = {"moved": 0.80, "named": 0.70, "false_alarm": 0.10, "se": 2.0}
@@ -78,8 +82,12 @@ BASICS = frozenset(builder.BASICS.values()) | frozenset("Snow-Covered " + n for 
 EVASION = FLYING | MENACE | UNBLOCKABLE | TRAMPLE
 COLOR_ORDER = "WUBRGC"
 PCTS = ("p10", "p25", "p50", "p75", "p90")
-ASSUMPTION = ("A pod of WotC precons with a normal amount of interaction ends its games on turn 12.5, the middle of "
-              "the user's 10-15 window: kappa is the interaction scale at which WotC's median modern precon does.")
+NONCOMBAT = {"drain": "noncombat", "burn": "noncombat"}
+ASSUMPTION = ("Interaction (kappa: how much the opponents aim their removal at the deck under test against each "
+              "other) is set so that a pod of WotC precons ends its games like Playgroup.gg's real four-player games "
+              "(median 9 rounds): the kappa whose whole-game length histogram over WotC-only pods is closest to "
+              "Playgroup's.")
+PODS = "WotC's modern precons, drawn per game, never the deck's own commander"
 
 
 # ---------------------------------------------------------------------------------------------------- numbers
@@ -100,15 +108,72 @@ def spearman(a, b):
         return None
 
 
-def mirror_of(dmg):
-    """mirror[t] = the median damage dealt on turn t, over the games that reached it (index 0 unused; a turn no game
-    reached keeps the turn before's value)."""
-    out, last = [0.0], 0.0
-    for t in range(1, len(dmg)):
-        if dmg[t]:
-            last = round(max(0.0, statistics.median_grouped(dmg[t])), 2)
-        out.append(last)
-    return out
+def buckets(ends, cap=21):
+    """Playgroup's four length buckets, in percent of the games: a game not over (None) counts as the cap."""
+    c = collections.Counter()
+    for e in ends:
+        e = cap if e is None else e
+        c["<=6" if e <= 6 else "7-9" if e <= 9 else "10-13" if e <= 13 else ">=14"] += 1
+    n = len(ends)
+    return {k: round(100.0 * c[k] / n, 1) if n else 0.0 for k in BUCKETS}
+
+
+def distance(b, target):
+    """The sum of absolute bucket differences, in points."""
+    return round(sum(abs(b[k] - target[k]) for k in BUCKETS), 2)
+
+
+def pick(results):
+    """The kappa whose buckets are closest to Playgroup's; ties to the larger kappa."""
+    return min(results.values(), key=lambda r: (r["distance"], -r["kappa"]))
+
+
+def flat(results, tol=FIT_TOL):
+    """Every grid point within tol of the best: the histogram can't tell the kappas apart."""
+    d = [r["distance"] for r in results.values()]
+    return len(d) > 1 and max(d) - min(d) <= tol
+
+
+def length_shape(b, median):
+    """Spec s.11.4: the pooled share over by round 6 inside SHAPE_LE6 and the pooled median game length inside
+    SHAPE_MEDIAN."""
+    le6 = b.get("<=6")
+    ok = (le6 is not None and SHAPE_LE6[0] <= le6 <= SHAPE_LE6[1]
+          and median is not None and SHAPE_MEDIAN[0] <= median <= SHAPE_MEDIAN[1])
+    return {"value": {"<=6": le6, "median": median}, "ok": bool(ok),
+            "want": {"<=6": list(SHAPE_LE6), "median": list(SHAPE_MEDIAN)}}
+
+
+def ko_target(PG):
+    """Playgroup's game-ending causes over the ones the engine can produce, renormalised to 100."""
+    pub = PG["published"]
+    keys = PG["compared"]
+    tot = sum(pub[k] for k in keys)
+    return {k: round(100.0 * pub[k] / tot, 1) for k in keys}
+
+
+def ko_shares(logs):
+    """How the whole games ended, in percent over the compared causes (drain and burn are non-combat damage); a game
+    not over, or nobody's ("decked"), is left out. {} when no game ended."""
+    c = collections.Counter()
+    for g in logs:
+        cause = g.get("game_end_cause")
+        if cause in ("combat", "commander", "mill", "poison"):
+            c[cause] += 1
+        elif cause in NONCOMBAT:
+            c["noncombat"] += 1
+    n = sum(c.values())
+    if not n:
+        return {}
+    return {k: round(100.0 * c[k] / n, 1) for k in ("combat", "noncombat", "commander", "mill", "poison")}
+
+
+def ko_check(shares, target, within=10.0):
+    """Spec s.11.4: combat and non-combat damage within `within` points of Playgroup's."""
+    if not shares:
+        return {"value": None, "ok": False, "within": within}
+    diff = {k: round(shares.get(k, 0.0) - target[k], 1) for k in ("combat", "noncombat")}
+    return {"value": diff, "ok": all(abs(d) <= within for d in diff.values()), "within": within}
 
 
 def grid_of(text):
@@ -134,74 +199,54 @@ def base_params():
 def compile_decks(cdb, decks):
     rows = []
     for d in decks:
-        lib, cmdrs = simcards.compile_deck(cdb, d["deck"], d["info"])
+        if "lib" in d:
+            lib, cmdrs = d["lib"], d["cmdrs"]
+        else:
+            lib, cmdrs = simcards.compile_deck(cdb, d["deck"], d["info"])
         rows.append({"name": d["name"], "release_date": d["release_date"], "lib": lib, "cmdrs": cmdrs,
                      "coverage": round(simcards.coverage(lib)["share"], 3),
                      "state": {"deck": d["deck"], "info": d["info"], "bracket": 2}})
     return rows
 
 
-def end_mid(logs, cap):
-    """A deck's median end turn, interpolated inside whole turns (statistics.median_grouped; a game never over counts
-    as turn cap). A plain median of whole turns is lumpy: across WotC's decks it moves 12 -> 13 -> 13 -> 14 as kappa
-    grows, never landing on 12.5, and "closest, ties to the larger" then picks the top of a plateau."""
-    return round(statistics.median_grouped([g["end"] if g["end"] is not None else cap for g in logs]), 3)
-
-
 def sweep(rows, P, n, base=FIT_SEEDS):
-    """Each deck's n games with seeds base + i: ([its summary, plus "end_mid"], damage dealt per turn over every
-    game)."""
+    """Each deck's n games with seeds base + i (P as given: the fit passes play_out so the whole game is played):
+    (its summaries, every game's whole-game end turn, how the whole games ended)."""
     P = dict(P, seeds=dict(P["seeds"], fit=[base, n]))
     pace = P["pace"]["wotc"]
-    per, dmg = [], [[] for _ in range(P["max_turn"] + 1)]
+    per, ends, causes = [], [], collections.Counter()
     for r in rows:
         logs = playtest.run(r["lib"], r["cmdrs"], P, "fit")
-        for g in logs:
-            for t in g["turns"]:
-                dmg[t["t"]].append(t["damage"])
-        per.append(dict(playtest.summarize(logs, pace), end_mid=end_mid(logs, P["max_turn"] + 1)))
-    return per, dmg
+        ends += [g["game_end"] for g in logs]
+        causes.update(g["game_end_cause"] for g in logs)
+        per.append(playtest.summarize(logs, pace))
+    return per, ends, causes
 
 
-def game_end(per):
-    """The fit's number: the median across decks of each deck's (interpolated) median end turn."""
-    return round(statistics.median(s["end_mid"] for s in per), 3)
+def at_kappa(rows, P, kappa, n):
+    """One kappa's result: the whole-game buckets, their distance to Playgroup's target, the pooled median length,
+    the game-ending causes and the decks' summaries."""
+    PG = P["playgroup"]
+    cap = P["max_turn"] + 1
+    per, ends, causes = sweep(rows, dict(P, kappa=kappa, play_out=True), n)
+    b = buckets(ends, cap)
+    logs = [{"game_end_cause": c} for c, k in causes.items() for _ in range(k)]
+    return {"kappa": kappa, "buckets": b, "distance": distance(b, PG["length_buckets"]["target"]),
+            "median": statistics.median(cap if e is None else e for e in ends) if ends else None,
+            "ko": ko_shares(logs), "per": per, "games": len(ends)}
 
 
-def fixed_point(rows, P, kappa, mirror, n, rounds=MIRROR_ROUNDS):
-    """The mirror at this kappa: play, re-measure, repeat until no turn moves by MIRROR_TOL. Returns the mirror the
-    last games were played with and those games' summaries."""
-    P = dict(P, kappa=kappa)
-    for i in range(1, rounds + 1):
-        per, dmg = sweep(rows, dict(P, mirror=mirror), n)
-        new = mirror_of(dmg)
-        change = max(abs(a - b) for a, b in zip(new, mirror))
-        if change < MIRROR_TOL or i == rounds:
-            return {"kappa": kappa, "mirror": mirror, "per": per, "change": round(change, 3), "rounds": i,
-                    "converged": change < MIRROR_TOL, "end": game_end(per)}
-        mirror = new
-
-
-def pick(results):
-    """The kappa whose median game end is closest to 12.5; ties to the larger kappa."""
-    return min(results.values(), key=lambda r: (abs(r["end"] - TARGET_END), -r["kappa"]))
-
-
-def fit(rows, P, grid, n, say, warm=None):
-    """(best, {kappa: result}) over the grid, or coarse then fine when grid is None. Each kappa's mirror starts from
-    the nearest kappa already fitted (warm: another fit's mirrors), else from no table damage: that cold start gets
-    twice the rounds, since every later kappa starts from it."""
+def fit(rows, P, grid, n, say):
+    """(best, {kappa: result}) over the grid, or coarse then fine around the best when grid is None. A flat fit
+    (every point within FIT_TOL of the best) returns the hand-set kappa (P["kappa"]) played, flagged "flat"."""
     results = {}
 
     def at(k):
-        known = dict(warm or {})
-        known.update({x: r["mirror"] for x, r in results.items()})
-        start = known[min(known, key=lambda x: (abs(x - k), x))] if known else [0.0] * (P["max_turn"] + 1)
         c0 = time.process_time()
-        r = results[k] = fixed_point(rows, P, k, start, n, MIRROR_ROUNDS * (1 if known else 2))
-        say("  kappa %.2f: median game end %.2f, WotC median on pace %.0f%% (%d mirror rounds, last change %.2f; "
-            "%.0f s CPU)" % (k, r["end"], 100 * statistics.median(s["pass_share"] for s in r["per"]), r["rounds"],
-                             r["change"], time.process_time() - c0))
+        r = results[k] = at_kappa(rows, P, k, n)
+        say("  kappa %.2f: whole games %s (distance %.1f, median %s), WotC median on pace %.0f%% (%.0f s CPU)"
+            % (k, " ".join("%s %.1f%%" % kv for kv in r["buckets"].items()), r["distance"], r["median"],
+               100 * statistics.median(s["pass_share"] for s in r["per"]), time.process_time() - c0))
 
     if grid:
         for k in grid:
@@ -215,29 +260,39 @@ def fit(rows, P, grid, n, say, warm=None):
             k = round(best + i * FINE_STEP, 2)
             if GRID_RANGE[0] <= k <= GRID_RANGE[1] and k not in results:
                 at(k)
-    return pick(results), results
+    best = pick(results)
+    if flat(results):
+        k = round(float(P["kappa"]), 3)
+        say("  the fit is flat (every kappa within %.1f points of the best): kappa falls back to data/playtest.json's "
+            "%.2f" % (FIT_TOL, k))
+        best = dict(results[k] if k in results else at_kappa(rows, P, k, n), flat=True)
+    return best, results
 
 
-def holdout(kept, P, grid, n, say, warm):
-    """Refit on the releases before 2025 and play the ones from 2025 on at that kappa and mirror."""
+def holdout(kept, P, grid, n, say):
+    """Refit on the releases before 2025 and play the ones from 2025 on at that kappa: every bucket within
+    HOLDOUT_POINTS of the refit's own."""
     old = [r for r in kept if r["release_date"] < HOLDOUT_FROM]
     new = [r for r in kept if r["release_date"] >= HOLDOUT_FROM]
     if not old or not new:
         return {"value": None, "ok": False, "note": "needs kept decks from both before and after %s" % HOLDOUT_FROM}
     say("Holdout: refit on %d decks released before %s" % (len(old), HOLDOUT_FROM))
-    best, _ = fit(old, P, grid, n, say, warm)
-    per, _ = sweep(new, dict(P, kappa=best["kappa"], mirror=best["mirror"]), n)
-    v = game_end(per)
-    return {"value": v, "ok": abs(v - TARGET_END) <= HOLDOUT_TOL, "kappa": best["kappa"], "fit_decks": len(old),
-            "decks": len(new), "target": [TARGET_END - HOLDOUT_TOL, TARGET_END + HOLDOUT_TOL]}
+    best, _ = fit(old, P, grid, n, say)
+    _, ends, _ = sweep(new, dict(P, kappa=best["kappa"], play_out=True), n)
+    b = buckets(ends, P.get("max_turn", 20) + 1)
+    worst = round(max(abs(b[k] - best["buckets"][k]) for k in BUCKETS), 1)
+    return {"value": worst, "ok": worst <= HOLDOUT_POINTS, "kappa": best["kappa"], "fit_decks": len(old),
+            "decks": len(new), "max_points": HOLDOUT_POINTS, "buckets": best["buckets"], "holdout_buckets": b}
 
 
 def reference(rows, P, n):
-    """Seed set C at kappa*: each deck's numbers, the two halves' pass shares, and the share of games over too fast.
-    A row with a diagnosis context ("ctx") also keeps each game's diagnosis measures (row["games"]: [(on pace,
-    measures)]) for diagnosis_reference."""
+    """Seed set C at kappa* (a playtest's own setting: the table stops at the deck's death): each deck's numbers,
+    the two halves' pass shares, the share of games won too fast, and the pooled my-seat length buckets. A row with
+    a diagnosis context ("ctx") also keeps each game's diagnosis measures (row["games"]: [(on pace, measures)]) for
+    diagnosis_reference."""
     pace = P["pace"]["wotc"]
-    decks, halves, fast, games = [], ([], []), 0, 0
+    cap = P["max_turn"] + 1
+    decks, halves, fast, games, ends = [], ([], []), 0, 0, []
     for r in rows:
         logs = playtest.run(r["lib"], r["cmdrs"], P, "C", n=n)
         if "ctx" in r:
@@ -248,17 +303,19 @@ def reference(rows, P, n):
         halves[1].append(playtest.summarize(logs[h:], pace)["pass_share"])
         fast += sum(1 for g in logs if g["too_fast"])
         games += len(logs)
+        ends += [g["end"] for g in logs]
         decks.append({"name": r["name"], "release_date": r["release_date"], "pass_share": s["pass_share"],
                       "mean_end": s["mean_end"], "ko1_median": s["ko1_median"], "end_median": s["end_median"],
-                      "received_per_game": s["received_per_game"]})
-    return decks, halves, round(fast / games, 4) if games else None
+                      "died_share": s["died_share"], "died_median": s["died_median"],
+                      "received_per_game": s["received_per_game"], "causes": s["causes"]})
+    return decks, halves, round(fast / games, 4) if games else None, buckets(ends, cap)
 
 
 def band(rows, P, best, n):
     out, ends = {}, []
     for key, f in zip(("low", "high"), BAND):
         k = round(best["kappa"] * f, 4)
-        per, _ = sweep(rows, dict(P, kappa=k, mirror=best["mirror"]), n)
+        per, _, _ = sweep(rows, dict(P, kappa=k), n)
         ends.append([s["mean_end"] for s in per])
         out[key] = {"kappa": k, "pass_share": pcts(s["pass_share"] for s in per),
                     "mean_end": pcts(s["mean_end"] for s in per)}
@@ -270,9 +327,9 @@ def diagnosis_reference(rows, P):
     """(measures, symptoms): p10-p90 across the decks of each deck's median of each diagnosis measure, then of each
     deck's share of games showing each hole, with the board holes' cut-offs read from those measures. A hole (and its
     measures) counts only the decks it applies to. Each row's ctx gets the new cut-offs (the certification reads them).
-    A deck's median is interpolated inside whole numbers (statistics.median_grouped, as for the fit's end turns):
-    WotC's decks have 4 or 5 creatures on turn 8, so whole-number medians put the p25 deck at exactly 4, and "4 or
-    fewer" is half of a typical deck's games; interpolated, the p25 deck's number says where inside 4 its games sit."""
+    A deck's median is interpolated inside whole numbers (statistics.median_grouped): WotC's decks have 4 or 5
+    creatures on turn 8, so whole-number medians put the p25 deck at exactly 4, and "4 or fewer" is half of a typical
+    deck's games; interpolated, the p25 deck's number says where inside 4 its games sit."""
     meds = collections.defaultdict(list)
     for r in rows:
         ms = [m for _, m in r["games"]]
@@ -485,9 +542,9 @@ def certify_hole(moved, named, alarm, decks):
 
 def certify(rows, P, n, say):
     """{hole: {"ok", "decks", "moved", "named", "false_alarm", "perturbation"}} for every hole: each change played
-    against the same deck unchanged, n games on the certification seeds. False alarms are the full rule on the
-    unchanged deck (below the target: WotC's p25 deck's pass share from P's reference); naming is the holes past WotC's
-    line on the changed deck, without the target gate."""
+    against the same deck unchanged, n games on the certification seeds (the same pods). False alarms are the full
+    rule on the unchanged deck (below the target: WotC's p25 deck's pass share from P's reference); naming is the
+    holes past WotC's line on the changed deck, without the target gate."""
     P = dict(P, seeds=dict(P["seeds"], cert=[CERT_SEEDS, n]))
     cap = P["max_turn"] + 1
     target = playtest.target(P)
@@ -527,9 +584,10 @@ def calibrate(a, say):
     con = db.connect()
     try:
         cdb = builder.CardDB(con)
-        decks = wotcdecks.load(cdb, con)
+        decks = wotcdecks.pods(cdb, con)
     finally:
         con.close()
+    pods = decks
     if a.decks and a.decks < len(decks):  # an even spread over the release dates, so the holdout has both eras
         n = a.decks
         decks = [decks[i] for i in sorted({round(j * (len(decks) - 1) / max(1, n - 1)) for j in range(n)})]
@@ -541,30 +599,43 @@ def calibrate(a, say):
         len(rows), len(kept), len(excluded), 100 * MIN_COVERAGE,
         (": " + ", ".join("%s %.0f%%" % (r["name"], 100 * r["coverage"]) for r in excluded)) if excluded else ""))
     P = base_params()
-    P["blockers"] = wotcdecks.blockers(decks)
+    P["pod_source"] = pods
     share = wotcdecks.noncreature_removal_share(cdb, decks)
     P["opponents"]["noncreature_removal_share"] = share
+    PG = P["playgroup"]
     ref_n = a.ref_games or P["seeds"]["C"][1]
     today = datetime.date.today().isoformat()
     checks = {"decks_kept": {"value": len(kept), "ok": len(kept) >= MIN_DECKS, "min": MIN_DECKS}}
 
     if a.kappa is not None:
-        source = "user playtests %s" % today
-        say("kappa set by hand: %.2f (mirror refitted at it)" % a.kappa)
+        fit_source = "user playtests %s" % today
+        say("kappa set by hand: %.2f (the references played at it)" % a.kappa)
         best, results = fit(kept, P, [round(a.kappa, 3)], a.games, say)
-        checks["holdout_end"] = {"value": None, "ok": True, "note": "kappa set by hand: nothing refitted"}
+        best = dict(best, flat=False)
+        checks["holdout_buckets"] = {"value": None, "ok": True, "note": "kappa set by hand: nothing refitted"}
+    elif not a.histogram:
+        fit_source = "data/playtest.json kappa %s (the histogram fit skipped)" % P["kappa"]
+        say("histogram fit skipped: kappa %.2f from data/playtest.json" % P["kappa"])
+        best, results = fit(kept, P, [round(float(P["kappa"]), 3)], a.games, say)
+        best = dict(best, flat=False)
+        checks["holdout_buckets"] = {"value": None, "ok": True, "note": "histogram fit skipped: nothing refitted"}
     else:
-        source = ("scripts/calibrate_playtest.py: kappa fitted on WotC's %d modern precons (2023+) so their median "
-                  "game ends on turn %s" % (len(kept), TARGET_END))
-        say("Fitting kappa and the mirror (%d games a deck)" % a.games)
+        fit_source = ("scripts/calibrate_playtest.py: kappa fitted on WotC's %d modern precons (2023+) in WotC-only "
+                      "pods so their whole-game length histogram is closest to Playgroup.gg's four-player games"
+                      % len(kept))
+        say("Fitting kappa to Playgroup's length histogram (%d games a deck, whole games): target %s"
+            % (a.games, " ".join("%s %.1f%%" % kv for kv in PG["length_buckets"]["target"].items())))
         best, results = fit(kept, P, grid_of(a.grid), a.games, say)
-        checks["holdout_end"] = holdout(kept, P, grid_of(a.grid), a.games, say,
-                                        {k: r["mirror"] for k, r in results.items()})
-    P.update(kappa=best["kappa"], mirror=best["mirror"])
+        checks["holdout_buckets"] = holdout(kept, P, grid_of(a.grid), a.games, say)
+    checks["kappa_fit"] = {"value": "flat" if best.get("flat") else "fitted", "ok": not best.get("flat"),
+                           "tolerance": FIT_TOL,
+                           "spread": (round(max(r["distance"] for r in results.values())
+                                            - min(r["distance"] for r in results.values()), 2) if results else None)}
+    P["kappa"] = best["kappa"]
     for r in kept:
         r["ctx"] = diagnose.context(cdb, precon_model, r["state"], r["lib"], P)
     say("kappa* %.2f; reference run: %d games a deck on seed set C" % (best["kappa"], ref_n))
-    ref, halves, fast = reference(kept, P, ref_n)
+    ref, halves, fast, my_buckets = reference(kept, P, ref_n)
     measures, symptoms = diagnosis_reference(kept, P)
     for r in kept:
         r.pop("games", None)
@@ -577,28 +648,39 @@ def calibrate(a, say):
     bands, rho_k = band(kept, P, best, a.games)
     checks["kappa_band"] = {"value": rho_k, "ok": rho_k is not None and rho_k >= SPEARMAN_MIN, "min": SPEARMAN_MIN}
     checks["too_fast"] = {"value": fast, "ok": fast is not None and fast <= TOO_FAST_MAX, "max": TOO_FAST_MAX}
+    checks["length_shape"] = length_shape(best["buckets"], best["median"])
+    target = ko_target(PG["ko_causes"])
+    checks["ko_causes"] = ko_check(best["ko"], target, PG["ko_causes"]["within_points"])
 
     received = {k: round(statistics.median(d["received_per_game"][k] for d in ref), 3) if ref else None
                 for k in ("removal", "wipes")}
     return {
-        "about": "Fitted by scripts/calibrate_playtest.py (spec s.11): kappa and the mirror win over "
-                 "data/playtest.json's hypotheses; the references are WotC's own precons under the same model.",
-        "version": MODEL_VERSION, "parser_version": simcards.PARSER_VERSION, "date": today, "source": source,
+        "about": "Fitted by scripts/calibrate_playtest.py (spec s.11): kappa wins over data/playtest.json's "
+                 "hypothesis; the references are WotC's own precons under the same model, against WotC pods.",
+        "version": MODEL_VERSION, "parser_version": simcards.PARSER_VERSION, "date": today,
+        "source": {"fit": fit_source,
+                   "playgroup": {k: {kk: vv for kk, vv in PG[k].items() if kk in ("source", "read", "computed",
+                                                                                 "updated", "games", "casts", "wipes")}
+                                 for k in ("length_buckets", "ko_causes", "timing", "wipe")}},
         "assumption": ASSUMPTION,
-        "kappa": best["kappa"], "mirror": best["mirror"],
-        "blockers": P["blockers"], "noncreature_removal_share": share,
+        "kappa": best["kappa"], "noncreature_removal_share": share,
         "reference": {"games": ref_n, "seed_set": "C", "decks_n": len(ref),
                       "pass_share": pcts(d["pass_share"] for d in ref), "mean_end": pcts(d["mean_end"] for d in ref),
                       "ko1_median": pcts(d["ko1_median"] for d in ref),
-                      "end_median": pcts(d["end_median"] for d in ref), "received_per_game": received,
+                      "end_median": pcts(d["end_median"] for d in ref),
+                      "died_share": pcts(d["died_share"] for d in ref), "received_per_game": received,
+                      "length_buckets": best["buckets"], "length_median": best["median"],
+                      "my_end_buckets": my_buckets,
+                      "playgroup_buckets": PG["length_buckets"]["target"],
+                      "ko_causes": best["ko"], "playgroup_ko_causes": target,
                       "decks": ref, "measures": measures, "symptoms": symptoms},
         "checks": checks, "calibrated": all(c["ok"] for c in checks.values()), "certified": certified,
         "excluded": [r["name"] for r in excluded],
-        "calibration": {"fit_games": a.games, "fit_seeds": FIT_SEEDS, "target_end": TARGET_END,
-                        "mirror_rounds": MIRROR_ROUNDS, "mirror_tolerance": MIRROR_TOL, "min_coverage": MIN_COVERAGE,
-                        "decks": len(rows), "coverage": {r["name"]: r["coverage"] for r in rows},
-                        "grid": [{"kappa": k, "end": r["end"], "rounds": r["rounds"], "change": r["change"],
-                                  "converged": r["converged"],
+        "calibration": {"fit_games": a.games, "fit_seeds": FIT_SEEDS, "fit_tolerance": FIT_TOL,
+                        "min_coverage": MIN_COVERAGE, "decks": len(rows), "pods": PODS,
+                        "coverage": {r["name"]: r["coverage"] for r in rows},
+                        "grid": [{"kappa": k, "distance": r["distance"], "buckets": r["buckets"],
+                                  "median": r["median"], "ko": r["ko"],
                                   "pass_share_p50": statistics.median(s["pass_share"] for s in r["per"])}
                                  for k, r in sorted(results.items())],
                         "band": bands, "cert_games": cert_n, "cert_seeds": CERT_SEEDS,
@@ -607,7 +689,7 @@ def calibrate(a, say):
 
 
 def dump(model, path):
-    """JSON with one line per number list (the mirror, each blocker), so the file reads and diffs."""
+    """JSON with one line per number list, so the file reads and diffs."""
     text = re.sub(r"\[\s*(-?[\d.]+(?:\s*,\s*-?[\d.]+)*)\s*\]",
                   lambda m: "[" + ", ".join(x.strip() for x in m.group(1).split(",")) + "]",
                   json.dumps(model, indent=1))
@@ -620,12 +702,16 @@ def dump(model, path):
 def summary(m, say):
     ref, c = m["reference"], m["checks"]
     say("")
-    say("kappa* %.2f (%s)" % (m["kappa"], m["source"]))
-    say("  mirror (table damage a turn, turns 1-20): %s" % " ".join("%g" % x for x in m["mirror"][1:]))
-    say("  blockers: %d WotC creatures; removal that can hit an artifact or enchantment: %.0f%%"
-        % (len(m["blockers"]), 100 * m["noncreature_removal_share"]))
+    say("kappa* %.2f (%s)" % (m["kappa"], m["source"]["fit"]))
+    say("  whole games (WotC pods): %s" % " ".join("%s %.1f%%" % kv for kv in ref["length_buckets"].items()))
+    say("  Playgroup's games:       %s (median 9)" % " ".join("%s %.1f%%" % kv for kv in ref["playgroup_buckets"].items()))
+    say("  pooled median game length %s; from the deck's own seat (set C): %s"
+        % (ref["length_median"], " ".join("%s %.1f%%" % kv for kv in ref["my_end_buckets"].items())))
+    say("  game-ending KO causes: %s" % (" ".join("%s %.1f%%" % kv for kv in ref["ko_causes"].items()) or "none"))
+    say("  Playgroup's:           %s" % " ".join("%s %.1f%%" % kv for kv in ref["playgroup_ko_causes"].items()))
+    say("  removal that can hit an artifact or enchantment: %.0f%%" % (100 * m["noncreature_removal_share"]))
     for k, label in (("pass_share", "on pace"), ("mean_end", "mean end"), ("ko1_median", "first KO"),
-                     ("end_median", "game end")):
+                     ("end_median", "game end"), ("died_share", "died")):
         say("  WotC %-9s p10 %-6s p25 %-6s p50 %-6s p75 %-6s p90 %s" % ((label,) + tuple(ref[k][p] for p in PCTS)))
     say("  interaction received a game (median deck): %s removal, %s wipes"
         % (ref["received_per_game"]["removal"], ref["received_per_game"]["wipes"]))
@@ -639,7 +725,7 @@ def summary(m, say):
         say("  not certified (seen, not acted on): %s" % (", ".join(k for k, v in cert.items() if not v["ok"])
                                                           or "none"))
     for k, v in c.items():
-        say("  check %-15s %-8s %s" % (k, v["value"], "ok" if v["ok"] else "FAILED"))
+        say("  check %-16s %-28s %s" % (k, json.dumps(v["value"]), "ok" if v["ok"] else "FAILED"))
     say("  %s" % ("calibrated" if m["calibrated"] else "UNCALIBRATED: the playtest reports, the loop swaps nothing"))
     P = base_params()
     say("  target: %s (data/playtest.json default_target %s, spec s.10)"
@@ -651,10 +737,12 @@ def show(rev_id, say):
     con = db.connect()
     try:
         cdb = builder.CardDB(con)
+        pods = wotcdecks.pods(cdb, con)
     finally:
         con.close()
     st = revisions.Store().load_revision(cdb, rev_id)
     P = simcards.params()
+    P["pod_source"] = pods
     pace = playtest.pace_for(st, P)
     P.update(pace_key=pace["key"], bracket=(st.get("tuned") or {}).get("bracket") or st.get("bracket") or 2)
     lib, cmdrs = simcards.compile_deck(cdb, st["deck"], st["info"])
@@ -662,12 +750,14 @@ def show(rev_id, say):
     s = playtest.summarize(playtest.run(lib, cmdrs, P, "C", style=style), pace)
     cov = simcards.coverage(lib)
     lo, hi = pace["end"]
-    say("%s (revision %s): %s simulated games, pace: one opponent out by turn %d or the game over on turns %d-%d"
-        % (" + ".join(st["info"]["names"]), rev_id, format(s["games"], ","), pace["ko_by"], lo, hi))
+    say("%s (revision %s): %s simulated games against WotC precons, pace: one opponent out by turn %d or the game "
+        "over on turns %d-%d" % (" + ".join(st["info"]["names"]), rev_id, format(s["games"], ","), pace["ko_by"],
+                                 lo, hi))
     say("  on pace in %.0f%% of games (simulated; 95%% interval %.0f-%.0f%%)"
         % (100 * s["pass_share"], 100 * s["interval"][0], 100 * s["interval"][1]))
-    say("  first KO turn %g, game over turn %g (medians, simulated); mean end turn %.1f"
-        % (s["ko1_median"], s["end_median"], s["mean_end"]))
+    say("  first KO turn %g, game over turn %g (medians, simulated); mean end turn %.1f; I died in %.0f%% of games%s"
+        % (s["ko1_median"], s["end_median"], s["mean_end"], 100 * s["died_share"],
+           " (median turn %g)" % s["died_median"] if s["died_median"] is not None else ""))
     say("  KO by turn %d in %.0f%%, game over on turns %d-%d in %.0f%%, never over by turn 20 in %.0f%% (simulated)"
         % (pace["ko_by"], 100 * s["ko_by8_share"], lo, hi, 100 * s["end_window_share"], 100 * s["never_share"]))
     say("  interaction received a game (simulated): %s removal, %s wipes; my KOs by %s"
@@ -685,16 +775,18 @@ def show(rev_id, say):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Calibrate the playtest on WotC's modern precons.")
-    ap.add_argument("--games", type=int, default=100, help="games a deck while fitting kappa and the mirror")
+    ap.add_argument("--games", type=int, default=100, help="games a deck while fitting kappa")
     ap.add_argument("--ref-games", type=int, default=None, help="games a deck for the references (seed set C's 1000)")
     ap.add_argument("--cert-games", type=int, default=None, help="games a deck for each certification change "
                                                                  "(default: twice --games)")
-    ap.add_argument("--grid", default=None, help='kappas to try: "0.5,1.0" or "0.30..1.20[:step]" '
-                                                 "(default: by 0.15, then by 0.05 near the best)")
+    ap.add_argument("--grid", default=None, help='kappas to try: "0.5,1.0" or "0.00..1.50[:step]" '
+                                                 "(default: by 0.10, then by 0.05 next to the best)")
     ap.add_argument("--decks", type=int, default=None, help="use N decks spread over the release dates (tests)")
     ap.add_argument("--out", default=simcards.MODEL_PATH)
     ap.add_argument("--show", metavar="REV_ID", help="print a saved deck's simulated numbers and stop")
     ap.add_argument("--kappa", type=float, default=None, help="a hand-chosen kappa (from the user's playtests)")
+    ap.add_argument("--histogram", action=argparse.BooleanOptionalAction, default=True,
+                    help="fit kappa to Playgroup's game-length histogram (--no-histogram keeps the hand-set kappa)")
     a = ap.parse_args(argv)
 
     def say(line):

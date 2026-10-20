@@ -37,6 +37,8 @@ compile_card(cdb, card, info, trig=None)  one card -> Sim, cached per (card, com
 compile_deck(cdb, deck, info)             (library positions, commanders): qty expanded in deck order, so a swap
                                           keeps every other card's position
 coverage(sims)                            how many of the distinct nonland cards were read
+describe(sim)                             what the simulator understood the card to do, in plain words, with the
+                                          lines it couldn't read (the web app's card-read list)
 land_like(sim)                            a land drop: a land, or a spell // land card's land face
 params(reload=False)                      data/playtest.json with data/playtest_model.json's fitted values on top
 """
@@ -48,7 +50,7 @@ import re
 
 from . import builder, curate, engine, net, roles, rules, tune, web
 
-PARSER_VERSION = 1  # bump when what a card compiles to changes: the calibration (data/playtest_model.json) is stale
+PARSER_VERSION = 2  # bump when what a card compiles to changes: the calibration (data/playtest_model.json) is stale
 PATH = os.path.join(net.DATA, "playtest.json")
 MODEL_PATH = os.path.join(net.DATA, "playtest_model.json")
 
@@ -63,7 +65,8 @@ WHENS = ("spell", "etb", "static", "act", "self_attack", "self_hit", "self_dies"
 # cards in hand, "opponent" = opponents left), ("count", subject, n) (n per thing counted: "two life for each card
 # in your hand") or ("damage",) (per point of combat damage dealt: Anowon's mill, "draw that many cards"). The same
 # forms hold a token's p/t ("an X/X token"), a pump's or anthem's extra["t"] and an equipment's extra["p"] / ["t"].
-# extra["approx"]: the amount is a floor; the "for each" or X behind it couldn't be read.
+# extra["approx"]: the amount is a floor; the "for each" or X behind it couldn't be read. A removal's extra["any"]: it
+# can hit any permanent (the text says "permanent"), so an opponent may aim it at a noncreature engine (2026-10-20).
 EFFECTS = ("mana", "land", "treasure", "tokens", "draw", "drain", "burn", "gain", "mill", "poison", "counters",
            "anthem", "pump", "grant", "equip", "reduce", "removal", "wipe", "counter", "protect", "extra_combat")
 STATIC_EFFECTS = {"anthem", "grant", "reduce", "equip"}  # what a permanent's untriggered line can do
@@ -672,9 +675,9 @@ def _effects(cdb, body, when, subj, ci, x_ok, equip):
     if "wipe" not in found:
         three = 3 if "for each opponent" in body else 1
         for m in RX["removal"].finditer(body):
-            add("removal", three, {"dmg": None}, m=m)
+            add("removal", three, {"dmg": None, "any": "permanent" in m.group(0)}, m=m)
         for m in RX["bounce"].finditer(body):
-            add("removal", three, {"dmg": None, "bounce": True}, m=m)
+            add("removal", three, {"dmg": None, "bounce": True, "any": "permanent" in m.group(0)}, m=m)
         for m in RX["damage_creature"].finditer(body):
             dmg, exact = amt(m.group(1), m)
             add("removal", 1, {"dmg": dmg}, m=m, exact=exact)
@@ -682,7 +685,7 @@ def _effects(cdb, body, when, subj, ci, x_ok, equip):
             dmg, exact = amt(m.group(2) or m.group(3), m)
             add("removal", 1, {"dmg": dmg}, m=m, exact=exact)
         for m in RX["shuffle"].finditer(body):
-            add("removal", 1, {"dmg": None}, m=m)
+            add("removal", 1, {"dmg": None, "any": "permanent" in m.group(0)}, m=m)
         for m in RX["fight"].finditer(body):
             add("removal", 1, {"dmg": None, "fight": True}, m=m)
         for m in RX["edict"].finditer(body):
@@ -1012,7 +1015,8 @@ def _role_defaults(cdb, card, s, abilities, ci):
         if role in ("removal", "wipe") and not re.search(r"\bcreatures?\b|\bpermanents?\b", raw):
             continue  # Vandalblast: artifacts only, no blocker dies
         if role == "removal":
-            out.append(Ability(one_shot, frozenset(), "removal", 1, {"dmg": None, "default": True}))
+            out.append(Ability(one_shot, frozenset(), "removal", 1,
+                               {"dmg": None, "default": True, "any": bool(re.search(r"\bpermanents?\b", raw))}))
         elif role == "wipe":
             out.append(Ability(one_shot, frozenset(), "wipe", 1, {"one_sided": False, "dmg": None, "default": True}))
         elif role == "draw":
@@ -1054,6 +1058,99 @@ def coverage(sims):
     total = len(seen)
     return {"read": total - len(unread), "total": total, "share": (total - len(unread)) / total if total else 1.0,
             "unread": unread}
+
+
+# ---------------------------------------------------------------------------------------------------- in words
+WHEN_WORDS = {"spell": "when cast", "etb": "when it enters", "static": "always", "act": "activated",
+              "self_attack": "when it attacks", "self_hit": "when it deals combat damage to a player",
+              "self_dies": "when it dies", "attack": "whenever a creature attacks",
+              "hit": "whenever a creature deals combat damage to a player",
+              "eq_attack": "when the equipped creature attacks",
+              "eq_hit": "when the equipped creature deals combat damage", "eq_dies": "when the equipped creature dies",
+              "enters": "whenever a creature enters", "dies": "whenever a creature dies", "upkeep": "each upkeep",
+              "end": "each end step", "begin_combat": "at the beginning of combat",
+              "cast": "whenever you cast a spell", "landfall": "landfall", "on_draw": "when you draw a card",
+              "on_gain": "when you gain life"}
+EFFECT_WORDS = {"mana": "adds %s mana", "land": "puts %s land(s) onto the battlefield", "treasure": "makes %s Treasure",
+                "tokens": "makes %s token(s)", "draw": "draws %s", "drain": "drains %s", "burn": "deals %s damage",
+                "gain": "gains %s life", "mill": "mills %s", "poison": "%s poison", "counters": "%s +1/+1 counter(s)",
+                "anthem": "anthem +%s", "pump": "pump +%s", "grant": "grants a keyword", "equip": "equipment",
+                "reduce": "spells cost %s less", "removal": "removes a creature", "wipe": "wipes the board",
+                "counter": "counters a spell", "protect": "protects", "extra_combat": "%s extra combat(s)"}
+_MARKERS = {NONTOKEN: "nontoken", ONCE: "once a turn", CHOSEN: "the chosen type"}
+
+
+def _amount_words(a):
+    if isinstance(a, int):
+        return str(a)
+    if a == "x":
+        return "X"
+    if isinstance(a, tuple) and a and a[0] == "count":
+        subj = " ".join(sorted(_MARKERS.get(w, w) for w in a[1])) or "creatures"
+        per = " x %d" % a[2] if len(a) > 2 else ""
+        return "the number of %s you control%s" % (subj, per)
+    if isinstance(a, tuple) and a and a[0] == "damage":
+        return "that much (per damage dealt)"
+    return "1"
+
+
+def _ability_words(a):
+    w = WHEN_WORDS.get(a.when, a.when)
+    subj = " ".join(sorted(_MARKERS.get(x, x) for x in a.subject))
+    if subj and a.when in ("attack", "hit", "enters", "dies", "cast"):
+        w = w.replace("a creature", "a %s" % subj).replace("a spell", "a %s spell" % subj)
+    e = EFFECT_WORDS.get(a.effect, a.effect)
+    words = e % _amount_words(a.amount) if "%s" in e else e
+    ex = a.extra or {}
+    if a.effect == "tokens" and isinstance(ex.get("p"), int):
+        words += " (%s/%s)" % (ex["p"], ex["t"])
+    if a.effect in ("anthem", "pump") and ex.get("t") is not None:
+        words += "/+%s" % _amount_words(ex["t"])
+    if a.effect == "equip":
+        words += " +%s/+%s" % (_amount_words(ex.get("p", 0)), _amount_words(ex.get("t", 0)))
+    if a.effect == "drain" and ex.get("who") == "each":
+        words += " from each opponent"
+    if a.effect == "wipe" and ex.get("one_sided"):
+        words += " (theirs only)"
+    if ex.get("cond"):
+        words += " (conditional: half the time)"
+    if ex.get("approx"):
+        words += " (at least)"
+    if ex.get("default"):
+        words += " (from its role tag, text unread)"
+    if a.when == "act":
+        c = ex.get("cost") or {}
+        cost = ("{T}" if c.get("tap") else "") + "".join("{%s}" % k * n for k, n in (c.get("pips") or {}).items())
+        if c.get("generic"):
+            cost = "{%d}" % c["generic"] + cost
+        if c.get("x"):
+            cost = "{X}" + cost
+        if c.get("loyalty") is not None:
+            cost = "[+%s]" % c["loyalty"]
+        w = "%s%s" % (w, " " + cost if cost else "")
+    return "%s: %s" % (w, words)
+
+
+def describe(sim):
+    """{"name", "quality" (a land's is "land"), "read" (the playtest plays it: parsed, partial or vanilla), "body"
+    (P/T and keywords, or a land's colors), "reads": [plain words per ability], "unread": [the lines it couldn't
+    read]}: what the simulator understood the card to do."""
+    body = ""
+    if sim.land:
+        quality = "land"
+        body = "makes %s%s%s" % ("".join(sorted(sim.land_colors)) or "colorless", ", enters tapped" if sim.etapped
+                                 else "", ", fetches a basic" if sim.fetch else "")
+    else:
+        quality = sim.quality
+        if sim.creature:
+            kws = [k for k, bit in KEYWORDS.items() if sim.kw & bit and k not in ("shroud", "shadow", "horsemanship",
+                                                                                 "fear", "intimidate", "skulk")]
+            body = "%s/%s%s%s" % (sim.power, sim.tough, " (estimated)" if sim.pt_est else "",
+                                  " " + ", ".join(sorted(set(kws))) if kws else "")
+        if sim.mdfc_land is not None:
+            body = (body + "; " if body else "") + "a land face: " + describe(sim.mdfc_land)["body"]
+    return {"name": sim.name, "quality": quality, "read": sim.land or sim.quality in READ, "body": body,
+            "reads": [_ability_words(a) for a in sim.abilities], "unread": list(sim.unparsed or ())}
 
 
 # ---------------------------------------------------------------------------------------------------- params

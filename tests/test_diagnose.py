@@ -20,11 +20,13 @@ def pct(p10, p25, p50, p75, p90):
 
 
 def P_ref(certified=True, calibrated=True, p75=0.10):
-    """The committed numbers with the references these tests reason about: WotC's p25 deck has 4 creatures and 12
-    power on turn 8, its median 13 power, and its p75 deck shows each symptom in 10% of its games."""
+    """The committed numbers with the references these tests reason about: WotC's p25 deck is on pace in 87% of
+    games (the target, so a synthetic deck at 70% is below it), has 4 creatures and 12 power on turn 8, its median 13
+    power, and its p75 deck shows each symptom in 10% of its games. Pinned here so the tests check the rules, not the
+    committed calibration (18% at the 2026-10-20 pods calibration, 2.7 creatures)."""
     P = simcards.params()
-    P["reference"] = dict(P.get("reference") or {}, measures={"bodies_t8": pct(3, 4, 5, 5, 6),
-                                                              "power_t8": pct(10, 12, 13, 16, 17)},
+    P["reference"] = dict(P.get("reference") or {}, pass_share=pct(0.80, 0.87, 0.92, 0.96, 0.98),
+                          measures={"bodies_t8": pct(3, 4, 5, 5, 6), "power_t8": pct(10, 12, 13, 16, 17)},
                           symptoms={k: pct(0.0, 0.02, 0.05, p75, 0.2) for k in KEYS})
     P["certified"] = {k: {"ok": certified} for k in KEYS}
     P["calibrated"] = calibrated
@@ -88,7 +90,7 @@ class Target(unittest.TestCase):
         self.assertEqual(P["default_target"], "wotc_p25")
         t = playtest.target(P)
         self.assertEqual(t, P["reference"]["pass_share"]["p25"])
-        self.assertTrue(0.80 <= t <= 0.95, t)  # 87% at the 2026-10-20 calibration
+        self.assertTrue(0.0 < t < 1.0, t)  # 87% on the first engine; 18% against WotC pods (2026-10-20)
         self.assertEqual(playtest.target(None), t)  # the committed numbers by default
 
     def test_an_override_wins(self):
@@ -443,7 +445,7 @@ class RealDeck(unittest.TestCase):
         for i in creatures[::2]:
             st["deck"][i] = {"name": "Island", "qty": 1, "slot": "land", "card": island}
         lib, cmdrs = simcards.compile_deck(helpers.cdb(), st["deck"], st["info"])
-        P = simcards.params()
+        P = P_ref()  # WotC's line pinned at 4 creatures on turn 8 (against pods WotC's own p25 deck keeps only 2.7)
         ctx = diagnose.context(helpers.cdb(), helpers.model(), st, lib, P)
         # the naming question (does the why see the thin board?), so without the target gate. 18 creatures became
         # Islands (56 lands, 4 fewer draw cards): flooding, running out of gas and too few threats are past WotC's line

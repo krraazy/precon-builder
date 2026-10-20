@@ -1,10 +1,12 @@
-"""pcb.playtest: the seeded game engine (me against three modelled opponents), the user's pace rule and the summary.
-Offline: the Anowon precon's EDHREC pages are cached; every game is seeded."""
+"""pcb.playtest: the seeded game engine (me against three opponents: WotC's precons piloted by the engine, or the
+rate model's fallback), the user's pace rule and the summary. Offline: the Anowon precon's EDHREC pages are cached;
+every game is seeded."""
 import functools
+import statistics
 import time
 import unittest
 
-from pcb import playtest, simcards
+from pcb import playtest, simcards, wotcdecks
 from tests import helpers
 
 
@@ -60,8 +62,11 @@ def through(logs):
 
 
 def table(lib, cmdrs=(), P=None):
-    """A game set up on turn 1 with nothing in play or in hand, to check one rule at a time."""
-    g = playtest._Game(playtest._deck(list(lib), list(cmdrs)), P or P0, 0, "")
+    """My seat of a game set up on turn 1 with nothing in play or in hand (rate-model opponents), to check one rule
+    at a time."""
+    T = playtest._Table(playtest._deck(list(lib), list(cmdrs)), P or P0, 0, "", None)
+    T.t = 1
+    g = T.me
     g.t = 1
     g._new_round()
     return g
@@ -412,15 +417,20 @@ class Summary(unittest.TestCase):
             self.assertTrue(0 <= s[k] <= 1, k)
         self.assertLessEqual(s["mean_end"], 21)
         self.assertEqual(set(s["received_per_game"]), {"removal", "wipes"})
+        self.assertIn("died_share", s)
+        self.assertIn("died_median", s)
 
     def test_the_interval_of_a_known_share(self):
         logs = [{"on_pace": i < 60, "too_fast": False, "ko1": 8 if i < 60 else None, "end": None,
-                 "received": {"removal": 0, "wipes": 0}, "ko_causes": []} for i in range(100)]
+                 "received": {"removal": 0, "wipes": 0}, "ko_causes": [], "died": 12 if i < 10 else None}
+                for i in range(100)]
         s = playtest.summarize(logs)
         self.assertEqual(s["pass_share"], 0.6)
         self.assertAlmostEqual(s["interval"][0], 0.502, places=2)
         self.assertAlmostEqual(s["interval"][1], 0.691, places=2)
         self.assertEqual((s["never_share"], s["mean_end"]), (1.0, 21))
+        self.assertEqual((s["died_share"], s["died_median"]), (0.1, 12))
+        self.assertIsNone(playtest.summarize(logs[10:])["died_median"])  # nobody died
 
 
 class Speed(unittest.TestCase):
@@ -431,6 +441,150 @@ class Speed(unittest.TestCase):
         t0 = time.perf_counter()
         playtest.run(list(lib), list(cmdrs), P, "A")
         self.assertLess(time.perf_counter() - t0, 2.0)
+
+
+@functools.lru_cache(maxsize=None)
+def pods():
+    """WotC's modern precons, compiled, as the opponents (spec s.9, revised 2026-10-20)."""
+    return wotcdecks.pods(helpers.cdb())
+
+
+def with_pods(**over):
+    P = params(**over)
+    P["pod_source"] = pods()
+    return P
+
+
+class Pods(unittest.TestCase):
+    """Opponents are real WotC precons piloted by the engine, drawn per game from P["pod_source"] (spec s.9, Task 4c)."""
+
+    def test_the_pods_are_wotcs_decks_compiled(self):
+        ds = pods()
+        self.assertEqual(len(ds), 75)
+        for d in ds:
+            self.assertEqual(len(d["lib"]) + len(d["cmdrs"]), 100, d["name"])
+            self.assertTrue(d["name"] and d["info"]["names"])
+        self.assertIs(wotcdecks.pods(helpers.cdb()), ds)  # loaded once
+
+    def test_three_real_decks_play_their_own_cards(self):
+        lib, cmdrs = anowon()
+        P = with_pods()
+        logs = playtest.run(list(lib), list(cmdrs), P, "A", n=12)
+        names = {d["name"] for d in pods()}
+        own = {d["name"]: {s.name for s in d["lib"]} | {c.name for c in d["cmdrs"]} for d in pods()}
+        mine = {s.name for s in lib} | {c.name for c in cmdrs}
+        theirs = 0
+        for g in logs:
+            self.assertEqual(len(g["opponents"]), 3)
+            self.assertEqual(len(set(g["opponents"])), 3)
+            self.assertTrue(set(g["opponents"]) <= names)
+            for r in g["turns"]:
+                self.assertEqual(len(r["table"]), 3)
+                for o, row in enumerate(r["table"]):
+                    for k in ("life", "bodies", "power", "cast"):
+                        self.assertIn(k, row)
+                    for n in row["cast"]:
+                        self.assertIn(n, own[g["opponents"][o]])   # cast from its own list
+                        theirs += n not in mine
+        self.assertGreater(theirs, 0)
+
+    def test_opponents_hurt_each_other_without_the_mirror(self):
+        P = with_pods()
+        P.pop("mirror", None)
+        lib, _ = compiled([("Mountain", 99)], [], "Krenko, Mob Boss")  # I never deal damage
+        logs = [playtest.play(list(lib), [], P, s) for s in range(20)]
+        self.assertTrue(any(not mine for g in logs for _, _, mine in g["outs"]))  # an opponent out, not by me
+        self.assertEqual([c for g in logs for c in g["ko_causes"]], [])
+        self.assertTrue(any(row["life"] < 40 for g in logs for r in g["turns"] for row in r["table"]))
+        self.assertTrue(all(cause != "table" for g in logs for _, cause, _ in g["outs"]))  # no mirror: real seats
+
+    def test_i_can_die(self):
+        P = with_pods()
+        lib, _ = compiled([("Mountain", 99)], [], "Krenko, Mob Boss")
+        logs = [playtest.play(list(lib), [], P, s) for s in range(30)]
+        died = [g for g in logs if g["died"] is not None]
+        self.assertGreater(len(died), 20)  # a deck of lands against three precons
+        for g in died:
+            self.assertIsNone(g["end"])        # the game ended for me, not by my deck
+            self.assertFalse(g["on_pace"])     # no KO by 8 from a deck of lands: never on pace
+            self.assertFalse(g["too_fast"])    # dying early is a loss, not a fast win
+            self.assertEqual(g["turns"][-1]["t"], g["died"])  # my log stops where I went out
+        s = playtest.summarize(logs)
+        self.assertEqual(s["mean_end"], 21.0)  # a death counts at the cap: the deck never finished the table
+        self.assertGreater(s["died_share"], 0.6)
+        self.assertEqual(s["died_median"], statistics.median(g["died"] for g in died))
+        P2 = with_pods()
+        P2["pace"]["wotc"]["death_in_window_counts"] = True
+        g = playtest.play(list(lib), [], P2, died[0]["seed"])
+        self.assertEqual(g["end"], g["died"])  # the literal reading, by the data flag
+
+    def test_a_deck_that_wins_does_not_die(self):
+        lib, cmdrs = anowon()
+        logs = playtest.run(list(lib), list(cmdrs), with_pods(), "A", n=40)
+        won = [g for g in logs if g["died"] is None and g["end"] is not None]
+        self.assertTrue(won)
+        for g in won:
+            self.assertEqual(len(g["outs"]), 3)
+            self.assertEqual(g["game_end"], g["end"])
+
+    def test_play_out_measures_the_whole_game(self):
+        P = with_pods(play_out=True)
+        lib, _ = compiled([("Mountain", 99)], [], "Krenko, Mob Boss")
+        logs = [playtest.play(list(lib), [], P, s) for s in range(12)]
+        for g in logs:
+            if g["died"] is not None and g["game_end"] is not None:
+                self.assertGreaterEqual(g["game_end"], g["died"])
+                self.assertIn(g["game_end_cause"], ("combat", "drain", "burn", "commander", "poison", "mill",
+                                                    "decked"))
+        self.assertTrue(any(g["game_end"] is not None and g["game_end"] > g["died"] for g in logs
+                            if g["died"] is not None))
+
+    def test_same_seed_same_pod_same_game(self):
+        lib, cmdrs = anowon()
+        P = with_pods()
+        a, b = playtest.play(list(lib), list(cmdrs), P, 7), playtest.play(list(lib), list(cmdrs), P, 7)
+        self.assertEqual(a, b)
+        self.assertEqual(a["opponents"], b["opponents"])
+        self.assertNotEqual(playtest.play(list(lib), list(cmdrs), P, 1)["opponents"],
+                            playtest.play(list(lib), list(cmdrs), P, 2)["opponents"])
+
+    def test_a_pod_never_holds_my_own_commander(self):
+        d = pods()[0]
+        P = with_pods()
+        for seed in range(10):
+            g = playtest.play(list(d["lib"]), list(d["cmdrs"]), P, seed)
+            self.assertNotIn(d["name"], g["opponents"])
+
+    def test_an_explicit_pod_is_used_as_given(self):
+        lib, cmdrs = anowon()
+        pod = [(d["lib"], d["cmdrs"]) for d in pods()[:3]]
+        g = playtest.play(list(lib), list(cmdrs), simcards.params(), 3, pod=pod)
+        self.assertEqual(g["opponents"], [" + ".join(c.name for c in d["cmdrs"]) for d in pods()[:3]])
+
+    def test_the_rate_model_still_runs_without_pods(self):
+        lib, cmdrs = anowon()
+        P = params(kappa=1.0)
+        P["pod_source"] = None
+        g = playtest.play(list(lib), list(cmdrs), P, 3)
+        self.assertIsNone(g["opponents"])
+        self.assertTrue(all(row["cast"] == [] for r in g["turns"] for row in r["table"]))
+        s = playtest.summarize(games(lib, cmdrs, P, 100))
+        self.assertGreater(s["received_per_game"]["removal"], 0.3)
+
+    def test_kappa_zero_aims_no_removal_at_me(self):
+        lib, cmdrs = anowon()
+        none = playtest.summarize(playtest.run(list(lib), list(cmdrs), with_pods(kappa=0.0), "A", n=60))
+        some = playtest.summarize(playtest.run(list(lib), list(cmdrs), with_pods(kappa=1.0), "A", n=60))
+        self.assertEqual(none["received_per_game"]["removal"], 0.0)
+        self.assertGreater(some["received_per_game"]["removal"], 0.0)
+
+    def test_three_hundred_games_with_pods_in_under_2_5_seconds(self):
+        lib, cmdrs = anowon()
+        P = with_pods()
+        playtest.play(list(lib), list(cmdrs), P, 0)  # warm the plans
+        c0 = time.process_time()
+        playtest.run(list(lib), list(cmdrs), P, "A")
+        self.assertLess(time.process_time() - c0, 2.5)
 
 
 if __name__ == "__main__":

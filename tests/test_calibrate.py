@@ -7,6 +7,7 @@ import importlib.util
 import io
 import json
 import os
+import random
 import tempfile
 import unittest
 from unittest import mock
@@ -20,8 +21,8 @@ _spec = importlib.util.spec_from_file_location("calibrate_playtest", _path)
 calibrate = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(calibrate)
 
-MODEL_KEYS = ("version", "parser_version", "date", "source", "kappa", "mirror", "blockers", "noncreature_removal_share",
-              "reference", "checks", "calibrated", "certified", "excluded")
+MODEL_KEYS = ("version", "parser_version", "date", "source", "kappa", "noncreature_removal_share", "reference", "checks",
+              "calibrated", "certified", "excluded")
 
 
 def _no_network(*a, **k):
@@ -75,6 +76,31 @@ class Load(unittest.TestCase):
         lib, cmdrs = simcards.compile_deck(helpers.cdb(), d["deck"], d["info"])
         self.assertEqual(len(lib) + len(cmdrs), 100)
 
+    def test_a_pod_is_seeded_and_never_holds_my_commander(self):
+        ds = decks()
+        me = ds[5]
+        a = wotcdecks.sample_pod(ds, me["info"]["names"], random.Random(3))
+        b = wotcdecks.sample_pod(ds, me["info"]["names"], random.Random(3))
+        self.assertEqual([d["deck_id"] for d in a], [d["deck_id"] for d in b])
+        self.assertEqual(len({d["deck_id"] for d in a}), 3)
+        seen = set()
+        for seed in range(40):
+            pod = wotcdecks.sample_pod(ds, me["info"]["names"], random.Random(seed))
+            seen.add(tuple(d["deck_id"] for d in pod))
+            for d in pod:
+                self.assertFalse(set(d["info"]["names"]) & set(me["info"]["names"]))
+        self.assertGreater(len(seen), 20)
+        self.assertEqual(wotcdecks.sample_pod(ds, "nobody", random.Random(1), n=2).__len__(), 2)
+
+    def test_pods_compile_the_decks_once(self):
+        ps = wotcdecks.pods(helpers.cdb())
+        self.assertEqual(len(ps), 75)
+        for d in ps:
+            self.assertEqual(len(d["lib"]) + len(d["cmdrs"]), 100, d["name"])
+            for k in ("name", "deck_id", "info", "deck"):
+                self.assertIn(k, d)
+        self.assertIs(wotcdecks.pods(helpers.cdb()), ps)
+
 
 class Opponents(unittest.TestCase):
     def test_blockers_are_wotcs_creatures_as_ints(self):
@@ -104,96 +130,126 @@ class Opponents(unittest.TestCase):
 
 
 class FitRules(unittest.TestCase):
-    """The fit's rules (spec s.11.3-4) on its pure helpers, offline and with no games: a broken rule fails here even
-    when a small run still writes a well-formed file."""
+    """The fit's rules (spec s.11.3-4, revised 2026-10-20): kappa by Playgroup's four-player game-length histogram,
+    the length-shape and KO-cause checks, on pure helpers with no games: a broken rule fails here even when a small
+    run still writes a well-formed file."""
 
-    @staticmethod
-    def result(kappa, end):
-        return {"kappa": kappa, "end": end}
+    def test_buckets_are_playgroups_four_with_unfinished_games_past_14(self):
+        b = calibrate.buckets([3, 6, 7, 9, 10, 13, 14, None], cap=21)
+        self.assertEqual(b, {"<=6": 25.0, "7-9": 25.0, "10-13": 25.0, ">=14": 25.0})
+        self.assertEqual(calibrate.buckets([], cap=21), {"<=6": 0.0, "7-9": 0.0, "10-13": 0.0, ">=14": 0.0})
+        self.assertEqual(calibrate.buckets([6, 6, 7], cap=21)["<=6"], 66.7)
 
-    def test_pick_takes_the_kappa_closest_to_12_5(self):
-        r = self.result
-        self.assertEqual(calibrate.pick({0.30: r(0.30, 12.38), 0.35: r(0.35, 12.66)})["kappa"], 0.30)
-        self.assertEqual(calibrate.pick({1.20: r(1.20, 12.7), 0.30: r(0.30, 12.4)})["kappa"], 0.30)  # not the larger
+    def test_distance_is_the_sum_of_absolute_bucket_differences(self):
+        b = {"<=6": 10.0, "7-9": 50.0, "10-13": 30.0, ">=14": 10.0}
+        t = {"<=6": 13.2, "7-9": 45.5, "10-13": 35.0, ">=14": 6.3}
+        self.assertAlmostEqual(calibrate.distance(b, t), 3.2 + 4.5 + 5.0 + 3.7)
+        self.assertEqual(calibrate.distance(t, t), 0.0)
 
-    def test_pick_ties_go_to_the_larger_kappa(self):
-        r = self.result
-        tied = {0.30: r(0.30, 12.0), 0.45: r(0.45, 13.0), 0.60: r(0.60, 13.0)}  # all 0.5 from 12.5
-        self.assertEqual(calibrate.pick(tied)["kappa"], 0.60)
-        self.assertEqual(calibrate.pick(dict(reversed(list(tied.items()))))["kappa"], 0.60)  # whatever the order
-        self.assertEqual(calibrate.pick({0.5: r(0.5, 13.0), 1.0: r(1.0, 12.0)})["kappa"], 1.0)
+    def test_pick_takes_the_smallest_distance_ties_to_the_larger_kappa(self):
+        r = lambda k, d: {"kappa": k, "distance": d}  # noqa: E731
+        self.assertEqual(calibrate.pick({0.3: r(0.3, 12.0), 0.8: r(0.8, 9.5), 1.2: r(1.2, 15.0)})["kappa"], 0.8)
+        self.assertEqual(calibrate.pick({0.3: r(0.3, 9.5), 0.8: r(0.8, 9.5)})["kappa"], 0.8)
+        self.assertEqual(calibrate.pick({0.8: r(0.8, 9.5), 0.3: r(0.3, 9.5)})["kappa"], 0.8)  # whatever the order
+        self.assertEqual(calibrate.pick({0.0: r(0.0, 1.0), 1.5: r(1.5, 1.1)})["kappa"], 0.0)  # not the larger
 
-    def test_the_mirror_is_each_turns_grouped_median_carried_over_empty_turns(self):
-        # [0, 0, 1]: a plain median says 0, the grouped one 0.25; turn 3 no game reached keeps turn 2's value
-        self.assertEqual(calibrate.mirror_of([[], [0, 0, 0], [0, 0, 1], [], [3, 5, 9]]), [0.0, 0.0, 0.25, 0.25, 5.0])
-        self.assertEqual(calibrate.mirror_of([[], [], [2.5]]), [0.0, 0.0, 2.5])  # no damage before the first game
+    def test_a_flat_fit_falls_back_to_the_hand_set_kappa(self):
+        rows = [{"name": "deck"}]
+        P = {"kappa": 1.0, "max_turn": 20, "seeds": {}, "playgroup": calibrate.base_params()["playgroup"]}
+        fitted = []
 
-    def test_a_decks_end_is_its_grouped_median_with_unfinished_games_at_the_cap(self):
-        logs = lambda *ends: [{"end": e} for e in ends]
-        self.assertEqual(calibrate.end_mid(logs(12, 13, None), 21), 13.0)  # None counts as 21: [12, 13, 21]
-        self.assertEqual(calibrate.end_mid(logs(12, 13, 13), 21), 12.75)  # interpolated inside turn 13, not 13
-        self.assertEqual(calibrate.end_mid(logs(None, None), 21), 21.0)
-        self.assertEqual(calibrate.game_end([{"end_mid": 12.0}, {"end_mid": 13.0}, {"end_mid": 14.5}]), 13.0)
+        def at_kappa(rs, P, kappa, n):
+            fitted.append(kappa)
+            d = 100.0 + {0.5: 0.4, 1.0: 1.2, 1.5: 0.0}.get(kappa, 0.0)  # all within FIT_TOL (2.0) of each other
+            return {"kappa": kappa, "distance": d, "buckets": {}, "median": 13, "ko": {}, "per": [{"pass_share": 0.7}],
+                    "games": 1}
 
-    @staticmethod
-    def contracting_sweep(played):
-        """A stand-in for the games: each turn's damage is halfway from the mirror played with to 4, so the fixed
-        point is 4 and the change halves every round (2, 1, 0.5, 0.25, 0.13)."""
-        def sweep(rows, P, n, base=calibrate.FIT_SEEDS):
-            played.append(list(P["mirror"]))
-            return [{"end_mid": 12.0 + len(played)}], [[]] + [[(x + 4) / 2] for x in P["mirror"][1:]]
-        return sweep
+        with mock.patch.object(calibrate, "at_kappa", at_kappa):
+            best, results = calibrate.fit(rows, P, [0.5, 1.0, 1.5], 10, lambda line: None)
+        self.assertEqual(best["kappa"], 1.0)      # not 1.5, the grid's closest: the fit can't tell them apart
+        self.assertIs(best["flat"], True)
+        self.assertEqual(fitted, [0.5, 1.0, 1.5])
+        self.assertTrue(calibrate.flat(results))
+        results[1.5]["distance"] = 90.0
+        self.assertFalse(calibrate.flat(results))
+        with mock.patch.object(calibrate, "at_kappa", at_kappa):
+            best, _ = calibrate.fit(rows, P, [0.5, 1.5], 10, lambda line: None)  # 1.0 not on the grid: played
+        self.assertEqual((best["kappa"], best["flat"]), (1.0, True))
 
-    def test_the_mirror_stops_once_no_turn_moves_by_0_2(self):
-        played = []
-        with mock.patch.object(calibrate, "sweep", self.contracting_sweep(played)):
-            r = calibrate.fixed_point([], {}, 0.6, [0.0, 0.0, 0.0], 10, rounds=8)
-        self.assertEqual(r["rounds"], 5)  # changes 2, 1, 0.5, 0.25 go on; 0.13 is under 0.2
-        self.assertIs(r["converged"], True)
-        self.assertEqual(r["change"], 0.13)
-        self.assertEqual(r["mirror"], [0.0, 3.75, 3.75])  # the mirror the last games were played with, not the next
-        self.assertEqual(r["mirror"], played[-1])
-        self.assertEqual((r["kappa"], r["end"]), (0.6, 17.0))  # the last round's games
+    def test_the_playgroup_target_reads_the_published_histogram_without_round_one_noise(self):
+        PG = calibrate.base_params()["playgroup"]["length_buckets"]
+        self.assertEqual(list(PG["published"]), ["<=6", "7-9", "10-13", ">=14"])
+        self.assertAlmostEqual(sum(PG["published"].values()), 100.0, places=1)  # 15.5 / 44.3 / 34.1 / 6.1
+        self.assertAlmostEqual(sum(PG["target"].values()), 100.0, places=1)
+        self.assertLess(PG["target"]["<=6"], PG["published"]["<=6"])  # the 2.7% round-1 games taken out
+        self.assertEqual(PG["median"], 9)
+        self.assertIn("playgroup.gg", PG["source"])
+        self.assertEqual(PG["games"], 284950)
 
-    def test_the_mirror_at_the_round_cap_is_not_converged(self):
-        played = []
-        with mock.patch.object(calibrate, "sweep", self.contracting_sweep(played)):
-            r = calibrate.fixed_point([], {}, 0.6, [0.0, 0.0, 0.0], 10, rounds=4)
-        self.assertEqual((r["rounds"], len(played)), (4, 4))
-        self.assertIs(r["converged"], False)
-        self.assertEqual(r["change"], 0.25)
-        self.assertEqual(r["mirror"], [0.0, 3.5, 3.5])
-        self.assertEqual(r["mirror"], played[-1])
+    def test_the_length_shape_check(self):
+        def ok(le6, median):
+            b = {"<=6": le6, "7-9": 40.0, "10-13": 40.0, ">=14": 20.0 - le6}
+            return calibrate.length_shape(b, median)["ok"]
+        self.assertTrue(ok(8.0, 8)); self.assertTrue(ok(25.0, 10)); self.assertTrue(ok(15.0, 9.0))
+        self.assertFalse(ok(7.9, 9)); self.assertFalse(ok(25.1, 9))
+        self.assertFalse(ok(15.0, 11)); self.assertFalse(ok(15.0, 7))
+        self.assertFalse(ok(15.0, None))
 
-    def holdout(self, ends, dates=("2023-08-04", "2024-12-31", "2025-01-01", "2026-03-13")):
+    def test_the_ko_cause_check_holds_combat_and_noncombat_within_10_points(self):
+        target = {"combat": 62.6, "noncombat": 24.5, "commander": 9.4, "mill": 2.1, "poison": 1.4}
+        rest = {"commander": 9.4, "mill": 2.1, "poison": 1.4}
+        self.assertTrue(calibrate.ko_check(dict(rest, combat=72.6, noncombat=14.5), target)["ok"])
+        self.assertFalse(calibrate.ko_check(dict(rest, combat=72.7, noncombat=14.5), target)["ok"])
+        self.assertFalse(calibrate.ko_check(dict(rest, combat=62.6, noncombat=14.4), target)["ok"])
+        self.assertFalse(calibrate.ko_check({}, target)["ok"])  # no game ended
+        self.assertEqual(calibrate.ko_check(target, target)["value"], {"combat": 0.0, "noncombat": 0.0})
+
+    def test_ko_shares_come_from_the_game_ending_cause(self):
+        logs = ([{"game_end_cause": c} for c in ["combat"] * 5 + ["drain", "burn", "commander", "mill", "poison"]]
+                + [{"game_end_cause": None}, {"game_end_cause": "decked"}])  # not ended, or nobody's: left out
+        self.assertEqual(calibrate.ko_shares(logs),
+                         {"combat": 50.0, "noncombat": 20.0, "commander": 10.0, "mill": 10.0, "poison": 10.0})
+        self.assertEqual(calibrate.ko_shares([]), {})
+
+    def test_playgroups_ko_target_renormalises_the_compared_causes(self):
+        PG = calibrate.base_params()["playgroup"]["ko_causes"]
+        t = calibrate.ko_target(PG)
+        self.assertEqual(set(t), {"combat", "noncombat", "commander", "mill", "poison"})  # combo and alt-win left out
+        self.assertAlmostEqual(sum(t.values()), 100.0, places=1)
+        self.assertAlmostEqual(t["combat"], 100 * 53.3 / 85.2, places=1)
+
+    def holdout(self, ends, fit_buckets, dates=("2023-08-04", "2024-12-31", "2025-01-01", "2026-03-13")):
         rows = [{"name": "deck %d" % i, "release_date": d} for i, d in enumerate(dates)]
         fitted, played = [], []
 
-        def fit(rs, P, grid, n, say, warm=None):
+        def fit(rs, P, grid, n, say):
             fitted.append([x["name"] for x in rs])
-            return {"kappa": 0.45, "mirror": [0.0, 1.5]}, {}
+            return {"kappa": 0.45, "buckets": fit_buckets, "distance": 1.0}, {}
 
         def sweep(rs, P, n, base=calibrate.FIT_SEEDS):
-            played.append(([x["name"] for x in rs], P["kappa"], P["mirror"]))
-            return [{"end_mid": e} for e in ends[:len(rs)]], []
+            played.append(([x["name"] for x in rs], P["kappa"], P.get("play_out")))
+            return [], list(ends), {}
 
         with mock.patch.object(calibrate, "fit", fit), mock.patch.object(calibrate, "sweep", sweep):
-            return calibrate.holdout(rows, {}, None, 10, lambda line: None, {}), fitted, played
+            return calibrate.holdout(rows, {}, None, 10, lambda line: None), fitted, played
 
-    def test_the_holdout_fits_before_2025_and_checks_2025_on(self):
-        r, fitted, played = self.holdout([13.0, 14.0])
+    def test_the_holdout_fits_before_2025_and_checks_2025_on_by_bucket(self):
+        fit_b = {"<=6": 13.0, "7-9": 45.0, "10-13": 35.0, ">=14": 7.0}
+        ends = [5] * 13 + [8] * 45 + [11] * 35 + [15] * 7
+        r, fitted, played = self.holdout(ends, fit_b)
         self.assertEqual(fitted, [["deck 0", "deck 1"]])  # released before 2025, 2024-12-31 included
-        self.assertEqual(played, [(["deck 2", "deck 3"], 0.45, [0.0, 1.5])])  # 2025 on, at the refit's kappa and mirror
-        self.assertEqual((r["value"], r["ok"], r["kappa"], r["fit_decks"], r["decks"]), (13.5, True, 0.45, 2, 2))
-        self.assertEqual(r["target"], [11.5, 13.5])
+        self.assertEqual(played, [(["deck 2", "deck 3"], 0.45, True)])  # 2025 on, at the refit's kappa, whole games
+        self.assertEqual((r["value"], r["ok"], r["kappa"], r["fit_decks"], r["decks"]), (0.0, True, 0.45, 2, 2))
+        self.assertEqual(r["max_points"], 8)
+        self.assertEqual(r["buckets"], fit_b)
 
-    def test_the_holdout_fails_outside_12_5_plus_or_minus_1(self):
-        self.assertIs(self.holdout([13.5, 14.0])[0]["ok"], False)  # 13.75
-        self.assertIs(self.holdout([11.0, 11.5])[0]["ok"], False)  # 11.25
-        self.assertIs(self.holdout([11.5, 11.5])[0]["ok"], True)
+    def test_the_holdout_fails_past_8_points_in_any_bucket(self):
+        fit_b = {"<=6": 13.0, "7-9": 45.0, "10-13": 35.0, ">=14": 7.0}
+        self.assertIs(self.holdout([5] * 22 + [8] * 36 + [11] * 35 + [15] * 7, fit_b)[0]["ok"], False)  # 9 points
+        self.assertIs(self.holdout([5] * 21 + [8] * 37 + [11] * 35 + [15] * 7, fit_b)[0]["ok"], True)   # 8 points
 
     def test_the_holdout_needs_both_eras(self):
-        r, fitted, played = self.holdout([12.5], dates=("2023-08-04", "2024-02-09"))
+        r, fitted, played = self.holdout([9], {}, dates=("2023-08-04", "2024-02-09"))
         self.assertEqual((r["value"], r["ok"], fitted, played), (None, False, [], []))
 
 
@@ -211,10 +267,19 @@ class Calibrate(unittest.TestCase):
         for k in MODEL_KEYS:
             self.assertIn(k, m)
         self.assertEqual(m["parser_version"], simcards.PARSER_VERSION)
-        self.assertEqual(len(m["mirror"]), 21)
-        self.assertEqual(m["mirror"][0], 0)  # turn 0 doesn't exist: mirror[t] is turn t's table damage
-        self.assertTrue(all(isinstance(x, (int, float)) and x >= 0 for x in m["mirror"]))
+        self.assertNotIn("mirror", m)    # spec s.9 (2026-10-20): the mirror and the blocker table went away
+        self.assertNotIn("blockers", m)
         self.assertIn(m["kappa"], (0.5, 1.0))
+        self.assertEqual(set(m["reference"]["length_buckets"]), {"<=6", "7-9", "10-13", ">=14"})
+        self.assertEqual(set(m["reference"]["ko_causes"]), {"combat", "noncombat", "commander", "mill", "poison"})
+        self.assertIn("died_share", m["reference"]["decks"][0])
+        for k in ("length_shape", "ko_causes", "holdout_buckets"):
+            self.assertIn("value", m["checks"][k]); self.assertIn("ok", m["checks"][k])
+        self.assertIn("playgroup", m["source"])
+        self.assertIn("playgroup.gg", json.dumps(m["source"]["playgroup"]))
+        self.assertIn("2026-10-20", json.dumps(m["source"]["playgroup"]))
+        self.assertIsInstance(m["source"]["fit"], str)
+        self.assertEqual(m["calibration"]["pods"], "WotC's modern precons, drawn per game, never the deck's own commander")
         for k in ("pass_share", "mean_end", "ko1_median"):
             self.assertEqual(set(m["reference"][k]), {"p10", "p25", "p50", "p75", "p90"})
         measures, symptoms = m["reference"]["measures"], m["reference"]["symptoms"]
@@ -238,8 +303,9 @@ class Calibrate(unittest.TestCase):
         for c in m["checks"].values():
             self.assertIn("value", c); self.assertIn("ok", c)
         self.assertIs(m["calibrated"], False)
-        self.assertTrue(m["blockers"] and 0 < m["noncreature_removal_share"] < 1)
+        self.assertTrue(0 < m["noncreature_removal_share"] < 1)
         self.assertIn("kappa", printed)
+        self.assertIn("Playgroup", printed)
 
     def test_decks_under_80_percent_read_stay_out_of_the_fit_and_the_references(self):
         real_compile, real_sweep, real_reference = calibrate.compile_decks, calibrate.sweep, calibrate.reference
@@ -281,7 +347,7 @@ class Calibrate(unittest.TestCase):
     def test_a_hand_chosen_kappa(self):
         m, _ = self.run_main("--decks", "2", "--games", "10", "--kappa", "0.7", "--ref-games", "20")
         self.assertEqual(m["kappa"], 0.7)
-        self.assertTrue(m["source"].startswith("user playtests "))
+        self.assertTrue(m["source"]["fit"].startswith("user playtests "))
 
     def test_show_prints_a_saved_decks_simulated_numbers(self):
         st = helpers.precon_state()
@@ -507,6 +573,16 @@ class CommittedModel(unittest.TestCase):
             m = json.load(f)
         P = simcards.params()
         self.assertEqual(playtest.target(P), m["reference"]["pass_share"]["p25"])
+
+    def test_the_committed_model_was_fitted_on_playgroups_histogram(self):
+        with open(simcards.MODEL_PATH) as f:
+            m = json.load(f)
+        self.assertNotIn("mirror", m)
+        self.assertIn("length_buckets", m["reference"])
+        self.assertIn("ko_causes", m["reference"])
+        for k in ("length_shape", "ko_causes", "holdout_buckets"):
+            self.assertIn(k, m["checks"])
+        self.assertIn("playgroup", m["source"])
 
 
 if __name__ == "__main__":

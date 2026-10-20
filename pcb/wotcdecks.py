@@ -15,7 +15,11 @@ What it can't know, offline: the themes EDHREC names for a commander (themes sta
 the card, not the printing).
 
 load(cdb, con, era="modern_2023_plus")   [{"deck_id", "name", "release_date", "info", "deck"}], oldest first
-blockers(decks)                          [[power, toughness, flying or reach (1/0), mana value]] per creature
+pods(cdb, con=None, era=...)             the same decks compiled once (+ "lib", "cmdrs"): the simulator's opponents
+                                         (spec s.9, 2026-10-20); cached per card DB
+sample_pod(decks, exclude_commander, rng, n=3)   n distinct decks drawn with rng, never one led by that commander
+blockers(decks)                          [[power, toughness, flying or reach (1/0), mana value]] per creature (the
+                                         superseded rate model's table; no longer stored in the model file)
 noncreature_removal_share(cdb, decks)    removal tagged artifact- or enchantment-removal / all removal (by copies)
 """
 import json
@@ -126,3 +130,42 @@ def noncreature_removal_share(cdb, decks):
             if cdb.tags.get(c["oracle_id"], set()) & NONCREATURE_TAGS:
                 nc += q
     return round(nc / total, 4) if total else 0.0
+
+
+_PODS = {}
+
+
+def pods(cdb, con=None, era="modern_2023_plus"):
+    """load()'s decks with each one compiled for the simulator ("lib": the 99 library positions, "cmdrs"), once per
+    card DB and era (about a second); the playtest's opponents (spec s.9, 2026-10-20). Opens the DB itself when no
+    connection is given."""
+    key = (id(cdb), era)
+    if key not in _PODS:
+        from . import db, simcards
+        own = con is None
+        if own:
+            con = db.connect()
+        try:
+            decks = load(cdb, con, era)
+        finally:
+            if own:
+                con.close()
+        for d in decks:
+            d["lib"], d["cmdrs"] = simcards.compile_deck(cdb, d["deck"], d["info"])
+        _PODS.clear()
+        _PODS[key] = decks
+    return _PODS[key]
+
+
+def sample_pod(decks, exclude_commander, rng, n=3):
+    """n distinct decks drawn with rng (a seeded random.Random: the same seed gives the same pod), never one led by
+    the excluded commander (a name or names: a deck is out when any of its commanders' names matches, front name or
+    full name)."""
+    names = {exclude_commander} if isinstance(exclude_commander, str) else set(exclude_commander or ())
+    pool = []
+    for d in decks:
+        info = d["info"]
+        own = set(info["names"]) | {c["name"] for c in (info["card"], info.get("partner")) if c}
+        if not own & names:
+            pool.append(d)
+    return rng.sample(pool, n)

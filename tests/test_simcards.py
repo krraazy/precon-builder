@@ -421,5 +421,35 @@ class Params(unittest.TestCase):
         self.assertEqual((p["version"], p["model_version"]), (1, 3))
 
 
+class Describe(unittest.TestCase):
+    """simcards.describe: what the simulator understood a card to do, in plain words, with its unread lines (the
+    web app's card-read list, so the player can check the sim)."""
+
+    def test_a_parsed_creature_and_a_rock(self):
+        d = simcards.describe(sim("Serra Angel"))
+        self.assertEqual((d["name"], d["quality"]), ("Serra Angel", "parsed"))
+        self.assertIn("4/4", d["body"])
+        self.assertIn("flying", d["body"])
+        self.assertEqual(d["unread"], [])
+        ring = simcards.describe(sim("Sol Ring"))
+        self.assertTrue(any("2 mana" in r for r in ring["reads"]), ring["reads"])
+
+    def test_timing_and_amount_in_words(self):
+        d = simcards.describe(sim("Blood Artist"))
+        self.assertTrue(any("dies" in r and "drain" in r.lower() and "1" in r for r in d["reads"]), d["reads"])
+        d = simcards.describe(sim("Mulldrifter"))
+        self.assertTrue(any("enters" in r and "draw" in r and "2" in r for r in d["reads"]), d["reads"])
+
+    def test_a_land_and_an_unmodelled_card(self):
+        d = simcards.describe(sim("Command Tower"))
+        self.assertEqual((d["quality"], d["read"], d["reads"]), ("land", True, []))
+        self.assertIn("BU", d["body"])  # the deck's identity, in WUBRG order
+        s = simcards.compile_card(helpers.cdb(), helpers.card("Stolen Identity"), ANOWON_INFO)
+        d = simcards.describe(s)
+        self.assertEqual(d["quality"], s.quality)
+        self.assertEqual(d["unread"], list(s.unparsed))
+        self.assertIs(d["read"], s.quality in simcards.READ)
+
+
 if __name__ == "__main__":
     unittest.main()
