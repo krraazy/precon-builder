@@ -26,18 +26,20 @@ middle of the user's window, turn 12.5. Code only: no AI, no network (the card D
    most 5% of WotC's games end before turn 8.
 5. Reference distributions at kappa*, on seed set C (1000 games a deck, like a playtest's reported number): p10 / p25
    / p50 / p75 / p90 across the decks of each deck's pass share, mean end and median first KO, and each deck's own
-   numbers (a playtest's WotC percentile). From the same games, the diagnosis references (pcb/diagnose.py): the
-   percentiles of each deck's median of every diagnosis measure (the board holes' cut-offs read p25 / p50 of these),
-   then of each deck's symptom rate, the share of its games showing each hole (gate c reads p75). A hole's reference
-   counts only the decks it can happen in (diagnose.applies: a trigger the compiler read to sit idle, two colors to
-   get wrong).
-6. Certify each hole (spec s.11.6): make a change that should create it in every kept deck, position by position so
-   the games stay paired, and play both on the same seeds (--cert-games, twice --games by default). PERTURBATIONS
-   names each change. A hole is certified when the change lowers the pass share or raises the mean end by more than 2
-   paired standard errors in at least 80% of the decks, the diagnosis names the hole in its top 2 in at least 70% of
-   the changed decks, and it fires on at most 10% of the unchanged ones. Only the 99 change; the commander stays. The
-   holes spec s.11.6 gives no change for (too much draw, out of gas, no recovery, stranded payoffs) can't certify:
-   they're reported "seen, not acted on".
+   numbers (a playtest's WotC percentile; its p25 deck's pass share is the default target, spec s.10). From the same
+   games, the diagnosis references (pcb/diagnose.py): the percentiles of each deck's median of every diagnosis measure
+   (the board holes' cut-offs read p25 / p50 of these; WotC's line for creatures, power and the trigger's fires is the
+   p25), then of each deck's symptom rate, the share of its games showing each hole (WotC's line for the rest is the
+   p75). A hole's references count only the decks it can happen in (diagnose.applies and measure_applies: a trigger the
+   compiler read to sit idle, two colors to get wrong).
+6. Certify each hole (spec s.11.6, revised 2026-10-20): make a change that should create it in every kept deck,
+   position by position so the games stay paired, and play both on the same seeds (--cert-games, twice --games by
+   default). PERTURBATIONS names each change. A hole is certified when the change lowers the pass share or raises the
+   mean end by more than 2 paired standard errors in at least 80% of the decks; the hole is among the top 2 holes past
+   WotC's line on the changed deck, without the target gate (does the why point at the right hole?), in at least 70%
+   of the changed decks; and the full rule, target gate included, fires it on at most 10% of the unchanged ones. Only
+   the 99 change; the commander stays. No recovery has no fair change (a deck can't be made to rebuild slower without
+   taking its creatures, which is few bodies): it's reported "seen, not acted on".
 
 What it can't know: the user's own games (no code reads the feedback files). --kappa X writes a hand-chosen kappa
 with source "user playtests <date>" and refits only the mirror and the references around it; --show REV_ID prints a
@@ -58,7 +60,7 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from pcb import builder, db, diagnose, playtest, revisions, simcards, wotcdecks  # noqa: E402
+from pcb import builder, db, diagnose, playtest, revisions, simcards, web, wotcdecks  # noqa: E402
 from pcb.simcards import FLYING, MENACE, TRAMPLE, UNBLOCKABLE  # noqa: E402
 
 MODEL_VERSION = 1
@@ -266,8 +268,8 @@ def band(rows, P, best, n):
 # ---------------------------------------------------------------------------------------------------- diagnosis
 def diagnosis_reference(rows, P):
     """(measures, symptoms): p10-p90 across the decks of each deck's median of each diagnosis measure, then of each
-    deck's share of games showing each hole, with the board holes' cut-offs read from those measures. A hole counts
-    only the decks it applies to. Each row's ctx gets the new cut-offs (the certification reads them).
+    deck's share of games showing each hole, with the board holes' cut-offs read from those measures. A hole (and its
+    measures) counts only the decks it applies to. Each row's ctx gets the new cut-offs (the certification reads them).
     A deck's median is interpolated inside whole numbers (statistics.median_grouped, as for the fit's end turns):
     WotC's decks have 4 or 5 creatures on turn 8, so whole-number medians put the p25 deck at exactly 4, and "4 or
     fewer" is half of a typical deck's games; interpolated, the p25 deck's number says where inside 4 its games sit."""
@@ -275,7 +277,8 @@ def diagnosis_reference(rows, P):
     for r in rows:
         ms = [m for _, m in r["games"]]
         for k in ms[0] if ms else ():
-            meds[k].append(statistics.median_grouped([m[k] for m in ms]))
+            if diagnose.measure_applies(k, r["ctx"]):  # a trigger's fires only in decks whose trigger was read
+                meds[k].append(statistics.median_grouped([m[k] for m in ms]))
     measures = {k: pcts(v) for k, v in sorted(meds.items())}
     cut = diagnose.cutoffs(dict(P, reference=dict(P.get("reference") or {}, measures=measures)))
     rates = collections.defaultdict(list)
@@ -313,6 +316,13 @@ def _blank(name, cmc, generic, pips):
 
 def _blank_of(sim):
     return _blank("Blank " + sim.name, sim.cmc, sim.generic, sim.pips)
+
+
+def _cantrip_of(sim):
+    """The card turned into a sorcery that draws one card, at its own cost (only what it does changes)."""
+    s = _blank("Cantrip " + sim.name, sim.cmc, sim.generic, sim.pips)
+    s.abilities, s.role = (simcards.Ability("spell", frozenset(), "draw", 1, {}),), "draw"
+    return s
 
 
 def _spread(idx, k):
@@ -378,6 +388,43 @@ def _small_board(lib, ctx):
     return _put(lib, out)
 
 
+def _is_threat(s):
+    """What the engine counts as a threat cast: a creature or a token maker (playtest.py's "threats")."""
+    return s.creature or any(a.effect == "tokens" for a in s.abilities)
+
+
+def _too_much_draw(lib, ctx):
+    return _put(lib, {i: _cantrip_of(lib[i]) for i in _spread([i for i, s in enumerate(lib) if _is_threat(s)], 6)})
+
+
+def _out_of_gas(lib, ctx):
+    return _put(lib, {i: _blank_of(s) for i, s in enumerate(lib) if s.role == "draw"})
+
+
+def stranded_resource(lib, ctx):
+    """(resource, payoff positions, producer positions) for the stranded change, or None. The resource is the deck's
+    biggest web resource (most producers + consumers among the 99, web.metrics' order) of those a payoff can sit
+    stranded on (diagnose.STRANDED) with a permanent payoff in the 99. Creature tokens are left out: any creature
+    feeds their payoffs (diagnose reads it so), so taking their producers is taking the creatures, the bodies change.
+    Producers that are also payoffs for it stay, as payoffs."""
+    tags = lambda s: ctx["web"].get(s.name) or web.EMPTY  # noqa: E731
+    best = None
+    for rank, r in enumerate(diagnose.STRANDED):
+        if r == "creature_tokens":
+            continue
+        cons = [i for i, s in enumerate(lib) if not s.land and r in tags(s)["consumes"]]
+        pay = [i for i in cons if lib[i].perm]
+        prod = [i for i, s in enumerate(lib) if not s.land and r in tags(s)["produces"] and i not in pay]
+        if pay and prod and (best is None or (len(prod) + len(cons), -rank) > best[0]):
+            best = ((len(prod) + len(cons), -rank), r, pay, prod)
+    return best[1:] if best else None
+
+
+def _stranded(lib, ctx):
+    found = stranded_resource(lib, ctx)
+    return _put(lib, {i: _blank_of(lib[i]) for i in found[2]}) if found else None
+
+
 def _strategy(lib, ctx):
     if not diagnose.applies("trigger_idle", ctx):  # trigger decks only, and only a trigger the compiler read
         return None
@@ -410,9 +457,12 @@ PERTURBATIONS = {
     "colors": (_colors, ("colors",), "the second color's basics become the first color's"),
     "flood": (_flood, ("flood",), "6 spells become basics"),
     "clunky": (_clunky, ("clunky",), "6 spells of mana value 3 or less cost 6"),
+    "too_much_draw": (_too_much_draw, ("too_much_draw",), "6 creatures or token makers become draw-1 sorceries"),
+    "out_of_gas": (_out_of_gas, ("out_of_gas",), "the draw cards become blanks"),
     "bodies": (_bodies, ("few_bodies",), "half the creatures become blanks"),
     "small_board": (_small_board, ("small_board",), "creatures and creature tokens at half power"),
     "strategy": (_strategy, ("trigger_idle",), "the cards that fire the commander's trigger become blanks"),
+    "stranded": (_stranded, ("stranded",), "the producers of the deck's biggest web resource become blanks"),
     "closing": (_closing, ("walled", "no_reach"), "evasion, trample and anthems removed"),
 }
 
@@ -435,12 +485,15 @@ def certify_hole(moved, named, alarm, decks):
 
 def certify(rows, P, n, say):
     """{hole: {"ok", "decks", "moved", "named", "false_alarm", "perturbation"}} for every hole: each change played
-    against the same deck unchanged, n games on the certification seeds."""
+    against the same deck unchanged, n games on the certification seeds. False alarms are the full rule on the
+    unchanged deck (below the target: WotC's p25 deck's pass share from P's reference); naming is the holes past WotC's
+    line on the changed deck, without the target gate."""
     P = dict(P, seeds=dict(P["seeds"], cert=[CERT_SEEDS, n]))
     cap = P["max_turn"] + 1
+    target = playtest.target(P)
     tally = {k: collections.Counter() for _, keys, _ in PERTURBATIONS.values() for k in keys}
     for r in rows:
-        ctx, base, fired = r["ctx"], None, set()
+        ctx, base, fired = dict(r["ctx"], target=target, pass_share=None), None, set()
         for kind, (change, keys, _) in PERTURBATIONS.items():
             lib = change(r["lib"], ctx)
             if lib is None:
@@ -450,7 +503,7 @@ def certify(rows, P, n, say):
                 fired = {h["key"] for h in diagnose.holes(base, ctx, P)}
             logs = playtest.run(lib, r["cmdrs"], P, "cert")
             hurt = moved(diagnose.paired(base, logs, cap))
-            top = [h["key"] for h in diagnose.holes(logs, ctx, P)[:2]]
+            top = [h["key"] for h in diagnose.holes(logs, ctx, P, target_gate=False)[:2]]
             for k in keys:
                 tally[k].update(decks=1, moved=hurt, named=k in top, alarm=k in fired)
     out = {}
@@ -465,7 +518,7 @@ def certify(rows, P, n, say):
                    "certified" if out[k]["ok"] else "not certified"))
     for k in diagnose.KEYS:
         out.setdefault(k, {"ok": False, "decks": 0,
-                           "note": "spec s.11.6 gives no change that creates it: seen, not acted on"})
+                           "note": "spec s.11.6 has no fair change that creates it: seen, not acted on"})
     return {k: out[k] for k in diagnose.KEYS}
 
 
@@ -517,7 +570,8 @@ def calibrate(a, say):
         r.pop("games", None)
     cert_n = a.cert_games or 2 * a.games
     say("Certifying the holes: %d games a deck, each change against the same deck unchanged" % cert_n)
-    certified = certify(kept, dict(P, reference={"measures": measures, "symptoms": symptoms}), cert_n, say)
+    certified = certify(kept, dict(P, reference={"measures": measures, "symptoms": symptoms,
+                                                  "pass_share": pcts(d["pass_share"] for d in ref)}), cert_n, say)
     rho = spearman(*halves)
     checks["seed_stability"] = {"value": rho, "ok": rho is not None and rho >= SPEARMAN_MIN, "min": SPEARMAN_MIN}
     bands, rho_k = band(kept, P, best, a.games)
@@ -587,10 +641,9 @@ def summary(m, say):
     for k, v in c.items():
         say("  check %-15s %-8s %s" % (k, v["value"], "ok" if v["ok"] else "FAILED"))
     say("  %s" % ("calibrated" if m["calibrated"] else "UNCALIBRATED: the playtest reports, the loop swaps nothing"))
-    med = ref["pass_share"]["p50"]
-    if med is not None and not 0.50 <= med <= 0.70:
-        say("  WotC's median pass share is %.0f%%, outside 50-70%%. The user kept the 60%% target anyway (2026-10-20, "
-            "spec s.10): the playtest mostly reports and rarely swaps" % (100 * med))
+    P = base_params()
+    say("  target: %s (data/playtest.json default_target %s, spec s.10)"
+        % (playtest.target_words(dict(P, reference=ref)), P["default_target"]))
 
 
 def show(rev_id, say):

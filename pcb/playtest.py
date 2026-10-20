@@ -41,6 +41,8 @@ run(lib, cmdrs, P, seed_set, style="", n=None)   the games of seed set "A" / "B"
 on_pace(ko1, end, pace), too_fast(end, bracket)   the user's pace rule and the bracket's floor (review.GAME_TURNS)
 summarize(logs, pace=None)            pass share with a Wilson 95% interval, medians, shares, interaction received
 pace_for(state_or_key, P=None)        the pace a deck is held to: the user's rule, or bracket 3/4's inferred one
+target(P, state=None, override=None)  the share of games on pace a deck must reach: WotC's p25 deck's by default
+target_words(P, override=None)        the target as the panel says it ("as good as 3 in 4 WotC precons (87% ...)")
 signature(deck)                       a short hash of the decklist, to tell when a stored playtest is stale
 
 P may also carry "pace_key" ("wotc", "b3", "b4"; default "wotc") and "bracket" (default 2) for a game's on_pace and
@@ -2139,6 +2141,34 @@ def pace_for(state_or_key, P=None):
         b = tuned["bracket"] if tuned else state_or_key.get("bracket") or 2
         key = "b%d" % min(b, 4) if b >= 3 else "wotc"
     return dict(P["pace"][key], key=key)
+
+
+def target(P=None, state=None, override=None):
+    """The share of games on pace a deck must reach (spec s.10; the user's decision, 2026-10-20): the player's own
+    number for this run when given (override), else P["default_target"]: a number is used as it is, "wotc_p25" (any
+    "wotc_pNN") is that WotC deck's pass share from the model file's reference, and P["target_fallback"] (0.87) stands
+    in when there's no model. state: the deck being tested; the default doesn't depend on it today (bracket 3-4 and
+    tuned decks are report only, so their target never drives a swap)."""
+    if override is not None:
+        return float(override)
+    P = P or simcards.params()
+    d = P.get("default_target", "wotc_p25")
+    if not isinstance(d, str):
+        return float(d)
+    key = d[len("wotc_"):] if d.startswith("wotc_") else d
+    v = ((P.get("reference") or {}).get("pass_share") or {}).get(key)
+    return float(v) if v is not None else float(P.get("target_fallback", 0.87))
+
+
+def target_words(P=None, override=None):
+    """The target as the panel says it: "as good as 3 in 4 WotC precons (87% of games)", or the player's own number."""
+    t = target(P, override=override)
+    if override is not None:
+        return "%.0f%% of games (your target)" % (100 * t)
+    d = (P or simcards.params()).get("default_target", "wotc_p25")
+    if d == "wotc_p25":
+        return "as good as 3 in 4 WotC precons (%.0f%% of games)" % (100 * t)
+    return "%.0f%% of games" % (100 * t)
 
 
 def signature(deck):

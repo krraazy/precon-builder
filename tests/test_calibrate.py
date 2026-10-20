@@ -11,7 +11,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from pcb import db, diagnose, engine, revisions, simcards, wotcdecks
+from pcb import db, diagnose, engine, playtest, revisions, simcards, web, wotcdecks
 from pcb.simcards import FLYING, MENACE, TRAMPLE, UNBLOCKABLE
 from tests import helpers
 
@@ -226,10 +226,14 @@ class Calibrate(unittest.TestCase):
         self.assertEqual(set(m["certified"]), set(diagnose.KEYS))
         for k, c in m["certified"].items():
             self.assertIn(c["ok"], (True, False), k)
-        for k in ("too_much_draw", "out_of_gas", "no_recovery", "stranded"):  # no perturbation in spec s.11.6
-            self.assertIs(m["certified"][k]["ok"], False)
-            self.assertIn("not acted on", m["certified"][k]["note"])
+        for k in ("too_much_draw", "out_of_gas", "stranded"):  # spec s.11.6's added changes (2026-10-20)
+            self.assertIn("perturbation", m["certified"][k])
+            self.assertIn("false_alarm", m["certified"][k])
+        self.assertIs(m["certified"]["no_recovery"]["ok"], False)  # no fair change creates it
+        self.assertIn("not acted on", m["certified"]["no_recovery"]["note"])
         self.assertIn("certified", printed)
+        self.assertIn("as good as 3 in 4 WotC precons", printed)  # the resolved target
+        self.assertNotIn("50-70%", printed)
         self.assertEqual(m["checks"]["decks_kept"]["ok"], False)  # 3 decks, not the 50 the check needs
         for c in m["checks"].values():
             self.assertIn("value", c); self.assertIn("ok", c)
@@ -392,11 +396,74 @@ class Perturbations(unittest.TestCase):
                 if a.effect in ("tokens", "equip"):
                     self.assertFalse(a.extra["kw"] & evasion, s.name)
 
+    def test_too_much_draw_turns_6_threats_into_draw_1_cantrips(self):
+        lib, new, changed = self.perturbed("too_much_draw")
+        self.assertEqual(len(changed), 6)
+        threats = [i for i, s in enumerate(lib) if s.creature or any(a.effect == "tokens" for a in s.abilities)]
+        self.assertEqual(changed, calibrate._spread(threats, 6))
+        for i in changed:
+            s = new[i]
+            self.assertEqual((s.creature, s.perm, s.ctypes, s.body), (False, False, frozenset({"sorcery"}), False))
+            self.assertEqual([(a.when, a.effect, a.amount) for a in s.abilities], [("spell", "draw", 1)])
+            self.assertEqual((s.cmc, s.generic, s.pips), (lib[i].cmc, lib[i].generic, lib[i].pips))  # same cost
+
+    def test_out_of_gas_blanks_the_draw_cards(self):
+        lib, new, changed = self.perturbed("out_of_gas")
+        self.assertEqual(changed, [i for i, s in enumerate(lib) if s.role == "draw"])  # counted like rules.counts
+        self.assertTrue(changed)
+        for i in changed:
+            self.assertFalse(new[i].abilities or new[i].creature or new[i].perm)
+            self.assertEqual((new[i].cmc, new[i].pips), (lib[i].cmc, lib[i].pips))
+
+    def test_stranded_blanks_the_producers_of_the_biggest_resource(self):
+        d, lib, _ = deck_named("Rebellion Rising")
+        ctx = ctx_of(d, lib)
+        res, payoffs, producers = calibrate.stranded_resource(lib, ctx)
+        # every creature feeds a creature_tokens payoff, so that one has no fair change: the biggest of the others
+        self.assertEqual(res, "artifact_tokens")
+        tags = lambda s: ctx["web"].get(s.name, web.EMPTY)  # noqa: E731
+        self.assertEqual(payoffs, [i for i, s in enumerate(lib)
+                                   if s.perm and not s.land and res in tags(s)["consumes"]])
+        self.assertTrue(payoffs and producers)
+        self.assertFalse(set(payoffs) & set(producers))  # the payoffs stay, to sit stranded
+        for i in producers:
+            self.assertIn(res, tags(lib[i])["produces"])
+        new = calibrate.perturb("stranded", lib, ctx)
+        self.assertEqual([i for i in range(len(lib)) if lib[i] is not new[i]], producers)
+        for i in producers:
+            self.assertFalse(new[i].abilities or new[i].perm)
+        d, lib, _ = deck_named("Sliver Swarm")  # creature tokens only: nothing to strand fairly
+        self.assertIsNone(calibrate.perturb("stranded", lib, ctx_of(d, lib)))
+
     def test_unchanged_positions_keep_their_card(self):
         for kind in calibrate.PERTURBATIONS:
             lib, new, changed = self.perturbed(kind)
             if new is not None:
                 self.assertEqual([i for i in range(len(lib)) if lib[i] is not new[i]], changed)
+
+
+class CertifyGates(unittest.TestCase):
+    """Spec s.11.6 (2026-10-20): naming tests the why (holes past WotC's line, no target gate); false alarms test the
+    full rule (target gate included) on the unchanged deck."""
+
+    def test_naming_runs_without_the_target_gate_and_false_alarms_with_it(self):
+        d, lib, cmdrs = deck_named("Blood Rites")
+        row = {"name": d["name"], "lib": lib, "cmdrs": cmdrs, "ctx": ctx_of(d, lib)}
+        P = calibrate.base_params()
+        P["reference"] = {"pass_share": {"p25": 0.5}, "measures": {}, "symptoms": {}}
+        calls, real = [], diagnose.holes
+
+        def holes(logs, ctx, P, target_gate=True):
+            calls.append((target_gate, ctx["target"]))
+            return real(logs, ctx, P, target_gate=target_gate)
+
+        with mock.patch.object(calibrate.diagnose, "holes", holes):
+            out = calibrate.certify([row], P, 4, lambda line: None)
+        applied = [k for k in calibrate.PERTURBATIONS if calibrate.perturb(k, lib, row["ctx"]) is not None]
+        self.assertEqual(len(calls), 1 + len(applied))
+        self.assertEqual(calls[0], (True, 0.5))  # the unchanged deck: the full rule, at WotC's p25 deck's share
+        self.assertEqual({c for c in calls[1:]}, {(False, 0.5)})  # every changed deck: the naming check
+        self.assertEqual(set(out), set(diagnose.KEYS))
 
 
 class CertifyRules(unittest.TestCase):
@@ -432,6 +499,14 @@ class CommittedModel(unittest.TestCase):
         for k in ("bodies_t8", "power_t8"):  # the board holes' cut-offs
             self.assertIsNotNone(m["reference"]["measures"][k]["p25"])
         self.assertEqual(set(m["certified"]), set(diagnose.KEYS))
+        for k in ("too_much_draw", "out_of_gas", "stranded"):  # certified or not, they were tested
+            self.assertIn("perturbation", m["certified"][k], k)
+
+    def test_the_committed_target_is_wotcs_p25_deck(self):
+        with open(simcards.MODEL_PATH) as f:
+            m = json.load(f)
+        P = simcards.params()
+        self.assertEqual(playtest.target(P), m["reference"]["pass_share"]["p25"])
 
 
 if __name__ == "__main__":

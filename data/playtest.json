@@ -39,7 +39,9 @@
          "source": "inferred for bracket 4 (Optimized), not measured; calibrate with playtests"}
  },
  "too_fast_max": 0.10,
- "default_target": 0.60,
+ "_target": "The share of simulated games on pace a deck must reach (spec s.10; the user's decision, 2026-10-20): at least as good as 3 in 4 WotC precons. 'wotc_p25' is WotC's p25 deck's pass share in data/playtest_model.json, resolved at run time by playtest.target (a number here would be used as it is); target_fallback when there is no model. A player's own target for one run (API target, CLI --target) wins over both.",
+ "default_target": "wotc_p25",
+ "target_fallback": 0.87,
  "opponents": {
   "_about": "Three opponents built like a typical WotC modern precon (spec s.9). Card rates are per card seen and scaled by kappa (the interaction scale) where they are interaction. Every number is a hypothesis.",
   "life": 40,
@@ -65,10 +67,9 @@
  "kappa": 1.0,
  "mirror": [],
  "diagnosis": {
-  "_about": "Gates (a) and (b) are fixed: a hole is the first symptom of a failing game's why-chain in at least gate_all of all games and gate_failing of failing games, and its rate in failing games is gate_lift times its rate in passing games. Gate (c) reads WotC's p75 deck from the model file. The per-game cut-offs below are hypotheses (spec s.13); 'wotc' names the reference percentile of per-deck medians a measure is compared with.",
-  "gate_all": 0.05,
-  "gate_failing": 0.20,
-  "gate_lift": 1.5,
+  "_about": "The deck against WotC (spec s.13, the user's decision 2026-10-20): a hole fires when the deck is below its target and its own number is worse than 3 in 4 WotC precons (its share of games showing the symptom above WotC's p75 deck, or, where low is bad, its median below WotC's p25 deck; both from the model file). Holes rank by how far past that line the deck sits, in WotC's p25-p75 spreads. With lift_games or more lost games, a hole whose rate in lost games is under lift_min times its rate in games on pace is dropped as noise. The per-game cut-offs below are hypotheses; 'wotc' names the reference percentile of per-deck medians a measure is compared with.",
+  "lift_games": 20,
+  "lift_min": 1.0,
   "low_coverage": 0.75,
   "screw": {"turn": 4, "max_lands": 2, "missed_drops": 2, "turns": [2, 5]},
   "colors": {"min_turns": 2, "turns": [2, 8]},

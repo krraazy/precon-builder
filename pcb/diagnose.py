@@ -4,20 +4,23 @@ holes() reads a deck's simulated games (pcb/playtest.py GameLogs) and answers th
 much? why don't I have enough creatures? why isn't my board big enough or my strategy working?") as holes in five
 categories: mana, cards, board, strategy, closing. Code only: counts from the games, no AI, no popularity input.
 
-Each failing game is put down to the first symptom it shows in a fixed why-chain (HOLES, in order: mana, then cards,
-board, strategy, closing), so a game with too few lands and too few creatures counts as too few lands. A hole fires
-only when all three gates pass (spec s.13):
-  (a) it's the first symptom in at least max(5% of all games, 20% of the failing ones);
-  (b) failing games show it at least 1.5x as often as games on pace (a symptom as common in good games explains
-      nothing);
-  (c) the deck shows it in more of its games than WotC's p75 precon does (data/playtest_model.json: worse than 3 in 4
-      WotC decks under the same model).
-The per-game cut-offs are hypotheses in data/playtest.json ("diagnosis"); the ones that say "wotc" read WotC's
-reference percentiles of per-deck medians (interpolated inside whole numbers; low is bad for bodies and power, so those
-use p25 or the median). A wall is power that didn't connect, blocked or kept home: the engine never makes an attack
-its blockers would eat, so blocked power alone almost never shows one. Each hole
-carries a finding in plain words built from counts only ("In 20 of the 30 simulated games that missed the pace, ...
-(games on pace: 2 of 70).") and the kind of card the reslot loop cuts and adds for it.
+The deck against WotC, not only its lost games (spec s.13, the user's decision 2026-10-20): even a weak deck misses
+the pace in only 10-15% of games, too few to diagnose from lost games alone. A hole fires when both hold:
+  1. the deck is below its target (playtest.target: WotC's p25 deck's pass share unless the player set one), and
+  2. its own number for the hole is worse than 3 in 4 WotC precons (data/playtest_model.json, the same model): its
+     share of games showing the symptom is above WotC's p75 deck, or, where low is bad (creatures and power on turn
+     8, the trigger's fires), its median of that measure is below WotC's p25 deck. Those three read the median only:
+     a deck whose median board is fine has no thin board, however often a game showed one.
+Holes rank by how far past WotC's line the deck sits, in WotC's p25-p75 spreads (never less than the deck's own
+sampling noise, so a symptom WotC's decks barely show doesn't rank first on a few games' luck). Each lost game is still
+put down to the first symptom it shows in a fixed why-chain (HOLES, in order: mana, then cards, board, strategy,
+closing; "failing"), and with 20+ lost games a hole whose rate in them is lower than in games on pace (lift under 1.0)
+is dropped as noise. The per-game cut-offs are hypotheses in data/playtest.json ("diagnosis"); the ones that say
+"wotc" read WotC's reference percentiles of per-deck medians (interpolated inside whole numbers). A wall is power that
+didn't connect, blocked or kept home: the engine never makes an attack its blockers would eat, so blocked power alone
+almost never shows one. Each hole carries a finding in plain words built from counts only ("In 20 of the 30 simulated
+games that missed the pace, ... (games on pace: 2 of 70). Across all 100 games it happened in 22% of games; WotC
+precons: 10% (3 in 4 do better).") and the kind of card the reslot loop cuts and adds for it.
 
 A hole is acted on only when the calibration certified it (a perturbation that should create it does, on WotC's
 decks: scripts/calibrate_playtest.py), the model is calibrated, and, when the parser read under 75% of the deck, only
@@ -30,21 +33,22 @@ only a board that doesn't come back is. The last round of a game that ended may 
 counts (colors, flood, clunky, out of gas, missed drops) leave it out.
 
 HOLES                      the 13 holes in why-chain order: {key, category, question, symptom(log, ctx), measure,
-                           cut, add}
-context(cdb, model, state, lib, P=None)   what the symptoms read about the deck (ctx)
+                           cut, add, low_is_bad}
+context(cdb, model, state, lib, P=None, target=None)   what the symptoms read about the deck (ctx), with its target
 measures(log, ctx)         one game's numbers (the references store each deck's median of each)
 symptoms(m, ctx)           {hole key: bool} from one game's measures
 applies(key, ctx)          whether a deck can show the hole (a trigger the compiler read to sit idle, two colors to
-                           get wrong)
+                           get wrong); measure_applies(name, ctx) the same for a measure's WotC reference
 rates(logs, ctx)           {hole key: share of the games showing it}
-holes(logs, ctx, P)        the holes that fire, most failing games first
+holes(logs, ctx, P, target_gate=True)   the holes that fire, furthest past WotC's line first (target_gate=False:
+                           the holes past the line whatever the pass share, the calibration's naming check)
 paired(before, after)      paired differences on the same seeds: pass share and mean end, with standard errors
 """
 import collections
 import math
 import statistics
 
-from . import engine, rules, simcards, web
+from . import engine, playtest, rules, simcards, web
 
 CATEGORIES = ("mana", "cards", "board", "strategy", "closing")
 # Payoffs that can sit stranded: resources a deck makes on purpose. Mana, combat, landfall, card draw and blink are
@@ -73,12 +77,13 @@ def cutoffs(P):
     return cut
 
 
-def context(cdb, model, state, lib, P=None):
+def context(cdb, model, state, lib, P=None, target=None):
     """What the symptoms and findings read about a deck: its entries and commander info, the commander's trigger
     (engine.read_trigger) and whether the compiler read it (trig_read: a triggered or activated ability of the
     commanders', the only kind the engine counts firing), each card's web tags and Sim by name (the commanders
     included), the parser's coverage, the role counts and the ranges they're held to, the questionnaire's style, the
-    commander names and the cut-offs.
+    commander names, the cut-offs, the target (playtest.target: target is the player's own number, if any) and
+    pass_share (None: holes() reads the games' own share; a caller that measured it on other games sets it).
     model: data/precon_model.json (rules.ranges); P: simcards.params() by default."""
     P = P or simcards.params()
     deck, info = state["deck"], state["info"]
@@ -95,7 +100,8 @@ def context(cdb, model, state, lib, P=None):
             "coverage": simcards.coverage(lib), "counts": rules.counts(cdb, deck),
             "ranges": rules.ranges(model, rules.state_profile(state)),
             "style": (state.get("deck_brief") or {}).get("style") or "",
-            "cmdrs": [c["name"] for c in cmdrs], "commander": engine.short_name(info["card"]), "cut": cutoffs(P)}
+            "cmdrs": [c["name"] for c in cmdrs], "commander": engine.short_name(info["card"]), "cut": cutoffs(P),
+            "target": playtest.target(P, state, target), "pass_share": None}
 
 
 # ---------------------------------------------------------------------------------------------------- measures
@@ -271,6 +277,17 @@ def applies(key, ctx):
     return True
 
 
+# Measures that only mean something for the decks a hole applies to (a deck whose trigger wasn't read fires 0 times in
+# every game): WotC's reference for them counts only those decks.
+_MEASURE_HOLE = {"fire_turns": "trigger_idle", "cmdr_out_turns": "trigger_idle", "color_turns": "colors"}
+
+
+def measure_applies(name, ctx):
+    """Whether this deck's median of a measure belongs in WotC's reference for it."""
+    key = _MEASURE_HOLE.get(name)
+    return key is None or applies(key, ctx)
+
+
 def _symptom(key):
     def check(log, ctx):
         return bool(_SYMPTOMS[key](measures(log, ctx), ctx))
@@ -279,13 +296,14 @@ def _symptom(key):
 
 
 # ---------------------------------------------------------------------------------------------------- the holes
-def _hole(key, category, question, measure, cut, add):
+def _hole(key, category, question, measure, cut, add, low_is_bad=False):
     return {"key": key, "category": category, "question": question, "symptom": _symptom(key), "measure": measure,
-            "cut": cut, "add": add}
+            "cut": cut, "add": add, "low_is_bad": low_is_bad}
 
 
 # The why-chain (spec s.13's table, in its order). measure: the per-game number the symptom reads (the board ones at
 # the turns in data/playtest.json). cut / add: the kind of card the reslot loop takes out and puts in for it.
+# low_is_bad: WotC's line is the p25 deck's median of the measure, not the p75 deck's symptom rate.
 HOLES = [
     _hole("screw", "mana", "Am I stuck on lands?", "lands_t4", "weakest_theme", "land_or_cheap_ramp"),
     _hole("colors", "mana", "Wrong colors?", "color_turns", "off_color_land", "color_land"),
@@ -294,12 +312,12 @@ HOLES = [
           "cheap_same_job"),
     _hole("too_much_draw", "cards", "Drawing too much, too few threats?", "extra_draws", "plain_draw", "threat"),
     _hole("out_of_gas", "cards", "Running out of gas?", "empty_turns", "weakest_theme", "draw"),
-    _hole("few_bodies", "board", "Not enough creatures?", "bodies_t8", "non_body_theme", "body"),
+    _hole("few_bodies", "board", "Not enough creatures?", "bodies_t8", "non_body_theme", "body", low_is_bad=True),
     _hole("small_board", "board", "Board too small to pressure?", "power_t8", "low_power_creature",
-          "big_body_or_anthem"),
+          "big_body_or_anthem", low_is_bad=True),
     _hole("no_recovery", "board", "Does my board come back?", "unrecovered", "weakest_theme", "resilience"),
     _hole("trigger_idle", "strategy", "Is my commander's trigger firing?", "fire_turns", "non_firing_theme",
-          "firer"),
+          "firer", low_is_bad=True),
     _hole("stranded", "strategy", "Payoffs without their enablers?", "stranded_turns", "stranded_payoff",
           "producer"),
     _hole("walled", "closing", "A board but walled?", "stopped", "non_evasive_body", "evasion"),
@@ -367,70 +385,157 @@ def _words(key, ctx, detail):
     return key
 
 
-def finding(key, ctx, a, nf, b, np_, detail=None):
-    """Spec s.14's first sentence, from counts only."""
-    return ("In %d of the %d simulated games that missed the pace, %s (games on pace: %d of %d)."
-            % (a, nf, _words(key, ctx, detail), b, np_))
+def _pct(x):
+    """A share in plain words: whole percents, one decimal under 10% (WotC's p75 deck runs out of gas in 0.6%)."""
+    v = 100 * x
+    return "%d%%" % round(v) if v >= 10 or v == round(v) else "%.1f%%" % v
+
+
+def _wotc_words(key, ctx, w):
+    """The finding's second sentence: the deck's number next to WotC's line."""
+    if w["kind"] == "rate":
+        return ("Across all %d games it happened in %s of games; WotC precons: %s (3 in 4 do better)."
+                % (w["n"], _pct(w["value"]), _pct(w["line"])))
+    c = ctx["cut"][key]
+    if key == "few_bodies":
+        what = "your median was %.1f creatures on turn %d" % (w["value"], c["turn"])
+    elif key == "small_board":
+        what = "your median was %.1f power on turn %d" % (w["value"], c["turn"])
+    else:
+        what = ("%s's trigger happened on a median %.1f of turns %d-%d"
+                % (ctx["commander"], w["value"], c["turns"][0], c["turns"][1]))
+    return "Across all %d games %s; WotC precons: %.1f (3 in 4 do better)." % (w["n"], what, w["line"])
+
+
+def finding(key, ctx, a, nf, b, np_, detail=None, wotc=None):
+    """Spec s.14's first sentence, from counts only, then (wotc: holes()' line for the hole, with the game count n)
+    spec s.13's comparison with WotC."""
+    if nf:
+        out = ("In %d of the %d simulated games that missed the pace, %s (games on pace: %d of %d)."
+               % (a, nf, _words(key, ctx, detail), b, np_))
+    else:
+        out = "None of the %d simulated games missed the pace." % np_
+    return out + (" " + _wotc_words(key, ctx, wotc) if wotc else "")
 
 
 def _read(logs, ctx):
-    return [(g, symptoms(measures(g, ctx), ctx)) for g in logs]
+    return [(g, m, symptoms(m, ctx)) for g in logs for m in (measures(g, ctx),)]
 
 
 def rates(logs, ctx):
-    """{hole key: the share of the games that show it} (a deck's symptom rate: gate (c) and the references)."""
+    """{hole key: the share of the games that show it} (a deck's symptom rate: WotC's line and the references)."""
     rows = _read(logs, ctx)
     n = len(rows) or 1
-    return {k: sum(1 for _, s in rows if s[k]) / n for k in KEYS}
+    return {k: sum(1 for _, _, s in rows if s[k]) / n for k in KEYS}
 
 
-def holes(logs, ctx, P):
-    """The holes that fire on these games (all three gates), most failing games first (ties in why-chain order):
-    [{"key", "category", "question", "failing" (failing games put down to it first), "nf", "np", "with_failing" /
-    "with_passing" (games showing it), "failing_rate", "passing_rate", "rate" (all games), "wotc_rate" (WotC's p75
-    deck: gate c), "wotc_median", "certified", "acted_on", "finding", "measure", "cut", "add", "detail"}].
-    detail: for stranded, the resource and payoff most often stranded; else None."""
+def _median(rows, name):
+    vals = [m[name] for _, m, _ in rows]
+    noise = 1.2533 * statistics.pstdev(vals) / math.sqrt(len(vals))  # the standard error of a median
+    return statistics.median_grouped(vals), noise
+
+
+def _line(h, rows, ctx, P, rate):
+    """Where the deck sits against WotC's line for this hole: {"kind" ("rate" or "median"), "measure", "value",
+    "line", "distance" (past the line, in WotC's p25-p75 spreads)}, or None when it isn't past the line (or there's no
+    reference: before calibration, nothing fires). The spread is never less than the deck's own sampling noise."""
+    ref = P.get("reference") or {}
+    n = len(rows)
+    if not h["low_is_bad"]:
+        w = (ref.get("symptoms") or {}).get(h["key"]) or {}
+        line, lo = w.get("p75"), w.get("p25")
+        if line is None or lo is None or rate <= line:
+            return None
+        noise = math.sqrt(line * (1 - line) / n) if 0 < line < 1 else 1 / n
+        return {"kind": "rate", "measure": h["measure"], "value": rate, "line": line,
+                "distance": (rate - line) / max(line - lo, noise)}
+    meas = ref.get("measures") or {}
+    name = ctx["cut"][h["key"]]["measure"] if h["key"] in ("few_bodies", "small_board") else h["measure"]
+    w = meas.get(name) or {}
+    line, hi = w.get("p25"), w.get("p75")
+    if line is None or hi is None:
+        return None
+    if h["key"] == "small_board":  # a small board on a thin board is few bodies (spec s.13: bodies fine)
+        bodies = (meas.get(ctx["cut"]["few_bodies"]["measure"]) or {}).get("p25")
+        if bodies is None or _median(rows, ctx["cut"]["few_bodies"]["measure"])[0] < bodies:
+            return None
+    value, noise = _median(rows, name)
+    if value >= line:
+        return None
+    return {"kind": "median", "measure": name, "value": value, "line": line,
+            "distance": (line - value) / max(hi - line, noise, 1 / n)}
+
+
+def _lifted(fr, pr, lift_min):
+    """Lost games show it at least lift_min times as often as games on pace (none in lost games: no lift)."""
+    if not fr:
+        return False
+    return not pr or fr / pr >= lift_min
+
+
+def holes(logs, ctx, P, target_gate=True):
+    """The holes that fire on these games (spec s.13): the deck is below its target (ctx["target"]; its pass share is
+    ctx["pass_share"] when set, else these games') and past WotC's line for the hole; with lift_games or more lost
+    games, a hole whose lift is under lift_min is dropped as noise. Furthest past WotC's line first (ties in why-chain
+    order): [{"key", "category", "question", "failing" (lost games put down to it first), "nf", "np", "with_failing" /
+    "with_passing" (games showing it), "failing_rate", "passing_rate", "rate" (all games), "line_kind" ("rate" or
+    "median"), "value" (the deck's number on WotC's line: its rate or its median), "wotc_line", "distance",
+    "wotc_rate" (WotC's p75 deck's rate), "wotc_median" (its median deck's), "certified", "acted_on", "finding",
+    "measure", "cut", "add", "detail"}]. detail: for stranded, the resource and payoff most often stranded; else None.
+    target_gate=False skips rule 1: the calibration's naming check asks only whether the why points at the right
+    hole."""
     D = P["diagnosis"]
     rows = _read(logs, ctx)
     n = len(rows)
-    fail = [(g, s) for g, s in rows if not g["on_pace"]]
-    nf, np_ = len(fail), n - len(fail)
-    if not nf:
+    if not n:
         return []
-    first = collections.Counter(next((k for k in KEYS if s[k]), None) for _, s in fail)
-    ref = (P.get("reference") or {}).get("symptoms") or {}
+    share = ctx.get("pass_share")
+    if share is None:
+        share = sum(1 for g, _, _ in rows if g["on_pace"]) / n
+    target = ctx.get("target")
+    if target is None:
+        target = playtest.target(P)
+    if target_gate and share >= target:
+        return []
+    fail = [(g, m, s) for g, m, s in rows if not g["on_pace"]]
+    nf, np_ = len(fail), n - len(fail)
+    first = collections.Counter(next((k for k in KEYS if s[k]), None) for _, _, s in fail)
+    sym = (P.get("reference") or {}).get("symptoms") or {}
     cert = P.get("certified") or {}
     low = ctx["coverage"]["share"] < D["low_coverage"]
     out = []
     for i, h in enumerate(HOLES):
         k = h["key"]
-        a = sum(1 for _, s in fail if s[k])
-        b = sum(1 for g, s in rows if g["on_pace"] and s[k])
-        fr, pr = a / nf, (b / np_ if np_ else 0.0)
-        wotc = ref.get(k) or {}
-        if first[k] < max(D["gate_all"] * n, D["gate_failing"] * nf):  # (a)
+        if not applies(k, ctx):
             continue
-        if not fr or fr < D["gate_lift"] * pr:                          # (b)
+        a = sum(1 for _, _, s in fail if s[k])
+        b = sum(1 for g, _, s in rows if g["on_pace"] and s[k])
+        fr, pr = (a / nf if nf else 0.0), (b / np_ if np_ else 0.0)
+        line = _line(h, rows, ctx, P, (a + b) / n)
+        if line is None:
             continue
-        if wotc.get("p75") is None or (a + b) / n <= wotc["p75"]:      # (c)
+        if nf >= D["lift_games"] and not _lifted(fr, pr, D["lift_min"]):
             continue
         detail = None
         if k == "stranded":
             seen = collections.Counter()
-            for g, s in fail:
+            for g, _, s in fail or rows:
                 if s[k]:
                     seen.update(_stranded(g, ctx)[1])
             if seen:
                 (res, payoff), _ = min(seen.items(), key=lambda kv: (-kv[1], kv[0]))
                 detail = {"resource": res, "payoff": payoff}
         certified = bool((cert.get(k) or {}).get("ok"))
-        out.append((-first[k], i, {
+        wotc = sym.get(k) or {}
+        out.append((-line["distance"], i, {
             "key": k, "category": h["category"], "question": h["question"], "failing": first[k], "nf": nf,
             "np": np_, "with_failing": a, "with_passing": b, "failing_rate": fr, "passing_rate": pr,
-            "rate": (a + b) / n, "wotc_rate": wotc["p75"], "wotc_median": wotc.get("p50"), "certified": certified,
+            "rate": (a + b) / n, "line_kind": line["kind"], "value": line["value"], "wotc_line": line["line"],
+            "distance": line["distance"], "wotc_rate": wotc.get("p75"), "wotc_median": wotc.get("p50"),
+            "certified": certified,
             "acted_on": bool(certified and P.get("calibrated") and (not low or h["category"] in ("mana", "cards"))),
-            "finding": finding(k, ctx, a, nf, b, np_, detail), "measure": _measure_name(h, ctx), "cut": h["cut"],
-            "add": h["add"], "detail": detail}))
+            "finding": finding(k, ctx, a, nf, b, np_, detail, dict(line, n=n)), "measure": _measure_name(h, ctx),
+            "cut": h["cut"], "add": h["add"], "detail": detail}))
     return [h for _, _, h in sorted(out, key=lambda x: (x[0], x[1]))]
 
 

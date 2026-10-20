@@ -1,6 +1,9 @@
-"""pcb.diagnose: why a deck misses the pace, from its simulated games. Synthetic game logs pin the gates, the why-chain
-and the finding sentence; one real deck (the Anowon precon with half its creatures turned into Islands) checks that a
-deck short on bodies is diagnosed as one. Offline: Anowon's EDHREC pages are cached; every game is seeded."""
+"""pcb.diagnose: why a deck misses the pace, from its simulated games, measured against WotC's precons. Synthetic game
+logs pin the target gate, WotC's line (a rate above WotC's p75 deck, or a median below its p25 deck where low is bad),
+the ranking by distance past that line, the lift check, the why-chain and the finding sentence; one real deck (the
+Anowon precon with half its creatures turned into Islands) checks that a deck short on bodies is diagnosed as one.
+playtest.target (the default target: WotC's p25 deck) is pinned here too. Offline: Anowon's EDHREC pages are cached;
+every game is seeded."""
 import copy
 import functools
 import unittest
@@ -72,6 +75,56 @@ def logs(fail_with, n_fail_with, n_fail, pass_with, n_pass_with, n_pass):
             + [game(True, at=pass_with) for _ in range(n_pass_with)] + [game(True) for _ in range(n_pass - n_pass_with)])
 
 
+FINDING_SCREW = ("In 20 of the 30 simulated games that missed the pace, you had 2 or fewer lands on turn 4 or missed 2+ "
+                 "land drops on turns 2-5 (games on pace: 2 of 70). Across all 100 games it happened in 22% of games; "
+                 "WotC precons: 10% (3 in 4 do better).")
+
+
+class Target(unittest.TestCase):
+    """Spec s.10: the target is WotC's p25 deck's pass share (the user's decision, 2026-10-20), resolved at run time."""
+
+    def test_the_default_target_is_wotcs_p25_deck(self):
+        P = simcards.params()
+        self.assertEqual(P["default_target"], "wotc_p25")
+        t = playtest.target(P)
+        self.assertEqual(t, P["reference"]["pass_share"]["p25"])
+        self.assertTrue(0.80 <= t <= 0.95, t)  # 87% at the 2026-10-20 calibration
+        self.assertEqual(playtest.target(None), t)  # the committed numbers by default
+
+    def test_an_override_wins(self):
+        P = simcards.params()
+        self.assertEqual(playtest.target(P, override=0.6), 0.6)
+        self.assertEqual(playtest.target(P, {"bracket": 2, "deck": []}, 0.5), 0.5)
+        self.assertEqual(playtest.target(P, override=0), 0.0)  # zero is a target, not "no override"
+
+    def test_without_a_model_the_fallback(self):
+        P = simcards.params()
+        P.pop("reference")
+        self.assertEqual(playtest.target(P), 0.87)
+        P["reference"] = {"pass_share": {"p25": None}}
+        self.assertEqual(playtest.target(P), 0.87)
+
+    def test_a_number_in_the_file_is_used_as_it_is(self):
+        self.assertEqual(playtest.target(dict(simcards.params(), default_target=0.6)), 0.6)
+        P = dict(simcards.params(), default_target="wotc_p50")
+        self.assertEqual(playtest.target(P), P["reference"]["pass_share"]["p50"])
+
+    def test_the_target_in_words(self):
+        P = simcards.params()
+        P["reference"] = dict(P["reference"], pass_share=dict(P["reference"]["pass_share"], p25=0.8745))
+        self.assertEqual(playtest.target_words(P), "as good as 3 in 4 WotC precons (87% of games)")
+        self.assertEqual(playtest.target_words(P, override=0.6), "60% of games (your target)")
+
+    def test_the_context_carries_the_target(self):
+        P = P_ref()
+        ctx = ctx_for(P)
+        self.assertEqual(ctx["target"], playtest.target(P))
+        self.assertIsNone(ctx["pass_share"])  # None: the games' own share
+        st, lib, _ = anowon()
+        ctx = diagnose.context(helpers.cdb(), helpers.model(), st, lib, P, target=0.5)
+        self.assertEqual(ctx["target"], 0.5)
+
+
 class Holes(unittest.TestCase):
     def test_the_holes_in_why_chain_order(self):
         self.assertEqual([h["key"] for h in diagnose.HOLES], KEYS)
@@ -80,6 +133,9 @@ class Holes(unittest.TestCase):
             self.assertTrue(callable(h["symptom"]))
             for k in ("question", "measure", "cut", "add"):
                 self.assertTrue(isinstance(h[k], str) and h[k], (h["key"], k))
+        # low is bad for bodies and power on turn 8 and the trigger's fires: their line is WotC's p25 deck's median
+        self.assertEqual([h["key"] for h in diagnose.HOLES if h["low_is_bad"]],
+                         ["few_bodies", "small_board", "trigger_idle"])
 
     def test_a_healthy_game_shows_no_symptom(self):
         P = P_ref()
@@ -89,15 +145,19 @@ class Holes(unittest.TestCase):
 
     def test_screw_with_its_finding(self):
         P = P_ref()
-        found = diagnose.holes(logs(SCREWED, 20, 30, SCREWED, 2, 70), ctx_for(P), P)
+        found = diagnose.holes(logs(SCREWED, 20, 30, SCREWED, 2, 70), ctx_for(P), P)  # 70% on pace: below target
         self.assertEqual(found[0]["key"], "screw")
         h = found[0]
         self.assertEqual((h["category"], h["failing"], h["nf"], h["np"]), ("mana", 20, 30, 70))
         self.assertAlmostEqual(h["failing_rate"], 20 / 30)
         self.assertAlmostEqual(h["passing_rate"], 2 / 70)
-        self.assertEqual(h["wotc_rate"], 0.10)
-        self.assertEqual(h["finding"], "In 20 of the 30 simulated games that missed the pace, you had 2 or fewer lands "
-                                       "on turn 4 or missed 2+ land drops on turns 2-5 (games on pace: 2 of 70).")
+        self.assertAlmostEqual(h["rate"], 0.22)
+        self.assertEqual((h["wotc_rate"], h["wotc_line"], h["line_kind"]), (0.10, 0.10, "rate"))
+        self.assertAlmostEqual(h["value"], 0.22)
+        self.assertAlmostEqual(h["distance"], (0.22 - 0.10) / (0.10 - 0.02))  # in WotC's p25-p75 spreads
+        self.assertEqual(h["finding"], FINDING_SCREW)
+        self.assertIn("WotC precons:", h["finding"])
+        self.assertIn("3 in 4 do better", h["finding"])
         self.assertTrue(h["certified"] and h["acted_on"])
         self.assertTrue(h["cut"] and h["add"])
 
@@ -107,33 +167,91 @@ class Holes(unittest.TestCase):
         found = diagnose.holes(logs(missed, 20, 30, {}, 0, 70), ctx_for(P), P)
         self.assertEqual(found[0]["key"], "screw")
 
-    def test_a_symptom_as_common_in_passing_games_never_fires(self):
+    def test_a_deck_at_its_target_fires_no_hole(self):
         P = P_ref()
-        # first symptom in 10 of 30 failing games (gate a passes), 33% of the deck's games (gate c passes), but
-        # passing games show it as often (23 of 70): it doesn't tell a failing game apart
-        found = diagnose.holes(logs(SCREWED, 10, 30, SCREWED, 23, 70), ctx_for(P), P)
-        self.assertNotIn("screw", [h["key"] for h in found])
+        # screw in 30% of the games, three times WotC's p75 deck, but 90% on pace: above the target
+        games = logs(SCREWED, 10, 10, SCREWED, 20, 90)
+        self.assertGreaterEqual(0.90, playtest.target(P))
+        self.assertEqual(diagnose.holes(games, ctx_for(P), P), [])
+        below = logs(SCREWED, 20, 30, SCREWED, 2, 70)
+        ctx = ctx_for(P)
+        ctx["target"] = 0.6  # the player's own target: 70% on pace passes it
+        self.assertEqual(diagnose.holes(below, ctx, P), [])
+        ctx = ctx_for(P)
+        ctx["pass_share"] = 0.95  # a share measured elsewhere (the reslot loop's confirm set) wins over these games'
+        self.assertEqual(diagnose.holes(below, ctx, P), [])
+
+    def test_the_naming_check_runs_without_the_target_gate(self):
+        P = P_ref()
+        games = logs(SCREWED, 10, 10, SCREWED, 20, 90)  # above target
+        self.assertEqual(diagnose.holes(games, ctx_for(P), P), [])
+        found = diagnose.holes(games, ctx_for(P), P, target_gate=False)
+        self.assertEqual([h["key"] for h in found], ["screw"])
 
     def test_a_symptom_no_worse_than_wotcs_p75_deck_never_fires(self):
         P = P_ref(p75=0.30)  # the deck shows screw in 22% of its games: a quarter of WotC's decks show it more
         found = diagnose.holes(logs(SCREWED, 20, 30, SCREWED, 2, 70), ctx_for(P), P)
         self.assertNotIn("screw", [h["key"] for h in found])
 
-    def test_a_symptom_in_too_few_failing_games_never_fires(self):
+    def test_a_few_lost_games_are_enough_when_the_deck_is_past_wotcs_line(self):
         P = P_ref()
-        found = diagnose.holes(logs(SCREWED, 5, 30, {}, 0, 70), ctx_for(P), P)  # 5 < 20% of 30 failing games
+        # 5 of 30 lost games and 10 of 70 on pace: the deck shows it in 15% of its games, past WotC's 10%
+        found = diagnose.holes(logs(SCREWED, 5, 30, SCREWED, 10, 70), ctx_for(P), P)
+        self.assertEqual([h["key"] for h in found], ["screw"])
+        self.assertIn("In 5 of the 30 simulated games that missed the pace", found[0]["finding"])
+
+    def test_with_20_lost_games_a_symptom_rarer_in_them_is_noise(self):
+        P = P_ref()
+        # 5 of 30 lost games (17%) against 20 of 70 on pace (29%): lift under 1.0
+        found = diagnose.holes(logs(SCREWED, 5, 30, SCREWED, 20, 70), ctx_for(P), P)
         self.assertNotIn("screw", [h["key"] for h in found])
+        # with fewer than 20 lost games there's too little to compare: the deck's own rate decides
+        found = diagnose.holes(logs(SCREWED, 2, 15, SCREWED, 20, 70), ctx_for(P), P)
+        self.assertIn("screw", [h["key"] for h in found])
+
+    def test_bodies_fire_on_the_decks_median_below_wotcs_p25(self):
+        P = P_ref()
+        three = {8: {"bodies": 3}}
+        games = logs(three, 30, 30, three, 30, 70)  # 3 creatures on turn 8 in 60 of 100 games: median 3.3
+        found = {h["key"]: h for h in diagnose.holes(games, ctx_for(P), P)}
+        h = found["few_bodies"]
+        self.assertEqual((h["line_kind"], h["wotc_line"]), ("median", 4))
+        self.assertAlmostEqual(h["value"], 3 + 1 / 3)
+        self.assertAlmostEqual(h["distance"], (4 - (3 + 1 / 3)) / (5 - 4))
+        self.assertEqual(h["finding"].split(". ", 1)[1],
+                         "Across all 100 games your median was 3.3 creatures on turn 8; WotC precons: 4.0 (3 in 4 do "
+                         "better).")
+        self.assertNotIn("small_board", found)  # the board is small because it's thin: that's few bodies
+
+    def test_low_is_bad_holes_read_the_median_not_the_rate(self):
+        P = P_ref()
+        one = {8: {"bodies": 1}}
+        # 1 creature on turn 8 in 30% of the games (3x WotC's p75 rate), 6 in the rest: the median deck is fine
+        games = logs(one, 20, 30, one, 10, 70)
+        self.assertNotIn("few_bodies", [h["key"] for h in diagnose.holes(games, ctx_for(P), P)])
+
+    def test_holes_rank_by_distance_past_wotcs_line(self):
+        P = P_ref()
+        both = {4: {"lands": 2}, 8: {"bodies": 1}}
+        one = {8: {"bodies": 1}}
+        games = ([game(False, at=both) for _ in range(20)] + [game(False, at=one) for _ in range(10)]
+                 + [game(True, at=one) for _ in range(50)] + [game(True) for _ in range(20)])
+        found = diagnose.holes(games, ctx_for(P), P)
+        # screw takes more lost games first (20 against 10), but few bodies sits further past WotC's line
+        self.assertEqual([h["key"] for h in found], ["few_bodies", "screw"])
+        self.assertEqual((found[1]["failing"], found[0]["failing"]), (20, 10))
+        self.assertGreater(found[0]["distance"], found[1]["distance"])
 
     def test_a_game_goes_to_the_first_symptom_in_the_why_chain(self):
         P = P_ref()
         both = {4: {"lands": 2}, 8: {"bodies": 1}}
         games = ([game(False, at=both) for _ in range(20)] + [game(False, at=FEW_BODIES) for _ in range(8)]
-                 + [game(False) for _ in range(2)] + [game(True) for _ in range(70)])
+                 + [game(False) for _ in range(2)] + [game(True, at=FEW_BODIES) for _ in range(40)]
+                 + [game(True) for _ in range(30)])
         found = {h["key"]: h for h in diagnose.holes(games, ctx_for(P), P)}
         self.assertEqual(found["screw"]["failing"], 20)       # mana comes before board
         self.assertEqual(found["few_bodies"]["failing"], 8)   # only the games screw doesn't explain
         self.assertAlmostEqual(found["few_bodies"]["failing_rate"], 28 / 30)  # the symptom itself, in any order
-        self.assertEqual([h["key"] for h in diagnose.holes(games, ctx_for(P), P)][:2], ["screw", "few_bodies"])
 
     def test_an_uncertified_hole_is_seen_not_acted_on(self):
         P = P_ref(certified=False)
@@ -151,8 +269,9 @@ class Holes(unittest.TestCase):
         P = P_ref()
         ctx = ctx_for(P)
         ctx["coverage"] = dict(ctx["coverage"], share=0.6)
-        games = ([game(False, at=SCREWED) for _ in range(15)] + [game(False, at=FEW_BODIES) for _ in range(15)]
-                 + [game(True) for _ in range(70)])
+        both = {4: {"lands": 2}, 8: {"bodies": 1}}
+        games = ([game(False, at=both) for _ in range(15)] + [game(False, at=FEW_BODIES) for _ in range(15)]
+                 + [game(True, at=FEW_BODIES) for _ in range(30)] + [game(True) for _ in range(40)])
         found = {h["key"]: h for h in diagnose.holes(games, ctx, P)}
         self.assertIs(found["screw"]["acted_on"], True)
         self.assertIs(found["few_bodies"]["acted_on"], False)
@@ -162,6 +281,12 @@ class Holes(unittest.TestCase):
         P = P_ref()
         self.assertEqual(diagnose.holes([game(True, at=SCREWED) for _ in range(50)], ctx_for(P), P), [])
         self.assertEqual(diagnose.holes([], ctx_for(P), P), [])
+        self.assertEqual(diagnose.holes([], ctx_for(P), P, target_gate=False), [])
+
+    def test_no_reference_no_hole(self):
+        P = P_ref()
+        P["reference"] = dict(P["reference"], symptoms={}, measures={})  # before calibration: fails closed
+        self.assertEqual(diagnose.holes(logs(SCREWED, 20, 30, SCREWED, 2, 70), ctx_for(P), P), [])
 
 
 class Symptoms(unittest.TestCase):
@@ -320,9 +445,14 @@ class RealDeck(unittest.TestCase):
         lib, cmdrs = simcards.compile_deck(helpers.cdb(), st["deck"], st["info"])
         P = simcards.params()
         ctx = diagnose.context(helpers.cdb(), helpers.model(), st, lib, P)
-        found = diagnose.holes(playtest.run(lib, cmdrs, P, "A"), ctx, P)
-        self.assertTrue({"few_bodies", "small_board"} & {h["key"] for h in found[:2]},
-                        [(h["key"], h["failing"]) for h in found])
+        # the naming question (does the why see the thin board?), so without the target gate. 18 creatures became
+        # Islands (56 lands, 4 fewer draw cards): flooding, running out of gas and too few threats are past WotC's line
+        # as well, and further in WotC's spreads, so the thin board is found but needn't rank first (spec s.13)
+        found = {h["key"]: h for h in diagnose.holes(playtest.run(lib, cmdrs, P, "A"), ctx, P, target_gate=False)}
+        self.assertIn("few_bodies", found, sorted(found))
+        h = found["few_bodies"]
+        self.assertEqual(h["line_kind"], "median")
+        self.assertLess(h["value"], h["wotc_line"])  # fewer creatures on turn 8 than WotC's p25 deck
 
 
 if __name__ == "__main__":

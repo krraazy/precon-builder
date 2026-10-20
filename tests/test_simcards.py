@@ -401,7 +401,7 @@ class Params(unittest.TestCase):
     def test_the_hypotheses_file(self):
         with mock.patch.object(simcards, "MODEL_PATH", "/nonexistent/playtest_model.json"):
             p = simcards.params(reload=True)
-        self.assertEqual(p["default_target"], 0.60)
+        self.assertEqual(p["default_target"], "wotc_p25")  # WotC's p25 deck, resolved by playtest.target
         self.assertEqual(p["seeds"]["C"], [5000, 1000])
         self.assertTrue(p["pace"]["wotc"]["end9_on_pace"])
         self.assertFalse(p["calibrated"])  # no model file: report only

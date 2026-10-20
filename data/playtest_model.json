@@ -2927,11 +2927,11 @@
     "p90": 0.5404
    },
    "cmdr_out_turns": {
-    "p10": 4.8232,
-    "p25": 5.4997,
-    "p50": 6.0458,
-    "p75": 6.544,
-    "p90": 6.7267
+    "p10": 5.4625,
+    "p25": 5.5151,
+    "p50": 5.9611,
+    "p75": 6.3368,
+    "p90": 6.8324
    },
    "cmdr_removed": {
     "p10": 0.1588,
@@ -2941,11 +2941,11 @@
     "p90": 0.6298
    },
    "color_turns": {
-    "p10": 0.0878,
-    "p25": 0.1964,
-    "p50": 0.2981,
-    "p75": 0.4364,
-    "p90": 0.4927
+    "p10": 0.0951,
+    "p25": 0.1983,
+    "p50": 0.3013,
+    "p75": 0.4399,
+    "p90": 0.4929
    },
    "empty_turns": {
     "p10": 0.0097,
@@ -2962,11 +2962,11 @@
     "p90": 6.6983
    },
    "fire_turns": {
-    "p10": 0.0,
-    "p25": 0.0,
-    "p50": 0.0,
-    "p75": 3.8137,
-    "p90": 5.3639
+    "p10": 0.5151,
+    "p25": 2.0446,
+    "p50": 4.9202,
+    "p75": 5.0201,
+    "p90": 5.1368
    },
    "flood_turns": {
     "p10": 0.0196,
@@ -3173,67 +3173,73 @@
  "calibrated": true,
  "certified": {
   "screw": {
-   "ok": false,
+   "ok": true,
    "decks": 66,
    "moved": 0.985,
-   "named": 0.591,
-   "false_alarm": 0.061,
+   "named": 0.955,
+   "false_alarm": 0.091,
    "perturbation": "6 lands become blank 4-drops"
   },
   "colors": {
    "ok": false,
    "decks": 65,
    "moved": 0.308,
-   "named": 0.077,
-   "false_alarm": 0.015,
+   "named": 0.231,
+   "false_alarm": 0.108,
    "perturbation": "the second color's basics become the first color's"
   },
   "flood": {
    "ok": false,
    "decks": 66,
    "moved": 0.303,
-   "named": 0.0,
-   "false_alarm": 0.0,
+   "named": 0.379,
+   "false_alarm": 0.091,
    "perturbation": "6 spells become basics"
   },
   "clunky": {
    "ok": false,
    "decks": 66,
    "moved": 0.818,
-   "named": 0.0,
-   "false_alarm": 0.0,
+   "named": 0.47,
+   "false_alarm": 0.091,
    "perturbation": "6 spells of mana value 3 or less cost 6"
   },
   "too_much_draw": {
    "ok": false,
-   "decks": 0,
-   "note": "spec s.11.6 gives no change that creates it: seen, not acted on"
+   "decks": 66,
+   "moved": 0.742,
+   "named": 0.379,
+   "false_alarm": 0.0,
+   "perturbation": "6 creatures or token makers become draw-1 sorceries"
   },
   "out_of_gas": {
    "ok": false,
-   "decks": 0,
-   "note": "spec s.11.6 gives no change that creates it: seen, not acted on"
-  },
-  "few_bodies": {
-   "ok": false,
    "decks": 66,
    "moved": 0.985,
-   "named": 0.045,
-   "false_alarm": 0.015,
+   "named": 0.182,
+   "false_alarm": 0.03,
+   "perturbation": "the draw cards become blanks"
+  },
+  "few_bodies": {
+   "ok": true,
+   "decks": 66,
+   "moved": 0.985,
+   "named": 0.712,
+   "false_alarm": 0.091,
    "perturbation": "half the creatures become blanks"
   },
   "small_board": {
    "ok": false,
    "decks": 66,
    "moved": 1.0,
-   "named": 0.0,
-   "false_alarm": 0.0,
+   "named": 0.318,
+   "false_alarm": 0.045,
    "perturbation": "creatures and creature tokens at half power"
   },
   "no_recovery": {
    "ok": false,
    "decks": 0,
-   "note": "spec s.11.6 gives no change that creates it: seen, not acted on"
+   "note": "spec s.11.6 has no fair change that creates it: seen, not acted on"
   },
   "trigger_idle": {
    "ok": false,
@@ -3245,23 +3251,26 @@
   },
   "stranded": {
    "ok": false,
-   "decks": 0,
-   "note": "spec s.11.6 gives no change that creates it: seen, not acted on"
+   "decks": 56,
+   "moved": 0.857,
+   "named": 0.107,
+   "false_alarm": 0.0,
+   "perturbation": "the producers of the deck's biggest web resource become blanks"
   },
   "walled": {
    "ok": false,
    "decks": 66,
    "moved": 1.0,
-   "named": 0.0,
-   "false_alarm": 0.0,
+   "named": 0.242,
+   "false_alarm": 0.03,
    "perturbation": "evasion, trample and anthems removed"
   },
   "no_reach": {
    "ok": false,
    "decks": 66,
    "moved": 1.0,
-   "named": 0.0,
-   "false_alarm": 0.0,
+   "named": 0.152,
+   "false_alarm": 0.03,
    "perturbation": "evasion, trample and anthems removed"
   }
  },
