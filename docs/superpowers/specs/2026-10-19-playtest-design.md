@@ -1,7 +1,10 @@
 # Playtest: simulated games, why a deck misses its pace, and reslotting until it passes
 
-Status: design, 2026-10-19. Approved in chat by the user ("nothing, build it") after three playbacks; this document
-writes that down for the builder. The user's words are quoted where they set a requirement.
+Status: built, 2026-10-20 (Tasks 1-9 of the plan; Task 8b, Forge, not built: no Java on this Mac). Calibration result:
+uncalibrated (the kappa fit is flat, WotC pods run to a median of 13 rounds against Playgroup's 9, KO causes 92% combat),
+so the playtest reports and the loop swaps nothing until the engine's pilots are fixed; see CLAUDE.md "Playtest".
+Design approved in chat by the user ("nothing, build it") after three playbacks; this document writes that down for the
+builder. The user's words are quoted where they set a requirement.
 
 ## 1. Intent
 

@@ -70,6 +70,23 @@ allows, each swap listed with its reason. Cards you cut by hand stay out, and on
 review compare it with the tuned target instead of WotC's precons. Bracket 3 and 4 target numbers are estimates from
 community data; your playtests are what calibrates them (the feedback form has a playtest log).
 
+## Playtest: simulated games against WotC precons
+
+After a build (a checkbox on the build step; **Playtest…** on the deck page re-runs it) a code model plays the deck in
+1,000 seeded four-player games: your seat against three of WotC's own modern precons, drawn per game and piloted by the
+same code (they attack, block, remove and wipe with their own cards; you can die). It then asks the user's questions
+of the games that missed the pace (stuck on lands? drawing too much? too few creatures? the commander's trigger not
+firing? walled?) and, when the model is calibrated, swaps flavor-first to fill the holes it found, re-tests, and saves
+the result as a revision you can undo. The pace rule is yours: one opponent out by turn 8, or the game over on turns
+10–15; the target is to be as good as 3 in 4 WotC precons under the same model. The panel opens with the honesty line,
+every number says "(simulated)", and you can replay any game turn by turn and read what the simulator understood each
+card to do (unread cards are flagged and never cut).
+
+Where it stands (2026-10-20): the calibration against Playgroup.gg's real four-player game lengths fails. WotC pods
+in this model play to a median of 13 rounds (real games: 9) and end by combat 92% of the time (real: 63%), and no hole
+passed certification, so the model is marked **uncalibrated: the playtest reports its numbers and the loop makes no
+swap**. Your own games are the real test; log them on the feedback form.
+
 ## Your review and notes
 
 Each saved deck also gets a readable file in `data/user/reviews/`: the brief at the top, the decklist grouped as

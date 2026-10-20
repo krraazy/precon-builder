@@ -266,6 +266,43 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
 - `.venv/bin/python -m unittest discover -s tests -t .` (offline except the first EDHREC fetch, which is cached).
   Designer tests use fake results: no key, no cost.
 
+## Playtest (built 2026-10-20, spec docs/superpowers/specs/2026-10-19-playtest-design.md, plan docs/superpowers/plans/2026-10-19-playtest.md)
+- Code only, no AI, no network: `pcb/simcards.py` compiles each card into a Sim (cost, body, abilities with timing
+  and amounts, a quality label: parsed / partial / vanilla / unmodelled; `describe()` says it in words; PARSER_VERSION 2);
+  `pcb/playtest.py` plays seeded four-player games: my deck in one seat, three of WotC's 75 modern precons drawn per
+  game from the seed (`wotcdecks.pods`, never the deck's own commander) piloted by the same code (attack the player
+  closest to dying, greedy blocks, held removal and wipes cast on Playgroup.gg's measured timing curves, aimed at the
+  biggest threat; kappa weighs my seat as a target, 1.0 = like any other); I can die. Without a pod source the old rate
+  model is the fallback and the report says so. `end` = the turn I cleared the table; a game I died in has `died` and
+  no `end` (ruling 2026-10-20: under the literal reading a deck with six blank lands passed the pace as often, since it
+  died inside the window; `pace.wotc.death_in_window_counts` restores it).
+- Pace (the user's rule, fixed): on pace = a KO by turn 8, or the game over on turns 10-15 (turn 9 counts). Target =
+  WotC's p25 deck's pass share (`default_target: "wotc_p25"`, resolved by `playtest.target`), a player's number wins.
+- `pcb/diagnose.py`: 13 holes in the user's categories (mana, cards, board, strategy, closing); a hole fires when the
+  deck is below target and its number is worse than 3 in 4 WotC precons; findings are counts from games.
+  `pcb/flavorfit.py`: flavor first for swaps (strong: the commander's world, its name on the shown printing, Design
+  concept words; kin: fires the trigger, shares a type, theme, legendary, WotC's own precon, tribe flavor, job);
+  `pcb/reslot.py`: the loop (spec s.14; victims, flavor tiers T1/T2/T3, select on seed set A, confirm on B, net check
+  on D, report on C; caps 8 swaps / 8 rounds / 45 s; pets, picks, tuned and playtest adds, Design concept cards, liked
+  interaction and unread cards never cut; `rules.enforce` at the end). Report only when uncalibrated, bracket 3-4,
+  tuned or `fix: false`; pace and closing holes (walled, no reach) never drive a swap until a Forge cross-check exists.
+- Calibration: `scripts/calibrate_playtest.py` -> `data/playtest_model.json` (committed). 2026-10-20 result, honest and
+  untuned: the kappa fit is flat (every kappa within 2 points: kappa 1.0 by fallback), WotC pods play to a median of 13
+  rounds with no game over by round 6 (Playgroup: median 9, 13%), game-ending causes are 92% combat (Playgroup 63%),
+  so `length_shape`, `ko_causes` and `kappa_fit` FAIL and the model is **uncalibrated: the playtest reports, the loop
+  swaps nothing**. WotC's precons are on pace in 26% of games at the median (p25 18% = the target, p75 37%) and die in
+  74%; no hole certifies (few bodies misses only on false alarms, 12% vs 10%). The engine's pilots are too slow and too
+  combat-bound for real four-player games; fixing that (aggression, concessions, drain finishing) is open work, not a
+  knob. `data/playtest.json` holds every hypothesis and Playgroup's numbers with sources.
+- Surfaces: `POST /api/playtest {build_id, target?, fix?}` (a background job, progress stages `playtest-*`; busy flag
+  `playtesting`; swaps save a "Playtested: ..." revision, else the record rides on the current one; stale once the
+  deck changes), `GET /api/playtest/replay?build_id&game=N` (one game turn by turn) and `/api/playtest/cards`
+  (what the sim read each card to do), the Playtest panel beside the Tuned panel with the honesty line first, a
+  "Playtest after building" checkbox (localStorage), the sidebar line, `## Playtest` in the review file, CLI
+  `--no-playtest` / `--target`. Tune never cuts `playtest` adds.
+- Gate note: tests use shrunk seed sets and patch the acceptance helpers (`improves`, `confirmed`, `net_ok`); the
+  committed model must match PARSER_VERSION (`tests/test_calibrate.CommittedModel`).
+
 ## Next ideas (not built)
 - Measure fun as well as accuracy: how often we find WotC's low-EDHREC reprints; the user's own ratings (the
   feedback files). No AI scoring, judging or grading (the user's rule, 2026-10-15).
