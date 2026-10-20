@@ -59,6 +59,32 @@ def through(logs):
     return sum(t["combat"] for g in logs for t in g["turns"])
 
 
+def table(lib, cmdrs=(), P=None):
+    """A game set up on turn 1 with nothing in play or in hand, to check one rule at a time."""
+    g = playtest._Game(playtest._deck(list(lib), list(cmdrs)), P or P0, 0, "")
+    g.t = 1
+    g._new_round()
+    return g
+
+
+def put(g, name):
+    """Cast one of the deck's cards for free (its own triggers and everyone's enters triggers happen); the body or
+    the noncreature permanent it made, if any."""
+    plan = next(p for p in g.plans if p.name == name)
+    g.hand.append(plan)
+    g._cast(plan, None, 0)
+    g._fresh()
+    return next((x for x in g.bodies + g.perms if x.plan is plan), None)
+
+
+def stack(g, n, name="Goblin", p=1, t=1):
+    """n identical tokens entering at once: one record with a count, like a token maker's."""
+    b = playtest._Body(None, name, n, p, t, 0, frozenset({name.lower()}), playtest._CREATURE, True)
+    g._enter_body(b)
+    g._fresh()
+    return b
+
+
 class Rules(unittest.TestCase):
     def test_the_users_pace_rule(self):
         pace = simcards.params()["pace"]["wotc"]
@@ -197,6 +223,26 @@ class Equipment(unittest.TestCase):
         lib, _ = compiled([("Plains", 38)], [("Skullclamp", 30), ("Savannah Lions", 31)], "Isamaru, Hound of Konda")
         logs = games(lib, [], P0, 40)
         self.assertTrue(any((g["cards"].get("Skullclamp") or {}).get("cards") for g in logs))  # a body died: it drew
+
+
+class CostReducers(unittest.TestCase):
+    def test_a_counted_reducer_lowers_the_cost(self):
+        # Magnus the Red: instants and sorceries cost {1} less for each creature token you control
+        lib, cmdrs = compiled([("Mountain", 19), ("Island", 19)], [("Lava Axe", 61)], "Magnus the Red")
+        g = table(lib, cmdrs)
+        axe = next(p for p in g.plans if p.name == "Lava Axe")
+        self.assertEqual(g._cost(axe, None)[0], 4)
+        g._cast(g.cplans[0], 0, 0)
+        stack(g, 2, "Spawn", 3, 3)
+        self.assertEqual(g._cost(axe, None)[0], 2)
+
+    def test_counted_reducers_never_crash_a_game(self):
+        magnus, mc = compiled([("Mountain", 19), ("Island", 19)], [("Lava Axe", 30), ("Lightning Bolt", 31)],
+                              "Magnus the Red")
+        sokka, sc = compiled([("Plains", 38)], [("Bonesplitter", 30), ("Savannah Lions", 31)], "Sokka, Swordmaster")
+        for lib, cmdrs in ((magnus, mc), (sokka, sc)):
+            logs = games(lib, cmdrs, P0, 50)
+            self.assertTrue(any(g["cards"].get(cmdrs[0].name, {}).get("cast") for g in logs))
 
 
 class Partners(unittest.TestCase):

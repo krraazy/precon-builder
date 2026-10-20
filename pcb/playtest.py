@@ -639,7 +639,7 @@ class _Game:
             if a.extra.get("cond") and self.t < self.cond_from:
                 continue
             if self._fits(a.subject, plan, False):
-                r += a.amount
+                r += self._amt(a.amount)  # a count too: Magnus the Red, {1} less for each creature token
         return r
 
     def _pay(self, generic, pips, treasure=True):
