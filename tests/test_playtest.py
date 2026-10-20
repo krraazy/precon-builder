@@ -149,6 +149,32 @@ class Determinism(unittest.TestCase):
         self.assertEqual(logs[1], playtest.play(list(lib), list(cmdrs), P, base + 1))
 
 
+class FirstDraw(unittest.TestCase):
+    """H4 (2026-10-20): CR 103.8c, in a multiplayer game nobody skips the first draw; seat 0 used to (the two-player
+    rule, CR 103.8a). data/playtest.json engine.first_player_skips_draw true restores it."""
+
+    def seed_at_seat_zero(self):
+        lib, cmdrs = anowon()
+        for seed in range(40):
+            if playtest.play(list(lib), list(cmdrs), P0, seed)["seat"] == 0:
+                return seed
+        self.fail("no seed put me in seat 0")
+
+    def test_seat_zero_draws_on_turn_one(self):
+        lib, cmdrs = anowon()
+        seed = self.seed_at_seat_zero()
+        g = playtest.play(list(lib), list(cmdrs), P0, seed)
+        self.assertEqual(g["seat"], 0)
+        self.assertGreaterEqual(g["turns"][0]["drew"], 1)      # the draw step happened
+        P = params(kappa=0.0, mirror=[0] * 21, opponents={"creature_per99": 0})
+        self.assertIs(P["engine"]["first_player_skips_draw"], False)  # the pod rule is the default
+        P["engine"]["first_player_skips_draw"] = True
+        g2 = playtest.play(list(lib), list(cmdrs), P, seed)
+        self.assertEqual(g2["turns"][0]["drew"], 0)            # the two-player rule, by the flag
+        other = next(s for s in range(40) if playtest.play(list(lib), list(cmdrs), P, s)["seat"] != 0)
+        self.assertGreaterEqual(playtest.play(list(lib), list(cmdrs), P, other)["turns"][0]["drew"], 1)
+
+
 class Goldfish(unittest.TestCase):
     def test_a_deck_of_lands_never_wins(self):
         lib, cmdrs = compiled([("Mountain", 99)], [], "Krenko, Mob Boss")

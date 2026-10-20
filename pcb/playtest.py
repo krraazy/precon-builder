@@ -6,8 +6,9 @@ commanders) in one seat, three opponents in the others, and says what happened t
 Code only: no AI, no network, no popularity input. Every number it uses is a hypothesis in data/playtest.json
 (data/playtest_model.json's fitted values on top once calibrated), passed in as P.
 
-How a seat plays (spec s.8; the same code pilots every seat, no seat is smarter): my seat is drawn 0-3 (seat 0 skips
-its first draw). Keep 2-5 lands (a spell // land card counts), else one free mulligan, then a London mulligan to 6.
+How a seat plays (spec s.8; the same code pilots every seat, no seat is smarter): my seat is drawn 0-3; every seat
+draws on its first turn (CR 103.8c: in a multiplayer game nobody skips the first draw; Playgroup's turn-order page
+says the same; P["engine"]["first_player_skips_draw"] true restores the two-player rule). Keep 2-5 lands (a spell // land card counts), else one free mulligan, then a London mulligan to 6.
 Each turn: untap, upkeep, draw, a land drop (the land adding a color the hand needs; untapped when something castable
 needs the mana now, else a tapped one), then casts in a fixed order: ramp while turn <= 6, the commander, bodies and
 token makers (biggest first; style "wide": token makers first), engine permanents, one-shot draw when the hand is 3
@@ -2457,6 +2458,7 @@ class _Table:
         self.max_turn, self.play_out, self.max_depth = P["max_turn"], bool(P.get("play_out")), P["engine"]["depth"]
         self.mirror_tbl = P.get("mirror") or []
         self.t, self.depth, self.over = 0, 0, False
+        self.skip_first = bool(P["engine"].get("first_player_skips_draw"))  # two-player rule; off in a pod (CR 103.8c)
         self.game_end = self.game_end_cause = None
         rm = random.Random(seed * 16 + 1)
         me_k = rm.randrange(4)
@@ -2490,7 +2492,7 @@ class _Table:
                 s.new_round()
             for s in self.seats:
                 if s.out is None:
-                    s.turn(t == 1 and s.k == 0)
+                    s.turn(self.skip_first and t == 1 and s.k == 0)
                 if self.over:
                     break
             if me.out is None or me.out == t:

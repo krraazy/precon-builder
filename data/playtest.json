@@ -28,7 +28,9 @@
   "cond_static_from": 6,
   "swarm": 2,
   "pump_repeats": 5,
-  "default_blocker": [3, 3, 0, 3]
+  "default_blocker": [3, 3, 0, 3],
+  "_first_player_skips_draw": "H4 (2026-10-20, calibration open work): the engine had seat 0 skip its first draw, the two-player rule (CR 103.8a). CR 103.8c: in a multiplayer game no player skips the draw step of their first turn; Playgroup's turn-order page (read 2026-10-20): 'In a multiplayer pod nobody skips a draw: everyone, including the first player, draws on their first turn.' false = the pod rule; true = the two-player rule. Test: tests/test_playtest.py FirstDraw.",
+  "first_player_skips_draw": false
  },
  "pace": {
   "wotc": {"ko_by": 8, "end": [10, 15], "end9_on_pace": true, "death_in_window_counts": false,

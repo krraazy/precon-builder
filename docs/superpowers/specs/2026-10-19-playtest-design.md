@@ -127,7 +127,8 @@ as `cardname`), `tune.always_tapped`, `roles.land_kind`, `builder._is_fixer`, `b
 - **Randomness**: independent streams `random.Random(seed*16 + k)` (shuffle, my choices, each opponent); never
   `hash()`. The library is a permutation of deck positions, so a swap puts the new card at the cut card's position and
   every game stays identical until it's drawn (prototype: paired noise fell 2.5x).
-- **Setup**: my seat drawn 0-3 (seat 0 skips its first draw). Keep 2-5 lands (an MDFC counts); otherwise one free
+- **Setup**: my seat drawn 0-3; every seat draws on its first turn (revised 2026-10-20: the build had seat 0 skip
+  it, the two-player rule; CR 103.8c and Playgroup's turn-order page say nobody skips in a pod). Keep 2-5 lands (an MDFC counts); otherwise one free
   mulligan, then London to 6 bottoming the highest-cmc spell (or an extra land); keep any 6.
 - **My turn**: untap; upkeep triggers; draw; land drop (the land adding a color the hand needs, untapped first; a
   tapped land when nothing castable needs it this turn); then a cast loop in priority order:
