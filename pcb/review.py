@@ -160,6 +160,8 @@ def render(cdb, model, state, ident=None, date=None):
                   "engine, then Game Changers), then the counts:"]
         lines += ["- Stage %d (%s): %s%s%s — %s" % (s["stage"], s["stage_name"], s["cut"] or "", " → " if s["cut"] and
                                                     s["add"] else "", s["add"] or "", s["why"]) for s in tuned["swaps"]]
+    if state.get("playtest"):
+        lines += ["", "## Playtest"] + playtest_lines(state["playtest"])
     lines += ["", "## Decklist", "Commander: " + " + ".join(info["names"])]
     by_group = {g: [] for g in GROUPS}
     for e in sorted(deck, key=lambda e: (e["card"].get("cmc") or 0, e["name"])):
@@ -181,6 +183,88 @@ def render(cdb, model, state, ident=None, date=None):
 
 # WotC's expected shortest satisfying game per bracket (Commander Brackets update, 2025-10-21)
 GAME_TURNS = {1: 9, 2: 8, 3: 6, 4: 4, 5: 1}
+
+
+def _pct(x):
+    return "%.0f%%" % (100 * x)
+
+
+def playtest_line(rec, stale=False):
+    """The sidebar's one line: "Playtest: on pace in 63% of 1,000 simulated games (WotC median 51%) · first KO turn
+    9", with "stale: playtest again" once the deck changed after the record."""
+    a = rec["after"]
+    out = "Playtest: on pace in %s of %s simulated games" % (_pct(a["pass_share"]), format(a["games"], ","))
+    w = rec.get("wotc") or {}
+    if w.get("p50") is not None:
+        out += " (WotC median %s)" % _pct(w["p50"])
+    if a.get("ko1_median") is not None and a["ko1_median"] <= 20:
+        out += " · first KO turn %g" % a["ko1_median"]
+    if stale:
+        out += " · stale: playtest again"
+    return out
+
+
+def playtest_lines(rec):
+    """The Playtest panel's content as review lines (spec s.16): the honesty line first, before -> after with the
+    interval and the target, medians, deaths, interaction, WotC's line, the band, the holes, the swaps with their
+    findings and flavor notes, the holes left unfilled with reasons, coverage, how it stopped."""
+    b, a, pace = rec["before"], rec["after"], rec.get("pace") or {}
+    lines = list(rec.get("honesty") or [])
+    lines.append("")
+    lines.append("%s -> %s of games on pace (simulated, %s games; 95%% interval %s-%s); target %s%s"
+                 % (_pct(b["pass_share"]), _pct(a["pass_share"]), format(a["games"], ","), _pct(a["interval"][0]),
+                    _pct(a["interval"][1]), _pct(rec["target"]),
+                    " = as good as 3 in 4 WotC precons" if rec.get("wotc") and rec["target"] == rec["wotc"].get("p25")
+                    else ""))
+    if pace:
+        lines.append("Pace: one opponent out by turn %s or the game over on turns %s-%s%s"
+                     % (pace.get("ko_by"), pace.get("end", ["?", "?"])[0], pace.get("end", ["?", "?"])[1],
+                        " (bracket %s, inferred)" % pace["key"][1:] if pace.get("key", "wotc") != "wotc" else ""))
+    lines.append("First KO turn %g, game over turn %g (medians, simulated); mean end turn %.1f; my deck died in %s "
+                 "of games%s" % (a["ko1_median"], a["end_median"], a["mean_end"], _pct(a.get("died_share") or 0),
+                                 " (median turn %g)" % a["died_median"] if a.get("died_median") is not None else ""))
+    r = a.get("received_per_game") or {}
+    lines.append("Interaction received a game (simulated): %s removal, %s wipes; KOs by %s"
+                 % (r.get("removal"), r.get("wipes"),
+                    ", ".join("%s %d" % kv for kv in (a.get("causes") or {}).items()) or "nothing"))
+    w = rec.get("wotc")
+    if w:
+        lines.append("WotC's precons under the same model: p25 %s, median %s, p75 %s; this deck sits at WotC's "
+                     "percentile %s" % (_pct(w["p25"]), _pct(w["p50"]), _pct(w["p75"]), w.get("percentile")))
+    else:
+        lines.append("No WotC comparison: the opponents are bracket-2 precons and this deck's pace is inferred.")
+    band = rec.get("band") or {}
+    if band:
+        lines.append("With 25%% less / more interaction aimed at this deck: %s / %s on pace (simulated)"
+                     % (_pct(band.get("low", 0)), _pct(band.get("high", 0))))
+    lines.append("")
+    lines.append("Holes found (the deck below its target and worse than 3 in 4 WotC precons):")
+    for h in rec.get("holes") or []:
+        lines.append("- %s [%s] %s%s" % (h["question"], h["category"], h["finding"],
+                                        "" if h.get("acted_on") else " (seen, not acted on)"))
+    if not rec.get("holes"):
+        lines.append("- none")
+    lines.append("")
+    lines.append("Swaps (%d):" % len(rec.get("swaps") or []))
+    for s in rec.get("swaps") or []:
+        if s["round"] == "Counts":
+            lines.append("- Counts: %s -> %s — %s" % (s["cut"], s["add"], s["finding"]))
+        else:
+            lines.append("- Round %s (%s): %s -> %s — %s" % (s["round"], s["hole"], s["cut"], s["add"], s["finding"]))
+    if not rec.get("swaps"):
+        lines.append("- none")
+    if rec.get("unfilled"):
+        lines.append("")
+        lines.append("Holes left unfilled:")
+        lines += ["- %s: %s" % (u["question"], u["reason"]) for u in rec["unfilled"]]
+    cov = rec.get("coverage") or {}
+    lines.append("")
+    lines.append("Read %s of %s spells%s%s" % (cov.get("read"), cov.get("total"),
+                                                "; unread: " + ", ".join(cov["unread"]) if cov.get("unread") else "",
+                                                "; low confidence" if rec.get("low_confidence") else ""))
+    lines.append("Stopped: %s%s; %.1f s" % (rec.get("stopped"), " (every swap undone)" if rec.get("reverted") else "",
+                                           rec.get("seconds") or 0))
+    return lines
 
 
 def _feedback(state, review_name, date):

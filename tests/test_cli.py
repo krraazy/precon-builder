@@ -128,6 +128,50 @@ class PreconCli(unittest.TestCase):
         lands = next(r for r in rec["report"]["comparison"] if r["metric"] == "Lands")
         self.assertEqual(lands["precon_range"], [35, 37])
 
+    def playtest_main(self, argv, out):
+        calls = []
+
+        def fake(cdb, model, state, target=None, fix=True, keep=(), recheck=None, progress=None, P=None):
+            calls.append({"target": target, "P": P})
+            return helpers.fake_playtest(state, target=target if target is not None else 0.6)
+
+        with mock.patch.object(precon.reslot, "run", fake):
+            self.main(argv)
+        with open(os.path.splitext(out)[0] + ".json") as f:
+            return json.load(f), calls
+
+    def test_no_playtest_skips_it(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "anowon.txt")
+            rec, calls = self.playtest_main(["Anowon, the Ruin Thief", "--yes", "--no-playtest", "--out", out], out)
+        self.assertEqual(calls, [])
+        self.assertNotIn("playtest", rec)
+
+    def test_the_default_run_playtests_and_the_json_carries_the_record(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "anowon.txt")
+            printed = io.StringIO()
+            with mock.patch.object(precon.reslot, "run", lambda cdb, model, state, **kw: helpers.fake_playtest(
+                    state, target=kw.get("target") or 0.6)), contextlib.redirect_stdout(printed), \
+                    mock.patch.object(sys, "argv", ["precon.py", "Anowon, the Ruin Thief", "--yes", "--target", "0.7",
+                                                    "--out", out]):
+                from tests import test_tune
+                _, pool = test_tune.setup()
+                with mock.patch.object(precon.builder, "candidate_pool", lambda *a, **k: copy.deepcopy(pool)), \
+                        mock.patch.object(precon.builder, "find_combos", return_value=[]), \
+                        mock.patch.object(review, "ROOT", tempfile.mkdtemp()):
+                    precon.main()
+            with open(os.path.join(d, "anowon.json")) as f:
+                rec = json.load(f)
+        text = printed.getvalue()
+        self.assertIn("Playtest:", text)
+        self.assertIn("(simulated", text)
+        self.assertIn("A code model of your deck against three average opponents.", text)
+        self.assertEqual(rec["playtest"]["target"], 0.7)
+        self.assertTrue(rec["playtest"]["swaps"])
+        self.assertNotIn("deck", rec["playtest"])
+        self.assertIn(rec["playtest"]["swaps"][0]["add"], [e["name"] for e in rec["deck"]])  # the swap is in the list
+
     def test_design_and_tune_together_are_refused(self):
         with self.assertRaises(SystemExit):
             self.main(["Anowon, the Ruin Thief", "--design", "--tune", "3"])

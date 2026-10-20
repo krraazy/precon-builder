@@ -115,6 +115,14 @@ class Tune(unittest.TestCase):
         names = {e["name"] for e in deck}
         self.assertTrue({theme[0]["name"], theme[1]["name"]} <= names)
 
+    def test_tune_never_cuts_playtest_adds(self):
+        st, pool = setup()
+        theme = [e for e in st["deck"] if e["slot"] == "synergy"]
+        theme[0].update(tag="playtest", playtest_round=1, score=0.0)  # the weakest theme card, by score
+        deck, swaps, _ = run(st, pool)
+        self.assertIn(theme[0]["name"], {e["name"] for e in deck})
+        self.assertNotIn(theme[0]["name"], {s["cut"] for s in swaps})
+
     def test_the_engine_stage_never_thins_the_web_or_moves_a_count(self):
         st, pool = setup()
         deck, swaps, _ = run(st, pool)

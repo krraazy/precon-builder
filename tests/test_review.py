@@ -54,6 +54,31 @@ class Render(unittest.TestCase):
         self.assertRegex(counts, r"\| Lands \| \d+ \| 35–37 \|")
         self.assertRegex(counts, r"\| Avg mana value \| [\d.]+ \| 2\.9–3\.3 \|")
 
+    def test_the_playtest_section_lists_before_after_swaps_unfilled_and_honesty(self):
+        st = copy.deepcopy(helpers.precon_state())
+        rec = helpers.fake_playtest(st)
+        st["deck"] = rec.pop("deck")
+        st["playtest"] = rec
+        text = review.render(helpers.cdb(), helpers.model(), st)
+        self.assertLess(text.index("## Rule checks"), text.index("## Playtest"))
+        self.assertLess(text.index("## Playtest"), text.index("## Decklist"))
+        section = text.split("## Playtest", 1)[1].split("## Decklist", 1)[0]
+        self.assertIn("52% -> 58% of games on pace (simulated", section)
+        self.assertIn("target 60%", section)
+        self.assertIn(rec["honesty"][0], section)
+        for s in rec["swaps"]:
+            self.assertIn(s["finding"], section)
+            self.assertIn("%s -> %s" % (s["cut"], s["add"]), section)
+        for u in rec["unfilled"]:
+            self.assertIn(u["question"], section)
+            self.assertIn(u["reason"], section)
+        self.assertIn("read 54 of 61", section.lower())
+        self.assertIn("Not enough creatures?", section)
+        tuned = dict(st, tuned={"bracket": 3, "label": "Tuned: bracket 3 (Upgraded)", "source": "inferred", "swaps": []})
+        text = review.render(helpers.cdb(), helpers.model(), tuned)
+        self.assertLess(text.index("## Tuning"), text.index("## Playtest"))
+        self.assertNotIn("## Playtest", review.render(helpers.cdb(), helpers.model(), helpers.precon_state()))
+
     def test_every_card_is_listed_once(self):
         st = helpers.precon_state()
         lines = card_lines(review.render(helpers.cdb(), helpers.model(), st))

@@ -13,7 +13,7 @@ import shlex
 import sys
 import uuid
 
-from pcb import art, builder, creative, engine, review, rules, salt, tune, web
+from pcb import art, builder, creative, engine, reslot, review, rules, salt, tune, web
 
 BAR = "─" * 72
 STEP_INTRO = {
@@ -289,6 +289,9 @@ def main():
                     help="Design mode: stop at the design brief (one Claude call) and save it as JSON to edit "
                          "(--out FILE, default data/user/briefs/<commander>.json)")
     ap.add_argument("--brief", metavar="FILE", help="Design mode: build from this (edited) design brief JSON")
+    ap.add_argument("--no-playtest", action="store_true", help="skip the playtest (simulated games) after the build")
+    ap.add_argument("--target", type=float, default=None,
+                    help="the playtest's target share of games on pace (default: WotC's p25 deck's)")
     ap.add_argument("--tune", type=int, choices=[3, 4],
                     help="Tuned mode: after the build, tune the deck to bracket 3 or 4 by ordered swaps")
     a = ap.parse_args()
@@ -363,6 +366,20 @@ def main():
         combos = builder.find_combos(info, deck) or []
         result.update(deck=deck, bracket=bracket, tuned=tuned)
 
+    played = None
+    if not a.no_playtest:
+        print("\n  Playtest: simulated games against WotC precons, then flavor-first swaps for the holes found.")
+        st = {"info": info, "skel": skel, "deck": deck, "pool": pool, "bracket": bracket, "theme": theme,
+              "mode": "precon", "engine": eng, "combos": combos, "tuned": tuned, "max_price": a.max_price or 25.0,
+              "creativity": a.creativity}
+        played = reslot.run(cdb, model, st, target=a.target, recheck=lambda d: builder.find_combos(info, d),
+                            progress=lambda stage, msg: print("    %s" % msg))
+        deck = played.pop("deck")
+        combos = builder.find_combos(info, deck) or []
+        result.update(deck=deck, playtest=played)
+        for line in review.playtest_lines(played):
+            print("  " + line)
+
     header(6)
     prof = rules.profile("b%d" % a.tune) if a.tune else None
     rep = builder.validate(cdb, model, info, skel, deck, bracket, prof)
@@ -385,7 +402,8 @@ def main():
     result["report"] = rep
     paths = review.write(cdb, model, {"info": info, "skel": skel, "deck": deck, "bracket": bracket, "theme": theme,
                                       "mode": "precon", "creativity": a.creativity, "engine": eng, "combos": combos,
-                                      "rules": {"fixed": fixes}, "tuned": tuned}, uuid.uuid4().hex[:12])
+                                      "rules": {"fixed": fixes}, "tuned": tuned, "playtest": played},
+                         uuid.uuid4().hex[:12])
     print("\n  Review: %s\n  Your notes: %s" % (paths["review"], paths["feedback"]))
 
     print("\n" + BAR + "\nWHERE WotC WOULD PRINT NEW CARDS\n" + BAR)
@@ -403,7 +421,10 @@ def main():
         with open(out, "w") as f:
             f.write(builder.to_text(result, arts) + "\n")
         with open(os.path.splitext(out)[0] + ".json", "w") as f:
-            json.dump(builder.to_json(result), f, indent=1)
+            rec = builder.to_json(result)
+            if played is not None:
+                rec["playtest"] = played
+            json.dump(rec, f, indent=1)
         print("  Saved %s (Moxfield/Archidekt import format) + .json" % out)
     else:
         print("\n" + builder.to_text(result, arts))

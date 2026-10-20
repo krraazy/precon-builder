@@ -69,8 +69,10 @@ def tune(cdb, model, info, deck, bracket, max_price=25.0, theme=None, pool=None,
         return (by.get(e["name"]) or {}).get("score", e.get("score") or 0)
 
     def mine(e):
-        """Never cut: the player's cards, the caller's keep, the commander, and a card an earlier stage put in."""
-        return bool(e.get("pet") or e.get("forced")) or e.get("tag") in ("pick", "tuned") or e["name"] in cmd | keep
+        """Never cut: the player's cards, the caller's keep, the commander, a card an earlier stage put in, and a
+        card the playtest's loop put in (spec s.16)."""
+        return (bool(e.get("pet") or e.get("forced")) or e.get("tag") in ("pick", "tuned", "playtest")
+                or e["name"] in cmd | keep)
 
     def legal(c):
         card = c["card"]

@@ -28,9 +28,9 @@ import uuid  # noqa: E402
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer  # noqa: E402
 from urllib.parse import parse_qs, urlparse  # noqa: E402
 
-from pcb import (art, builder, claude, creative, deckbrief, designer, designmode, discover, impact,  # noqa: E402
-                 engine, net, packages, preferences, reopen, review, revise, revisions, roles, rules, salt, taste, tune,
-                 web)
+from pcb import (art, builder, claude, creative, deckbrief, designer, designmode, discover, engine,  # noqa: E402
+                 impact, net, packages, playtest, preferences, reopen, reslot, review, revise, revisions, roles,
+                 rules, salt, simcards, taste, tune, web, wotcdecks)
 
 designer.load_env(os.path.join(ROOT, ".env"))  # ANTHROPIC_API_KEY for the Claude designer; never logged
 
@@ -162,6 +162,9 @@ def report_payload(state):
     rep["web"] = web.summary(CDB, deck, info)
     rep["salt"] = salt.line(deck)
     rep["curve"] = impact.curve(skel, deck)
+    rec = state.get("playtest")
+    rep["playtest_line"] = (review.playtest_line(rec, stale=playtest.signature(deck) != rec.get("signature"))
+                            if rec else None)
     weakest = sorted((e for e in deck if e["slot"] == "synergy" and e.get("tag", "proven") == "proven"),
                      key=lambda e: e["score"])[:10]
     rep["new_card_slots"] = [{"name": e["name"], "mv": int(e["card"].get("cmc") or 0),
@@ -170,14 +173,116 @@ def report_payload(state):
 
 
 def design_keep(state):
-    """Design mode's concept cards, which Tune never cuts: the signature picks, every card of a quoted relationship or
-    an intended interaction (reopen.signature_cards) and the primary closing path. Empty for a Precon build."""
-    dm = state.get("design_mode") or {}
-    if state.get("mode") != "design":
-        return set()
-    sig = [s["name"] for s in dm.get("signature") or []]
-    closing = ((dm.get("closing_paths") or {}).get("primary") or {}).get("cards") or []
-    return set(sig) | reopen.signature_cards(dm.get("relationships") or [], sig, dm.get("creative_brief")) | set(closing)
+    """Design mode's concept cards, which Tune and the playtest never cut (pcb/reslot.design_keep)."""
+    return reslot.design_keep(state)
+
+
+def playtest_public(state):
+    """The stored playtest record for the payload, with "stale": the deck changed since (a hand swap, a comment
+    revision, Tune), so the numbers are the old deck's."""
+    rec = state.get("playtest")
+    if not rec:
+        return None
+    return dict(rec, stale=playtest.signature(state["deck"]) != rec.get("signature"))
+
+
+_PLAYTEST = {}
+
+
+def playtest_params():
+    """simcards.params() with WotC's precons as the opponents, loaded once (about a second the first time)."""
+    P = simcards.params()
+    if "pods" not in _PLAYTEST:
+        _PLAYTEST["pods"] = wotcdecks.pods(CDB)
+    P["pod_source"] = _PLAYTEST["pods"]
+    return P
+
+
+def playtest_comment(rec):
+    n = len(rec["swaps"])
+    return "Playtested: %.0f%% -> %.0f%% of games on pace (target %.0f%%), %d swap%s" % (
+        100 * rec["before"]["pass_share"], 100 * rec["after"]["pass_share"], 100 * rec["target"], n,
+        "" if n == 1 else "s")
+
+
+def api_playtest_replay(build_id, seed, game=None):
+    """One simulated game of the deck as it is now, turn by turn (pcb/playtest.play): the same seed is the same
+    game; game N (1-based) is game N of the report set C. The player can check what the sim did."""
+    state = _state(build_id)
+    P = playtest_params()
+    try:
+        seed = P["seeds"]["C"][0] + int(game) - 1 if game not in (None, "") else int(seed or 0)
+    except ValueError:
+        raise ValueError("The seed and the game number are whole numbers.")
+    pace = playtest.pace_for(state, P)
+    P.update(pace_key=pace["key"], bracket=(state.get("tuned") or {}).get("bracket") or state.get("bracket") or 2)
+    lib, cmdrs = simcards.compile_deck(CDB, state["deck"], state["info"])
+    g = playtest.play(lib, cmdrs, P, seed, (state.get("deck_brief") or {}).get("style") or "")
+    g.pop("cards", None)
+    g["opponents_modelled"] = "decks" if P.get("pod_source") else "rates"
+    g["pace"] = pace
+    return g
+
+
+def api_playtest_cards(build_id):
+    """What the simulator understood each card of the deck to do (simcards.describe), unread cards flagged."""
+    state = _state(build_id)
+    lib, cmdrs = simcards.compile_deck(CDB, state["deck"], state["info"])
+    seen = {}
+    for s in cmdrs:
+        seen[s.name] = dict(simcards.describe(s), commander=True)
+    for s in lib:
+        if s.name not in seen:
+            seen[s.name] = dict(simcards.describe(s), commander=False)
+    return {"cards": list(seen.values()), "coverage": simcards.coverage(lib)}
+
+
+def api_playtest(body):
+    """Playtest the deck in the background (pcb/reslot.run: simulated games, holes, flavor-first swaps unless fix is
+    false or the model says report only); the UI polls /api/progress. With swaps the result is a revision
+    ("Playtested: ..."); without, the record is stored on the current revision (spec s.16)."""
+    build_id = body["build_id"]
+    state = _state(build_id)
+    target = body.get("target")
+    target = float(target) if target not in (None, "") else None
+    if target is not None and not 0 <= target <= 1:
+        raise ValueError("The target is a share of games, between 0 and 1.")
+    fix = body.get("fix", True)
+    fix = fix if isinstance(fix, bool) else str(fix).lower() not in ("false", "0", "no", "off")
+    with state["lock"]:
+        if _busy(state):
+            raise ValueError("The deck is still being worked on (Claude or the playtest); try again when it's done.")
+        state["playtesting"] = True
+    prog = {"stage": "playtest-baseline", "message": "Playing the deck's games (simulated)", "error": None}
+    with BUILDS_LOCK:
+        PROGRESS[build_id] = prog
+
+    def work():
+        try:
+            rec = reslot.run(CDB, MODEL, state, target=target, fix=fix, keep=design_keep(state),
+                             recheck=lambda d: builder.find_combos(state["info"], d),
+                             progress=lambda stage, msg: prog.update(stage=stage, message=msg), P=playtest_params())
+            deck = rec.pop("deck")
+            changed = bool(rec["swaps"]) and not rec["reverted"]
+            with state["lock"]:
+                state["playtest"] = rec
+                if changed:
+                    state["deck"] = deck
+                    state["combos"] = builder.find_combos(state["info"], deck) or []
+                    _save_rev(build_id, state, "revised", comment=playtest_comment(rec))
+                    state["unsaved"] = False
+                    refresh_arts(state)
+                else:
+                    rev = state.get("revision")
+                    if rev and not state.get("unsaved"):  # the record rides on the revision the deck is
+                        _save_rev(build_id, state, rev["source"], rev_id=rev["rev_id"])
+            if changed:
+                prefetch_images(shown_images(state))
+            prog.update(stage="done", message="Done")
+        finally:
+            state["playtesting"] = False
+    _design_job(prog, work)
+    return {"build_id": build_id, "pending": True}
 
 
 def design_checks(state):
@@ -212,6 +317,7 @@ def build_payload(build_id, state):
             "revision": _rev_public(state), "max_price": state.get("max_price"),
             "deck_brief": state.get("deck_brief") or deckbrief.normalize(None),
             "revise": state.get("revise"), "revising": bool(state.get("revising")), "tuned": state.get("tuned"),
+            "playtest": playtest_public(state), "playtesting": bool(state.get("playtesting")),
             "decklist": builder.to_text({"info": state["info"], "deck": state["deck"]}, arts),
             "review": {k: os.path.relpath(v, ROOT) for k, v in (state.get("review") or {}).items()}}
 
@@ -391,7 +497,9 @@ def _state(build_id):
 
 
 def _busy(state):
-    return bool(state.get("designing") or state.get("revising"))
+    """Claude (the designer pass, a comment revision) or the playtest is working on the deck: swaps, saves, Tune,
+    revisions and the designer pass wait."""
+    return bool(state.get("designing") or state.get("revising") or state.get("playtesting"))
 
 
 def commander_key(state):
@@ -555,8 +663,8 @@ def _alt_reason(e, tag, info):
 
 def api_swap(body):
     state = _state(body["build_id"])
-    if state.get("designing") or state.get("revising"):
-        raise ValueError("Claude is still working on this deck; swap once it's done.")
+    if _busy(state):
+        raise ValueError("The deck is still being worked on (Claude or the playtest); swap once it's done.")
     with state["lock"]:
         return _swap(body, state)
 
@@ -637,8 +745,8 @@ def api_tune(body):
 
 def api_revisions_save(body):
     state = _state(body["build_id"])
-    if state.get("designing") or state.get("revising"):
-        raise ValueError("Claude is still working on this deck; save once it's done.")
+    if _busy(state):
+        raise ValueError("The deck is still being worked on (Claude or the playtest); save once it's done.")
     with state["lock"]:
         _save_rev(body["build_id"], state, "manual")
         state["unsaved"] = False
@@ -737,8 +845,8 @@ def api_revise(body):
     if not ok:
         raise ValueError("Revising needs Claude. " + why)
     with state["lock"]:
-        if state.get("designing") or state.get("revising"):
-            raise ValueError("Claude is still working on this deck; try again when it's done.")
+        if _busy(state):
+            raise ValueError("The deck is still being worked on (Claude or the playtest); try again when it's done.")
         state["revising"] = True
     prog = {"stage": "revising", "message": "Revising the deck for your comment", "error": None}
     with BUILDS_LOCK:
@@ -856,6 +964,7 @@ ROUTES_POST = {"/api/analyze": api_analyze, "/api/build": api_build, "/api/desig
                "/api/revisions/save": api_revisions_save, "/api/revisions/open": api_revisions_open,
                "/api/revisions/delete": api_revisions_delete, "/api/revisions/star": api_revisions_star,
                "/api/why": api_why, "/api/memory/delete": api_memory_delete, "/api/revise": api_revise,
+               "/api/playtest": api_playtest,
                "/api/memory/confirm": api_memory_confirm, "/api/memory/restore": api_memory_restore}
 
 
@@ -899,6 +1008,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, api_progress(parse_qs(url.query).get("build_id", [""])[0]))
             except ValueError as e:
                 return self._send(400, {"error": str(e)})
+        if url.path == "/api/playtest/replay":
+            q = parse_qs(url.query)
+            return self._send(200, api_playtest_replay(q.get("build_id", [""])[0], q.get("seed", ["0"])[0],
+                                                       q.get("game", [None])[0]))
+        if url.path == "/api/playtest/cards":
+            return self._send(200, api_playtest_cards(parse_qs(url.query).get("build_id", [""])[0]))
         if url.path == "/img":
             try:
                 data = cached_image(parse_qs(url.query).get("u", [""])[0])

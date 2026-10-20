@@ -20,7 +20,7 @@ SOURCES = ("original", "revised", "manual", "started_over")
 ORIGINALS = ("original", "started_over")
 BUILD_KEYS = ("info", "skel", "pool", "bracket", "theme", "creativity", "max_price", "mode", "engine", "design_mode",
               "deck_brief", "rules")
-HEAVY = ("deck", "combos", "design", "revise", "rules", "tuned")  # in the revision file, left out of listings
+HEAVY = ("deck", "combos", "design", "revise", "rules", "tuned", "playtest")  # in the revision file, not listings
 REQUIRED = ("rev_id", "build_id", "commander", "source", "created", "deck", "diff")
 
 
@@ -163,7 +163,8 @@ class Store:
             data = dict(meta, deck=[{k: v for k, v in e.items() if k not in ("card", "_was")} for e in state["deck"]],
                         combos=state.get("combos") or [], design=state.get("design"), revise=state.get("revise"),
                         rules=state.get("rules"),  # the designer pass adds rule fixes after the build file is written
-                        tuned=state.get("tuned"), bracket=state.get("bracket"))  # tuning changes the bracket
+                        tuned=state.get("tuned"), bracket=state.get("bracket"),  # tuning changes the bracket
+                        playtest=state.get("playtest"))
             _write(self._rev_path(meta["rev_id"]), data)
             return meta
 
@@ -184,6 +185,7 @@ class Store:
         if rev.get("bracket"):
             st["bracket"] = rev["bracket"]
         st["tuned"] = rev.get("tuned")
+        st["playtest"] = rev.get("playtest")
         return st
 
     def list_groups(self):

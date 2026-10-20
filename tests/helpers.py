@@ -281,3 +281,49 @@ def run_fake_design_with(**run_kw):
     real = designmode.run
     with mock.patch.object(designmode, "run", lambda *a, **k: real(*a, **dict(k, **run_kw))):
         return run_fake_design()
+
+
+def fake_playtest(state, swap=True, target=0.6):
+    """A playtest record shaped like pcb/reslot.run's, for the app, review and CLI tests (the loop itself is tested in
+    tests/test_reslot.py): one theme card swapped for a pool card tagged "playtest" when swap is True. Returns the
+    record, whose "deck" is the new deck."""
+    from pcb import playtest
+    deck = [dict(e) for e in state["deck"]]
+    swaps = []
+    if swap:
+        used = {e["name"] for e in deck}
+        i = next(k for k, e in enumerate(deck) if e["slot"] == "synergy" and not e.get("pet")
+                 and e.get("tag") not in ("pick", "tuned", "playtest"))
+        new = next(e for e in state["pool"] if e["name"] not in used and e["primary"] == "synergy")
+        finding = ("In 20 of the 30 simulated games that missed the pace, 3 or fewer creatures on turn 8 (games on "
+                   "pace: 2 of 70). Across all 100 games it happened in 22% of games; WotC precons: 10% (3 in 4 do "
+                   "better). Cut " + deck[i]["name"] + " (the weakest theme card that isn't a body) for " + new["name"]
+                   + " (a 2/2). a Rogue, so it fires Anowon. Same games again: 52% -> 58% on pace.")
+        swaps.append({"round": 1, "hole": "few_bodies", "category": "board", "cut": deck[i]["name"],
+                      "add": new["name"], "finding": finding, "flavor_note": "a Rogue, so it fires Anowon",
+                      "why": "a 2/2; a Rogue, so it fires Anowon", "tier": 2, "tried": [new["name"]]})
+        deck[i] = {"name": new["name"], "qty": 1, "slot": "synergy", "card": new["card"], "score": 5.0,
+                   "why": "Playtest (Not enough creatures?): " + finding, "tag": "playtest",
+                   "replaced": deck[i]["name"], "playtest_round": 1, "finding": finding,
+                   "flavor_note": "a Rogue, so it fires Anowon", "impact": []}
+    before = {"games": 1000, "pass_share": 0.52, "interval": [0.489, 0.551], "ko1_median": 9.0, "end_median": 12.0,
+              "mean_end": 12.4, "ko_by8_share": 0.3, "end_window_share": 0.4, "never_share": 0.05,
+              "too_fast_share": 0.01, "died_share": 0.6, "died_median": 11.0,
+              "received_per_game": {"removal": 1.1, "wipes": 0.8}, "causes": {"combat": 300}}
+    after = dict(before, pass_share=0.58, interval=[0.549, 0.61]) if swap else before
+    return {"target": target, "version": 1, "parser_version": 2, "signature": playtest.signature(deck),
+            "pace": {"ko_by": 8, "end": [10, 15], "key": "wotc"}, "before": before, "after": after,
+            "wotc": {"p25": 0.21, "p50": 0.3, "p75": 0.4, "percentile": 80}, "band": {"low": 0.6, "high": 0.56},
+            "holes": [{"key": "few_bodies", "category": "board", "question": "Not enough creatures?",
+                       "finding": "In 20 of the 30 simulated games that missed the pace, 3 or fewer creatures on "
+                                  "turn 8 (games on pace: 2 of 70).", "certified": True, "acted_on": True,
+                       "distance": 1.2, "rate": 0.22, "wotc_line": 0.1}],
+            "swaps": swaps, "unfilled": [{"key": "no_reach", "question": "A board but no kill?",
+                                         "reason": "pace and closing holes wait for the Forge cross-check (spec s.20)",
+                                         "tried": []}],
+            "stopped": "passed" if swap else "no hole past WotC's line", "reverted": False,
+            "coverage": {"read": 54, "total": 61, "share": 0.885, "unread": ["Stolen Identity"]},
+            "low_confidence": False,
+            "honesty": ["A code model of your deck against three average opponents. Your own games are the real "
+                        "test; log them on the feedback form.", "Read 54 of 61 spells; unread: Stolen Identity."],
+            "seconds": 12.5, "opponents": "decks", "deck": deck}

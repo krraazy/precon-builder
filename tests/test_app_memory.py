@@ -3,12 +3,14 @@ import os
 import tempfile
 import threading
 import time
+import types
 import unittest
 from unittest import mock
 
 os.environ.setdefault("PCB_NO_VENV", "1")
 import app  # noqa: E402  (loads the card DB once, ~1s)
-from pcb import preferences, revisions, rules, taste  # noqa: E402
+from pcb import playtest, preferences, revisions, rules, taste  # noqa: E402
+from tests import helpers  # noqa: E402
 
 WARN = [{"text": "Removal 8 → 7, below the range (precons 8–10)", "level": "warn"}]
 
@@ -510,6 +512,148 @@ class Busy(AppCase):
         self.assertTrue(out["revision"]["unsaved"])  # the designer's changes are new, unsaved work
         stored = app.REVS.load_revision(app.CDB, manual["rev_id"])
         self.assertEqual([e["name"] for e in stored["deck"]], [e["name"] for e in b["deck"]])
+
+
+class PlaytestViews(AppCase):
+    """GET /api/playtest/replay and /api/playtest/cards: one simulated game turn by turn, and what the simulator read
+    each card to do, so the player can check the sim (spec s.17)."""
+
+    def test_a_replay_is_one_seeded_game_turn_by_turn(self):
+        b = self.build()
+        with mock.patch.object(app, "playtest_params", lambda: dict(app.simcards.params(), pod_source=None)):
+            g = app.api_playtest_replay(b["build_id"], "5")
+            again = app.api_playtest_replay(b["build_id"], "5")
+        self.assertEqual(g, again)
+        self.assertEqual(g["seed"], 5)
+        self.assertTrue(g["turns"])
+        for t in g["turns"]:
+            for k in ("t", "lands", "mana", "spent", "cast", "damage", "bodies", "power", "table"):
+                self.assertIn(k, t)
+            self.assertEqual(len(t["table"]), 3)
+        for k in ("ko1", "end", "died", "outs", "opponents", "on_pace", "mulligans", "seat", "received"):
+            self.assertIn(k, g)
+        self.assertNotIn("cards", g)  # the per-card totals aren't part of a replay
+        self.assertIn("opponents_modelled", g)
+
+    def test_the_card_reads_cover_the_deck_and_flag_unread_cards(self):
+        b = self.build()
+        out = app.api_playtest_cards(b["build_id"])
+        names = {e["name"] for e in b["deck"]} | set(b["info"]["names"])
+        self.assertEqual({c["name"] for c in out["cards"]}, names)
+        for c in out["cards"]:
+            for k in ("name", "quality", "read", "body", "reads", "unread", "commander"):
+                self.assertIn(k, c)
+        self.assertTrue(any(c["commander"] for c in out["cards"]))
+        self.assertEqual(out["coverage"]["total"], len({e["name"] for e in b["deck"] if e["slot"] != "land"}))
+        unread = [c for c in out["cards"] if not c["read"]]
+        self.assertEqual({c["name"] for c in unread}, set(out["coverage"]["unread"]))
+
+
+class Playtest(AppCase):
+    """POST /api/playtest: a background job like a comment revision (the loop itself is tested in test_reslot); its
+    record is saved with the revision, shown stale once the deck changes, and busies the deck while it runs."""
+
+    def playtest(self, b, swap=True, error=None, **body):
+        calls = []
+
+        def fake(cdb, model, state, target=None, fix=True, keep=(), recheck=None, progress=None, P=None):
+            calls.append({"target": target, "fix": fix, "keep": keep, "P": P})
+            if error:
+                raise error
+            for stage in ("playtest-baseline", "playtest-round", "playtest-confirm", "playtest-report"):
+                progress(stage, stage)
+            return helpers.fake_playtest(state, swap=swap, target=target if target is not None else 0.6)
+
+        inline = lambda target, daemon: types.SimpleNamespace(start=target)  # noqa: E731  the job runs here, now
+        with mock.patch.object(app.threading, "Thread", inline), mock.patch.object(app.reslot, "run", fake):
+            out = app.api_playtest(dict({"build_id": b["build_id"]}, **body))
+        self.assertEqual(out, {"build_id": b["build_id"], "pending": True})
+        return app.api_progress(b["build_id"]), calls
+
+    def test_playtest_saves_a_revision_with_findings(self):
+        b = self.build()
+        prog, calls = self.playtest(b, target=0.99)
+        self.assertEqual(prog["stage"], "done")
+        out = prog["build"]
+        rec = out["playtest"]
+        self.assertEqual(calls[0]["target"], 0.99)
+        self.assertIs(calls[0]["fix"], True)
+        self.assertTrue(rec["swaps"])
+        self.assertIs(rec["stale"], False)
+        self.assertNotIn("deck", rec)
+        state = app._state(b["build_id"])
+        self.assertEqual(state["revision"]["source"], "revised")
+        self.assertTrue(state["revision"]["comment"].startswith("Playtested: 52% -> 58% of games on pace (target 99%), 1 swap"))
+        self.assertTrue(state["playtest"]["swaps"])
+        self.assertFalse(state.get("unsaved"))
+        added = next(e for e in out["deck"] if e.get("tag") == "playtest")
+        self.assertTrue(added["why"].startswith("Playtest ("))
+        with open(state["review"]["review"]) as f:
+            text = f.read()
+        self.assertIn("## Playtest", text)
+        self.assertLess(text.index("## Rule checks"), text.index("## Playtest"))
+        self.assertLess(text.index("## Playtest"), text.index("## Decklist"))
+        opened = app.api_revisions_open({"rev_id": state["revision"]["rev_id"]})
+        self.assertEqual(opened["playtest"]["swaps"], rec["swaps"])
+        self.assertIs(opened["playtest"]["stale"], False)
+        self.assertIn("Playtest: on pace in 58% of 1,000 simulated games", out["report"]["playtest_line"])
+
+    def test_no_swaps_stores_the_record_on_the_current_revision(self):
+        b = self.build()
+        prog, _ = self.playtest(b, swap=False, target=0.0)
+        state = app._state(b["build_id"])
+        self.assertEqual(state["revision"]["rev_id"], b["revision"]["rev_id"])  # no new revision
+        self.assertEqual(state["revision"]["source"], "original")
+        self.assertEqual(state["playtest"]["swaps"], [])
+        opened = app.api_revisions_open({"rev_id": b["revision"]["rev_id"]})
+        self.assertEqual(opened["playtest"]["stopped"], "no hole past WotC's line")
+        self.assertEqual([e["name"] for e in opened["deck"]], [e["name"] for e in b["deck"]])
+
+    def test_busy_while_playtesting(self):
+        b = self.build()
+        state = app._state(b["build_id"])
+        card = self.synergy_card(b)
+        new = next(e for e in state["pool"] if e["name"] not in {d["name"] for d in state["deck"]})
+        state["playtesting"] = True
+        for call in (lambda: app.api_swap({"build_id": b["build_id"], "old": card["name"], "new": new["name"]}),
+                     lambda: app.api_revisions_save({"build_id": b["build_id"]}),
+                     lambda: app.api_tune({"build_id": b["build_id"], "bracket": 3}),
+                     lambda: app.api_revise({"build_id": b["build_id"], "comment": "more theft"}),
+                     lambda: app.api_design({"build_id": b["build_id"]}),
+                     lambda: app.api_playtest({"build_id": b["build_id"]})):
+            with self.assertRaises(ValueError):
+                call()
+        state["playtesting"] = False
+        prog, _ = self.playtest(b, error=ValueError("boom"))
+        self.assertEqual(prog["stage"], "error")
+        self.assertIn("boom", prog["error"])
+        self.assertFalse(app._state(b["build_id"])["playtesting"])
+        self.assertFalse(app._busy(app._state(b["build_id"])))
+
+    def test_a_changed_deck_marks_the_record_stale(self):
+        b = self.build()
+        prog, _ = self.playtest(b)
+        self.assertIs(prog["build"]["playtest"]["stale"], False)
+        state = app._state(b["build_id"])
+        card = next(e for e in state["deck"] if e["slot"] == "synergy" and e.get("tag") != "playtest")
+        new = next(e for e in state["pool"] if e["name"] not in {d["name"] for d in state["deck"]}
+                   and e["primary"] == "synergy")
+        out = app.api_swap({"build_id": b["build_id"], "old": card["name"], "new": new["name"]})
+        self.assertIs(out["playtest"]["stale"], True)
+        self.assertEqual(out["playtest"]["signature"], prog["build"]["playtest"]["signature"])
+        self.assertNotEqual(playtest.signature(state["deck"]), out["playtest"]["signature"])
+
+    def test_without_a_playtest_the_payload_says_none(self):
+        b = self.build()
+        self.assertIsNone(b["playtest"])
+        self.assertIsNone(b["report"]["playtest_line"])
+
+    def test_the_job_passes_the_design_keep_and_a_pod_source(self):
+        b = self.build()
+        _, calls = self.playtest(b, fix=False)
+        self.assertIs(calls[0]["fix"], False)
+        self.assertEqual(calls[0]["keep"], set())
+        self.assertTrue(calls[0]["P"].get("pod_source"))
 
 
 if __name__ == "__main__":
