@@ -341,14 +341,62 @@ class TokenStacks(unittest.TestCase):
         self.assertEqual((goblins.p, goblins.t), (4, 4))
 
 
+class Attribution(unittest.TestCase):
+    """ko1 counts only my KOs: the table's kills don't count (spec s.10)."""
+
+    def test_table_kills_are_never_mine(self):
+        lib, _ = compiled([("Mountain", 99)], [], "Krenko, Mob Boss")
+        P = params(kappa=0.0, mirror=[0] + [6] * 20, opponents={"creature_per99": 0})
+        logs = games(lib, [], P, 30)
+        self.assertGreater(sum(len(g["outs"]) for g in logs), 0)
+        for g in logs:
+            self.assertTrue(all(cause == "table" and not mine for _, cause, mine in g["outs"]), g["outs"])
+            self.assertEqual((g["ko1"], g["ko_causes"]), (None, []))
+
+    def test_my_kos_and_the_tables_are_told_apart(self):
+        lib, _ = compiled([("Mountain", 38)], [("Hill Giant", 61)], "Krenko, Mob Boss")
+        logs = games(lib, [], params(kappa=0.0, mirror=[0] + [3] * 20, opponents={"creature_per99": 0}), 60)
+        outs = [o for g in logs for o in g["outs"]]
+        self.assertTrue(any(mine for _, _, mine in outs) and any(not mine for _, _, mine in outs))
+        for g in logs:
+            self.assertNotIn("table", g["ko_causes"])
+            mine = [t for t, cause, m in g["outs"] if m]
+            self.assertEqual(g["ko1"], min(mine) if mine else None)
+            self.assertEqual(len(g["ko_causes"]), len(mine))
+            self.assertTrue(all(cause == "table" for _, cause, m in g["outs"] if not m))
+
+    def test_a_big_commander_kills_by_commander_damage(self):
+        # nothing else of mine deals damage, so 21 from Avacyn (8/8 flying) comes before 40 life
+        lib, cmdrs = compiled([("Plains", 99)], [], "Avacyn, Angel of Hope")
+        logs = games(lib, cmdrs, P0, 20)
+        self.assertTrue(any(g["ko_causes"] for g in logs))
+        for g in logs:
+            self.assertEqual(set(g["ko_causes"]), {"commander"} if g["ko_causes"] else set())
+
+
 class Partners(unittest.TestCase):
+    def deck(self):
+        return compiled([("Plains", 10), ("Island", 10), ("Swamp", 9), ("Forest", 9)],
+                        [("Grizzly Bears", 61)], "Tymna the Weaver", "Thrasios, Triton Hero")
+
     def test_two_commanders_both_cast(self):
-        lib, cmdrs = compiled([("Plains", 10), ("Island", 10), ("Swamp", 9), ("Forest", 9)],
-                              [("Grizzly Bears", 61)], "Tymna the Weaver", "Thrasios, Triton Hero")
+        lib, cmdrs = self.deck()
         self.assertEqual(len(cmdrs), 2)
         logs = games(lib, cmdrs, simcards.params(), 30)
         cast = [{n for t in g["turns"] for n in t["cast"]} for g in logs]
         self.assertTrue(any({"Tymna the Weaver", "Thrasios, Triton Hero"} <= c for c in cast))
+
+    def test_each_commander_has_its_own_tax(self):
+        lib, cmdrs = self.deck()
+        g = table(lib, cmdrs)
+        tymna, thrasios = g.cplans
+        base = [g._cost(c, i)[0] for i, c in enumerate(g.cplans)]
+        for _ in range(2):  # Tymna cast twice, dying in between; Thrasios once
+            g._cast(tymna, 0, 0)
+            g._kill(next(b for b in g.bodies if b.cmdr == 0))
+        g._cast(thrasios, 1, 0)
+        self.assertEqual([g._cost(c, i)[0] - base[i] for i, c in enumerate(g.cplans)], [4, 2])
+        self.assertTrue(g.zone[0] and not g.zone[1])  # Tymna is back in the command zone
 
 
 class Summary(unittest.TestCase):
