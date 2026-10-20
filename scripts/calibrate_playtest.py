@@ -589,8 +589,8 @@ def summary(m, say):
     say("  %s" % ("calibrated" if m["calibrated"] else "UNCALIBRATED: the playtest reports, the loop swaps nothing"))
     med = ref["pass_share"]["p50"]
     if med is not None and not 0.50 <= med <= 0.70:
-        say("  WotC's median pass share is %.0f%%, outside 50-70%%: the default 60%% target goes back to the user "
-            "(spec s.10)" % (100 * med))
+        say("  WotC's median pass share is %.0f%%, outside 50-70%%. The user kept the 60%% target anyway (2026-10-20, "
+            "spec s.10): the playtest mostly reports and rarely swaps" % (100 * med))
 
 
 def show(rev_id, say):

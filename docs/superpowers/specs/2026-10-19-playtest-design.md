@@ -201,9 +201,10 @@ from facts the repo measures, scaled by one fitted number, the interaction scale
   0.96) even where absolute shares do (WotC median 97% / 48% / 15% at κ 0.5 / 0.75 / 1.0).
 - **Target**: the pass share the user sets, default 0.60 (`data/playtest.json`), per run (API `target`, CLI
   `--target`), stored in `state["playtest"]`. The panel says what it means against WotC ("about as strict as WotC's
-  median precon", "stricter than 9 in 10 WotC precons: the loop may stop before it"). Once calibration has run, if
-  WotC's median pass share falls outside 0.50-0.70 the default goes back to the user with the real numbers before it
-  ships (a fixed 0.60 would then mean "almost never swap" or "almost always swap").
+  median precon", "stricter than 9 in 10 WotC precons: the loop may stop before it"). Calibration (2026-10-20) put
+  WotC's median pass share at 92% (p25 87%, p75 96%) with no hole certified, so 0.60 means "almost never swap". The
+  user was shown this and chose to keep the rule and the 60% bar as they are, even if the playtest mostly reports and
+  rarely swaps. Don't re-propose a sharper bar unless the user asks.
 - **Pace by bracket**: brackets 1-2 use the user's rule. Bracket 3 and 4 decks (built directly or tuned) use the
   profile's pace in `data/playtest.json` (b3: `ko1 <= 7` or end 8-13; b4: `ko1 <= 6` or end 6-11), labelled inferred.
   Their opponents are still bracket-2 precons (κ is fitted on WotC's decks only), so for brackets 3-4 the playtest is
@@ -408,8 +409,8 @@ The questionnaire (`deckbrief.normalize`):
 9. Swaps are judged on mean end turn (sensitive) with the pass share as a guard, at 2 paired standard errors (s.14).
 10. Uncalibrated, or bracket 3-4 / tuned: report only, no swaps (s.10, s.11).
 11. A hole is "worse than WotC" when its rate beats WotC's p75 deck (s.13).
-12. The 60% default is kept unless calibration puts WotC's median pass share outside 50-70%; then it goes back to the
-    user with the numbers (s.10).
+12. The 60% default: calibration put WotC's median pass share at 92%; the user kept the rule and 60% anyway
+    (2026-10-20, s.10). Settled.
 
 ## 19. Left to the builder
 
