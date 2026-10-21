@@ -138,3 +138,22 @@ full pass is paid for.
 6. The pilot measures against Forge, not against the user's judgement: a disagreement is a flag, and the report lists
    the disagreeing cards for Colt to look at.
 7. `PARSER_VERSION` 4 covers both engine changes; one calibration at the end.
+8. (Builder check, 2026-10-21) The pilot's sheets never go live by themselves: the pilot writes to
+   `data/cache/cheatsheets/pilot/<model>/`, the `claude` reader reads only `data/cache/cheatsheets/live/`, which
+   stays empty until Colt accepts the numbers and promotes one model's sheets (a later step). The calibration
+   therefore runs on Forge + regex alone, and tests point the live directory at a temp folder (tests/__init__.py)
+   so no gate result depends on what is on a developer's disk.
+9. (Builder check) The concession rule reads each seat's tapped state literally at the start of the round: a seat
+   that swung all out last round is open, which is what H10b's reservation now guards against, and the leader's own
+   tapped attackers leave it open to the crack-back check. No seat is judged "as if untapped".
+10. (Builder check) The reservation runs before the attack is chosen, but a target the whole attack would kill
+    (power against its life, blocks aside) is left out of the crack-back check: it won't swing back. Other seats'
+    lethal boards still hold blockers home even when a kill is on the table.
+11. (Builder check) The pilot runs both models at one fixed effort, "medium", recorded in the report, with the
+    shared system prompt under a cache breakpoint so the cost stays a few cents on Haiku and under a dollar on
+    Sonnet; "under a dollar" is an estimate, and the report prints the batch's actual usage and cost.
+12. (Builder check) The 100 "unread" pilot cards leave out cards whose unread lines are all keyword-cost lines
+    (cycling, ninjutsu, kicker and the like: the schema can't say them and the right answer is "unread"), so the
+    number measures reading, not restraint; the filter and the count it removed are in the report.
+13. (Build) A returned card is addressed by an explicit `scope: "returned"` on the chained abilities (Admiral
+    Brass's haste), kept on the seat as `it` until the round ends; land Sims now carry their subtypes (Desert).

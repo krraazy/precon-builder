@@ -25,7 +25,8 @@ import os
 
 from . import net
 
-FORGE_VERSION = 1  # bump when the mapping tables change what a card compiles to (with simcards.PARSER_VERSION)
+FORGE_VERSION = 2  # bump when the mapping tables change what a card compiles to (with simcards.PARSER_VERSION)
+# 2: the graveyard (slice 2, docs/superpowers/specs/2026-10-21-graveyard-pilot-cheatsheets-design.md s.5)
 ROOT = os.path.join(net.DATA, "raw", "forge", "repo")
 PIN_PATH = os.path.join(net.DATA, "forge_pin.json")
 INDEX_PATH = os.path.join(net.CACHE, "forge_index.json")
@@ -193,7 +194,10 @@ def parse(text):
 # ---------------------------------------------------------------------------------------------------- selectors
 _HEAD_WORDS = {"Artifact": "artifact", "Enchantment": "enchantment", "Land": "land", "Planeswalker": "planeswalker",
                "Instant": "instant", "Sorcery": "sorcery", "Equipment": "equipment", "Aura": "aura", "Battle": "battle",
-               "Vehicle": "vehicle", "Treasure": "treasure", "Food": "food", "Clue": "clue", "Blood": "blood"}
+               "Vehicle": "vehicle", "Treasure": "treasure", "Food": "food", "Clue": "clue", "Blood": "blood",
+               # land types (a card's subtypes are in Sim.types for every card type)
+               "Desert": "desert", "Plains": "plains", "Island": "island", "Swamp": "swamp", "Mountain": "mountain",
+               "Forest": "forest", "Gate": "gate", "Saga": "saga"}
 _NO_WORD_HEADS = {"Card", "Permanent", "Spell", "Any", "Player", "Opponent", "You", "Creature", "SpellAbility",
                   "Ability", "Emblem"}
 _MINE = {"YouCtrl", "YouOwn"}
@@ -391,11 +395,17 @@ def amount(cdb, script, text, x_ok):
     m = re.fullmatch(r"Count\$CardCounters\.(\w+)", text)
     if m:
         return ("ctr", m.group(1).lower()), True
+    m = re.fullmatch(r"Count\$ValidGraveyard (.+)", text)
+    if m and "/" not in m.group(1):
+        sel = selector(cdb, m.group(1), keep={"creature"})
+        if sel.whose == "mine" and not sel.unmapped and not sel.ignorable:
+            return ("grave", sel.subject - {NONTOKEN}), True
+        return 1, False
     return 1, False
 
 
 # ---------------------------------------------------------------------------------------------------- conditions
-_UNEVALUABLE_FLAGS = ("Delirium", "Threshold", "Metalcraft", "Hellbent", "Activation", "Descend", "Corrupted",
+_UNEVALUABLE_FLAGS = ("Metalcraft", "Hellbent", "Activation", "Descend", "Corrupted",
                       "Lifelink", "Bloodthirst", "Morbid", "Monstrous", "Renowned", "ValidSA", "TargetsValid")
 
 
@@ -436,6 +446,12 @@ def _svar_cond(cdb, value, cmp, n):
         return ("ctr", m.group(1).lower(), cmp, n)
     if value == "Count$CardPower":
         return ("power", cmp, n)
+    m = re.fullmatch(r"Count\$ValidGraveyard (.+)", value)
+    if m and "/" not in m.group(1):
+        sel = selector(cdb, m.group(1), keep={"creature"})
+        if sel.whose == "mine" and not sel.unmapped and not sel.ignorable:
+            return ("grave", sel.subject - {NONTOKEN}, cmp, n)
+        return None
     m = re.fullmatch(r"Triggered(?:SpellAbility|Card)(?:LKICopy)?\$(CardPower|CardToughness)", value)
     if m:
         return ("stat_it", _STAT_HEADS[m.group(1)], cmp, n)
@@ -490,6 +506,12 @@ def condition(cdb, script, p, prefix=""):
         else:
             ok = False
     if not prefix:
+        if p.get("Threshold") == "True":
+            conds.append(("grave", frozenset(), "GE", 7))
+            texts.append("Threshold")
+        if p.get("Delirium") == "True":
+            conds.append(("grave_types", "GE", 4))
+            texts.append("Delirium")
         if p.get("Condition") == "PlayerTurn":
             conds.append(("my_turn",))
             texts.append("PlayerTurn")
@@ -1060,6 +1082,36 @@ def _zone(ctx, node, whens, subject, st, x_ok):
     heads = _heads(ct)
     land = bool(heads) and heads <= _LAND_HEADS
     n, exact = _amt(ctx, node, "ChangeNum", 1, x_ok)
+    if origin == "Graveyard":
+        if dest == "Exile":
+            _noop(st, "graveyard exile")
+            return
+        if dest not in ("Battlefield", "Hand"):
+            _unread(st, "ChangeZone Graveyard -> " + dest)
+            return
+        what = tg or ct
+        caps = {}
+        for key, rx in (("max_power", r"\+?powerLE(\d+)"), ("max_cmc", r"\+?cmcLE(\d+)")):
+            m = re.search(rx, what)
+            if m:
+                caps[key] = int(m.group(1))
+                what = what.replace(m.group(0), "")
+        if node.get("Defined", "").startswith("TriggeredCard"):
+            what = ""  # the card the trigger is about: the best fit of its kind comes back
+        sel = selector(ctx.cdb, what or "Card", keep={"creature"})
+        if sel.unmapped or sel.self_:
+            _unread(st, "ChangeZone from the graveyard: " + (what or node.get("Defined", "")))
+            return
+        if dest == "Hand" and sel.whose != "mine":
+            _unread(st, "a return to hand from another graveyard")
+            return
+        ex = {"what": sel.subject - {NONTOKEN}, "to": "battlefield" if dest == "Battlefield" else "hand",
+              "tapped": node.get("Tapped") == "True", "any_grave": sel.whose != "mine"}
+        ex.update(caps)
+        _add(st, whens, subject, "return", n, ex, exact)
+        if node.get("RememberChanged") == "True":
+            st["remembered"] = "returned"  # "it gains haste": the card the return just brought back
+        return
     if origin == "Library" and dest == "Library" and land:
         return  # the search step of a Cultivate chain: the sub-abilities say where the lands go
     if origin == "Library" and dest == "Battlefield" and land:
@@ -1226,6 +1278,21 @@ def _timing(ctx, p):
             if sel.incl_self:
                 ex["incl_self"] = True
             return ("dies",), sel.subject, ex, sel
+        if dest == "Graveyard" and not sel.self_:  # from anywhere (Any), or from anywhere but the battlefield
+            origins = {o.strip() for o in origin.split(",")}
+            sel = selector(cdb, p.get("ValidCard", "Card"), keep={"creature"})
+            if origins == {"Any"}:
+                frm = "any"
+            elif "Battlefield" not in origins:
+                frm = "not_battlefield"
+            else:
+                return None
+            return ("to_grave",), sel.subject, {"from": frm, "whose": sel.whose}, sel
+        return None
+    if mode == "ChangesZoneAll":
+        sel = selector(cdb, p.get("ValidCards", "Card"))
+        if p.get("Origin") == "Graveyard" and sel.whose == "mine" and not sel.unmapped:
+            return ("leaves_grave",), sel.subject, {"batch": True, "min": 1}, sel
         return None
     if mode == "Phase":
         phase, vp = p.get("Phase", ""), p.get("ValidPlayer")
@@ -1579,7 +1646,8 @@ REVIEW_PATH = os.path.join(net.DATA, "user", "reader_review.jsonl")
 _REVIEWED = set()
 _REVIEW_KEYS = ("who", "scope", "dmg", "p", "t", "one_sided", "bounce", "edict", "clue", "impulse", "until", "cond", "kind",
                 "discard", "monarch", "owner", "team", "fight", "any", "each", "nth", "extra_drop", "from_hand",
-                "hand", "amass", "eot", "modal")  # not "batch": both readers derive it from the same words
+                "hand", "amass", "eot", "modal", "what", "to", "from", "tapped", "any_grave", "max_power", "max_cmc")
+# not "batch": both readers derive it from the same words
 
 
 def _val(v):
@@ -1633,7 +1701,7 @@ def _load_reviewed():
         pass
 
 
-def review(card, line, forge, regex, kind):
+def review(card, line, forge, regex, kind, kept="forge"):
     """Append one JSON line to data/user/reader_review.jsonl: a line both readers read differently (kind
     "disagree", Forge's reading kept) or a Forge unit whose description matched no Oracle line ("unmatched").
     Deduplicated by (card, line, both readings, kind) in this process and against the file. Nothing reads it back:
@@ -1647,7 +1715,7 @@ def review(card, line, forge, regex, kind):
         return
     _REVIEWED.add(key)
     row = {"date": __import__("datetime").date.today().isoformat(), "card": name, "line": line, "kind": kind,
-           "forge": f_words, "regex": r_words, "kept": "forge"}
+           "forge": f_words, "regex": r_words, "kept": kept}
     try:
         os.makedirs(os.path.dirname(REVIEW_PATH), exist_ok=True)
         with open(REVIEW_PATH, "a") as f:

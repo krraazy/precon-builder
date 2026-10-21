@@ -30,8 +30,8 @@ validates sheets, caches them; `scripts/cheatsheet_pilot.py` runs the Batch API 
    (Task 1 test `test_a_returned_card_leaves_the_graveyard`.)
 2. The commander never enters a graveyard, from any path (death, sacrifice, destruction). (Task 1 test
    `test_the_commander_never_goes_to_the_graveyard`.)
-3. With attackers unable to block, the concession rule must still see each seat's untapped bodies only on the turn
-   it is attacked, never a phantom board. (Task 3 test `test_tapped_attackers_do_not_block`.)
+3. With attackers unable to block, the concession rule reads the literal tapped state at round start (spec call 9):
+   a seat that swung all out is open. (Task 3 test `test_tapped_attackers_do_not_block`.)
 4. A sheet with an unknown effect or a bad amount must be dropped line by line, never crash compile_card.
    (Task 4 test `test_a_bad_sheet_is_dropped_line_by_line`.)
 5. The pilot script with `--dry-run` must build every request and estimate tokens without touching the network.

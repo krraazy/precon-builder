@@ -1292,3 +1292,179 @@ class Impulse(unittest.TestCase):
         g.mine = g.in_main = False
         g._their_event("dies", 1)
         self.assertEqual(g.hand, [])  # exiled on another seat's turn: never castable here
+
+
+class Graveyard(unittest.TestCase):
+    """The graveyard (spec 2026-10-21 slice 2, s.4): cards that die, are milled, discarded or resolve land there;
+    return effects bring them back; to_grave and leaves_grave triggers; graveyard counts and conditions."""
+
+    def creature(self, name, p, cmc=None):
+        s = fake(name, [], creature=True, power=p, tough=p)
+        s.cmc = cmc if cmc is not None else p
+        return s
+
+    def test_dead_cards_milled_and_discarded_land_in_the_graveyard(self):
+        g = table_of(self.creature("Bear", 2))
+        g.lib = [g.plans[-1]] * 5
+        b = put(g, "Bear")
+        g._kill(b)
+        self.assertEqual([p.name for p in g.grave], ["Bear"])
+        g.mill(3, g.k)
+        g.hand = [g.plans[-1]]
+        g._discard(1)
+        self.assertEqual(len(g.grave), 5)
+        tok = stack(g, 2, "Soldier", 1, 1)
+        g._kill(tok)
+        self.assertEqual(len(g.grave), 5)  # tokens vanish
+
+    def test_the_commander_never_goes_to_the_graveyard(self):
+        lib, cmdrs = compiled([("Mountain", 38)], [("Raging Goblin", 61)], "Krenko, Mob Boss")
+        g = table(lib, cmdrs)
+        g._cast(g.cplans[0], 0, 0)
+        krenko = next(b for b in g.bodies if b.cmdr == 0)
+        g._kill(krenko)
+        self.assertEqual((g.grave, g.zone[0]), ([], True))
+
+    def test_a_spell_goes_to_the_graveyard_after_resolving(self):
+        g = table_of(fake("Bolt", [A("spell", E, "drain", 1, {"who": "one"})], perm=False))
+        put(g, "Bolt")
+        self.assertEqual([p.name for p in g.grave], ["Bolt"])
+
+    def test_return_to_battlefield_picks_the_biggest_creature(self):
+        g = table_of(fake("Raise", [A("spell", E, "return", 1, {"what": E, "to": "battlefield"})], perm=False),
+                     self.creature("Bear", 2), self.creature("Ogre", 4))
+        bear, ogre = g.plans[1], g.plans[2]
+        g.grave = [bear, ogre]
+        put(g, "Raise")
+        creatures = lambda: [p.name for p in g.grave if p.creature]  # noqa: E731  (the spell itself lands there too)
+        self.assertEqual(([b.name for b in g.bodies], creatures()), (["Ogre"], ["Bear"]))
+        self.assertTrue(g.bodies[0].sick)
+        put(g, "Raise")  # a returned card left the graveyard: the second return finds the Bear
+        self.assertEqual((sorted(b.name for b in g.bodies), creatures()), (["Bear", "Ogre"], []))
+        put(g, "Raise")  # nothing left: nothing happens
+        self.assertEqual(len(g.bodies), 2)
+
+    def test_return_to_hand_picks_by_mana_value(self):
+        g = table_of(fake("Regrow", [A("spell", E, "return", 1, {"what": E, "to": "hand"})], perm=False),
+                     self.creature("Bear", 2), self.creature("Ogre", 4))
+        g.grave = [g.plans[1], g.plans[2]]
+        put(g, "Regrow")
+        self.assertEqual(([p.name for p in g.hand], [p.name for p in g.grave]), (["Ogre"], ["Bear", "Regrow"]))
+
+    def test_a_land_return_enters_tapped_without_using_the_drop(self):
+        lib, _ = compiled([("Swamp", 40)], [], "Krenko, Mob Boss")
+        g = table(lib)
+        swamp = g.plans[0]
+        g.grave = [swamp]
+        g.drops = 1
+        a = A("self_attack", E, "return", 1, {"what": frozenset({"land"}), "to": "battlefield", "tapped": True})
+        g._run(a, playtest._Perm(g.plans[0]), body=None)
+        self.assertEqual((len(g.lands), g.lands[0][1], g.drops, g.grave), (1, True, 1, []))
+
+    def test_to_grave_and_leaves_grave_triggers(self):
+        g = table_of(fake("Konrad", [A("to_grave", E, "drain", 1, {"who": "each", "from": "not_battlefield"})]),
+                     fake("Teval", [A("leaves_grave", E, "draw", 1, {"batch": True})]),
+                     fake("Raise", [A("spell", E, "return", 2, {"what": E, "to": "battlefield"})], perm=False),
+                     self.creature("Bear", 2), self.creature("Ogre", 4))
+        g.lib = [g.plans[-1]] * 6
+        put(g, "Konrad")
+        put(g, "Teval")
+        life = g.opps[0].life
+        g.mill(1, g.k)
+        self.assertEqual(g.opps[0].life, life - 1)  # from the library: fires
+        b = stack(g, 1, "Bear", 2, 2)
+        b.token = False
+        b.plan = g.plans[3]
+        g._kill(b)
+        self.assertEqual(g.opps[0].life, life - 1)  # from the battlefield: not for this trigger
+        g.grave = [g.plans[3], g.plans[4]]
+        put(g, "Raise")  # two cards leave at once: one draw
+        self.assertEqual(len(g.hand), 1)
+
+    def test_grave_counts_and_threshold(self):
+        g = table_of(fake("Ghoul", [A("end", E, "drain", ("grave", E), {"who": "each"}),
+                                    A("upkeep", E, "draw", 1, {"if": ("grave", E, "GE", 7)})]),
+                     self.creature("Bear", 2))
+        g.lib = [g.plans[-1]] * 10
+        put(g, "Ghoul")
+        g.grave = [g.plans[1]] * 3
+        life = g.opps[0].life
+        g._fire_simple("end")
+        self.assertEqual(g.opps[0].life, life - 3)
+        g._fire_simple("upkeep")
+        self.assertEqual(len(g.hand), 0)
+        g.grave = [g.plans[1]] * 7
+        g._fire_simple("upkeep")
+        self.assertEqual(len(g.hand), 1)
+        self.assertTrue(g._holds(("grave_types", "GE", 1), None, None))
+        self.assertFalse(g._holds(("grave_types", "GE", 2), None, None))
+
+    def test_a_return_spell_waits_for_a_target(self):
+        g = table_of(fake("Raise", [A("spell", E, "return", 1, {"what": E, "to": "battlefield"})], perm=False),
+                     self.creature("Ogre", 4))
+        raise_ = g.plans[0]
+        g.hand = [raise_]
+        g.mine = g.in_main = True
+        g.pool = [(frozenset("B"), None)] * 3
+        self.assertFalse(g._cast_one(True, False))
+        g.grave = [g.plans[1]]
+        self.assertTrue(g._cast_one(True, False))
+        self.assertEqual([b.name for b in g.bodies], ["Ogre"])
+
+
+class AttackersTap(unittest.TestCase):
+    """H10 (slice 2, spec s.6): attackers tap and a tapped creature can't block; H10b: blockers stay home when an
+    opponent's crack-back would be lethal."""
+
+    def seat(self, life, reserve=True):
+        P = params(kappa=0.0, mirror=[0] * 21, opponents={"creature_per99": 0})
+        P["engine"] = dict(P["engine"], reserve_when_lethal=reserve)
+        g = table_of(fake("Ogre A", [], creature=True, power=4, tough=4), fake("Ogre B", [], creature=True, power=4, tough=4), P=P)
+        g.life = life
+        a, b = put(g, "Ogre A"), put(g, "Ogre B")
+        a.sick = b.sick = False
+        g.opps[0].board += [[5, 5, 0, 5, None], [3, 3, 0, 3, None]]  # an 8-power crack-back
+        g.mine = g.in_main = True
+        return g, a, b
+
+    def test_tapped_attackers_do_not_block(self):
+        g, a, b = self.seat(20)
+        g._combat()
+        self.assertTrue(a.tapped and b.tapped)
+        self.assertEqual(g.units(), [])
+        a.tapped = b.tapped = False
+        self.assertEqual(len(g.units()), 2)
+
+    def test_blockers_stay_home_when_the_crack_back_is_lethal(self):
+        g, a, b = self.seat(6)
+        g._combat()
+        self.assertEqual(sum(1 for x in (a, b) if x.tapped), 1)  # one 4/4 stays home: 8 - 5 = 3 < 6
+
+    def test_everything_attacks_when_safe(self):
+        g, a, b = self.seat(20)
+        g._combat()
+        self.assertTrue(a.tapped and b.tapped)
+
+    def test_the_flag_off_restores_the_old_rule(self):
+        g, a, b = self.seat(6, reserve=False)
+        g._combat()
+        self.assertTrue(a.tapped and b.tapped)
+
+    def test_a_lethal_target_does_not_hold_blockers_home(self):
+        g, a, b = self.seat(6)
+        o = g._target()
+        o.life = 8  # both Ogres kill it: its crack-back doesn't count
+        for v in g.opps:
+            if v is not o:
+                v.board = []
+        o.board = [[5, 5, 0, 5, None], [3, 3, 0, 3, None]]
+        g._combat()
+        self.assertTrue(a.tapped and b.tapped)
+
+    def test_vigilance_bodies_count_as_blockers_and_attack(self):
+        g, a, b = self.seat(6)
+        a.kw0 |= simcards.VIGILANCE
+        g._fresh()
+        g._combat()
+        self.assertTrue(b.tapped)  # the vigilant Ogre stays a blocker: 8 - 5 = 3 < 6, so the other attacks too
+        self.assertFalse(a.tapped)

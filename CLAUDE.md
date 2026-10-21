@@ -405,6 +405,36 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   no reach 14% / 1%. Context (not gates): games over by round 6 2.1%, median 10 rounds, KO causes combat +34
   points over Playgroup, noncombat -23.
 
+## Slice 2: graveyard, attackers tap, cheat sheets (built 2026-10-21, spec docs/superpowers/specs/2026-10-21-graveyard-pilot-cheatsheets-design.md)
+- **Graveyard** (`_Seat.grave`, plans in arrival order; rate seats have none): a nontoken card goes there when it dies
+  or is destroyed, when an aura falls off, when an instant / sorcery / held answer resolves, when milled, discarded
+  (Blood too) or a land is sacrificed; the commander goes home, tokens vanish, impulse cards expire into nowhere.
+  Whens `to_grave` (extra `from` any / not_battlefield, `whose`; an opponent's card from anywhere but the battlefield
+  reaches "any" triggers through `others_event`) and `leaves_grave` (once per return). Effect `return` (`what`, `to`
+  battlefield / hand, `tapped`, `any_grave`, `max_power`, `max_cmc`): the biggest creature by power then mana value,
+  else the dearest permanent, for the battlefield; the dearest nonland card (or a land when named) for hand; a land
+  comes in through `_land_in` without using the drop. A return spell waits for a target (`_Plan.needs_grave`); a
+  returned card is "it" for the rest of the trigger (`scope: "returned"`, Admiral Brass's haste). Amount `("grave",
+  subject)`, conditions `("grave", subject, cmp, n)` (threshold) and `("grave_types", cmp, n)` (delirium). Land Sims
+  now carry their subtypes (a Desert matches `desert`). FORGE_VERSION 2 maps the Forge lines (spec s.5). Fixtures:
+  Disa, Admiral Brass, Teval, Quintorius, Dogmeat, Sidar Jabari, Yuma.
+- **H10 attackers tap** (rule): `units()` leaves out tapped bodies, so an attacker can't block on the next seats'
+  turns; the concession rule reads the literal tapped state at round start. **H10b `reserve_when_lethal`**
+  (hypothesis, true): when an opponent's whole board could deal my life or more next turn, the biggest-toughness
+  ready bodies stay home, each absorbing the largest attacker, until the unblocked power is under my life; vigilance
+  bodies attack and still block; a target the whole attack would kill is left out of the check.
+- **Cheat sheets** (`pcb/cheatsheet.py`): per-card scripts written by Claude in the simulator's own schema, through
+  the Batch API with the API key only (`designer.load_env`, never the CLI), a JSON-schema answer (abilities with a
+  line index, extras as key/value pairs; noops; unread lines), validated in code (`validate`: unknown whens, effects,
+  amounts, subject words and line indexes dropped and listed; the rest tagged `by: "claude"`), cached by hash(Oracle
+  text, SCHEMA_VERSION = PARSER_VERSION, model, PROMPT_VERSION). The `claude` reader sits between Forge and the regex
+  (`READERS` default "forge,claude,regex") and reads only `data/cache/cheatsheets/live/`, which stays empty until
+  Colt promotes a model's sheets; a pilot's sheets live under `data/cache/cheatsheets/pilot/<model>/`
+  (`scripts/cheatsheet_pilot.py`: 100 cards Forge reads completely + 100 unread cards with the keyword-only ones left
+  out, effort medium, the system prompt under a cache breakpoint; `--dry-run` builds the requests without the
+  network; `--report` rewrites docs/research/2026-10-21-cheatsheet-pilot.md). tests/__init__.py points the live
+  directory at a temp folder for the gate. No sheet carries a value, grade or priority.
+
 ## Next ideas (not built)
 - Measure fun as well as accuracy: how often we find WotC's low-EDHREC reprints; the user's own ratings (the
   feedback files). No AI scoring, judging or grading (the user's rule, 2026-10-15).

@@ -52,8 +52,9 @@ from . import builder, curate, engine, net, roles, rules, tune, web
 
 PARSER_VERSION = 3  # bump when what a card compiles to changes: the calibration (data/playtest_model.json) is stale
 # The readers, in order (spec docs/superpowers/specs/2026-10-21-forge-reader-design.md section 9): Forge's card script
-# first (pcb/forgeread.py), the regex second, Oracle line by Oracle line. PCB_READERS="regex" is the old reader alone.
-READERS = tuple(w.strip() for w in os.environ.get("PCB_READERS", "forge,regex").split(",") if w.strip())
+# first (pcb/forgeread.py), a live cheat sheet next (pcb/cheatsheet.py; none until promoted), the regex last, Oracle
+# line by Oracle line. PCB_READERS="regex" is the old reader alone.
+READERS = tuple(w.strip() for w in os.environ.get("PCB_READERS", "forge,claude,regex").split(",") if w.strip())
 PATH = os.path.join(net.DATA, "playtest.json")
 MODEL_PATH = os.path.join(net.DATA, "playtest_model.json")
 
@@ -63,7 +64,8 @@ Ability = collections.namedtuple("Ability", "when subject effect amount extra")
 # with a loyalty cost, used once a turn.
 WHENS = ("spell", "etb", "static", "act", "self_attack", "self_hit", "self_dies", "attack", "hit", "eq_attack",
          "eq_hit", "eq_dies", "enters", "dies", "upkeep", "end", "begin_combat", "cast", "landfall", "on_draw",
-         "on_gain", "sac")  # sac: whenever I sacrifice a permanent of the subject (Forge reader, 2026-10-21)
+         "on_gain", "sac",  # sac: whenever I sacrifice a permanent of the subject (Forge reader, 2026-10-21)
+         "to_grave", "leaves_grave")  # a card put into my graveyard (extra["from"] any / not_battlefield); cards leave it
 # effect -> amount: an int, "x" (all the mana left), ("count", subject) (how many of those you control; "hand" =
 # cards in hand, "opponent" = opponents left), ("count", subject, n) (n per thing counted: "two life for each card
 # in your hand") or ("damage",) (per point of combat damage dealt: Anowon's mill, "draw that many cards"). The same
@@ -74,7 +76,9 @@ EFFECTS = ("mana", "land", "treasure", "tokens", "draw", "drain", "burn", "gain"
            "anthem", "pump", "grant", "equip", "reduce", "removal", "wipe", "counter", "protect", "extra_combat",
            # 2026-10-21 (Forge reader, spec section 8): Food and Blood tokens by count like Treasure, energy as a pool,
            # life I lose, a standalone discard, tapping an opposing blocker
-           "food", "blood", "energy", "lose", "discard", "tap")
+           "food", "blood", "energy", "lose", "discard", "tap",
+           # slice 2 (2026-10-21): a card back from the graveyard, extra what / to / tapped / any_grave / max_power / max_cmc
+           "return")
 STATIC_EFFECTS = {"anthem", "grant", "reduce", "equip"}  # what a permanent's untriggered line can do
 
 # Keyword bits (Sim.kw, token and equipment keywords).
@@ -822,6 +826,7 @@ def _compile(cdb, card, info, trig, readers=READERS):
     s.role = rules.primary(cdb, card)
     s.body = rules.is_body(card)
     s.fires = bool(trig and engine.fires(card, trig)[0])
+    s.types = frozenset(w.lower() for w in (front.split("—")[1].split() if "—" in front else []))  # lands too: Desert
     faces = _faces(card)
     text = faces[0]
     if s.land:
@@ -841,7 +846,6 @@ def _compile(cdb, card, info, trig, readers=READERS):
         s.mdfc_land = land
     s.perm = not re.search(r"\b(?:Instant|Sorcery)\b", front)
     s.creature = "Creature" in front
-    s.types = frozenset(w.lower() for w in (front.split("—")[1].split() if "—" in front else []))
     kws = {k.lower() for k in card.get("keywords") or []}
     if "changeling" in kws:
         s.types |= {EVERY_TYPE}
@@ -862,6 +866,7 @@ def _compile(cdb, card, info, trig, readers=READERS):
     modal = None  # (whens, subject, extras, kind) of the last "choose one —" header, for its bullet lines
     raws = text.split("\n")
     by_line = _forge_units(cdb, card, info, raws) if "forge" in readers else {}
+    cu = _claude_lines(cdb, card) if "claude" in readers else None
     compare = "regex" in readers
     for i, raw in enumerate(raws):
         ln = _ABILITY_WORD.sub("", raw.strip())
@@ -886,6 +891,19 @@ def _compile(cdb, card, info, trig, readers=READERS):
             abilities += _one_activation(got)
             if not all(u.complete for u in fu):
                 unread.append(raw.strip())  # a unit it read only in part: the line is listed, like the regex's approx
+            if not ln.startswith("•"):
+                modal = None
+            continue
+        if cu is not None and (i in cu["abilities"] or i in cu["noops"]):  # a live cheat sheet read this line
+            got = [_net_filter(a) for a in cu["abilities"].get(i, ())]
+            if compare:
+                rx = _regex_effects(cdb, ln, modal, ci, s, kws)
+                if rx is not None and rx[0] and forgeread.differ(got, rx[0]):
+                    forgeread.review(card, raw.strip(), got, rx[0], "disagree", kept="claude")
+            abilities += _one_activation(got)
+            noops += cu["noops"].get(i, [])
+            if i in cu["unread"]:
+                unread.append(raw.strip())
             if not ln.startswith("•"):
                 modal = None
             continue
@@ -967,9 +985,11 @@ def _compile(cdb, card, info, trig, readers=READERS):
             ex["by"] = "forge"
         abilities.append(Ability("static", frozenset(), "equip", cost or 0, ex))
     abilities = _merge_tap_mana(abilities)
-    forge_read = any(a.extra.get("by") == "forge" for a in abilities) or bool(noops)
-    regex_read = any(a.extra.get("by") != "forge" for a in abilities)
-    s.reader = "both" if forge_read and regex_read else "forge" if forge_read else "regex" if regex_read else "none"
+    who = {a.extra.get("by") or "regex" for a in abilities}
+    if noops and not who:
+        who.add("forge" if cu is None else "claude")
+    parts = [r for r in ("forge", "claude", "regex") if r in who]
+    s.reader = "none" if not parts else "both" if parts == ["forge", "regex"] else "+".join(parts)
     read_any = bool(abilities) or bool(noops)
     abilities += _role_defaults(cdb, card, s, abilities, ci)
     s.abilities = tuple(abilities)
@@ -1003,6 +1023,14 @@ def _forge_units(cdb, card, info, raws):
         if u.abilities or u.noops:
             forgeread.review(card, u.description, u.abilities, None, "unmatched")
     return by_line
+
+
+def _claude_lines(cdb, card):
+    """A live cheat sheet's validated reading of the card, by line (pcb/cheatsheet.py), or None without one."""
+    if "oracle_id" not in card:
+        return None
+    from . import cheatsheet
+    return cheatsheet.lines_for(cdb, card)
 
 
 def _equip_bonus(equip, ex):
@@ -1227,7 +1255,8 @@ WHEN_WORDS = {"spell": "when cast", "etb": "when it enters", "static": "always",
               "enters": "whenever a creature enters", "dies": "whenever a creature dies", "upkeep": "each upkeep",
               "end": "each end step", "begin_combat": "at the beginning of combat",
               "cast": "whenever you cast a spell", "landfall": "landfall", "on_draw": "when you draw a card",
-              "on_gain": "when you gain life", "sac": "whenever you sacrifice a permanent"}
+              "on_gain": "when you gain life", "sac": "whenever you sacrifice a permanent",
+              "to_grave": "whenever a card is put into your graveyard", "leaves_grave": "whenever cards leave your graveyard"}
 EFFECT_WORDS = {"mana": "adds %s mana", "land": "puts %s land(s) onto the battlefield", "treasure": "makes %s Treasure",
                 "tokens": "makes %s token(s)", "draw": "draws %s", "drain": "drains %s", "burn": "deals %s damage",
                 "gain": "gains %s life", "mill": "mills %s", "poison": "%s poison", "counters": "%s +1/+1 counter(s)",
@@ -1235,7 +1264,7 @@ EFFECT_WORDS = {"mana": "adds %s mana", "land": "puts %s land(s) onto the battle
                 "reduce": "spells cost %s less", "removal": "removes a creature", "wipe": "wipes the board",
                 "counter": "counters a spell", "protect": "protects", "extra_combat": "%s extra combat(s)",
                 "food": "makes %s Food", "blood": "makes %s Blood", "energy": "gets %s energy", "lose": "loses %s life",
-                "discard": "discards %s", "tap": "taps %s blocker(s)"}
+                "discard": "discards %s", "tap": "taps %s blocker(s)", "return": "returns %s card(s) from the graveyard"}
 _CMP_WORDS = {"EQ": "%d", "GE": "%d or more", "GT": "more than %d", "LE": "%d or fewer", "LT": "fewer than %d",
               "NE": "not %d"}
 _MARKERS = {NONTOKEN: "nontoken", ONCE: "once a turn", CHOSEN: "the chosen type"}
@@ -1256,6 +1285,8 @@ def _amount_words(a):
         return "%s %s" % ("this card's" if a[2] == "self" else "that creature's", a[1])
     if isinstance(a, tuple) and a and a[0] == "ctr":
         return "the number of %s counters on it" % ("+1/+1" if a[1] == "p1p1" else a[1])
+    if isinstance(a, tuple) and a and a[0] == "grave":
+        return "the number of %s in your graveyard" % _subject_words(a[1], "cards")
     return "1"
 
 
@@ -1293,6 +1324,10 @@ def _cond_words(c):
         return "if an opponent lost %s life this turn" % (_CMP_WORDS[c[1]] % c[2])
     if k == "gained":
         return "if you gained %s life this turn" % (_CMP_WORDS[c[1]] % c[2])
+    if k == "grave":
+        return "if %s %s are in your graveyard" % (_CMP_WORDS[c[2]] % c[3], _subject_words(c[1], "cards"))
+    if k == "grave_types":
+        return "if %s card types are in your graveyard" % (_CMP_WORDS[c[1]] % c[2])
     return "if " + " ".join(str(x) for x in c)
 
 
@@ -1342,6 +1377,12 @@ def _ability_words(a):
         words = "mills %s from each player" % _amount_words(a.amount)
     if a.effect == "counters" and ex.get("kind") not in (None, "p1p1"):
         words = "%s %s counter(s)" % (_amount_words(a.amount), ex["kind"])
+    if a.effect == "return":
+        words = "returns %s %s from the graveyard to %s" % (_amount_words(a.amount),
+                                                           _subject_words(ex.get("what") or frozenset(), "card(s)"),
+                                                           "hand" if ex.get("to") == "hand" else "the battlefield")
+        if ex.get("tapped"):
+            words += " tapped"
     if a.effect == "draw" and ex.get("impulse") and ex.get("until"):
         words += " (exiled; play it %s)" % {"turn": "this turn", "next_turn": "until your next end step"}.get(ex["until"], "any time")
     if a.effect == "tokens" and isinstance(ex.get("p"), int):

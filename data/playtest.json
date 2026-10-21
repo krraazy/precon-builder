@@ -44,6 +44,8 @@
   "sac_land_keep": 7,
   "_pay_life_floor": "H8 (2026-10-21, s.10.3). A life cost (PayLife<n>) is paid only while the life left stays at or above this. A priori. Test: Costs.",
   "pay_life_floor": 20,
+  "_reserve_when_lethal": "H10b (2026-10-21, slice 2, spec docs/superpowers/specs/2026-10-21-graveyard-pilot-cheatsheets-design.md s.6). Attackers tap and a tapped creature can't block (CR 302.6, a rule, not a number: the build let tapped attackers block on other seats' turns). The pilot's companion: when an opponent's whole board could deal this seat's life or more on its next turn, the pilot keeps its biggest-toughness ready bodies home, each absorbing the largest remaining attacker, until the unblocked power is under its life; vigilance bodies attack and still block. false restores the build's rule (everything that should attack attacks). Test: tests/test_playtest.py AttackersTap.",
+  "reserve_when_lethal": true,
   "_discard_cost_hand_min": "H9 (2026-10-21, s.10.3). A discard cost is paid only from a hand of at least this many cards, discarding by the usual order (lands first, then the cheapest spell). A priori. Test: Costs.",
   "discard_cost_hand_min": 4
  },

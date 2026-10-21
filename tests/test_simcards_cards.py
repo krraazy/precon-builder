@@ -17,15 +17,15 @@ def available():
     return forgeread.available() and forgeread.script_for(helpers.card("Sol Ring")) is not None
 
 
-def seat(cmdr, partner=None, spells=(), cond_p=None, blockers=None):
+def seat(cmdr, partner=None, spells=(), cond_p=None, blockers=None, lands=(("Forest", 40),)):
     """A goldfish seat on turn 1 (40 Forests and the spells in its library, nothing in hand) with the commander cast
-    for free and ready: (seat, the commander's body or permanent)."""
+    for free and ready: (seat, the commander's body or permanent). The library's top is its last plan: the spells."""
     P = dict(P0)
     if cond_p is not None:
         P["engine"] = dict(P["engine"], cond_p=cond_p)
     if blockers is not None:
         P["blockers"] = blockers
-    lib, cmdrs = compiled([("Forest", 40)], [(n, 1) for n in spells], *(c for c in (cmdr, partner) if c))
+    lib, cmdrs = compiled(list(lands), [(n, 1) for n in spells], *(c for c in (cmdr, partner) if c))
     g = table(lib, cmdrs, P)
     g.lib = list(g.plans)
     g.mine = g.in_main = True
@@ -149,8 +149,8 @@ class Cards(unittest.TestCase):
         self.assertEqual(g.nb, 1)  # the Wizard token from the plus line
 
     def fx_dogmeat(self):
-        g, _ = seat("Dogmeat, Ever Loyal")
-        self.assertEqual(len(g.lib), len(g.plans) - 5)
+        g, _ = seat("Dogmeat, Ever Loyal", spells=("Bonesplitter",))  # the Equipment is on top: milled, then returned
+        self.assertEqual((len(g.lib), [p.name for p in g.hand], len(g.grave)), (len(g.plans) - 5, ["Bonesplitter"], 4))
 
     def fx_dr_madison_li(self):
         g, li = seat("Dr. Madison Li", spells=("Sol Ring",))
@@ -170,10 +170,13 @@ class Cards(unittest.TestCase):
         self.assertGreaterEqual(ctr_total(g, "everything"), 1)
 
     def fx_quintorius(self):
-        g, _ = seat("Quintorius, History Chaser")
+        g, q = seat("Quintorius, History Chaser", spells=("Grizzly Bears",))
         n = len(g.lib)
         g._activate()
         self.assertEqual((len(g.hand), len(g.lib)), (2, n - 3))
+        g.grave = [next(p for p in g.plans if p.name == "Grizzly Bears")]
+        g._run(simcards.Ability("spell", frozenset(), "return", 1, {"what": frozenset(), "to": "hand"}), q)
+        self.assertEqual(g.nb, 1)  # a card left the graveyard: a 3/2 Spirit
 
     def fx_rose_tyler(self):
         g, rose = seat("Rose Tyler")
@@ -187,12 +190,17 @@ class Cards(unittest.TestCase):
 
     def fx_teval(self):
         g, _ = seat("Teval, the Balanced Scale")
-        n = len(g.lib)
-        attack(g)
-        self.assertEqual(len(g.lib), n - 3)
+        g.lib = [g.plans[0]] * 5  # Forests on top
+        attack(g)  # mill three, return a land tapped; a card left the graveyard: a 2/2 Zombie
+        self.assertEqual((len(g.lib), len(g.lands), g.lands[0][1], len(g.grave), g.nb), (2, 1, True, 2, 2))
 
     def fx_yuma(self):
-        g, _ = seat("Yuma, Proud Protector")
+        g, _ = seat("Yuma, Proud Protector", lands=(("Forest", 35), ("Desert", 5)))
+        desert = next(p for p in g.plans if p.name == "Desert")
+        g.lib = [desert]
+        g.mill(1, g.k)  # a Desert card into my graveyard from anywhere: a 4/2 Plant
+        self.assertEqual(g.nb, 2)
+        g.lib = [g.plans[0]] * 5
         forest = g.plans[0]
         for _ in range(8):
             g.lands.append([forest, False])
@@ -207,8 +215,13 @@ class Cards(unittest.TestCase):
 
     # ---------------------------------------------------------------- "step 1" tier
     def fx_admiral_brass(self):
-        g, _ = seat("Admiral Brass, Unsinkable")
-        self.assertEqual(len(g.lib), len(g.plans) - 4)
+        g, _ = seat("Admiral Brass, Unsinkable", spells=("Kitesail Freebooter",))
+        self.assertEqual(len(g.lib), len(g.plans) - 4)  # milled four (the Freebooter among them)
+        g._fire_simple("begin_combat")  # the Pirate comes back with haste
+        g._fresh()
+        pirate = next((b for b in g.bodies if "pirate" in b.types and b.cmdr < 0), None)
+        self.assertIsNotNone(pirate)
+        self.assertTrue(pirate.kw & HASTE)
 
     def fx_aminatou(self):
         s = simcards.compile_card(helpers.cdb(), helpers.card("Aminatou, Veil Piercer"),
@@ -268,11 +281,13 @@ class Cards(unittest.TestCase):
         self.assertEqual(g.clues, 1)  # once each turn
 
     def fx_sidar_jabari(self):
-        g, _ = seat("Sidar Jabari of Zhalfir", cond_p=1.0)
+        g, _ = seat("Sidar Jabari of Zhalfir", spells=("Silverblade Paladin",), cond_p=1.0)
         g.hand = [g.plans[0]]
+        g.grave = [next(p for p in g.plans if p.name == "Silverblade Paladin")]
         stack(g, 1, "Knight", 2, 2)
         attack(g)
         self.assertEqual(len(g.hand), 1)  # loot: one in, one out
+        self.assertIn("Silverblade Paladin", [b.name for b in g.bodies])  # Sidar connected: a Knight came back
 
     def fx_fourth_doctor(self):
         g, _ = seat("The Fourth Doctor", spells=("Sol Ring",), cond_p=1.0)
@@ -303,6 +318,14 @@ class Cards(unittest.TestCase):
         self.assertEqual(z.ctr, 2)
 
     # ---------------------------------------------------------------- "beyond" tier, the readable part
+    def fx_disa(self):
+        g, _ = seat("Disa the Restless", spells=("Tarmogoyf",))
+        goyf = next(p for p in g.plans if p.name == "Tarmogoyf")
+        g.lib = [goyf]
+        g.mill(1, g.k)  # a Lhurgoyf card into my graveyard from the library: it comes to the battlefield
+        self.assertIn("Tarmogoyf", [b.name for b in g.bodies])
+        self.assertEqual(g.grave, [])
+
     def fx_anikthea(self):
         g, _ = seat("Anikthea, Hand of Erebos")
         b = playtest._Body(None, "Shrine", 1, 2, 2, 0, frozenset({"spirit"}), frozenset({"creature", "enchantment"}), True)
@@ -456,7 +479,7 @@ FIXTURES = {
     "Sidar Jabari of Zhalfir": Cards.fx_sidar_jabari, "The Fourth Doctor": Cards.fx_fourth_doctor,
     "Winter, Cynical Opportunist": Cards.fx_winter, "Y'shtola, Night's Blessed": Cards.fx_yshtola,
     "Zimone, Infinite Analyst": Cards.fx_zimone_infinite,
-    "Anikthea, Hand of Erebos": Cards.fx_anikthea, "Cloud, Ex-SOLDIER": Cards.fx_cloud,
+    "Anikthea, Hand of Erebos": Cards.fx_anikthea, "Disa the Restless": Cards.fx_disa, "Cloud, Ex-SOLDIER": Cards.fx_cloud,
     "Davros, Dalek Creator": Cards.fx_davros, "Doctor Doom, King of Latveria": Cards.fx_doctor_doom,
     "Felothar the Steadfast": Cards.fx_felothar, "Frodo, Adventurous Hobbit": Cards.fx_frodo,
     "Hazel of the Rootbloom": Cards.fx_hazel, "Invisible Woman": Cards.fx_invisible_woman,

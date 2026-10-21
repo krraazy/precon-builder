@@ -146,7 +146,8 @@ class _Plan:
     __slots__ = ("sim", "name", "land", "creature", "perm", "landface", "landlike", "fetch", "etapped", "cmc",
                  "generic", "pips", "x", "cost", "colors", "types", "ctypes", "legendary", "basic", "colorset", "when",
                  "statics", "mana", "acts", "loyal", "equip", "aura", "ramp", "tokens", "threat_ab", "held", "counter",
-                 "protect", "protect_team", "rem", "wipe", "combat", "engine", "cls", "late", "rewards", "body")
+                 "protect", "protect_team", "rem", "wipe", "combat", "engine", "cls", "late", "rewards", "body",
+                 "returns", "needs_grave")
     token = False
     cmdr = -1
 
@@ -221,6 +222,8 @@ def _build(sim):
                 and (bool(statics) or any(a.effect in _ENGINE for a in simcards.flat(sim.abilities)
                                           if a.when not in ("spell", "etb"))))
     p.rewards = any(a.when in ("attack", "hit", "self_attack", "self_hit") for a in sim.abilities)
+    p.returns = tuple(a for a in spell if a.effect == "return")
+    p.needs_grave = bool(spell) and all(a.effect == "return" for a in spell)
     if sim.land or p.held:
         p.cls = p.late = None
     else:
@@ -392,6 +395,7 @@ class _Seat:
         self.food_life_below, self.blood_land_floor = E.get("food_life_below", 30), E.get("blood_land_floor", 7)
         self.sac_land_keep, self.pay_life_floor = E.get("sac_land_keep", 7), E.get("pay_life_floor", 20)
         self.discard_cost_hand_min = E.get("discard_cost_hand_min", 4)
+        self.reserve = bool(E.get("reserve_when_lethal", True))  # H10b
         self.exchange = E.get("attack_exchange")          # None: the per-body rule alone, as the build did
         self.poison_weight = E.get("poison_weight", 4)    # a poison counter is a tenth of a life total, a point of damage a fortieth
         self.O = O
@@ -402,6 +406,8 @@ class _Seat:
         # entries, life gained and lost (the condition evaluator), impulse cards' expiry turns
         self.food = self.blood = self.energy = self.gained_turn = self.lost_turn = 0
         self.cast_turn, self.entered_turn, self.impulse = [], [], {}
+        self.grave = []          # slice 2: nontoken cards (plans) that died, were milled, discarded or resolved
+        self.it = None           # the card a return just brought back, for "it" in the same trigger
         self.drops = self.drops_static = 0
         self.zone, self.tax = [True] * len(cplans), [0] * len(cplans)
         self.idx, self.idx_dirty, self.dirty = {}, True, True
@@ -445,10 +451,17 @@ class _Seat:
         self._fresh()
         out = []
         for b in self.bodies:
-            if b.n > 0 and not b.frozen:
+            if b.n > 0 and not b.frozen and not b.tapped:  # H10: a tapped creature (an attacker) can't block
                 u = [b.p, b.t, 1 if b.kw & (FLYING | REACH) else 0, b.plan.cmc if b.plan is not None else 0, b]
                 out += [u] * b.n
         return out
+
+    def swing_powers(self):
+        """The powers of my creatures that could attack on my next turn (they untap), one per stack member."""
+        if self.out is not None:
+            return []
+        self._fresh()
+        return [b.p for b in self.bodies for _ in range(b.n) if b.p > 0 and not b.kw & DEFENDER]
 
     def freeze(self, n):
         """A tap effect from another seat: my n biggest unfrozen blockers can't block until my untap step."""
@@ -571,11 +584,14 @@ class _Seat:
         self.check()
 
     def mill(self, n, by):
-        """n cards off the top of my library (the end of the list); how many went."""
+        """n cards off the top of my library (the end of the list) into my graveyard; how many went."""
         k = min(n, len(self.lib))
         if k > 0:
+            gone = self.lib[-k:]
             del self.lib[-k:]
             self.mill_by[by] = self.mill_by.get(by, 0) + k
+            for p in reversed(gone):
+                self._to_grave(p, "library")
         return k
 
     def check(self):
@@ -607,6 +623,7 @@ class _Seat:
 
     def _new_round(self):
         self._fresh()
+        self.it = None
         self.cur = {"t": self.t, "lands": len(self.lands), "mana": 0, "spent": 0, "hand": len(self.hand),
                     "spells": 0, "castable": 0, "color_blocked": 0, "drop": False, "blockers": 0,
                     "bodies": self.nb, "power": self._power(), "damage": 0, "combat": 0, "blocked": 0, "milled": 0,
@@ -948,6 +965,8 @@ class _Seat:
                 continue
             if p.aura and (not self.bodies or self._equip_target(p) is None):
                 continue  # an aura needs a body it leaves alive (+2/-1 on an X/1 would kill it)
+            if p.needs_grave and not any(self._grave_pick(a.extra) for a in p.returns):
+                continue  # a return spell waits for something to return
             if p.combat:
                 if ready is None:
                     ready = precombat and any(not b.sick or b.kw & HASTE for b in self.bodies)
@@ -1009,6 +1028,7 @@ class _Seat:
         else:
             for u in plan.when.get("spell", ()):
                 self._run(u, plan, xval=xval)
+            self._to_grave(plan, "stack")
 
     def _enter_body(self, b, xval=0):
         self.bodies.append(b)
@@ -1343,8 +1363,9 @@ class _Seat:
             self._sac_fire(what)
         elif what == "land":
             if self.lands:
-                self.lands.pop()
+                land = self.lands.pop()
                 self._sac_fire(_LAND_ENT)
+                self._to_grave(land[0], "battlefield")
         else:
             if what == "clue":
                 self.clues -= 1
@@ -1355,6 +1376,93 @@ class _Seat:
             elif what == "treasure":
                 self.treasure -= 1
             self._sac_fire(_TOKEN_ENTS[what])
+
+    def _to_grave(self, plan, origin):
+        """A nontoken card reaches my graveyard from origin ("battlefield", "library", "hand", "stack"): my
+        "whenever a card is put into your graveyard" triggers (from "any", or "not_battlefield" when the origin
+        isn't the battlefield), then the other seats' "any graveyard" ones for cards not from the battlefield (their
+        deaths reach them as "dies" already)."""
+        self.grave.append(plan)
+        lst = self._idx().get("to_grave")
+        if lst and self.out is None:
+            for src, u in lst:
+                a = _first(u)
+                ex = a.extra
+                if ex.get("from") == "not_battlefield" and origin == "battlefield":
+                    continue
+                if ex.get("whose", "mine") == "theirs" or not self._fits(a.subject, plan, False):
+                    continue
+                if not self._once_ok(src, a):
+                    continue
+                self._run(u, src, body=plan)
+        if origin != "battlefield":
+            self.table.others_event(self, "to_grave", 1, plan)
+
+    def _grave_fits(self, plan, ex, to):
+        subject = ex.get("what") or _EMPTY
+        if not self._fits(subject, plan, False):
+            return False
+        if plan.land and "land" not in subject:
+            return False
+        if to == "battlefield" and not plan.perm:
+            return False
+        if ex.get("max_power") is not None and (not plan.creature or plan.sim.power > ex["max_power"]):
+            return False
+        if ex.get("max_cmc") is not None and plan.cmc > ex["max_cmc"]:
+            return False
+        return True
+
+    def _grave_pick(self, ex):
+        """(seat, plan) a return effect would bring back, or None: from my graveyard (any seat's when any_grave, mine
+        first), the biggest creature by power then mana value for the battlefield, else the dearest permanent; the
+        dearest nonland card for hand, or a land when the subject names lands. Ties: the earliest arrival."""
+        to = ex.get("to", "battlefield")
+        seats = [self] + ([v for v in self.opps if v.out is None and hasattr(v, "grave")] if ex.get("any_grave") else [])
+        for seat in seats:
+            cands = [p for p in seat.grave if self._grave_fits(p, ex, to)]
+            if not cands:
+                continue
+            if to == "battlefield":
+                creatures = [p for p in cands if p.creature]
+                if creatures:
+                    return seat, max(creatures, key=lambda p: (p.sim.power, p.cmc, -seat.grave.index(p)))
+                return seat, max(cands, key=lambda p: (p.cmc, -seat.grave.index(p)))
+            return seat, max(cands, key=lambda p: (not p.land, p.cmc, -seat.grave.index(p)))
+        return None
+
+    def _return(self, a, src, n, xval):
+        ex = a.extra
+        moved = 0
+        for _ in range(n):
+            pick = self._grave_pick(ex)
+            if pick is None:
+                break
+            seat, plan = pick
+            seat.grave.remove(plan)
+            if seat is self:
+                moved += 1
+            st = self._stat(plan.name)
+            if ex.get("to", "battlefield") == "hand":
+                self.hand.append(plan)
+                if st[DRAWN] is None:
+                    st[DRAWN] = self.t
+                continue
+            if plan.land:
+                self._land_in(plan, bool(ex.get("tapped", True)))
+                continue
+            if plan.creature:
+                sim = plan.sim
+                b = _Body(plan, plan.name, 1, sim.power, sim.tough, sim.kw, plan.types, plan.ctypes, False,
+                          plan.legendary, plan.colors, -1)
+                b.tapped = bool(ex.get("tapped"))
+                self.it = b
+                self._enter_body(b, xval)
+            else:
+                pm = _Perm(plan, -1)
+                pm.tapped = bool(ex.get("tapped"))
+                self._enter_perm(pm, xval)
+        if moved:
+            self._fire_simple("leaves_grave")
 
     def _sac_fire(self, ent):
         lst = self._idx().get("sac")
@@ -1401,6 +1509,11 @@ class _Seat:
             return 3 if self._useful(a) else 0
         if e == "extra_combat":
             return 3
+        if e == "return":
+            pick = self._grave_pick(a.extra)
+            if pick is None:
+                return 0
+            return 2 * max(1, pick[1].sim.power) if a.extra.get("to", "battlefield") == "battlefield" and pick[1].creature else 2
         return 0
 
     def _activate(self):
@@ -1493,6 +1606,7 @@ class _Seat:
             land = next(p for p in self.hand if p.land)
             self.hand.remove(land)
             self.cur["discarded"] += 1
+            self._to_grave(land, "hand")
             self._sacrifice("blood")
             self._draw(1, None)
 
@@ -1594,6 +1708,8 @@ class _Seat:
             return _stat(ent, amount[1])
         if amount[0] == "ctr":  # ("ctr", kind): this card's counters of that kind (+1/+1 included)
             return _ctrs(src, amount[1])
+        if amount[0] == "grave":  # ("grave", subject): cards in my graveyard that fit
+            return sum(1 for p in self.grave if self._fits(amount[1], p, False))
         return 1
 
     def _holds(self, c, src, body):
@@ -1629,6 +1745,14 @@ class _Seat:
             v, cmp, n = max((o.lost_turn for o in self.opps if o.out is None), default=0), c[1], c[2]
         elif k == "gained":
             v, cmp, n = self.gained_turn, c[1], c[2]
+        elif k == "grave":
+            v, cmp, n = sum(1 for p in self.grave if self._fits(c[1], p, False)), c[2], c[3]
+        elif k == "grave_types":
+            types = set()
+            for p in self.grave:
+                types |= p.ctypes | ({"land"} if p.land else set())
+            v, cmp, n = len(types & {"land", "creature", "artifact", "enchantment", "instant", "sorcery",
+                                     "planeswalker", "battle"}), c[1], c[2]
         else:
             return self.rm.random() < self.cond_p
         return _CMP[cmp](v, n)
@@ -1767,6 +1891,8 @@ class _Seat:
             o = self._victim(opp)
             if o is not None:
                 o.freeze(n)
+        elif e == "return":
+            self._return(a, src, n, xval)
         elif e == "burn":
             self._burn(n, src.name, opp)
         elif e == "gain":
@@ -1821,11 +1947,14 @@ class _Seat:
             subj = scope if isinstance(scope, frozenset) else ex.get("subject") or _EMPTY
             other = ex.get("other")
             tgts = [b for b in self.bodies if not (other and b is src) and self._fits(subj, b, True)]
-        elif scope in ("self", "it"):
-            b = src if scope == "self" and isinstance(src, _Body) else body if isinstance(body, _Body) else (
-                src if isinstance(src, _Body) else None)
+        elif scope in ("self", "it", "returned"):
+            if scope == "returned":  # the card a return in this trigger brought back ("it gains haste")
+                b = self.it
+            else:
+                b = src if scope == "self" and isinstance(src, _Body) else body if isinstance(body, _Body) else (
+                    src if isinstance(src, _Body) else None)
             tgts = [b] if b is not None and b in self.bodies else []
-            if b is body:
+            if b is body or scope == "returned":
                 times = 1
         else:
             if not self.bodies:
@@ -1945,8 +2074,11 @@ class _Seat:
             return
         order = sorted(range(len(self.hand)), key=lambda i: (not self.hand[i].land, self.hand[i].cmc, i))
         drop = set(order[:k])
+        gone = [p for i, p in enumerate(self.hand) if i in drop]
         self.hand = [p for i, p in enumerate(self.hand) if i not in drop]
         self.cur["discarded"] += min(k, len(order))
+        for p in gone:
+            self._to_grave(p, "hand")
 
     def _gain(self, n):
         if n <= 0:
@@ -2161,6 +2293,8 @@ class _Seat:
                 self.zone[b.cmdr] = True
             elif bounce and not b.token and b.plan is not None:
                 self.hand.append(b.plan)
+            elif not b.token and b.plan is not None:
+                self._to_grave(b.plan, "battlefield")
         return eqd
 
     def _remove_perm(self, pm, bounce=False):
@@ -2177,6 +2311,8 @@ class _Seat:
             self.zone[pm.cmdr] = True
         elif bounce:
             self.hand.append(pm.plan)
+        else:
+            self._to_grave(pm.plan, "battlefield")
 
     # ---------------------------------------------------------------- hurting the other seats
     def _hurt(self, v, n, cause, name):
@@ -2329,6 +2465,7 @@ class _Seat:
                 if st[TURN_CAST] is None:
                     st[TURN_CAST] = self.t
                 self.cur["cast"].append(p.name)
+                self._to_grave(p, "stack")
                 return a
         return None
 
@@ -2442,6 +2579,10 @@ class _Seat:
                  and b.p > 0]
         if not ready:
             return
+        if self.reserve:
+            ready = self._reserve(ready, o)
+            if not ready:
+                return
         total = sum(b.p * b.n * (2 if b.kw & DOUBLE_STRIKE else 1) for b in ready)
         lethal = total >= o.life
         rewards = any(b.cmdr >= 0 and b.plan is not None and b.plan.rewards for b in self.bodies)
@@ -2469,6 +2610,32 @@ class _Seat:
         units.sort(key=lambda b: -b.p)
         blocks = self._blocks(units, o)
         self._damage(units, blocks, o)
+
+    def _reserve(self, ready, o):
+        """H10b: when an opponent's whole board could deal my life or more next turn, keep the biggest-toughness
+        ready bodies home, each absorbing the largest remaining attacker, until the unblocked power is under my life.
+        Vigilance bodies attack and still block, so they absorb first. The rest of ready attacks. A target the whole
+        attack would kill (power against its life, blocks aside) doesn't count: it won't swing back."""
+        total = sum(b.p * b.n * (2 if b.kw & DOUBLE_STRIKE else 1) for b in ready)
+        threats = [v for v in self.opps if v.out is None and not (v is o and total >= v.life)]
+        worst = max((sorted(v.swing_powers(), reverse=True) for v in threats), key=sum, default=[])
+        if sum(worst) < self.life:
+            return ready
+        incoming = list(worst)
+        for b in self.bodies:
+            if b.kw & VIGILANCE and b.n > 0:
+                for _ in range(b.n):
+                    if incoming:
+                        incoming.pop(0)
+        keep = []
+        for b in sorted((b for b in ready if not b.kw & VIGILANCE), key=lambda b: (-b.t, b.p)):
+            if sum(incoming) < self.life or not incoming:
+                break
+            keep.append(b)
+            for _ in range(b.n):
+                if incoming:
+                    incoming.pop(0)
+        return [b for b in ready if b not in keep]
 
     def _join(self, att, extra, o):
         """H1b (data/playtest.json engine.attack_exchange): the attackers the per-body rule left home join the attack
@@ -2752,6 +2919,9 @@ class _Rate:
         if self.out is not None:
             return []
         return [u for u in self.board if u not in self.frozen]  # a copy: a block takes from the attacker's list
+
+    def swing_powers(self):
+        return [u[0] for u in self.board if u[0] > 0] if self.out is None else []
 
     def freeze(self, n):
         """A tap effect: my n biggest blockers can't block until my next turn."""

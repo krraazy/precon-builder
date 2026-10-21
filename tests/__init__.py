@@ -10,3 +10,10 @@ from pcb import forgeread as _forgeread  # noqa: E402
 _REVIEW_DIR = _tempfile.TemporaryDirectory()
 _forgeread.REVIEW_PATH = _os.path.join(_REVIEW_DIR.name, "reader_review.jsonl")
 _atexit.register(_REVIEW_DIR.cleanup)
+
+# Live cheat sheets (data/cache/cheatsheets/live) are promoted by the owner: the gate never reads the disk's.
+from pcb import cheatsheet as _cheatsheet  # noqa: E402
+
+_LIVE_DIR = _tempfile.TemporaryDirectory()
+_cheatsheet.LIVE = _LIVE_DIR.name
+_atexit.register(_LIVE_DIR.cleanup)

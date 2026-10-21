@@ -481,7 +481,7 @@ class Readers(unittest.TestCase):
             return [json.loads(ln) for ln in f if ln.strip()]
 
     def test_the_default_readers_are_forge_then_regex(self):
-        self.assertEqual(simcards.READERS, ("forge", "regex"))
+        self.assertEqual(simcards.READERS, ("forge", "claude", "regex"))
 
     def test_regex_only_is_the_old_reading(self):
         s = sim("Sol Ring", readers=("regex",))

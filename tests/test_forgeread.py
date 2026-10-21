@@ -194,8 +194,8 @@ class Conditions(unittest.TestCase):
         self.assertEqual((c, ok), (("stat_it", "power", "GE", 4), True))
 
     def test_the_unevaluable(self):
-        c, ok, text = self.cond("Mode$ Phase | Delirium$ True")
-        self.assertEqual((c, ok, text), (None, False, "Delirium"))
+        c, ok, text = self.cond("Mode$ Phase | Metalcraft$ True")
+        self.assertEqual((c, ok, text), (None, False, "Metalcraft"))
         c, ok, text = self.cond("Mode$ Phase | CheckSVar$ X | SVarCompare$ GE1", {"X": "Count$ResolvedThisTurn"})
         self.assertEqual((c, ok), (None, False))
         self.assertIn("ResolvedThisTurn", text)
@@ -317,9 +317,9 @@ class Triggers(unittest.TestCase):
         self.assertEqual(ab(u), ("end", E, "draw", 1, {"each": True}))
 
     def test_the_unread_modes_and_zones(self):
-        u = one("T:Mode$ ChangesZoneAll | ValidCards$ Card.YouOwn | Origin$ Graveyard | Destination$ Any | Execute$ TrigToken | TriggerDescription$ Whenever one or more cards leave your graveyard, create a token.\nSVar:TrigToken:DB$ Token | TokenScript$ rw_1_1_soldier_haste\n")
+        u = one("T:Mode$ TurnFaceUp | ValidCard$ Card.Self | Execute$ TrigToken | TriggerDescription$ When CARDNAME is turned face up, create a token.\nSVar:TrigToken:DB$ Token | TokenScript$ rw_1_1_soldier_haste\n")
         self.assertEqual((u.abilities, u.complete), ([], False))
-        self.assertIn("ChangesZoneAll", " ".join(u.notes))
+        self.assertIn("TurnFaceUp", " ".join(u.notes))
         u = one("T:Mode$ AttackersDeclared | AttackingPlayer$ You | TriggerZones$ Command | Execute$ TrigDraw | TriggerDescription$ Eminence.\nSVar:TrigDraw:DB$ Draw\n")
         self.assertEqual((u.abilities, u.complete), ([], False))
 
@@ -561,3 +561,58 @@ class AttachCosts(unittest.TestCase):
         attached, unmatched = forgeread.attach(us, ["choose one —", "• draw a card.", "• mill two cards."])
         self.assertEqual(sorted(attached), [0, 1, 2])
         self.assertEqual(unmatched, [])
+
+
+class GraveyardMappings(unittest.TestCase):
+    """FORGE_VERSION 2 (slice 2, spec table 5): the graveyard lines."""
+
+    def test_put_into_your_graveyard_from_anywhere(self):
+        u = one("T:Mode$ ChangesZone | Origin$ Any | Destination$ Graveyard | ValidCard$ Desert.!token+YouOwn | TriggerZones$ Battlefield | Execute$ TrigToken | TriggerDescription$ Whenever a Desert card is put into your graveyard from anywhere, create a token.\n"
+                "SVar:TrigToken:DB$ Token | TokenScript$ rw_1_1_soldier_haste\n")
+        w, s, e, n, ex = ab(u)
+        self.assertEqual((w, s, e, ex["from"], ex["whose"]), ("to_grave", frozenset({"desert", simcards.NONTOKEN}), "tokens", "any", "mine"))
+
+    def test_from_anywhere_other_than_the_battlefield_any_graveyard(self):
+        u = one("T:Mode$ ChangesZone | Origin$ Hand,Graveyard,Exile,Stack,Library,Command | Destination$ Graveyard | ValidCard$ Creature.Other | TriggerZones$ Battlefield | Execute$ TrigDmg | TriggerDescription$ Whenever a creature card is put into a graveyard from anywhere other than the battlefield, CARDNAME deals 1 damage to each opponent.\n"
+                "SVar:TrigDmg:DB$ DealDamage | Defined$ Player.Opponent | NumDmg$ 1\n")
+        w, s, e, n, ex = ab(u)
+        self.assertEqual((w, s, e, ex["from"], ex["whose"]), ("to_grave", frozenset({"creature"}), "drain", "not_battlefield", "any"))
+
+    def test_cards_leave_your_graveyard(self):
+        u = one("T:Mode$ ChangesZoneAll | ValidCards$ Card.YouOwn | Origin$ Graveyard | Destination$ Any | TriggerZones$ Battlefield | Execute$ TrigToken | TriggerDescription$ Whenever one or more cards leave your graveyard, create a token.\n"
+                "SVar:TrigToken:DB$ Token | TokenScript$ rw_1_1_soldier_haste\n")
+        self.assertEqual(ab(u)[0:3] + (ab(u)[4].get("batch"),), ("leaves_grave", E, "tokens", True))
+
+    def test_returns_to_the_battlefield_and_to_hand(self):
+        u = one("T:Mode$ Phase | Phase$ BeginCombat | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigReturn | TriggerDescription$ At the beginning of combat on your turn, you may return target Pirate creature card from your graveyard to the battlefield. It gains haste until end of turn.\n"
+                "SVar:TrigReturn:DB$ ChangeZone | Origin$ Graveyard | Destination$ Battlefield | ValidTgts$ Pirate.YouOwn | Optional$ True | SubAbility$ DBPump | RememberChanged$ True\n"
+                "SVar:DBPump:DB$ Pump | KW$ Haste | Defined$ Remembered\n")
+        self.assertEqual(ab(u, 0), ("begin_combat", E, "return", 1, {"what": frozenset({"pirate"}), "to": "battlefield", "tapped": False, "any_grave": False}))
+        self.assertEqual(ab(u, 1), ("begin_combat", E, "grant", HASTE, {"scope": "returned", "eot": True, "other": False}))
+        self.assertTrue(u.complete)
+        u = one("T:Mode$ Attacks | ValidCard$ Card.Self | Execute$ TrigMill | TriggerDescription$ Whenever CARDNAME attacks, mill three cards. Then you may return a land card from your graveyard to the battlefield tapped.\n"
+                "SVar:TrigMill:DB$ Mill | Defined$ You | NumCards$ 3 | SubAbility$ DBReturn\n"
+                "SVar:DBReturn:DB$ ChangeZone | ChangeType$ Land.YouOwn | Origin$ Graveyard | Destination$ Battlefield | Hidden$ True | ChangeNum$ 1 | Tapped$ True\n")
+        self.assertEqual(ab(u, 1), ("self_attack", E, "return", 1, {"what": frozenset({"land"}), "to": "battlefield", "tapped": True, "any_grave": False}))
+        u = one("T:Mode$ ChangesZone | Origin$ Any | Destination$ Battlefield | ValidCard$ Card.Self | Execute$ TrigMill | TriggerDescription$ When CARDNAME enters, mill five cards, then return an Aura or Equipment card from your graveyard to your hand.\n"
+                "SVar:TrigMill:DB$ Mill | NumCards$ 5 | Defined$ You | SubAbility$ DBChangeZone\n"
+                "SVar:DBChangeZone:DB$ ChangeZone | Origin$ Graveyard | Destination$ Hand | Mandatory$ True | ChangeType$ Aura.YouOwn,Equipment.YouOwn | Hidden$ True\n")
+        self.assertEqual(ab(u, 1), ("etb", E, "return", 1, {"what": frozenset({"aura", "equipment"}), "to": "hand", "tapped": False, "any_grave": False}))
+
+    def test_power_caps_any_graveyard_and_exile(self):
+        u = one("A:SP$ ChangeZone | Origin$ Graveyard | Destination$ Battlefield | ValidTgts$ Creature | SpellDescription$ Return target creature card from a graveyard to the battlefield.\n")
+        self.assertEqual(ab(u)[4]["any_grave"], True)
+        u = one("A:SP$ ChangeZone | Origin$ Graveyard | Destination$ Battlefield | ValidTgts$ Creature.YouOwn+powerLE3 | Tapped$ True | SpellDescription$ Return target creature card with power 3 or less from your graveyard to the battlefield tapped.\n")
+        self.assertEqual((ab(u)[4]["max_power"], ab(u)[4]["tapped"], u.complete), (3, True, True))
+        u = one("A:SP$ ChangeZone | Origin$ Graveyard | Destination$ Exile | ValidTgts$ Card | SpellDescription$ Exile target card from a graveyard.\n")
+        self.assertEqual((u.abilities, u.noops, u.complete), ([], ["graveyard exile"], True))
+
+    def test_graveyard_counts_threshold_and_delirium(self):
+        u = one("T:Mode$ Phase | Phase$ End of Turn | ValidPlayer$ You | TriggerZones$ Battlefield | Execute$ TrigDrain | TriggerDescription$ At the beginning of your end step, each opponent loses X life, where X is the number of creature cards in your graveyard.\n"
+                "SVar:TrigDrain:DB$ LoseLife | Defined$ Player.Opponent | LifeAmount$ X\nSVar:X:Count$ValidGraveyard Creature.YouOwn\n")
+        self.assertEqual(ab(u)[3], ("grave", frozenset({"creature"})))
+        u = one("T:Mode$ Phase | Phase$ Upkeep | ValidPlayer$ You | Threshold$ True | TriggerZones$ Battlefield | Execute$ TrigDraw | TriggerDescription$ Threshold — At the beginning of your upkeep, if seven or more cards are in your graveyard, draw a card.\nSVar:TrigDraw:DB$ Draw\n")
+        self.assertEqual((ab(u)[4]["if"], u.complete), (("grave", E, "GE", 7), True))
+        u = one("T:Mode$ Phase | Phase$ End of Turn | ValidPlayer$ You | Delirium$ True | TriggerZones$ Battlefield | Execute$ TrigDraw | TriggerDescription$ Delirium — At the beginning of your end step, if there are four or more card types among cards in your graveyard, draw a card.\nSVar:TrigDraw:DB$ Draw\n")
+        self.assertEqual((ab(u)[4]["if"], u.complete), (("grave_types", "GE", 4), True))
+        self.assertEqual(forgeread.FORGE_VERSION, 2)
