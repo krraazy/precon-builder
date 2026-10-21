@@ -175,7 +175,7 @@ class Conditions(unittest.TestCase):
         c = self.cond("Mode$ Phase | CheckSVar$ X", {"X": "Count$ThisTurnCast_Card.nonCreature+YouCtrl"})
         self.assertEqual(c[0], ("cast", frozenset({"noncreature"}), "GE", 1))
         c = self.cond("Mode$ Phase | CheckSVar$ X", {"X": "Count$ThisTurnEntered_Battlefield_Creature.Human+StrictlyOther+YouCtrl"})
-        self.assertEqual(c[0], ("entered", frozenset({"human"}), "GE", 1))
+        self.assertEqual(c[0], ("entered", frozenset({"human"}), "GE", 1, "other"))  # StrictlyOther: not itself
 
     def test_the_condition_prefix_and_self_checks(self):
         c, ok, _ = self.cond("DB$ Draw | ConditionCheckSVar$ X | ConditionSVarCompare$ GE6",
@@ -190,6 +190,8 @@ class Conditions(unittest.TestCase):
         self.assertEqual((c, ok), (("gained", "GE", 3), True))
         c, ok, _ = self.cond("Mode$ Continuous | Affected$ Card.counters_GE2_CHARGE | AffectedDefined$ Self")
         self.assertEqual((c, ok), (("ctr", "charge", "GE", 2), True))
+        c, ok, _ = self.cond("DB$ Draw | ConditionCheckSVar$ TriggeredSpellAbility$CardPower | ConditionSVarCompare$ GE4", prefix="Condition")
+        self.assertEqual((c, ok), (("stat_it", "power", "GE", 4), True))
 
     def test_the_unevaluable(self):
         c, ok, text = self.cond("Mode$ Phase | Delirium$ True")
@@ -301,9 +303,9 @@ class Triggers(unittest.TestCase):
         w, s, e, n, ex = ab(u, 0)
         self.assertEqual((w, e, n), ("begin_combat", "tokens", 2))
         self.assertEqual((ex["p"], ex["t"], ex["kw"], ex["types"]), (1, 1, HASTE, frozenset({"soldier"})))
-        self.assertEqual(ex["if"], ("entered", frozenset({"human"}), "GE", 1))
+        self.assertEqual(ex["if"], ("entered", frozenset({"human"}), "GE", 1, "other"))
         w, s, e, n, ex = ab(u, 1)
-        self.assertEqual((e, n, ex["if"]), ("draw", 1, ("all", ("entered", frozenset({"human"}), "GE", 1),
+        self.assertEqual((e, n, ex["if"]), ("draw", 1, ("all", ("entered", frozenset({"human"}), "GE", 1, "other"),
                                                       ("count", frozenset({"human"}), "GE", 6))))
         self.assertTrue(u.complete)
 
@@ -512,3 +514,50 @@ class Attach(unittest.TestCase):
     def test_normalize(self):
         self.assertEqual(forgeread.normalize("When CARDNAME enters, mill four cards. (Reminder.)"), "when cardname enters, mill four cards.")
         self.assertEqual(forgeread.normalize("Whenever NICKNAME attacks,  draw   a card."), "whenever cardname attacks, draw a card.")
+
+
+class Review(unittest.TestCase):
+    def test_words_are_a_stable_comparison_form(self):
+        A = simcards.Ability
+        a = A("hit", frozenset({"rogue"}), "mill", ("damage",), {"who": "one", "batch": True, "by": "forge"})
+        b = A("hit", frozenset({"rogue"}), "mill", ("damage",), {"who": "one", "batch": True})
+        self.assertEqual(forgeread.words(a), forgeread.words(b))
+        self.assertEqual(forgeread.words(a), "hit mill damage who=one of rogue")
+        self.assertEqual(forgeread.words(A("act", E, "tokens", ("count", frozenset({"goblin"})), {"p": 1, "t": 1})),
+                         "act tokens count:goblin p=1 t=1")
+        self.assertFalse(forgeread.differ([a], [b]))
+        self.assertTrue(forgeread.differ([a], [A("cast", E, "draw", 1, {"who": "opponent"})]))
+        self.assertTrue(forgeread.differ([A("cast", E, "draw", 1, {"who": "opponent"})], [A("cast", E, "draw", 1, {})]))
+
+    def test_review_writes_one_json_line_and_dedupes(self):
+        import json, os, tempfile
+        A = simcards.Ability
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "sub", "reader_review.jsonl")
+            with mock.patch.object(forgeread, "REVIEW_PATH", path):
+                forgeread._REVIEWED.clear()
+                forgeread.review({"name": "Card"}, "a line", [A("cast", E, "draw", 1, {"who": "opponent"})], [A("cast", E, "draw", 1, {})], "disagree")
+                forgeread.review({"name": "Card"}, "a line", [A("cast", E, "draw", 1, {"who": "opponent"})], [A("cast", E, "draw", 1, {})], "disagree")
+                forgeread.review({"name": "Card"}, "other", [A("etb", E, "mill", 4, {"who": "self"})], None, "unmatched")
+                with open(path) as f:
+                    rows = [json.loads(ln) for ln in f]
+            forgeread._REVIEWED.clear()
+        self.assertEqual(len(rows), 2)
+        self.assertEqual((rows[0]["card"], rows[0]["line"], rows[0]["kept"], rows[0]["kind"]), ("Card", "a line", "forge", "disagree"))
+        self.assertEqual(rows[0]["forge"], ["cast draw 1 who=opponent"])
+        self.assertEqual(rows[0]["regex"], ["cast draw 1"])
+        self.assertEqual((rows[1]["kind"], rows[1]["regex"]), ("unmatched", None))
+
+
+class AttachCosts(unittest.TestCase):
+    def test_an_activation_matches_the_text_after_its_cost(self):
+        us = units("A:AB$ Draw | Cost$ 1 T Sac<1/CARDNAME> | NumCards$ 1 | SpellDescription$ Draw a card.\n")
+        attached, unmatched = forgeread.attach(us, ["{t}: add {c}.", "{1}, {t}, sacrifice cardname: draw a card."])
+        self.assertEqual((list(attached), unmatched), ([1], []))
+
+    def test_an_empty_or_unread_unit_is_dropped_quietly(self):
+        us = units("A:SP$ Charm | Choices$ DBA,DBB | CharmNum$ 1\nSVar:DBA:DB$ Draw | SpellDescription$ Draw a card.\nSVar:DBB:DB$ Mill | NumCards$ 2 | SpellDescription$ Mill two cards.\n"
+                   "T:Mode$ TurnFaceUp | ValidCard$ Card.Self | Execute$ TrigDraw | TriggerDescription$ When CARDNAME is turned face up, something.\nSVar:TrigDraw:DB$ Draw\n")
+        attached, unmatched = forgeread.attach(us, ["choose one —", "• draw a card.", "• mill two cards."])
+        self.assertEqual(sorted(attached), [0, 1, 2])
+        self.assertEqual(unmatched, [])

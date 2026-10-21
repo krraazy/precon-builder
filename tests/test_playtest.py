@@ -875,3 +875,420 @@ class Pods(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# ---------------------------------------------------------------------------------------------------- Forge reader slice
+def fake(name, abilities, perm=True, creature=False, power=0, tough=0, ctypes=None, types=()):
+    """A hand-built Sim (a permanent by default) for one engine rule at a time."""
+    s = simcards._blank(name)
+    s.perm, s.creature, s.power, s.tough = perm, creature, power, tough
+    s.ctypes = frozenset(ctypes or ({"creature"} if creature else {"enchantment"}))
+    s.types = frozenset(types)
+    s.abilities = tuple(abilities)
+    s.quality = "parsed"
+    return s
+
+
+def table_of(*sims, P=None):
+    """A goldfish table whose library is the given Sims, the first one castable with put()."""
+    lib = list(sims) + [fake("Blank %d" % i, [], perm=False) for i in range(5)]
+    g = table(lib, P=P)
+    return g
+
+
+A = simcards.Ability
+E = frozenset()
+
+
+class Conditions(unittest.TestCase):
+    """The condition evaluator (spec 2026-10-21 section 7.8 / 10.5): an ability with extra["if"] happens only when
+    its condition holds; the engine checks the count, the turn, this turn's casts and entries, its own counters."""
+
+    def test_a_count_condition_gates_a_trigger(self):
+        g = table_of(fake("Rally", [A("begin_combat", E, "draw", 1, {"if": ("count", frozenset({"human"}), "GE", 2)})]))
+        g.lib = [g.plans[-1]] * 5
+        put(g, "Rally")
+        stack(g, 1, "Human", 2, 2)
+        g._fire_simple("begin_combat")
+        self.assertEqual(len(g.hand), 0)
+        stack(g, 1, "Human", 2, 2)
+        g._fire_simple("begin_combat")
+        self.assertEqual(len(g.hand), 1)
+
+    def test_my_turn_gates_a_static(self):
+        g = table_of(fake("Banner", [A("static", E, "anthem", 2, {"t": 0, "scope": E, "other": False, "if": ("my_turn",)})]))
+        put(g, "Banner")
+        b = stack(g, 1, "Soldier", 1, 1)
+        g.mine = True
+        g.dirty = True
+        g._fresh()
+        self.assertEqual(b.p, 3)
+        g.mine = False
+        g.dirty = True
+        g._fresh()
+        self.assertEqual(b.p, 1)
+
+    def test_cast_this_turn_counts_spells(self):
+        g = table_of(fake("Spark", [A("end", E, "draw", 1, {"if": ("cast", E, "GE", 3)})]),
+                     fake("Bolt A", [], perm=False), fake("Bolt B", [], perm=False))
+        g.lib = [g.plans[-1]] * 5
+        put(g, "Spark")  # cast: the first spell this turn
+        put(g, "Bolt A")
+        g._fire_simple("end")
+        self.assertEqual(len(g.hand), 0)
+        put(g, "Bolt B")
+        g._fire_simple("end")
+        self.assertEqual(len(g.hand), 1)
+        g._new_round()
+        g._my_turn(True)  # a new turn: the count starts over
+        self.assertFalse(any(p.name.startswith(("Spark", "Bolt")) for p in g.cast_turn))
+
+    def test_entered_this_turn(self):
+        g = table_of(fake("Herald", [A("begin_combat", E, "draw", 1, {"if": ("entered", frozenset({"human"}), "GE", 1)})]))
+        g.lib = [g.plans[-1]] * 5
+        put(g, "Herald")
+        g._fire_simple("begin_combat")
+        self.assertEqual(len(g.hand), 0)
+        stack(g, 1, "Human", 2, 2)
+        g._fire_simple("begin_combat")
+        self.assertEqual(len(g.hand), 1)
+
+    def test_an_opponents_life_lost_this_turn(self):
+        g = table_of(fake("Davros", [A("end", E, "draw", 1, {"if": ("opp_lost", "GE", 3)})]))
+        g.lib = [g.plans[-1]] * 5
+        put(g, "Davros")
+        g._fire_simple("end")
+        self.assertEqual(len(g.hand), 0)
+        g.opps[0].hurt(3, 1, g.k)
+        g._fire_simple("end")
+        self.assertEqual(len(g.hand), 1)
+
+    def test_an_unknown_condition_falls_back_to_the_coin(self):
+        P = params(kappa=0.0, mirror=[0] * 21, opponents={"creature_per99": 0})
+        P["engine"]["cond_p"] = 0.0
+        g = table_of(fake("Odd", [A("end", E, "draw", 1, {"if": ("nothing_the_engine_knows",)})]), P=P)
+        g.lib = [g.plans[-1]] * 5
+        put(g, "Odd")
+        g._fire_simple("end")
+        self.assertEqual(len(g.hand), 0)
+
+    def test_the_spells_own_power(self):
+        g = table_of(fake("Eshki", [A("cast", frozenset({"creature"}), "draw", 1, {"whose": "mine", "if": ("stat_it", "power", "GE", 4)})]),
+                     fake("Bear", [], creature=True, power=2, tough=2), fake("Ogre", [], creature=True, power=4, tough=4))
+        g.lib = [g.plans[-1]] * 5
+        put(g, "Eshki")
+        put(g, "Bear")
+        self.assertEqual(len(g.hand), 0)
+        put(g, "Ogre")
+        self.assertEqual(len(g.hand), 1)
+
+
+class OtherCounters(unittest.TestCase):
+    def test_charge_counters_live_on_the_permanent(self):
+        g = table_of(fake("Station", [A("etb", E, "counters", 2, {"scope": "self", "kind": "charge"}),
+                                      A("end", E, "drain", ("ctr", "charge"), {"who": "each"})]))
+        pm = put(g, "Station")
+        self.assertEqual(pm.ctrs, {"charge": 2})
+        life = g.opps[0].life
+        g._fire_simple("end")
+        self.assertEqual(g.opps[0].life, life - 2)
+
+    def test_time_counters_on_a_body_size_it(self):
+        g = table_of(fake("Rose", [A("self_attack", E, "counters", 1, {"scope": "self", "kind": "time"}),
+                                   A("static", E, "anthem", ("ctr", "time"), {"t": ("ctr", "time"), "scope": "self", "other": False})],
+                          creature=True, power=2, tough=2))
+        b = put(g, "Rose")
+        self.assertEqual((b.p, b.t), (2, 2))
+        g._run(b.plan.when["self_attack"][0], b, body=b)
+        g._fresh()
+        self.assertEqual((b.ctrs, b.p, b.t), ({"time": 1}, 3, 3))
+
+    def test_energy_is_a_pool_the_cost_spends(self):
+        g = table_of(fake("Li", [A("cast", frozenset({"artifact"}), "energy", 1, {"whose": "mine"}),
+                                 A("act", E, "draw", 1, {"cost": {"tap": True, "generic": 0, "pips": {}, "x": False, "sac": False,
+                                                                  "other": False, "loyalty": None, "energy": 3}})],
+                          creature=True, power=2, tough=3),
+                     fake("Rock", [], ctypes={"artifact"}))
+        g.lib = [g.plans[-1]] * 5
+        b = put(g, "Li")
+        put(g, "Rock")
+        self.assertEqual(g.energy, 1)
+        g.energy = 3
+        b.sick = False
+        self.assertTrue(g._activate_one(b, b.plan.acts[0]))
+        self.assertEqual((g.energy, len(g.hand)), (0, 1))
+        self.assertFalse(g._activate_one(b, b.plan.acts[0]))  # tapped, and no energy left
+
+    def test_stat_amounts_read_the_body(self):
+        g = table_of(fake("Big", [A("self_attack", E, "drain", ("stat", "power", "self"), {"who": "each"})],
+                          creature=True, power=5, tough=5))
+        b = put(g, "Big")
+        life = g.opps[0].life
+        g._run(b.plan.when["self_attack"][0], b, body=b)
+        self.assertEqual(g.opps[0].life, life - 5)
+
+
+def act_cost(**over):
+    c = {"tap": False, "generic": 0, "pips": {}, "x": False, "sac": False, "other": False, "loyalty": None}
+    c.update(over)
+    return c
+
+
+class Costs(unittest.TestCase):
+    """Sacrifice and other non-mana costs (spec 2026-10-21 s.10.2-10.3): paid from tokens, the land count, energy,
+    life and the hand under labelled hypotheses; a cost the seat can't pay skips the effect."""
+
+    def test_a_sacrifice_cost_takes_a_token_first(self):
+        g = table_of(fake("Altar", [A("act", E, "draw", 1, {"cost": act_cost(sac_what=(1, E))})]))
+        g.lib = [g.plans[-1]] * 5
+        pm = put(g, "Altar")
+        ogre = stack(g, 1, "Ogre", 3, 3)
+        ogre.token = False
+        tok = stack(g, 2, "Soldier", 1, 1)
+        self.assertTrue(g._activate_one(pm, pm.plan.acts[0]))
+        self.assertEqual((tok.n, g.nb, len(g.hand)), (1, 2, 1))
+        self.assertIn(ogre, g.bodies)
+
+    def test_a_sacrifice_cost_never_takes_a_card(self):
+        g = table_of(fake("Altar", [A("act", E, "draw", 1, {"cost": act_cost(sac_what=(1, E))})]))
+        g.lib = [g.plans[-1]] * 5
+        pm = put(g, "Altar")
+        ogre = stack(g, 1, "Ogre", 3, 3)
+        ogre.token = False
+        self.assertFalse(g._activate_one(pm, pm.plan.acts[0]))
+        self.assertEqual((g.nb, len(g.hand)), (1, 0))
+
+    def test_a_land_sacrifice_keeps_seven(self):
+        g = table_of(fake("Yuma", [A("act", E, "draw", 1, {"cost": act_cost(sac_what=(1, frozenset({"land"})))})]))
+        g.lib = [g.plans[-1]] * 5
+        pm = put(g, "Yuma")
+        land = g.plans[-1]
+        for _ in range(7):
+            g.lands.append([land, False])
+        self.assertFalse(g._activate_one(pm, pm.plan.acts[0]))
+        g.lands.append([land, False])
+        self.assertTrue(g._activate_one(pm, pm.plan.acts[0]))
+        self.assertEqual((len(g.lands), len(g.hand)), (7, 1))
+
+    def test_artifact_tokens_pay_an_artifact_sacrifice(self):
+        g = table_of(fake("Smith", [A("act", E, "draw", 1, {"cost": act_cost(sac_what=(2, frozenset({"treasure"})))})]))
+        g.lib = [g.plans[-1]] * 5
+        pm = put(g, "Smith")
+        g.treasure = 1
+        self.assertFalse(g._activate_one(pm, pm.plan.acts[0]))
+        g.treasure = 2
+        self.assertTrue(g._activate_one(pm, pm.plan.acts[0]))
+        self.assertEqual((g.treasure, len(g.hand)), (0, 1))
+
+    def test_an_unpaid_trigger_cost_skips_the_effect(self):
+        g = table_of(fake("Toll", [A("self_attack", E, "draw", 1, {"cost": act_cost(generic=2)})], creature=True, power=2, tough=2))
+        g.lib = [g.plans[-1]] * 5
+        b = put(g, "Toll")
+        g.in_main = g.mine = True
+        g.pool = []
+        g._run(b.plan.when["self_attack"][0], b, body=b)
+        self.assertEqual(len(g.hand), 0)
+        g.pool = [(frozenset("R"), None)] * 2
+        g._run(b.plan.when["self_attack"][0], b, body=b)
+        self.assertEqual((len(g.hand), g.pool), (1, []))
+
+    def test_off_turn_a_trigger_cost_comes_from_held_mana(self):
+        g = table_of(fake("Watcher", [A("dies", E, "draw", 1, {"whose": "any", "cost": act_cost(generic=1)})]))
+        g.lib = [g.plans[-1]] * 5
+        put(g, "Watcher")
+        g.in_main = g.mine = False
+        g.open = 0
+        g._their_event("dies", 1)
+        self.assertEqual(len(g.hand), 0)
+        g.open = 1
+        g._their_event("dies", 1)
+        self.assertEqual((len(g.hand), g.open), (1, 0))
+
+    def test_life_and_discard_costs_have_floors(self):
+        g = table_of(fake("Pact", [A("act", E, "draw", 1, {"cost": act_cost(life=5)}),
+                                   A("act", E, "draw", 2, {"cost": act_cost(discard=1)})]))
+        g.lib = [g.plans[-1]] * 9
+        pm = put(g, "Pact")
+        life, disc = pm.plan.acts
+        g.life = 24
+        self.assertFalse(g._activate_one(pm, life))  # 19 would be under the floor of 20
+        g.life = 25
+        self.assertTrue(g._activate_one(pm, life))
+        self.assertEqual((g.life, len(g.hand)), (20, 1))
+        g.hand = [g.plans[-1]] * 3
+        self.assertFalse(g._activate_one(pm, disc))  # 3 cards: under discard_cost_hand_min
+        g.hand = [g.plans[-1]] * 4
+        self.assertTrue(g._activate_one(pm, disc))
+        self.assertEqual(len(g.hand), 5)  # 4 - 1 + 2
+
+    def test_sac_triggers_fire_on_a_sacrifice(self):
+        g = table_of(fake("Dina", [A("sac", frozenset({simcards.ONCE}), "draw", 1, {"whose": "mine", "other": False})]),
+                     fake("Altar", [A("act", E, "gain", 1, {"cost": act_cost(sac_what=(1, E))})]))
+        g.lib = [g.plans[-1]] * 5
+        put(g, "Dina")
+        pm = put(g, "Altar")
+        stack(g, 3, "Soldier", 1, 1)
+        g._activate_one(pm, pm.plan.acts[0])
+        self.assertEqual(len(g.hand), 1)
+        pm.used = False
+        g._activate_one(pm, pm.plan.acts[0])
+        self.assertEqual(len(g.hand), 1)  # once each turn
+
+    def test_the_new_hypotheses_are_in_the_file(self):
+        E_ = simcards.params()["engine"]
+        for k in ("food_life_below", "blood_land_floor", "sac_land_keep", "pay_life_floor", "discard_cost_hand_min"):
+            self.assertIn(k, E_)
+            self.assertIn("_" + k, E_)
+
+
+class ArtifactTokens(unittest.TestCase):
+    """Food, Clue and Blood by count (spec s.10.1), the who of draws and mills, lost life, discards and taps."""
+
+    def test_food_is_cracked_when_low(self):
+        g = table_of(fake("Sam", [A("begin_combat", E, "food", 1, {})]))
+        put(g, "Sam")
+        g._fire_simple("begin_combat")
+        self.assertEqual(g.food, 1)
+        g.life = 35
+        g.pool = [(frozenset("G"), None)] * 2
+        g._sinks()
+        self.assertEqual((g.food, g.life), (1, 35))
+        g.life = 25
+        g.pool = [(frozenset("G"), None)] * 2
+        g._sinks()
+        self.assertEqual((g.food, g.life, g.pool), (0, 28, []))
+
+    def test_sam_reduces_food_to_one_mana(self):
+        g = table_of(fake("Sam", [A("static", frozenset({"food"}), "reduce", 1, {"kind": "ability"})]))
+        put(g, "Sam")
+        g.food, g.life = 1, 20
+        g.pool = [(frozenset("G"), None)]
+        g._sinks()
+        self.assertEqual((g.food, g.life), (0, 23))
+
+    def test_blood_needs_a_dead_land(self):
+        g = table_of(fake("Vein", [A("etb", E, "blood", 1, {})]))
+        g.lib = [g.plans[-1]] * 5
+        put(g, "Vein")
+        land = g.plans[-2] if g.plans[-2].land else None
+        self.assertEqual(g.blood, 1)
+        g.hand = [g.lib[0]]
+        g.pool = [(frozenset("B"), None)]
+        g._sinks()
+        self.assertEqual(g.blood, 1)  # no land in hand
+        lands = [p for p in table(compiled([("Swamp", 40)], [], "Krenko, Mob Boss")[0]).plans if p.land]
+        g.hand = [lands[0]]
+        for _ in range(7):
+            g.lands.append([lands[0], False])
+        g.pool = [(frozenset("B"), None)]
+        g._sinks()
+        self.assertEqual((g.blood, len(g.hand)), (0, 1))  # the land went, a card came
+
+    def test_the_opponent_draws_and_i_mill_myself(self):
+        g = table_of(fake("Gift", [A("etb", E, "draw", 2, {"who": "opponent"}), A("etb", E, "mill", 3, {"who": "self"})]))
+        g.lib = [g.plans[-1]] * 10
+        o = g.opps[0]
+        before = o.lib_n if hasattr(o, "lib_n") else None
+        put(g, "Gift")
+        self.assertEqual((len(g.hand), len(g.lib)), (0, 7))
+
+    def test_losing_life_can_kill_me(self):
+        g = table_of(fake("Whisper", [A("spell", E, "lose", 5, {})], perm=False))
+        g.life = 5
+        put(g, "Whisper")
+        self.assertEqual(g.life, 0)
+        self.assertIsNotNone(g.out)
+
+    def test_a_discard_effect_and_a_tap(self):
+        g = table_of(fake("Rack", [A("etb", E, "discard", 1, {})]))
+        g.hand = [g.plans[-1]] * 2
+        put(g, "Rack")
+        self.assertEqual(len(g.hand), 2 - 1)
+        g2 = table_of(fake("Freeze", [A("spell", E, "tap", 1, {})], perm=False), P=params(kappa=0.0, blockers=[[5, 5, 0, 5]]))
+        opp = g2.opps[0]
+        opp.board.append([5, 5, 0, 5, None])
+        self.assertEqual(len(opp.units()), 1)
+        plan = next(p for p in g2.plans if p.name == "Freeze")
+        g2._run(plan.when["spell"][0], plan, opp=opp)
+        self.assertEqual(len(opp.units()), 0)
+        opp.turn(False)  # its untap step (the rate model may also wear its own board down: check the freeze only)
+        self.assertEqual(opp.frozen, [])
+
+    def test_token_counts_see_the_artifact_tokens(self):
+        g = table_of(fake("Smith", [A("end", E, "drain", ("count", frozenset({"artifact"})), {"who": "each"})]))
+        put(g, "Smith")
+        g.treasure, g.food, g.clues = 1, 1, 1
+        life = g.opps[0].life
+        g._fire_simple("end")
+        self.assertEqual(g.opps[0].life, life - 3)
+        self.assertEqual(g._count(frozenset({"token"})), 3)
+        self.assertEqual(g._count(frozenset({"food"})), 1)
+
+
+class Impulse(unittest.TestCase):
+    """Exile with "may play" (spec 2026-10-21 s.10.6): the card comes to hand with an expiry; cast first while it
+    lasts; gone at my end step if unplayed; a land this way is a land drop; without an expiry it is a plain draw."""
+
+    def pricey(self, name, cmc=6, creature=False):
+        s = fake(name, [], perm=creature, creature=creature, power=3, tough=3)
+        s.cmc = s.generic = cmc
+        return s
+
+    def test_an_unplayed_impulse_card_leaves_at_end_step(self):
+        g = table_of(fake("Light", [A("etb", E, "draw", 1, {"impulse": True, "until": "turn"})]), self.pricey("Pricey"))
+        g.lib = [g.plans[1]] * 3
+        g.mine = True
+        put(g, "Light")
+        self.assertEqual([p.name for p in g.hand], ["Pricey"])
+        g._expire_impulse()
+        self.assertEqual((g.hand, g.cur["discarded"], g.impulse), ([], 0, {}))
+
+    def test_a_next_turn_impulse_survives_one_end_step(self):
+        g = table_of(fake("Light", [A("etb", E, "draw", 1, {"impulse": True, "until": "next_turn"})]), self.pricey("Pricey"))
+        g.lib = [g.plans[1]] * 3
+        g.mine = True
+        put(g, "Light")
+        g._expire_impulse()
+        self.assertEqual(len(g.hand), 1)
+        g.t += 1
+        g._expire_impulse()
+        self.assertEqual(len(g.hand), 0)
+
+    def test_a_plain_impulse_or_forever_is_a_draw(self):
+        g = table_of(fake("Dig", [A("etb", E, "draw", 1, {"impulse": True})]),
+                     fake("Forever", [A("etb", E, "draw", 1, {"impulse": True, "until": "ever"})]), self.pricey("Pricey"))
+        g.lib = [g.plans[2]] * 4
+        g.mine = True
+        put(g, "Dig")
+        put(g, "Forever")
+        g.t += 5
+        g._expire_impulse()
+        self.assertEqual(len(g.hand), 2)
+
+    def test_an_impulse_card_is_cast_before_a_cheaper_card_of_its_class(self):
+        g = table_of(self.pricey("Bear", 2, creature=True), self.pricey("Ogre", 3, creature=True))
+        bear, ogre = g.plans[0], g.plans[1]
+        g.hand = [bear, ogre]
+        g.impulse[id(ogre)] = g.t
+        g.mine = g.in_main = True
+        g.pool = [(frozenset("R"), None)] * 3
+        self.assertTrue(g._cast_one(True, False))
+        self.assertEqual(([b.name for b in g.bodies], [p.name for p in g.hand]), (["Ogre"], ["Bear"]))
+
+    def test_an_impulse_land_is_a_land_drop(self):
+        lib, _ = compiled([("Swamp", 40)], [], "Krenko, Mob Boss")
+        g = table(lib)
+        swamp = g.plans[0]
+        g.hand = [swamp]
+        g.impulse[id(swamp)] = g.t
+        g.drops = 1
+        g._land_drop()
+        self.assertEqual((len(g.lands), g.hand), (1, []))
+
+    def test_an_off_turn_this_turn_card_is_gone_at_once(self):
+        g = table_of(fake("Watcher", [A("dies", E, "draw", 1, {"whose": "any", "impulse": True, "until": "turn"})]), self.pricey("Pricey"))
+        g.lib = [g.plans[1]] * 3
+        put(g, "Watcher")
+        g.mine = g.in_main = False
+        g._their_event("dies", 1)
+        self.assertEqual(g.hand, [])  # exiled on another seat's turn: never castable here

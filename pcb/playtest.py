@@ -124,6 +124,8 @@ _COLOR_WORDS = {"white": "W", "blue": "U", "black": "B", "red": "R", "green": "G
 _QUAL = frozenset({"token", "legendary", "noncreature", "nonland", "colorless", "multicolored"}) | set(_COLOR_WORDS)
 _NOT_SUBJECT = {NONTOKEN, ONCE, CHOSEN, "hand", "opponent", "permanent", "spell", "card"}
 _CAUSES = ("combat", "drain", "burn")  # ways to take life, in the order ties go
+_CMP = {"EQ": lambda a, b: a == b, "GE": lambda a, b: a >= b, "GT": lambda a, b: a > b, "LE": lambda a, b: a <= b,
+        "LT": lambda a, b: a < b, "NE": lambda a, b: a != b}
 _MODAL_PREF = ("removal", "draw", "tokens", "drain", "burn", "counters", "mill", "treasure", "land", "mana", "pump",
                "grant", "extra_combat", "gain", "poison")
 _HELD = {"removal", "wipe", "burn", "counter", "protect"}
@@ -199,7 +201,7 @@ def _build(sim):
     p.equip = next((a for a in statics if a.effect == "equip"), None)
     p.aura = bool(p.equip and p.equip.extra.get("aura"))
     now = [a for a in sim.abilities if a.when in ("spell", "etb")]
-    effs = {a.effect for a in sim.abilities}
+    effs = {a.effect for a in simcards.flat(sim.abilities)}
     p.ramp = (mana is not None or any(a.effect in ("mana", "land", "treasure") for a in now)
               or any(a.effect == "reduce" or a.extra.get("extra_drop") for a in statics))
     p.tokens = "tokens" in effs
@@ -216,7 +218,7 @@ def _build(sim):
     p.rem = tuple(a for a in spell if a.effect in ("removal", "burn")) if p.held and p.wipe is None else ()
     p.combat = not sim.perm and bool(spell_effs) and spell_effs <= _COMBAT_ONLY
     p.engine = (sim.perm and not sim.creature and not sim.land
-                and (bool(statics) or any(a.effect in _ENGINE for a in sim.abilities
+                and (bool(statics) or any(a.effect in _ENGINE for a in simcards.flat(sim.abilities)
                                           if a.when not in ("spell", "etb"))))
     p.rewards = any(a.when in ("attack", "hit", "self_attack", "self_hit") for a in sim.abilities)
     if sim.land or p.held:
@@ -290,14 +292,26 @@ class _Theirs:
     types, ctypes, token, legendary, colors = _EMPTY, _CREATURE, False, False, _EMPTY
 
 
+class _Ent:
+    """A counted artifact token (Treasure, Food, Clue, Blood) or a land as a trigger subject."""
+    legendary, colors = False, _EMPTY
+
+    def __init__(self, kind, token=True):
+        self.types = frozenset({kind}) if token else _EMPTY
+        self.ctypes = frozenset({"artifact", kind}) if token else frozenset({"land"})
+        self.token = token
+
+
 _THEIRS = _Theirs()
+_TOKEN_ENTS = {k: _Ent(k) for k in ("treasure", "food", "clue", "blood")}
+_LAND_ENT = _Ent("land", token=False)
 
 
 # ------------------------------------------------------------------------------------------------ board
 class _Body:
     """A creature on a battlefield; identical tokens stack as one record with a count (n)."""
     __slots__ = ("plan", "name", "n", "bp", "bt", "ctr", "kw0", "types", "ctypes", "token", "legendary", "colors",
-                 "cmdr", "sick", "tapped", "eot_p", "eot_t", "eot_kw", "eq", "p", "t", "kw")
+                 "cmdr", "sick", "tapped", "eot_p", "eot_t", "eot_kw", "eq", "p", "t", "kw", "ctrs", "frozen")
 
     def __init__(self, plan, name, n, bp, bt, kw0, types, ctypes, token, legendary=False, colors=_EMPTY, cmdr=-1):
         self.plan, self.name, self.n, self.bp, self.bt, self.kw0 = plan, name, n, bp, bt, kw0
@@ -306,23 +320,27 @@ class _Body:
         self.ctr = self.eot_p = self.eot_t = self.eot_kw = 0
         self.sick, self.tapped, self.eq = True, False, []
         self.p, self.t, self.kw = bp, bt, kw0
+        self.ctrs = {}        # counters other than +1/+1, kind -> n (charge, time, oil, ...; 2026-10-21)
+        self.frozen = False   # tapped by an effect this turn: it can't block until its controller untaps
 
     def copy1(self):
         b = _Body(self.plan, self.name, 1, self.bp, self.bt, self.kw0, self.types, self.ctypes, self.token,
                   self.legendary, self.colors, self.cmdr)
         b.ctr, b.eot_p, b.eot_t, b.eot_kw = self.ctr, self.eot_p, self.eot_t, self.eot_kw
         b.sick, b.tapped, b.p, b.t, b.kw = self.sick, self.tapped, self.p, self.t, self.kw
+        b.ctrs, b.frozen = dict(self.ctrs), self.frozen
         return b
 
 
 class _Perm:
     """A noncreature permanent on a battlefield (on: the body an equipment or aura is attached to)."""
-    __slots__ = ("plan", "name", "on", "tapped", "used", "cmdr", "types", "ctypes", "legendary", "colors")
+    __slots__ = ("plan", "name", "on", "tapped", "used", "cmdr", "types", "ctypes", "legendary", "colors", "ctrs")
     token = False
 
     def __init__(self, plan, cmdr=-1):
         self.plan, self.name, self.on, self.tapped, self.used, self.cmdr = plan, plan.name, None, False, False, cmdr
         self.types, self.ctypes, self.legendary, self.colors = plan.types, plan.ctypes, plan.legendary, plan.colors
+        self.ctrs = {}
 
 
 def _ukey(u):
@@ -370,12 +388,20 @@ class _Seat:
         self.cond_p, self.cond_from, self.swarm, self.pump_max = (E["cond_p"], E["cond_static_from"], E["swarm"],
                                                                   E["pump_repeats"])
         self.target_by_through = bool(E.get("target_by_through", True))
+        # H5-H9 (2026-10-21, the Forge reader slice): artifact tokens and non-mana costs
+        self.food_life_below, self.blood_land_floor = E.get("food_life_below", 30), E.get("blood_land_floor", 7)
+        self.sac_land_keep, self.pay_life_floor = E.get("sac_land_keep", 7), E.get("pay_life_floor", 20)
+        self.discard_cost_hand_min = E.get("discard_cost_hand_min", 4)
         self.exchange = E.get("attack_exchange")          # None: the per-body rule alone, as the build did
         self.poison_weight = E.get("poison_weight", 4)    # a poison counter is a tenth of a life total, a point of damage a fortieth
         self.O = O
         self.t = 0
         self.lands, self.bodies, self.perms, self.hand, self.lib, self.pool = [], [], [], [], [], []
         self.nb = self.treasure = self.clues = self.spent = self.drawn_turn = self.extra = self.open = 0
+        # 2026-10-21 (Forge reader slice): Food and Blood by count like Treasure, energy as a pool, this turn's casts,
+        # entries, life gained and lost (the condition evaluator), impulse cards' expiry turns
+        self.food = self.blood = self.energy = self.gained_turn = self.lost_turn = 0
+        self.cast_turn, self.entered_turn, self.impulse = [], [], {}
         self.drops = self.drops_static = 0
         self.zone, self.tax = [True] * len(cplans), [0] * len(cplans)
         self.idx, self.idx_dirty, self.dirty = {}, True, True
@@ -419,10 +445,17 @@ class _Seat:
         self._fresh()
         out = []
         for b in self.bodies:
-            if b.n > 0:
+            if b.n > 0 and not b.frozen:
                 u = [b.p, b.t, 1 if b.kw & (FLYING | REACH) else 0, b.plan.cmc if b.plan is not None else 0, b]
                 out += [u] * b.n
         return out
+
+    def freeze(self, n):
+        """A tap effect from another seat: my n biggest unfrozen blockers can't block until my untap step."""
+        self._fresh()
+        cands = sorted((b for b in self.bodies if b.n > 0 and not b.frozen), key=lambda b: -(b.p + b.t))
+        for b in cands[:n]:
+            b.frozen = True
 
     def nb_units(self):
         return self.nb if self.out is None else 0
@@ -522,6 +555,7 @@ class _Seat:
         if n <= 0 or self.out is not None:
             return
         self.life -= n
+        self.lost_turn += n
         lost = self.lost.get(by)
         if lost is None:
             lost = self.lost[by] = [0, 0, 0]
@@ -622,10 +656,13 @@ class _Seat:
     def _my_turn(self, first):
         cur = self.cur
         self.mine = True
+        self.cast_turn, self.entered_turn, self.gained_turn = [], [], 0
+        for v in self.table.seats:
+            v.lost_turn = 0
         for ln in self.lands:
             ln[1] = False
         for b in self.bodies:
-            b.sick = b.tapped = False
+            b.sick = b.tapped = b.frozen = False
         for pm in self.perms:
             pm.tapped = pm.used = False
         self.once.clear()
@@ -676,6 +713,7 @@ class _Seat:
         self.in_main = False
         if not self.over and self.out is None:
             self._fire_simple("end")
+        self._expire_impulse()
         self.mine = False
         if len(self.hand) > self.hand_max:
             self._discard(len(self.hand) - self.hand_max)
@@ -840,6 +878,10 @@ class _Seat:
         for a in self.reducers:
             if a.extra.get("cond") and self.t < self.cond_from:
                 continue
+            if a.extra.get("if") is not None and not self._holds(a.extra["if"], None, None):
+                continue
+            if a.extra.get("kind") == "ability":
+                continue  # a discount on activated abilities (Sam's Foods), not on spells
             if self._fits(a.subject, plan, False):
                 r += self._amt(a.amount)  # a count too: Magnus the Red, {1} less for each creature token
         return r
@@ -872,7 +914,10 @@ class _Seat:
         rest, tr, used = paid
         if spend_all:
             used, rest = used + rest, []
+        spent_tr = self.treasure - tr
         self.pool, self.treasure = rest, tr
+        for _ in range(max(0, spent_tr)):
+            self._sac_fire(_TOKEN_ENTS["treasure"])
         for u in used:
             if u[1] != 0:
                 self.spent += 1
@@ -908,10 +953,11 @@ class _Seat:
                     ready = precombat and any(not b.sick or b.kw & HASTE for b in self.bodies)
                 if not ready:
                     continue
-            opts.append(((cls, 0 if wide and p.tokens else 1, -p.cmc, i), p, None))
+            soon = 0 if self.impulse and self.impulse.get(id(p), t + 1) <= t else 1  # use it or lose it
+            opts.append(((soon, cls, 0 if wide and p.tokens else 1, -p.cmc, i), p, None))
         for ci, c in enumerate(self.cplans):
             if self.zone[ci]:
-                opts.append(((1, 1, -c.cmc, -1 - ci), c, ci))
+                opts.append(((1, 1, 1, -c.cmc, -1 - ci), c, ci))
         if not opts:
             return False
         opts.sort(key=lambda o: o[0])
@@ -946,12 +992,13 @@ class _Seat:
         else:
             self.zone[ci] = False
             self.tax[ci] += 2
+        self.cast_turn.append(plan)
         lst = self._idx().get("cast")
         if lst:
             for src, u in lst:
                 a = _first(u)
-                if self._fits(a.subject, plan, False):
-                    self._run(u, src)
+                if self._fits(a.subject, plan, False) and self._once_ok(src, a):
+                    self._run(u, src, body=plan)  # body: the spell, for "if that spell's power is 4 or greater"
         if plan.creature:
             sim = plan.sim
             b = _Body(plan, plan.name, 1, sim.power, sim.tough, sim.kw, plan.types, plan.ctypes, False,
@@ -965,6 +1012,7 @@ class _Seat:
 
     def _enter_body(self, b, xval=0):
         self.bodies.append(b)
+        self.entered_turn.append(b)
         self.nb += b.n
         self.dirty = True
         if b.plan is not None:
@@ -977,6 +1025,7 @@ class _Seat:
     def _enter_perm(self, pm, xval=0):
         plan = pm.plan
         self.perms.append(pm)
+        self.entered_turn.append(pm)
         self.idx_dirty = self.dirty = True
         if self.in_main and plan.mana is not None:  # a rock taps the turn it comes in
             k = self._amt(plan.mana.amount)
@@ -1010,7 +1059,7 @@ class _Seat:
         seen, keep = {}, []
         for b in self.bodies:
             if b.token and not b.eq:
-                key = (b.name, b.bp, b.bt, b.kw0, b.types, b.ctr)
+                key = (b.name, b.bp, b.bt, b.kw0, b.types, b.ctr, tuple(sorted(b.ctrs.items())), b.frozen)
                 prev = seen.get(key)
                 if prev is not None:
                     prev.n += b.n
@@ -1183,20 +1232,156 @@ class _Seat:
         c = a.extra["cost"]
         if c["tap"] and (src.tapped or isinstance(src, _Body) and src.sick and not src.kw & HASTE):
             return False
-        paid = self._pay(c["generic"], c["pips"], treasure=False)
-        if paid is None:
+        x = self._pay_cost(c, src)
+        if x is None:
             return False
-        x = len(paid[0]) if c["x"] else 0
-        if c["x"] and x < 1:
-            return False
-        self._commit(paid, spend_all=bool(c["x"]))
         if c["tap"]:
             src.tapped = True
         self._run(a, src, body=src if isinstance(src, _Body) else None, xval=x)
         return True
 
+    def _pay_cost(self, c, src):
+        """Pay an activation's or a trigger's cost in full, or nothing (spec 2026-10-21 s.10.2-10.3): mana from the
+        pool during my turn (never at my upkeep, before it is built) or from the mana left up (open) on another
+        seat's turn, colors ignored there as _answer does; a sacrifice from tokens (creature tokens for a creature
+        subject, the smallest stack first; Treasure, Food, Clue, Blood for an artifact or token subject; a land only
+        while sac_land_keep remain), never a nontoken creature or the commander; counters of a kind from the source;
+        energy from the pool; life while pay_life_floor remains; a discard from discard_cost_hand_min cards. Checks
+        everything first, then pays. Returns X (0 without one), or None when it can't."""
+        generic, pips = c.get("generic", 0), c.get("pips") or {}
+        mana = None
+        x = 0
+        if generic or pips or c.get("x"):
+            if self.mine and self.pool:
+                paid = self._pay(generic, pips, treasure=False)
+                if paid is None:
+                    return None
+                x = len(paid[0]) if c.get("x") else 0
+                if c.get("x") and x < 1:
+                    return None
+                mana = ("pool", paid)
+            elif not self.mine:
+                k = generic + sum(pips.values())
+                if c.get("x") or k > self.open:
+                    return None
+                mana = ("open", k)
+            else:
+                return None
+        sac = []
+        if c.get("sac_what"):
+            n, subject = c["sac_what"]
+            sac = self._sac_payers(n, subject)
+            if sac is None:
+                return None
+        if c.get("ctr"):
+            n, kind = c["ctr"]
+            if _ctrs(src, kind) < n:
+                return None
+        if c.get("energy") and self.energy < c["energy"]:
+            return None
+        if c.get("life") and self.life - c["life"] < self.pay_life_floor:
+            return None
+        if c.get("discard") and len(self.hand) < self.discard_cost_hand_min:
+            return None
+        if mana is not None:
+            if mana[0] == "pool":
+                self._commit(mana[1], spend_all=bool(c.get("x")))
+            else:
+                self.open -= mana[1]
+        for what in sac:
+            self._sacrifice(what)
+        if c.get("ctr"):
+            n, kind = c["ctr"]
+            if kind == "p1p1":
+                src.ctr -= n
+                self.dirty = True
+            else:
+                src.ctrs[kind] = src.ctrs.get(kind, 0) - n
+        if c.get("energy"):
+            self.energy -= c["energy"]
+        if c.get("life"):
+            self.hurt(c["life"], 1, self.k)
+        if c.get("discard"):
+            self._discard(c["discard"])
+        return x
+
+    def _sac_payers(self, n, subject):
+        """What pays a sacrifice of n permanents of the subject, or None: creature tokens (smallest stack first),
+        then the counted artifact tokens, then lands above sac_land_keep."""
+        out = []
+        m = _matcher(subject, self.tribe) if subject else None
+        creature_ok = not m or not m[2] or "creature" in m[2]
+        if creature_ok:
+            self._fresh()
+            for b in sorted((b for b in self.bodies if b.token and b.n > 0 and (m is None or self._match(m, b, False))),
+                            key=lambda b: (b.p + b.t, b.p)):
+                for _ in range(b.n):
+                    if len(out) < n:
+                        out.append(b)
+        words = set(subject) - {NONTOKEN, ONCE, CHOSEN}
+        artifact_ok = not words or words <= {"artifact", "token", "treasure", "food", "clue", "blood"}
+        if len(out) < n and artifact_ok and NONTOKEN not in subject:
+            counts = {"treasure": self.treasure, "food": self.food, "clue": self.clues, "blood": self.blood}
+            kinds = [k for k in ("clue", "food", "blood", "treasure") if not words & {"treasure", "food", "clue", "blood"}
+                     or k in words]
+            for k in kinds:
+                for _ in range(counts[k]):
+                    if len(out) < n:
+                        out.append(k)
+        if len(out) < n and (not words or "land" in words) and subject and "land" in subject:
+            spare = len(self.lands) - self.sac_land_keep
+            for _ in range(max(0, spare)):
+                if len(out) < n:
+                    out.append("land")
+        return out if len(out) >= n else None
+
+    def _sacrifice(self, what):
+        """Sacrifice one permanent: a creature token (one of its stack dies), a counted artifact token, or a land;
+        then "whenever you sacrifice" triggers."""
+        if isinstance(what, _Body):
+            self._kill(what, 1)
+            self._sac_fire(what)
+        elif what == "land":
+            if self.lands:
+                self.lands.pop()
+                self._sac_fire(_LAND_ENT)
+        else:
+            if what == "clue":
+                self.clues -= 1
+            elif what == "food":
+                self.food -= 1
+            elif what == "blood":
+                self.blood -= 1
+            elif what == "treasure":
+                self.treasure -= 1
+            self._sac_fire(_TOKEN_ENTS[what])
+
+    def _sac_fire(self, ent):
+        lst = self._idx().get("sac")
+        if not lst or self.out is not None:
+            return
+        for src, u in lst:
+            a = _first(u)
+            if not self._fits(a.subject, ent, False):
+                continue
+            if ONCE in a.subject:
+                if id(src) in self.once:
+                    continue
+                self.once.add(id(src))
+            self._run(u, src)
+
+    def _ability_discount(self, kinds):
+        """Cost reducers on activated abilities of permanents of these kinds (Sam: Foods' abilities cost {1} less)."""
+        r = 0
+        for a in self.reducers:
+            if a.extra.get("kind") == "ability" and (not a.subject or a.subject & kinds):
+                r += _int(a.amount)
+        return r
+
     def _value(self, a, xval=0):
         """What an activation is worth, in damage-like points, to choose between it and attacking."""
+        if a.effect == "multi":
+            return sum(self._value(part, xval) for part in a.extra["parts"])
         e, n = a.effect, self._amt(a.amount, 0, xval)
         living = sum(1 for v in self.opps if v.out is None)
         if e == "tokens":  # bodies that stay: they attack again next turn
@@ -1291,9 +1476,24 @@ class _Seat:
             if self.over or not self.pool:
                 break
             self._activate_one(src, a)
-        while self.clues and len(self.pool) >= 2 and not self.over:
-            self._commit(self._pay(2, {}, treasure=False))
-            self.clues -= 1
+        clue_cost = max(0, 2 - self._ability_discount({"clue"}))
+        while self.clues and len(self.pool) >= clue_cost and not self.over:
+            self._commit(self._pay(clue_cost, {}, treasure=False))
+            self._sacrifice("clue")
+            self._draw(1, None)
+        food_cost = max(0, 2 - self._ability_discount({"food"}))  # H5: gain 3 while life <= food_life_below
+        while self.food and self.life <= self.food_life_below and len(self.pool) >= food_cost and not self.over:
+            self._commit(self._pay(food_cost, {}, treasure=False))
+            self._sacrifice("food")
+            self._gain(3)
+        blood_cost = max(0, 1 - self._ability_discount({"blood"}))  # H6: a dead land in hand, {1} spare
+        while (self.blood and len(self.lands) >= self.blood_land_floor and any(p.land for p in self.hand)
+               and len(self.pool) >= blood_cost and not self.over):
+            self._commit(self._pay(blood_cost, {}, treasure=False))
+            land = next(p for p in self.hand if p.land)
+            self.hand.remove(land)
+            self.cur["discarded"] += 1
+            self._sacrifice("blood")
             self._draw(1, None)
 
     def _equip_all(self):
@@ -1353,8 +1553,18 @@ class _Seat:
         if T.depth >= T.max_depth or self.over or self.out is not None:
             return
         a = self._choose(u) if type(u) is tuple else u
+        cond = a.extra.get("if")
+        if cond is not None and not self._holds(cond, src, body):
+            return  # a condition the engine evaluates (spec 2026-10-21 s.7.8); "cond" below is the half-the-time fallback
         if a.extra.get("cond") and self.rm.random() >= self.cond_p:
             return
+        cost = a.extra.get("cost")
+        if cost is not None and a.when != "act":  # "you may pay {2} / sacrifice a land. If you do, ...": paid or skipped
+            x = self._pay_cost(cost, src)
+            if x is None:
+                return
+            if cost.get("x"):
+                xval = x
         if src.cmdr >= 0 and a.when not in ("etb", "spell"):
             self.cur["fires"] += 1
         T.depth += 1
@@ -1368,7 +1578,7 @@ class _Seat:
                     return a
         return alts[0]
 
-    def _amt(self, amount, dmg=0, xval=0):
+    def _amt(self, amount, dmg=0, xval=0, src=None, body=None):
         if type(amount) is int:
             return amount
         if amount == "x":
@@ -1377,7 +1587,51 @@ class _Seat:
             return self._count(amount[1]) * (amount[2] if len(amount) > 2 else 1)
         if amount[0] == "damage":
             return dmg
+        if amount[0] == "stat":  # ("stat", "power" | "toughness", "self" | "it"): this card's, or the body it is about
+            ent = src if amount[2] == "self" else (body if body is not None else src)
+            if isinstance(ent, _Body):
+                self._fresh()  # counters just put on it count
+            return _stat(ent, amount[1])
+        if amount[0] == "ctr":  # ("ctr", kind): this card's counters of that kind (+1/+1 included)
+            return _ctrs(src, amount[1])
         return 1
+
+    def _holds(self, c, src, body):
+        """A condition the translator read (spec 2026-10-21 s.7.8) against the game: a count of what I control, my
+        turn, this turn's casts or entries, cards in hand, life, lands, this card's counters or power, the spell's
+        own power, the most life an opponent lost this turn, the life I gained. Anything else is the cond_p coin."""
+        k = c[0]
+        if k == "all":
+            return all(self._holds(x, src, body) for x in c[1:])
+        if k == "my_turn":
+            return self.mine
+        if k == "count":
+            v, cmp, n = self._count(c[1]), c[2], c[3]
+        elif k == "cast":
+            v, cmp, n = sum(1 for p in self.cast_turn if self._fits(c[1], p, False)), c[2], c[3]
+        elif k == "entered":
+            other = len(c) > 4 and c[4] == "other"
+            v, cmp, n = sum(getattr(e, "n", 1) for e in self.entered_turn
+                            if not (other and e is src) and self._fits(c[1], e, False)), c[2], c[3]
+        elif k == "ctr":
+            v, cmp, n = _ctrs(src, c[1]), c[2], c[3]
+        elif k == "stat_it":
+            v, cmp, n = _stat(body if body is not None else src, c[1]), c[2], c[3]
+        elif k == "hand":
+            v, cmp, n = len(self.hand), c[1], c[2]
+        elif k == "life":
+            v, cmp, n = self.life, c[1], c[2]
+        elif k == "lands":
+            v, cmp, n = len(self.lands), c[1], c[2]
+        elif k == "power":
+            v, cmp, n = _stat(src, "power"), c[1], c[2]
+        elif k == "opp_lost":
+            v, cmp, n = max((o.lost_turn for o in self.opps if o.out is None), default=0), c[1], c[2]
+        elif k == "gained":
+            v, cmp, n = self.gained_turn, c[1], c[2]
+        else:
+            return self.rm.random() < self.cond_p
+        return _CMP[cmp](v, n)
 
     def _count(self, subj):
         if not subj:
@@ -1396,6 +1650,16 @@ class _Seat:
         for pm in self.perms:
             if self._match(m, pm, False):
                 n += 1
+        if not m[0]:  # the counted artifact tokens (Treasure, Food, Clue, Blood) for a subject they fit
+            counts = {"treasure": self.treasure, "food": self.food, "clue": self.clues, "blood": self.blood}
+            types, pos, quals = m[1], m[2], set(m[3])
+            if types <= {"blood"} and not quals - {"token"}:
+                if types:
+                    n += self.blood
+                elif pos & {"treasure", "food", "clue"}:
+                    n += sum(counts[k] for k in pos if k in counts)
+                elif (pos == {"artifact"} or (not pos and "token" in quals)):
+                    n += sum(counts.values())
         return n
 
     def _fits(self, subject, ent, creature_only):
@@ -1440,22 +1704,69 @@ class _Seat:
         if e in ("pump", "anthem", "grant", "counters"):
             self._boost(a, src, body, xval, times)
             return
-        n = self._amt(a.amount, dmg, xval) * times
+        if e == "multi":  # one activation with several effects (Forge chains, "draw two, then mill a card")
+            for part in ex["parts"]:
+                self._apply(part, src, body, dmg, opp, xval, times)
+            return
+        n = self._amt(a.amount, dmg, xval, src, body) * times
+        if e == "energy":
+            self.energy += n
+            return
         if e == "draw":
             if ex.get("clue"):
                 self.clues += n
                 return
-            self._draw(n, src.name)
+            who = ex.get("who")
+            if who in ("opponent", "all"):
+                for o in (self._victims(ex if who == "opponent" else {"who": "each"}, opp)):
+                    if hasattr(o, "_draw"):
+                        o._draw(n, None)
+                if who == "opponent":
+                    return
+            until = ex.get("until") if ex.get("impulse") else None
+            if until and until != "ever":  # exiled, playable for a while (spec 2026-10-21 s.10.6)
+                before = len(self.hand)
+                self._draw(n, src.name, quiet=True)
+                if until == "turn" and not self.mine:
+                    del self.hand[before:]  # "this turn" on another seat's turn: never castable here
+                else:
+                    expiry = self.t if until == "turn" else self.t + 1
+                    for p in self.hand[before:]:
+                        self.impulse[id(p)] = expiry
+            else:
+                self._draw(n, src.name)
             if ex.get("discard"):
-                self._discard(ex["discard"] * times)
+                self._discard(self._amt(ex["discard"], dmg, xval, src, body) * times)
         elif e == "tokens":
             self._tokens(a, src, n, xval)
         elif e == "drain":
             for o in self._victims(ex, opp):
                 self._hurt(o, n, 1, src.name)
         elif e == "mill":
-            for o in self._victims(ex, opp):
+            who = ex.get("who")
+            if who in ("self", "all"):
+                self.mill(n, self.k)
+                if who == "self":
+                    return
+            for o in self._victims({"who": "each"} if who == "all" else ex, opp):
                 self._mill(o, n)
+        elif e == "food":
+            self.food += n
+        elif e == "blood":
+            self.blood += n
+        elif e == "lose":
+            self.hurt(n, 1, self.k)  # life I lose to my own card: a drain from myself (the KO tables need a payer)
+        elif e == "discard":
+            if ex.get("who") in ("one", "each"):
+                for o in self._victims(ex, opp):
+                    if hasattr(o, "_discard"):
+                        o._discard(n)
+            else:
+                self._discard(n)
+        elif e == "tap":
+            o = self._victim(opp)
+            if o is not None:
+                o.freeze(n)
         elif e == "burn":
             self._burn(n, src.name, opp)
         elif e == "gain":
@@ -1501,6 +1812,11 @@ class _Seat:
         trigger is about, each of its n gets them once (they're per member already). Grants come once."""
         e, ex = a.effect, a.extra
         scope = ex.get("scope")
+        kind = ex.get("kind", "p1p1") if e == "counters" else None
+        if kind not in (None, "p1p1") and scope == "self" and isinstance(src, _Perm):
+            src.ctrs[kind] = src.ctrs.get(kind, 0) + self._amt(a.amount, 0, xval, src, body) * times
+            self.dirty = True
+            return
         if isinstance(scope, frozenset) or e == "counters" and scope == "team":
             subj = scope if isinstance(scope, frozenset) else ex.get("subject") or _EMPTY
             other = ex.get("other")
@@ -1523,14 +1839,18 @@ class _Seat:
             return
         self.dirty = True
         if e == "counters":
-            n = self._amt(a.amount, 0, xval) * times
+            n = self._amt(a.amount, 0, xval, src, body) * times
             for b in tgts:
-                b.ctr += n
+                if kind == "p1p1":
+                    b.ctr += n
+                else:
+                    b.ctrs[kind] = b.ctrs.get(kind, 0) + n
         elif e == "grant":
             for b in tgts:
                 b.eot_kw |= a.amount
         else:
-            p, t = self._amt(a.amount, 0, xval) * times, self._amt(ex.get("t", 0), 0, xval) * times
+            p, t = (self._amt(a.amount, 0, xval, src, body) * times,
+                    self._amt(ex.get("t", 0), 0, xval, src, body) * times)
             for b in tgts:
                 b.eot_p += p
                 b.eot_t += t
@@ -1551,6 +1871,8 @@ class _Seat:
         self._stat(src.name)[TOKENS] += n
         b = _Body(None, src.name, n, p, t, ex["kw"], ex["types"], _CREATURE, True)
         b.tapped = bool(ex.get("tapped"))
+        if ex.get("ctr"):  # it enters with +1/+1 counters (Gimbal's Gremlin)
+            b.ctr = self._amt(ex["ctr"], 0, xval, src)
         if ex.get("attach") and isinstance(src, _Perm) and src.on is None:
             src.on = b  # living weapon: the germ carries the equipment that made it
             b.eq.append(src)
@@ -1582,7 +1904,18 @@ class _Seat:
                 if st[DRAWN] is None:
                     st[DRAWN] = self.t
 
-    def _draw(self, n, src):
+    def _expire_impulse(self):
+        """My end step: cards exiled with "may play" whose time is up leave the hand (not a discard, not stuck)."""
+        if not self.impulse:
+            return
+        t = self.t
+        gone = [p for p in self.hand if self.impulse.get(id(p), t + 99) <= t]
+        if gone:
+            self.hand = [p for p in self.hand if self.impulse.get(id(p), t + 99) > t]
+        self.impulse = {k: v for k, v in self.impulse.items() if v > t}
+
+    def _draw(self, n, src, quiet=False):
+        """quiet: an exile-and-play, not a draw: "whenever you draw" doesn't fire."""
         for _ in range(n):
             if self.out is not None:
                 return
@@ -1599,7 +1932,7 @@ class _Seat:
                 st[DRAWN] = self.t
             if src:
                 self._stat(src)[CARDS] += 1
-            lst = self._idx().get("on_draw")
+            lst = None if quiet else self._idx().get("on_draw")
             if lst:
                 for s, u in lst:
                     nth = _first(u).extra.get("nth")
@@ -1619,6 +1952,7 @@ class _Seat:
         if n <= 0:
             return
         self.life += n
+        self.gained_turn += n
         self._fire_simple("on_gain")
 
     # ---------------------------------------------------------------- events
@@ -1677,21 +2011,25 @@ class _Seat:
                 p, t, kw = bp + b.ctr + b.eot_p, bt + b.ctr + b.eot_t, b.kw0 | b.eot_kw
                 for pm in b.eq:
                     ex = pm.plan.equip.extra
-                    p += self._amt(ex["p"])
-                    t += self._amt(ex["t"])
+                    p += self._amt(ex["p"], src=pm)
+                    t += self._amt(ex["t"], src=pm)
                     kw |= ex["kw"]
                 b.p, b.t, b.kw = p, t, kw
             for src, a in self.anthems:
                 ex = a.extra
                 if ex.get("cond") and self.t < self.cond_from:
                     continue
-                pa, ta = self._amt(a.amount), self._amt(ex.get("t", 0))
+                if ex.get("if") is not None and not self._holds(ex["if"], src, None):
+                    continue
+                pa, ta = self._amt(a.amount, src=src), self._amt(ex.get("t", 0), src=src)
                 for b in self._static_targets(src, ex):
                     b.p += pa
                     b.t += ta
             for src, a in self.grants:
                 ex = a.extra
                 if ex.get("cond") and self.t < self.cond_from:
+                    continue
+                if ex.get("if") is not None and not self._holds(ex["if"], src, None):
                     continue
                 for b in self._static_targets(src, ex):
                     b.kw |= a.amount
@@ -1706,6 +2044,15 @@ class _Seat:
             other = ex.get("other")
             return [b for b in self.bodies if not (other and b is src) and self._fits(scope, b, True)]
         return [src] if isinstance(src, _Body) else []
+
+    def _once_ok(self, src, a):
+        """"This ability triggers only once each turn" (the ONCE marker): the first time this turn, and not again."""
+        if ONCE not in a.subject:
+            return True
+        if id(src) in self.once:
+            return False
+        self.once.add(id(src))
+        return True
 
     def _fire_simple(self, when, each_only=False):
         lst = self._idx().get(when)
@@ -2167,7 +2514,7 @@ class _Seat:
             a = _first(u)
             ex = a.extra
             match = [b for b in att if not (ex.get("other") and b is src) and self._fits(a.subject, b, True)]
-            if not match:
+            if not match or not self._once_ok(src, a):
                 continue
             if ex.get("batch"):
                 if sum(b.n for b in match) >= ex.get("min", 1):
@@ -2339,9 +2686,28 @@ class _Seat:
 
 
 # ------------------------------------------------------------------------------------------------ the rate model
+def _stat(ent, what):
+    """A body's power or toughness (a plan's printed one; 0 for a noncreature permanent or nothing)."""
+    if isinstance(ent, _Body):
+        return ent.p if what == "power" else ent.t
+    sim = getattr(ent, "sim", None)
+    if sim is not None and getattr(sim, "creature", False):
+        return sim.power if what == "power" else sim.tough
+    return 0
+
+
+def _ctrs(ent, kind):
+    if ent is None:
+        return 0
+    if kind == "p1p1":
+        return getattr(ent, "ctr", 0)
+    return getattr(ent, "ctrs", {}).get(kind, 0)
+
+
 class _Rate:
     """One opponent of the superseded rate model (the no-DB fallback): the cards it sees are removal, a wipe or a
     blocker by WotC's rates, kappa-scaled where they are interaction; it never answers anything."""
+    lost_turn = 0
     pilot = False
     name = None
 
@@ -2361,6 +2727,7 @@ class _Rate:
         self.blow = 0
         self.out = None
         self.board, self.pend, self.rem, self.wipe = [], [], 0, 0
+        self.frozen = []  # blockers a tap effect froze until my next turn
         self.cur = {"cast": []}
         self.opps = []
 
@@ -2382,7 +2749,14 @@ class _Rate:
 
     # the other seats' view
     def units(self):
-        return list(self.board) if self.out is None else []  # a copy: a block takes from the attacker's list
+        if self.out is not None:
+            return []
+        return [u for u in self.board if u not in self.frozen]  # a copy: a block takes from the attacker's list
+
+    def freeze(self, n):
+        """A tap effect: my n biggest blockers can't block until my next turn."""
+        for u in sorted((u for u in self.board if u not in self.frozen), key=_SIZE, reverse=True)[:n]:
+            self.frozen.append(u)
 
     def nb_units(self):
         return len(self.board) if self.out is None else 0
@@ -2426,6 +2800,7 @@ class _Rate:
         if n <= 0 or self.out is not None:
             return
         self.life -= n
+        self.lost_turn += n
         lost = self.lost.get(by)
         if lost is None:
             lost = self.lost[by] = [0, 0, 0]
@@ -2457,6 +2832,7 @@ class _Rate:
     def turn(self, first):
         T, r, O, t = self.table, self.rng, self.O, self.table.t
         me = T.me
+        self.frozen = []  # my untap step
         T.each_event(self, "upkeep")
         if not first:
             if self.lib_n <= 0:

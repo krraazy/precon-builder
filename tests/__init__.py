@@ -1,0 +1,12 @@
+
+# The Forge reader's review list (data/user/reader_review.jsonl) is the owner's: tests that compile real cards write
+# theirs to a temp file instead.
+import atexit as _atexit  # noqa: E402
+import os as _os  # noqa: E402
+import tempfile as _tempfile  # noqa: E402
+
+from pcb import forgeread as _forgeread  # noqa: E402
+
+_REVIEW_DIR = _tempfile.TemporaryDirectory()
+_forgeread.REVIEW_PATH = _os.path.join(_REVIEW_DIR.name, "reader_review.jsonl")
+_atexit.register(_REVIEW_DIR.cleanup)

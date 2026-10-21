@@ -461,6 +461,17 @@ Every number above is a hypothesis in `data/playtest.json` with a `_name` note (
     Forge text) before that scratch directory is cleaned; the report and the fixture coverage test read it. "The
     translator reads a commander" means at least one ability of its came from Forge (`reader` in forge / both), not
     a complete script.
+15. (Build, 2026-10-21) A Forge unit's activated ability with several effects ("+1: draw two cards, then mill a
+    card"; Dina's gain and counters) is one activation: the effects become one `multi` ability whose `parts` the
+    engine applies after paying once (`simcards._one_activation`, `playtest._apply`); `simcards.flat()` lists the
+    parts for anyone asking what a card does. The regex's activations stay one ability per effect, each paying, as
+    its tests document; its double payment on a two-effect activation is a pre-existing limitation left alone.
+16. (Build) A selector whose alternatives mix a creature type with a card type ("Artificer or artifact spell") can't
+    be said in the schema (its subject words AND together): the type alternative is dropped and named in
+    `extra["ignored"]`, so the ability fires on the card type alone, deterministically, rather than half the time.
+17. (Build) Pools of mana exist only during my turn, so a trigger's mana cost is paid from the pool while it is my
+    turn and the pool is built, from `open` on another seat's turn, and never at my upkeep; "may" is "yes when
+    affordable" (call 10). `_pay_cost` checks every part first and pays all or nothing.
 
 ## 13. Left to the builder
 

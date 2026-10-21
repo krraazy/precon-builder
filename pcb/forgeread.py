@@ -222,6 +222,14 @@ def selector(cdb, text, keep=()):
     subject, heads, unmapped, ignorable = set(), [], set(), set()
     whose, other, self_, incl_self = None, False, False, False
     alts = [a.strip() for a in (text or "").split(",") if a.strip()]
+    # "Artificer,Artifact": an OR the schema can't say (its subject words AND together), so a creature-type
+    # alternative next to a card-type one is dropped and named in ignorable (the ability fires on the card type)
+    if len(alts) > 1 and cdb is not None:
+        kinds = [("type" if _type_word(cdb, a.partition(".")[0]) else "card" if a.partition(".")[0] in _HEAD_WORDS
+                  else "") for a in alts]
+        if "type" in kinds and "card" in kinds:
+            ignorable |= {a.partition(".")[0] for a, k in zip(alts, kinds) if k == "type"}
+            alts = [a for a, k in zip(alts, kinds) if k != "type"]
     for alt in alts:
         head, _, rest = alt.partition(".")
         rs = [r for r in rest.split("+") if r] if rest else []
@@ -417,7 +425,7 @@ def _svar_cond(cdb, value, cmp, n):
         sel = selector(cdb, m.group(1))
         if sel.unmapped or sel.ignorable or sel.whose != "mine":
             return None
-        return ("entered", sel.subject - {NONTOKEN}, cmp, n)
+        return ("entered", sel.subject - {NONTOKEN}, cmp, n) + (("other",) if sel.other else ())
     if value in ("PlayerCountRegisteredOpponents$HighestLifeLostThisTurn",
                  "PlayerCountDefinedRegistered$HighestLifeLostThisTurn", "Count$LifeOppsLostThisTurn"):
         return ("opp_lost", cmp, n)
@@ -428,6 +436,9 @@ def _svar_cond(cdb, value, cmp, n):
         return ("ctr", m.group(1).lower(), cmp, n)
     if value == "Count$CardPower":
         return ("power", cmp, n)
+    m = re.fullmatch(r"Triggered(?:SpellAbility|Card)(?:LKICopy)?\$(CardPower|CardToughness)", value)
+    if m:
+        return ("stat_it", _STAT_HEADS[m.group(1)], cmp, n)
     return None
 
 
@@ -550,6 +561,7 @@ def _new_state(extra):
 def _add(st, whens, subject, effect, amount, ex, exact=True):
     for w in whens:
         e = dict(st["extra"], **ex)
+        e["by"] = "forge"
         if not exact:
             e["approx"] = True
         st["abilities"].append(simcards.Ability(w, subject, effect, amount, e))
@@ -605,7 +617,7 @@ def _scope(ctx, node, st, default="Self"):
     if d.startswith(_IT):
         return "it", None
     if d == "Remembered":
-        return (st["remembered"] or "it"), None
+        return st["remembered"], None  # None after a step the engine didn't read: nothing is remembered
     if d in ("Targeted", "ParentTarget") or d.startswith("Targeted."):
         return "target", None
     if d.startswith("Valid "):
@@ -628,11 +640,15 @@ def _kw(text, st):
 
 
 def _colors(ctx, produced):
-    words = (produced or "").replace("Combo", "").split()
-    if not words or "Any" in words:
-        return frozenset(ctx.ci or "C")
+    """(colors, shards) of a Produced$: "B G" is one of each (a Signet: two mana), "Combo B G" one of either,
+    "Any" / "Combo ColorIdentity" one of any color in the identity."""
+    words = (produced or "").split()
+    combo = "Combo" in words
+    words = [w for w in words if w != "Combo"]
+    if not words or "Any" in words or "ColorIdentity" in words:
+        return frozenset(ctx.ci or "C"), 1
     cols = frozenset(w for w in words if w in "WUBRGC" and len(w) == 1)
-    return cols or frozenset(ctx.ci or "C")
+    return (cols or frozenset(ctx.ci or "C")), (1 if combo else max(1, len(words)))
 
 
 # ---------------------------------------------------------------------------------------------------- effects
@@ -647,6 +663,8 @@ def _effect(ctx, api, node, whens, subject, st, x_ok):
         return
     if api == "Draw":
         who = _players(node, "You")
+        if _heads(node.get("ValidTgts", "")) == {"Player"}:
+            who = "self"  # "target player draws": the caster targets themself
         n, exact = _amt(ctx, node, "NumCards", 1, x_ok)
         if who == "self":
             _add(st, whens, subject, "draw", n, {}, exact)
@@ -750,8 +768,9 @@ def _effect(ctx, api, node, whens, subject, st, x_ok):
         if "RestrictValid" in node:
             _unread(st, "Mana with a spending restriction")
             return
-        n, exact = _amt(ctx, node, "Amount", 1, x_ok)
-        _add(st, whens, subject, "mana", n, {"colors": _colors(ctx, node.get("Produced"))}, exact)
+        cols, shards = _colors(ctx, node.get("Produced"))
+        n, exact = _amt(ctx, node, "Amount", shards, x_ok)
+        _add(st, whens, subject, "mana", n, {"colors": cols}, exact)
         return
     if api == "Token":
         _token(ctx, node, whens, subject, st, x_ok)
@@ -1286,9 +1305,11 @@ def _trigger_unit(ctx, p):
     whens, subject, extra, sel = timed
     extra = dict(extra)
     ok = True
-    if sel is not None and (sel.unmapped or sel.ignorable):
-        extra["cond"], extra["cond_text"] = True, " ".join(sel.unmapped + sel.ignorable)
+    if sel is not None and sel.unmapped:
+        extra["cond"], extra["cond_text"] = True, " ".join(sel.unmapped)
         ok = False
+    if sel is not None and sel.ignorable:
+        extra["ignored"] = sel.ignorable
     cond, c_ok, text = condition(ctx.cdb, ctx.script, p, "")
     if cond:
         extra["if"] = cond
@@ -1301,13 +1322,13 @@ def _trigger_unit(ctx, p):
     exe = ctx.script.svars.get(p.get("Execute", ""))
     if not isinstance(exe, dict):
         return Unit([], [], False, desc, "T", ["unread: a trigger without its ability"], [])
-    x_ok = False
+    x_ok = ctx.x_card  # a permanent's X is the X paid for it: its triggers may read it
     if "AB" in exe and exe.get("Cost"):
         c = cost(exe["Cost"], ctx.ci, ctx.cdb)
         if c["other"] or c["sac"]:
             return Unit([], [], False, desc, "T", ["unread: a trigger cost it can't pay: " + exe["Cost"]], [])
         extra["cost"] = c
-        x_ok = c["x"]
+        x_ok = x_ok or c["x"]
     st = _new_state(extra)
     _walk(ctx, exe, whens, subject, st, x_ok)
     return Unit(st["abilities"], st["noops"], ok and st["ok"], desc, "T", notes + st["notes"], st.get("choices", []))
@@ -1494,29 +1515,142 @@ def _match(desc, keys):
     return best[1] if best else None
 
 
+def _after_cost(ln):
+    """The effect text of an activation line ("{1}, {t}, sacrifice cardname: draw a card." -> "draw a card."), else
+    None: Forge describes an activated ability without its cost."""
+    i = ln.find(": ")
+    if i <= 0 or not _COST_START.match(ln):
+        return None
+    return ln[i + 2:]
+
+
+_COST_START = re.compile(r"^(?:\{|tap |untap |sacrifice |discard |pay |remove |exile |return |put |collect |[+\u2212-]?\d+:)")
+
+
+def _place(desc, keys, keys2):
+    i = _match(desc, keys)
+    if i is None:
+        k = _key(desc)
+        for j, key in enumerate(keys2):
+            if key and key == k:
+                return j
+    return i
+
+
 def attach(units, lines):
-    """({line index: [units]}, [unmatched units]) for a card's units against its Oracle lines (web._text lines of
-    the front face). A Charm's header unit attaches to its header line with no abilities; each choice attaches to its
-    bullet line with its own."""
-    keys = [_key(normalize(ln)) for ln in lines]
+    """({line index: [units]}, [unmatched units]) for a card's units against its Oracle lines (the front face's
+    lines, as compile_card reads them). A unit matches its line whole, or an activation line's text after the cost.
+    A Charm's header unit attaches to its header line with no abilities; each choice attaches to its bullet line
+    with its own. A unit that read nothing and matches nothing is dropped quietly; one that read something and
+    matches nothing is returned as unmatched (never added blind)."""
+    norm = [normalize(ln) for ln in lines]
+    keys = [_key(n) for n in norm]
+    keys2 = [_key(_after_cost(n) or "") for n in norm]
     attached, unmatched = {}, []
+
+    def miss(u):
+        if u.abilities or u.noops:
+            unmatched.append(u)
+
     for u in units:
         if u.choices:
-            i = _match(u.description, keys)
-            if i is None:
-                unmatched.append(u)
-            else:
+            i = _place(u.description, keys, keys2)
+            if i is None and not _key(u.description):
+                i = next((j for j, k in enumerate(keys) if k.startswith("choose ")), None)
+            if i is not None:
                 attached.setdefault(i, []).append(u._replace(abilities=[], noops=[], choices=[]))
             for c in u.choices:
-                j = _match(c.description, keys)
+                j = _place(c.description, keys, keys2)
                 if j is None:
-                    unmatched.append(c)
+                    miss(c)
                 else:
                     attached.setdefault(j, []).append(c)
             continue
-        i = _match(u.description, keys)
+        i = _place(u.description, keys, keys2)
         if i is None:
-            unmatched.append(u)
+            miss(u)
         else:
             attached.setdefault(i, []).append(u)
     return attached, unmatched
+
+
+# ---------------------------------------------------------------------------------------------------- review
+REVIEW_PATH = os.path.join(net.DATA, "user", "reader_review.jsonl")
+_REVIEWED = set()
+_REVIEW_KEYS = ("who", "scope", "dmg", "p", "t", "one_sided", "bounce", "edict", "clue", "impulse", "until", "cond", "kind",
+                "discard", "monarch", "owner", "team", "fight", "any", "each", "nth", "extra_drop", "from_hand",
+                "hand", "amass", "eot", "modal")  # not "batch": both readers derive it from the same words
+
+
+def _val(v):
+    if isinstance(v, frozenset):
+        return " ".join(sorted(map(str, v)))
+    if isinstance(v, tuple):
+        return ":".join(_val(x) for x in v)
+    return str(v)
+
+
+def _amount_str(a):
+    if isinstance(a, tuple):
+        return ":".join(_val(x) for x in a)
+    return str(a)
+
+
+def words(a):
+    """One ability as a stable comparison string: when, effect, amount, the extras that change play, the subject.
+    Who read it (extra["by"]) is left out, so the two readers can be compared."""
+    ex = a.extra or {}
+    bits = [a.when, a.effect, _amount_str(a.amount)]
+    for k in _REVIEW_KEYS:
+        v = ex.get(k)
+        if k == "kind" and v == "p1p1":
+            continue  # the default kind
+        if v not in (None, False, 0, frozenset()) or (k == "p" and v == 0 and a.effect == "tokens"):
+            bits.append("%s=%s" % (k, _val(v)))
+    if ex.get("if"):
+        bits.append("if=" + _val(ex["if"]))
+    if a.subject:
+        bits.append("of " + _val(a.subject))
+    return " ".join(bits)
+
+
+def differ(forge, regex):
+    return sorted(words(a) for a in forge) != sorted(words(a) for a in regex)
+
+
+def _load_reviewed():
+    if _REVIEWED or not os.path.exists(REVIEW_PATH):
+        return
+    try:
+        with open(REVIEW_PATH) as f:
+            for ln in f:
+                try:
+                    r = json.loads(ln)
+                except ValueError:
+                    continue
+                _REVIEWED.add((r.get("card"), r.get("line"), tuple(r.get("forge") or ()), tuple(r.get("regex") or ()), r.get("kind")))
+    except OSError:
+        pass
+
+
+def review(card, line, forge, regex, kind):
+    """Append one JSON line to data/user/reader_review.jsonl: a line both readers read differently (kind
+    "disagree", Forge's reading kept) or a Forge unit whose description matched no Oracle line ("unmatched").
+    Deduplicated by (card, line, both readings, kind) in this process and against the file. Nothing reads it back:
+    it is the owner's review list."""
+    f_words = sorted(words(a) for a in (forge or ()))
+    r_words = sorted(words(a) for a in regex) if regex is not None else None
+    name = card.get("name") if isinstance(card, dict) else str(card)
+    _load_reviewed()
+    key = (name, line, tuple(f_words), tuple(r_words or ()), kind)
+    if key in _REVIEWED:
+        return
+    _REVIEWED.add(key)
+    row = {"date": __import__("datetime").date.today().isoformat(), "card": name, "line": line, "kind": kind,
+           "forge": f_words, "regex": r_words, "kept": "forge"}
+    try:
+        os.makedirs(os.path.dirname(REVIEW_PATH), exist_ok=True)
+        with open(REVIEW_PATH, "a") as f:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    except OSError:
+        pass

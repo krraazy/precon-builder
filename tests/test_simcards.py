@@ -6,14 +6,16 @@ import tempfile
 import unittest
 from unittest import mock
 
-from pcb import simcards
+from pcb import forgeread, simcards
 from tests import helpers
 
 ANOWON_INFO = helpers.precon_state()["info"]
 
 
-def sim(name, info=None):
-    return simcards.compile_card(helpers.cdb(), helpers.card(name), info or ANOWON_INFO)
+def sim(name, info=None, readers=("regex",)):
+    """The regex reader's reading (the classes below document the regex; the Forge reader has its own tests: Readers
+    here, tests/test_forgeread.py and tests/test_simcards_cards.py)."""
+    return simcards.compile_card(helpers.cdb(), helpers.card(name), info or ANOWON_INFO, readers=readers)
 
 
 def info_for(*names, tribe=None):
@@ -122,7 +124,7 @@ class Effects(unittest.TestCase):
         self.assertTrue(any(a.when == "enters" and a.effect == "drain" for a in sim("Impact Tremors").abilities))
 
     def test_the_commander_compiles_its_own_engine(self):
-        anowon = simcards.compile_card(helpers.cdb(), ANOWON_INFO["card"], ANOWON_INFO)
+        anowon = simcards.compile_card(helpers.cdb(), ANOWON_INFO["card"], ANOWON_INFO, readers=("regex",))
         self.assertTrue(any(a.effect == "anthem" for a in anowon.abilities))
         self.assertTrue(any(a.effect == "mill" and a.amount == ("damage",) for a in anowon.abilities))
         krenko = helpers.card("Krenko, Mob Boss")
@@ -444,11 +446,116 @@ class Describe(unittest.TestCase):
         d = simcards.describe(sim("Command Tower"))
         self.assertEqual((d["quality"], d["read"], d["reads"]), ("land", True, []))
         self.assertIn("BU", d["body"])  # the deck's identity, in WUBRG order
-        s = simcards.compile_card(helpers.cdb(), helpers.card("Stolen Identity"), ANOWON_INFO)
+        s = simcards.compile_card(helpers.cdb(), helpers.card("Stolen Identity"), ANOWON_INFO, readers=("regex",))
         d = simcards.describe(s)
         self.assertEqual(d["quality"], s.quality)
         self.assertEqual(d["unread"], list(s.unparsed))
         self.assertIs(d["read"], s.quality in simcards.READ)
+
+
+def forge_ok():
+    return forgeread.available() and forgeread.script_for(helpers.card("Sol Ring")) is not None
+
+
+class Readers(unittest.TestCase):
+    """compile_card's reader order: Forge first, the regex second, line by line; disagreements logged, Forge kept
+    (spec section 9). The real-card cases need the checkout (scripts/fetch_forge.py)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.path = os.path.join(self.tmp.name, "reader_review.jsonl")
+        self.patch = mock.patch.object(forgeread, "REVIEW_PATH", self.path)
+        self.patch.start()
+        forgeread._REVIEWED.clear()
+        simcards._CACHE.clear()  # another test may have compiled the same card, and logged it elsewhere
+
+    def tearDown(self):
+        self.patch.stop()
+        forgeread._REVIEWED.clear()
+        self.tmp.cleanup()
+
+    def lines(self):
+        if not os.path.exists(self.path):
+            return []
+        with open(self.path) as f:
+            return [json.loads(ln) for ln in f if ln.strip()]
+
+    def test_the_default_readers_are_forge_then_regex(self):
+        self.assertEqual(simcards.READERS, ("forge", "regex"))
+
+    def test_regex_only_is_the_old_reading(self):
+        s = sim("Sol Ring", readers=("regex",))
+        self.assertEqual((s.reader, [a.amount for a in s.abilities]), ("regex", [2]))
+        self.assertTrue(all("by" not in a.extra for a in s.abilities))
+        self.assertEqual(s.noops, ())
+
+    @unittest.skipUnless(forge_ok(), "data/raw/forge is not checked out")
+    def test_forge_reads_sams_food(self):
+        info = info_for("Sam, Loyal Attendant", "Frodo, Adventurous Hobbit")
+        s = sim("Sam, Loyal Attendant", info, readers=simcards.READERS)
+        food = [a for a in s.abilities if a.effect == "food"]
+        self.assertEqual([(a.when, a.amount, a.extra.get("by")) for a in food], [("begin_combat", 1, "forge")])
+        self.assertTrue(any(a.effect == "reduce" and a.extra.get("kind") == "ability" for a in s.abilities))
+        self.assertEqual((s.reader, s.quality, s.unparsed), ("forge", "parsed", ()))
+        d = simcards.describe(s)
+        self.assertEqual(d["reader"], "forge")
+        self.assertTrue(any("Food" in r and "(forge)" in r for r in d["reads"]), d["reads"])
+
+    @unittest.skipUnless(forge_ok(), "data/raw/forge is not checked out")
+    def test_a_card_forge_cannot_read_is_the_regex_reading(self):
+        a = sim("Stolen Identity", readers=("regex",))
+        b = sim("Stolen Identity", readers=simcards.READERS)
+        self.assertEqual((a.quality, a.abilities, a.unparsed), (b.quality, b.abilities, b.unparsed))
+        self.assertEqual(b.reader, a.reader)
+
+    @unittest.skipUnless(forge_ok(), "data/raw/forge is not checked out")
+    def test_both_readers_on_one_line_keep_forge_and_log(self):
+        s = sim("Ms. Bumbleflower", info_for("Ms. Bumbleflower"), readers=simcards.READERS)
+        draws = [a for a in s.abilities if a.effect == "draw" and a.when == "cast"]
+        self.assertTrue(any(a.extra.get("who") == "opponent" for a in draws), draws)  # the regex read "I draw"
+        rows = self.lines()
+        self.assertTrue(rows and all(r["kept"] == "forge" for r in rows), rows)
+        self.assertEqual(rows[0]["card"], "Ms. Bumbleflower")
+        self.assertIn("forge", rows[0])
+        self.assertIn("regex", rows[0])
+
+    @unittest.skipUnless(forge_ok(), "data/raw/forge is not checked out")
+    def test_the_review_log_dedupes(self):
+        info = info_for("Ms. Bumbleflower")
+        simcards._CACHE.clear()
+        sim("Ms. Bumbleflower", info, readers=simcards.READERS)
+        n = len(self.lines())
+        simcards._CACHE.clear()
+        sim("Ms. Bumbleflower", info, readers=simcards.READERS)
+        self.assertEqual(len(self.lines()), n)
+        forgeread._REVIEWED.clear()  # a new process: the file itself dedupes
+        simcards._CACHE.clear()
+        sim("Ms. Bumbleflower", info, readers=simcards.READERS)
+        self.assertEqual(len(self.lines()), n)
+
+    @unittest.skipUnless(forge_ok(), "data/raw/forge is not checked out")
+    def test_a_noop_line_is_read_and_listed_as_not_modelled(self):
+        s = sim("Swords to Plowshares", readers=simcards.READERS)
+        self.assertEqual((s.quality, s.noops), ("parsed", ("an opponent's life gain",)))
+        self.assertIn("not modelled: an opponent's life gain", simcards.describe(s)["reads"])
+
+    def test_describe_renders_the_new_forms(self):
+        A = simcards.Ability
+        w = simcards._ability_words
+        self.assertEqual(w(A("sac", frozenset(), "draw", 1, {"by": "forge"})), "whenever you sacrifice a permanent: draws 1 (forge)")
+        self.assertIn("makes 1 Food", w(A("begin_combat", frozenset(), "food", 1, {})))
+        self.assertIn("if you control 6 or more humans", w(A("end", frozenset(), "draw", 1, {"if": ("count", frozenset({"human"}), "GE", 6)})))
+        self.assertIn("if you cast 2 spells this turn", w(A("cast", frozenset(), "draw", 2, {"if": ("cast", frozenset(), "EQ", 2)})))
+        self.assertIn("on your turn", w(A("static", frozenset(), "anthem", 2, {"t": 0, "scope": frozenset(), "if": ("my_turn",)})))
+        self.assertIn("the opponent draws", w(A("cast", frozenset(), "draw", 1, {"who": "opponent"})))
+        self.assertIn("mills 4 of your own", w(A("etb", frozenset(), "mill", 4, {"who": "self"})))
+        self.assertIn("this card's power", w(A("cast", frozenset(), "drain", ("stat", "power", "self"), {"who": "each"})))
+        self.assertIn("time counters on it", w(A("static", frozenset(), "anthem", ("ctr", "time"), {"t": ("ctr", "time"), "scope": "self"})))
+        self.assertIn("2 charge counter", w(A("act", frozenset(), "counters", 2, {"kind": "charge", "scope": "self", "cost": {"tap": True, "generic": 0, "pips": {}, "x": False, "sac": False, "other": False, "loyalty": None}})))
+        self.assertIn("sacrifice a land", w(A("etb", frozenset(), "draw", 1, {"cost": {"tap": False, "generic": 0, "pips": {}, "x": False, "sac": False, "other": False, "loyalty": None, "sac_what": (1, frozenset({"land"}))}})))
+        self.assertIn("{E}x3", w(A("act", frozenset(), "draw", 1, {"cost": {"tap": True, "generic": 0, "pips": {}, "x": False, "sac": False, "other": False, "loyalty": None, "energy": 3}})))
+        self.assertIn("until your next end step", w(A("act", frozenset(), "draw", 1, {"impulse": True, "until": "next_turn", "cost": {"tap": True, "generic": 0, "pips": {}, "x": False, "sac": False, "other": False, "loyalty": None}})))
+        self.assertIn("(conditional: half the time, cmcGE3)", w(A("cast", frozenset(), "drain", 2, {"who": "each", "cond": True, "cond_text": "cmcGE3"})))
 
 
 if __name__ == "__main__":

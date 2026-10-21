@@ -51,6 +51,9 @@ import re
 from . import builder, curate, engine, net, roles, rules, tune, web
 
 PARSER_VERSION = 2  # bump when what a card compiles to changes: the calibration (data/playtest_model.json) is stale
+# The readers, in order (spec docs/superpowers/specs/2026-10-21-forge-reader-design.md section 9): Forge's card script
+# first (pcb/forgeread.py), the regex second, Oracle line by Oracle line. PCB_READERS="regex" is the old reader alone.
+READERS = tuple(w.strip() for w in os.environ.get("PCB_READERS", "forge,regex").split(",") if w.strip())
 PATH = os.path.join(net.DATA, "playtest.json")
 MODEL_PATH = os.path.join(net.DATA, "playtest_model.json")
 
@@ -60,7 +63,7 @@ Ability = collections.namedtuple("Ability", "when subject effect amount extra")
 # with a loyalty cost, used once a turn.
 WHENS = ("spell", "etb", "static", "act", "self_attack", "self_hit", "self_dies", "attack", "hit", "eq_attack",
          "eq_hit", "eq_dies", "enters", "dies", "upkeep", "end", "begin_combat", "cast", "landfall", "on_draw",
-         "on_gain")
+         "on_gain", "sac")  # sac: whenever I sacrifice a permanent of the subject (Forge reader, 2026-10-21)
 # effect -> amount: an int, "x" (all the mana left), ("count", subject) (how many of those you control; "hand" =
 # cards in hand, "opponent" = opponents left), ("count", subject, n) (n per thing counted: "two life for each card
 # in your hand") or ("damage",) (per point of combat damage dealt: Anowon's mill, "draw that many cards"). The same
@@ -68,7 +71,10 @@ WHENS = ("spell", "etb", "static", "act", "self_attack", "self_hit", "self_dies"
 # extra["approx"]: the amount is a floor; the "for each" or X behind it couldn't be read. A removal's extra["any"]: it
 # can hit any permanent (the text says "permanent"), so an opponent may aim it at a noncreature engine (2026-10-20).
 EFFECTS = ("mana", "land", "treasure", "tokens", "draw", "drain", "burn", "gain", "mill", "poison", "counters",
-           "anthem", "pump", "grant", "equip", "reduce", "removal", "wipe", "counter", "protect", "extra_combat")
+           "anthem", "pump", "grant", "equip", "reduce", "removal", "wipe", "counter", "protect", "extra_combat",
+           # 2026-10-21 (Forge reader, spec section 8): Food and Blood tokens by count like Treasure, energy as a pool,
+           # life I lose, a standalone discard, tapping an opposing blocker
+           "food", "blood", "energy", "lose", "discard", "tap")
 STATIC_EFFECTS = {"anthem", "grant", "reduce", "equip"}  # what a permanent's untriggered line can do
 
 # Keyword bits (Sim.kw, token and equipment keywords).
@@ -109,7 +115,7 @@ class Sim:
     {"hand"}: cards in hand)."""
     __slots__ = ("name", "cmc", "generic", "pips", "x", "land", "land_colors", "etapped", "fetch", "mdfc_land",
                  "creature", "power", "tough", "pt_est", "kw", "types", "abilities", "role", "fires", "quality",
-                 "unparsed", "is_cmdr", "legendary", "perm", "ctypes", "body", "pt_dyn")
+                 "unparsed", "is_cmdr", "legendary", "perm", "ctypes", "body", "pt_dyn", "reader", "noops")
 
     def __repr__(self):
         return "<Sim %s %s %s>" % (self.name, self.quality, list(self.abilities))
@@ -716,6 +722,8 @@ def _keyword_line(ln, kws):
     life"), else None. A keyword with words after it ("protection from red") must be one of the card's own Scryfall
     keywords, so "flying creatures you control get +1/+1" isn't a keyword line."""
     names = sorted(kws | set(KEYWORDS) | HARMLESS, key=len, reverse=True)
+    if ln.startswith("partner with "):  # "partner with sam, loyal attendant": the comma is the partner's name's
+        return [("partner with", ln)]
     out = []
     for part in re.split(r", |; ", ln.rstrip(".")):
         part = part.strip()
@@ -747,19 +755,21 @@ def _trig_key(trig):
     return trig and (trig["kind"], trig["subject"], tuple(trig["types"]), trig["qualifier"], trig["also_creatures"])
 
 
-def compile_card(cdb, card, info, trig=None):
-    """One card as the simulator sees it, cached per (card, commanders): the colors a land makes and whether it fires
-    the commander's trigger depend on the commanders. trig: engine.read_trigger(info), read once per commander when
-    not given."""
+def compile_card(cdb, card, info, trig=None, readers=None):
+    """One card as the simulator sees it, cached per (card, commanders, readers): the colors a land makes and whether
+    it fires the commander's trigger depend on the commanders. trig: engine.read_trigger(info), read once per
+    commander when not given. readers: READERS by default (Forge first, the regex second); ("regex",) is the old
+    reader alone."""
     trig = trig if trig is not None else _trig(info)
+    readers = tuple(readers) if readers else READERS
     key = (id(cdb), card.get("oracle_id") or card["name"], _cmdr_key(info), info.get("color_identity") or "",
-           _trig_key(trig))
+           _trig_key(trig), readers)
     hit = _CACHE.get(key)
     if hit is not None:
         return hit
     if len(_CACHE) > _CACHE_MAX:
         _CACHE.clear()
-    s = _compile(cdb, card, info, trig)
+    s = _compile(cdb, card, info, trig, readers)
     _CACHE[key] = s
     return s
 
@@ -771,7 +781,19 @@ def _blank(name):
     s.creature, s.power, s.tough, s.pt_est, s.kw, s.types, s.ctypes = False, 0, 0, False, 0, frozenset(), frozenset()
     s.abilities, s.role, s.fires, s.quality, s.unparsed = (), "synergy", False, "parsed", ()
     s.is_cmdr, s.legendary, s.perm, s.body, s.pt_dyn = False, False, True, False, None
+    s.reader, s.noops = "none", ()  # which reader(s) gave abilities (forge / regex / both / none); lines read as noops
     return s
+
+
+def _faces(card):
+    """The card's rules text as the readers see it (web._text: lower case, reminder text dropped, its own name as
+    cardname, "this artifact" and the like as cardname too), one string per face."""
+    return re.sub(r"\bthis (?:artifact|enchantment|land|equipment|aura|vehicle|planeswalker|spell|permanent|saga)\b",
+                  "cardname", web._text(card)).split("\n//\n")
+
+
+def _front_text(card):
+    return _faces(card)[0]
 
 
 def _land_colors(card, text, ci):
@@ -781,7 +803,7 @@ def _land_colors(card, text, ci):
     return frozenset(produced & (set(ci) | {"C"}))
 
 
-def _compile(cdb, card, info, trig):
+def _compile(cdb, card, info, trig, readers=READERS):
     ci = info.get("color_identity") or ""
     s = _blank(card["name"])
     cmdr_ids = {c.get("oracle_id") or c["name"] for c in (info["card"], info.get("partner")) if c}
@@ -800,8 +822,7 @@ def _compile(cdb, card, info, trig):
     s.role = rules.primary(cdb, card)
     s.body = rules.is_body(card)
     s.fires = bool(trig and engine.fires(card, trig)[0])
-    faces = re.sub(r"\bthis (?:artifact|enchantment|land|equipment|aura|vehicle|planeswalker|spell|permanent|saga)\b",
-                   "cardname", web._text(card)).split("\n//\n")
+    faces = _faces(card)
     text = faces[0]
     if s.land:
         s.etapped = tune.always_tapped(card) or roles.land_kind(card) == "tapped"
@@ -836,12 +857,40 @@ def _compile(cdb, card, info, trig):
             p, t = str(card.get("power") or ""), str(card.get("toughness") or "")
             s.power = int(p) if p.isdigit() else max(1, s.cmc - 1)
             s.tough = int(t) if t.isdigit() else max(1, s.cmc)
-    abilities, unread = [], []
-    equip = {"p": 0, "t": 0, "kw": 0, "costs": [], "aura": False, "approx": False}
+    abilities, unread, noops = [], [], []
+    equip = {"p": 0, "t": 0, "kw": 0, "costs": [], "aura": False, "approx": False, "forge": False}
     modal = None  # (whens, subject, extras, kind) of the last "choose one —" header, for its bullet lines
-    for raw in text.split("\n"):
+    raws = text.split("\n")
+    by_line = _forge_units(cdb, card, info, raws) if "forge" in readers else {}
+    compare = "regex" in readers
+    for i, raw in enumerate(raws):
         ln = _ABILITY_WORD.sub("", raw.strip())
         if not ln:
+            continue
+        fu = [u for u in by_line.get(i, ()) if u.abilities or u.noops]
+        if fu:  # Forge read this line: its abilities count; the regex runs only to compare (spec section 9)
+            got = []
+            for u in fu:
+                for a in u.abilities:
+                    if a.effect == "equip_bonus":
+                        _equip_bonus(equip, a.extra)
+                    elif a.effect == "self_kw":
+                        s.kw |= a.amount
+                    else:
+                        got.append(_net_filter(a))
+                noops += u.noops
+            if compare:
+                rx = _regex_effects(cdb, ln, modal, ci, s, kws)
+                if rx is not None and rx[0] and forgeread.differ(got, rx[0]):
+                    forgeread.review(card, raw.strip(), got, rx[0], "disagree")
+            abilities += _one_activation(got)
+            if not all(u.complete for u in fu):
+                unread.append(raw.strip())  # a unit it read only in part: the line is listed, like the regex's approx
+            if not ln.startswith("•"):
+                modal = None
+            continue
+        if not compare:
+            unread.append(raw.strip())
             continue
         if ln.startswith("•"):
             if modal is None:
@@ -914,14 +963,20 @@ def _compile(cdb, card, info, trig):
               "legendary": legendary, "any_cost": any_cost}
         if equip["approx"]:
             ex["approx"] = True
+        if equip["forge"]:
+            ex["by"] = "forge"
         abilities.append(Ability("static", frozenset(), "equip", cost or 0, ex))
     abilities = _merge_tap_mana(abilities)
-    read_any = bool(abilities)
+    forge_read = any(a.extra.get("by") == "forge" for a in abilities) or bool(noops)
+    regex_read = any(a.extra.get("by") != "forge" for a in abilities)
+    s.reader = "both" if forge_read and regex_read else "forge" if forge_read else "regex" if regex_read else "none"
+    read_any = bool(abilities) or bool(noops)
     abilities += _role_defaults(cdb, card, s, abilities, ci)
     s.abilities = tuple(abilities)
     s.unparsed = tuple(unread)
+    s.noops = tuple(noops)
     if not unread:
-        s.quality = "parsed" if (abilities or s.creature or s.kw) else "unmodelled"
+        s.quality = "parsed" if (abilities or s.creature or s.kw or noops) else "unmodelled"
     elif read_any:
         s.quality = "partial"
     elif s.creature:
@@ -932,6 +987,107 @@ def _compile(cdb, card, info, trig):
     if s.creature and s.tough <= 0 and not sized:
         s.quality = "unmodelled"  # a 0/0 whose size is unread (a copy creature): as read, it would die on entry
     return s
+
+
+def _forge_units(cdb, card, info, raws):
+    """{line index: [forgeread.Unit]} for a card with a Forge script in the checkout, else {}. Units that read
+    something but match no Oracle line go to the review list, never into the card."""
+    if not forgeread.available() or "oracle_id" not in card:
+        return {}
+    script = forgeread.script_for(card)
+    if not script:
+        return {}
+    units = forgeread.translate(cdb, card, script, info)
+    by_line, unmatched = forgeread.attach(units, raws)
+    for u in unmatched:
+        if u.abilities or u.noops:
+            forgeread.review(card, u.description, u.abilities, None, "unmatched")
+    return by_line
+
+
+def _equip_bonus(equip, ex):
+    """A Forge equipment or aura static folded into the card's one equip ability (the regex's K:Equip cost joins it)."""
+    equip["p"], p_ok = _plus(equip["p"], ex.get("p", 0))
+    equip["t"], t_ok = _plus(equip["t"], ex.get("t", 0))
+    equip["kw"] |= ex.get("kw", 0)
+    equip["aura"] = equip["aura"] or bool(ex.get("aura"))
+    equip["forge"] = True
+    if ex.get("approx") or not (p_ok and t_ok):
+        equip["approx"] = True
+
+
+def flat(abilities):
+    """Abilities with a "multi" activation's parts in its place: for anyone asking what effects a card has."""
+    for a in abilities:
+        if a.effect == "multi":
+            yield from a.extra["parts"]
+        else:
+            yield a
+
+
+def _one_activation(got):
+    """A Forge unit's activated abilities are one activation: several effects behind one cost become one "multi"
+    ability whose extra["parts"] holds them (the engine pays once and applies each), so "{T}: draw two cards, then
+    mill a card" isn't two activations. Everything else passes through. (The regex's activations stay as they were:
+    one ability per effect, each paying; its tests document that reading.)"""
+    acts = [a for a in got if a.when == "act"]
+    if len(acts) < 2:
+        return got
+    first = acts[0]
+    ex = {k: v for k, v in first.extra.items() if k in ("cost", "by", "modal")}
+    ex["parts"] = tuple(a._replace(extra={k: v for k, v in a.extra.items() if k != "cost"}) for a in acts)
+    if any(a.extra.get("approx") for a in acts):
+        ex["approx"] = True
+    if any(a.extra.get("cond") for a in acts):
+        ex["cond"], ex["cond_text"] = True, " ".join(a.extra.get("cond_text", "") for a in acts if a.extra.get("cond"))
+    multi = Ability("act", first.subject, "multi", 1, ex)
+    return [a for a in got if a.when != "act"] + [multi]
+
+
+def _net_filter(a):
+    """A mana ability's activation cost nets against what it adds ({1}, {T}: add {U}{B} nets one), as _line_effects
+    does for the regex."""
+    cost = a.extra.get("cost")
+    if (a.when == "act" and a.effect == "mana" and cost and isinstance(a.amount, int) and cost.get("generic")
+            and not cost.get("x")):
+        return a._replace(amount=max(0, a.amount - cost["generic"]), extra=dict(a.extra, cost=dict(cost, generic=0)))
+    return a
+
+
+def _regex_effects(cdb, ln, modal, ci, s, kws):
+    """The regex reader on one effect line, for comparison with Forge's reading: (abilities, read, exact), or None
+    when the line isn't one the regex reads for effects (a keyword, noise, static self, P/T or "choose one" line, a
+    planeswalker minus line, a trigger it doesn't play). Side-effect free: a throwaway equipment dict."""
+    equip = {"p": 0, "t": 0, "kw": 0, "costs": [], "aura": False, "approx": False}
+    if ln.startswith("•"):
+        if modal is None:
+            return None
+        whens, subj, extra, kind = modal
+        got, read, exact = _line_effects(cdb, ln[1:].strip(), whens, subj, extra, ci, s, equip)
+        return [a._replace(extra=dict(a.extra, modal=kind)) for a in got], read, exact
+    if any(rx.match(ln) for rx in NOISE) or (s.pt_est and _PT_LINE.match(ln)) or any(rx.match(ln) for rx, _ in STATIC_SELF):
+        return None
+    kw_parts = _keyword_line(ln, kws)
+    if kw_parts is not None and all(k in KEYWORDS or k in HARMLESS for k, _ in kw_parts):
+        return None
+    timed = _timing(cdb, ln)
+    if timed:
+        whens, subj, extra, body = timed
+    else:
+        act = _activation(ln, ci)
+        if act and act[0] == "minus":
+            return None
+        if act:
+            cost, body = act
+            whens, subj, extra = ("act",), frozenset(), {"cost": cost}
+        elif _TRIGGER_START.match(ln):
+            return None
+        else:
+            whens, subj, extra, body = ("static" if s.perm else "spell",), frozenset(), {}, ln
+    body = re.sub(r"^choose a creature type\. ", "", body)
+    if _MODAL.search(body):
+        return None
+    return _line_effects(cdb, body, whens, subj, extra, ci, s, equip)
 
 
 def _equip_cost(costs, info):
@@ -1003,7 +1159,7 @@ def _role_defaults(cdb, card, s, abilities, ci):
     """What a card does when its text wasn't read but its own rules text does the job (curate.performs: a Tagger tag
     AND the text): removal removes one blocker, a wipe (only one that mentions creatures) clears the board, draw draws
     one, ramp is one more mana. Never from a tag alone: Treasure Nabber and cost reducers stay off the mana list."""
-    effs = {a.effect for a in abilities}
+    effs = {a.effect for a in flat(abilities)}
     raw = curate.REMINDER_RX.sub("", card.get("oracle_text") or "").lower()
     out = []
     one_shot = "spell" if not s.perm else "etb"
@@ -1030,15 +1186,16 @@ def _role_defaults(cdb, card, s, abilities, ci):
     return out
 
 
-def compile_deck(cdb, deck, info):
+def compile_deck(cdb, deck, info, readers=None):
     """(library, commanders): one Sim per library position, quantities expanded in deck order then copy index (a
-    swap puts the new card where the old one was, so every other position stays the same), and the commander(s)."""
+    swap puts the new card where the old one was, so every other position stays the same), and the commander(s).
+    readers: compile_card's."""
     trig = _trig(info)
     lib = []
     for e in deck:
-        sim = compile_card(cdb, e["card"], info, trig)
+        sim = compile_card(cdb, e["card"], info, trig, readers)
         lib += [sim] * (e.get("qty") or 1)
-    cmdrs = [compile_card(cdb, c, info, trig) for c in (info["card"], info.get("partner")) if c]
+    cmdrs = [compile_card(cdb, c, info, trig, readers) for c in (info["card"], info.get("partner")) if c]
     return lib, cmdrs
 
 
@@ -1070,13 +1227,17 @@ WHEN_WORDS = {"spell": "when cast", "etb": "when it enters", "static": "always",
               "enters": "whenever a creature enters", "dies": "whenever a creature dies", "upkeep": "each upkeep",
               "end": "each end step", "begin_combat": "at the beginning of combat",
               "cast": "whenever you cast a spell", "landfall": "landfall", "on_draw": "when you draw a card",
-              "on_gain": "when you gain life"}
+              "on_gain": "when you gain life", "sac": "whenever you sacrifice a permanent"}
 EFFECT_WORDS = {"mana": "adds %s mana", "land": "puts %s land(s) onto the battlefield", "treasure": "makes %s Treasure",
                 "tokens": "makes %s token(s)", "draw": "draws %s", "drain": "drains %s", "burn": "deals %s damage",
                 "gain": "gains %s life", "mill": "mills %s", "poison": "%s poison", "counters": "%s +1/+1 counter(s)",
                 "anthem": "anthem +%s", "pump": "pump +%s", "grant": "grants a keyword", "equip": "equipment",
                 "reduce": "spells cost %s less", "removal": "removes a creature", "wipe": "wipes the board",
-                "counter": "counters a spell", "protect": "protects", "extra_combat": "%s extra combat(s)"}
+                "counter": "counters a spell", "protect": "protects", "extra_combat": "%s extra combat(s)",
+                "food": "makes %s Food", "blood": "makes %s Blood", "energy": "gets %s energy", "lose": "loses %s life",
+                "discard": "discards %s", "tap": "taps %s blocker(s)"}
+_CMP_WORDS = {"EQ": "%d", "GE": "%d or more", "GT": "more than %d", "LE": "%d or fewer", "LT": "fewer than %d",
+              "NE": "not %d"}
 _MARKERS = {NONTOKEN: "nontoken", ONCE: "once a turn", CHOSEN: "the chosen type"}
 
 
@@ -1091,7 +1252,72 @@ def _amount_words(a):
         return "the number of %s you control%s" % (subj, per)
     if isinstance(a, tuple) and a and a[0] == "damage":
         return "that much (per damage dealt)"
+    if isinstance(a, tuple) and a and a[0] == "stat":
+        return "%s %s" % ("this card's" if a[2] == "self" else "that creature's", a[1])
+    if isinstance(a, tuple) and a and a[0] == "ctr":
+        return "the number of %s counters on it" % ("+1/+1" if a[1] == "p1p1" else a[1])
     return "1"
+
+
+def _subject_words(subj, default="permanents"):
+    words = " ".join(sorted(_MARKERS.get(w, w) for w in subj if w != "creature"))
+    return words + ("s" if words and not words.endswith("s") else "") if words else default
+
+
+def _cond_words(c):
+    """A condition the engine evaluates (spec 7.8), in plain words."""
+    if not c:
+        return ""
+    k = c[0]
+    if k == "all":
+        return " and ".join(_cond_words(x) for x in c[1:])
+    if k == "my_turn":
+        return "on your turn"
+    if k == "count":
+        return "if you control %s %s" % (_CMP_WORDS[c[2]] % c[3], _subject_words(c[1], "creatures"))
+    if k == "cast":
+        return "if you cast %s %s this turn" % (_CMP_WORDS[c[2]] % c[3], _subject_words(c[1], "spells"))
+    if k == "entered":
+        return "if %s %s entered this turn" % (_CMP_WORDS[c[2]] % c[3], _subject_words(c[1], "creatures"))
+    if k == "hand":
+        return "if you have %s cards in hand" % (_CMP_WORDS[c[1]] % c[2])
+    if k == "life":
+        return "if your life is %s" % (_CMP_WORDS[c[1]] % c[2])
+    if k == "lands":
+        return "if you control %s lands" % (_CMP_WORDS[c[1]] % c[2])
+    if k == "ctr":
+        return "if it has %s %s counters" % (_CMP_WORDS[c[2]] % c[3], "+1/+1" if c[1] == "p1p1" else c[1])
+    if k == "power":
+        return "if its power is %s" % (_CMP_WORDS[c[1]] % c[2])
+    if k == "opp_lost":
+        return "if an opponent lost %s life this turn" % (_CMP_WORDS[c[1]] % c[2])
+    if k == "gained":
+        return "if you gained %s life this turn" % (_CMP_WORDS[c[1]] % c[2])
+    return "if " + " ".join(str(x) for x in c)
+
+
+def _cost_words(c):
+    cost = ("{T}" if c.get("tap") else "") + "".join("{%s}" % k * n for k, n in (c.get("pips") or {}).items())
+    if c.get("generic"):
+        cost = "{%d}" % c["generic"] + cost
+    if c.get("x"):
+        cost = "{X}" + cost
+    if c.get("loyalty") is not None:
+        cost = "[+%s]" % c["loyalty"]
+    parts = [cost] if cost else []
+    if c.get("sac_what"):
+        n, subj = c["sac_what"]
+        what = _subject_words(subj, "creature").rstrip("s") if n == 1 else _subject_words(subj, "creatures")
+        parts.append("sacrifice %s %s" % ("a" if n == 1 else n, what))
+    if c.get("energy"):
+        parts.append("{E}x%d" % c["energy"])
+    if c.get("life"):
+        parts.append("pay %d life" % c["life"])
+    if c.get("discard"):
+        parts.append("discard %d" % c["discard"])
+    if c.get("ctr"):
+        parts.append("remove %d %s counter(s)" % (c["ctr"][0], c["ctr"][1]))
+    return ", ".join(parts)
 
 
 def _ability_words(a):
@@ -1099,9 +1325,25 @@ def _ability_words(a):
     subj = " ".join(sorted(_MARKERS.get(x, x) for x in a.subject))
     if subj and a.when in ("attack", "hit", "enters", "dies", "cast"):
         w = w.replace("a creature", "a %s" % subj).replace("a spell", "a %s spell" % subj)
+    if a.when == "sac" and subj:
+        w = "whenever you sacrifice a %s" % _subject_words(a.subject, "permanent").rstrip("s")
     e = EFFECT_WORDS.get(a.effect, a.effect)
     words = e % _amount_words(a.amount) if "%s" in e else e
     ex = a.extra or {}
+    if a.effect == "multi":
+        words = "; ".join(_ability_words(p).split(": ", 1)[-1] for p in ex["parts"])
+    if a.effect == "draw" and ex.get("who") == "opponent":
+        words = "the opponent draws %s" % _amount_words(a.amount)
+    elif a.effect == "draw" and ex.get("who") == "all":
+        words = "each player draws %s" % _amount_words(a.amount)
+    if a.effect == "mill" and ex.get("who") == "self":
+        words = "mills %s of your own" % _amount_words(a.amount)
+    elif a.effect == "mill" and ex.get("who") == "all":
+        words = "mills %s from each player" % _amount_words(a.amount)
+    if a.effect == "counters" and ex.get("kind") not in (None, "p1p1"):
+        words = "%s %s counter(s)" % (_amount_words(a.amount), ex["kind"])
+    if a.effect == "draw" and ex.get("impulse") and ex.get("until"):
+        words += " (exiled; play it %s)" % {"turn": "this turn", "next_turn": "until your next end step"}.get(ex["until"], "any time")
     if a.effect == "tokens" and isinstance(ex.get("p"), int):
         words += " (%s/%s)" % (ex["p"], ex["t"])
     if a.effect in ("anthem", "pump") and ex.get("t") is not None:
@@ -1112,22 +1354,23 @@ def _ability_words(a):
         words += " from each opponent"
     if a.effect == "wipe" and ex.get("one_sided"):
         words += " (theirs only)"
+    if ex.get("if"):
+        words += " " + _cond_words(ex["if"])
     if ex.get("cond"):
-        words += " (conditional: half the time)"
+        words += " (conditional: half the time%s)" % (", " + ex["cond_text"] if ex.get("cond_text") else "")
     if ex.get("approx"):
         words += " (at least)"
+    if ex.get("ignored"):
+        words += " (ignoring: %s)" % ", ".join(ex["ignored"])
     if ex.get("default"):
         words += " (from its role tag, text unread)"
     if a.when == "act":
-        c = ex.get("cost") or {}
-        cost = ("{T}" if c.get("tap") else "") + "".join("{%s}" % k * n for k, n in (c.get("pips") or {}).items())
-        if c.get("generic"):
-            cost = "{%d}" % c["generic"] + cost
-        if c.get("x"):
-            cost = "{X}" + cost
-        if c.get("loyalty") is not None:
-            cost = "[+%s]" % c["loyalty"]
+        cost = _cost_words(ex.get("cost") or {})
         w = "%s%s" % (w, " " + cost if cost else "")
+    elif ex.get("cost"):
+        words += " (pay: %s)" % _cost_words(ex["cost"])
+    if ex.get("by") == "forge":
+        words += " (forge)"
     return "%s: %s" % (w, words)
 
 
@@ -1150,7 +1393,8 @@ def describe(sim):
         if sim.mdfc_land is not None:
             body = (body + "; " if body else "") + "a land face: " + describe(sim.mdfc_land)["body"]
     return {"name": sim.name, "quality": quality, "read": sim.land or sim.quality in READ, "body": body,
-            "reads": [_ability_words(a) for a in sim.abilities], "unread": list(sim.unparsed or ())}
+            "reads": [_ability_words(a) for a in sim.abilities] + ["not modelled: " + w for w in (sim.noops or ())],
+            "unread": list(sim.unparsed or ()), "reader": sim.reader}
 
 
 # ---------------------------------------------------------------------------------------------------- params
@@ -1186,3 +1430,6 @@ def params(reload=False):
             _merge(p, model)
         _PARAMS["p"] = p
     return copy.deepcopy(_PARAMS["p"])
+
+
+from . import forgeread  # noqa: E402  at the end: it reads this module's constants when it loads
