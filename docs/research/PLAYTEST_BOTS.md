@@ -999,3 +999,39 @@ every reader change).
 
 **Project files read for this report**
 - `pcb/playtest.py` (docstring: what it plays, what it cannot, the seeding), `pcb/simcards.py` (docstring: what it cannot read), `scripts/calibrate_playtest.py` (docstring: the games per calibration, the gates), `docs/superpowers/specs/2026-10-19-playtest-design.md` section 20 and `docs/superpowers/plans/2026-10-19-playtest.md` Task 8b (the Forge referee as planned), `CLAUDE.md` (the owner's rules and the playtest section)
+
+---
+
+## Addendum, 2026-10-21: Forge's card scripts as the reader, measured
+
+The owner asked whether Forge's card database (github.com/Card-Forge/forge, `forge-gui/res/cardsfolder`, 34,091
+plain-text scripts) can feed the robot directly, before any cheat sheets are written. Measured on the sparse clone
+from 2026-10-20 with a scratch script (`forge_cmdrs.py`, not committed): each script's ApiTypes and trigger modes
+were sorted into three tiers against the simulator's own vocabulary (`simcards.WHENS` / `EFFECTS`): "today" = every
+effect and trigger already has a word in the simulator; "step 1" = needs only the engine moves of the recommended
+path's step 3 (sacrifice, other counters, conditions, exile and return, dig, discard, explore, tap); "beyond" =
+needs a concept the engine lacks (copies, delayed triggers, goad, the Ring, proliferate, choices, monarch, votes)
+`[VERIFIED: measured locally, forge_cmdrs.py]`.
+
+| | today | step 1 | beyond | no script |
+|---|---|---|---|---|
+| The 79 WotC commanders | 17 | 26 | 36 | 0 |
+| The WotC pool, 3,111 cards | 1,329 (43%) | 740 (24%) | 1,040 (33%) | 2 |
+
+Against the regex parser's labels: of the 17 "today" commanders only 1 is fully parsed today and 7 are played as
+vanilla bodies (Sam, Loyal Attendant: a Food token at the beginning of combat is one `Token` line; Dogmeat, Teval,
+Omo, Heroes in a Half Shell, Captain America, Zhulodok), so a translator from Forge's fields into the Sim schema
+would read 17 commanders at once and 43 (54%) after step 3's engine moves, where the regex reads 14
+`[VERIFIED: measured locally]`. The tiers count effect and trigger names only; a translator must also map the
+selector syntax (`Creature.Pirate+Other+YouCtrl`), `Defined$` / `ValidTgts$` and the common `Count$` heads, so the
+counts are upper bounds `[INFERRED]`. The "beyond" third needs engine work under every reader, Forge included.
+
+What this changes in the recommended path (step 4): read Forge's scripts first, by a translator (new, name proposed
+`pcb/forgeread.py`) that maps the common ApiTypes, modes and parameters into `Ability` records and leaves anything
+it cannot map as unread, exactly as the regex does; keep the regex as the fallback; send to Claude only the cards
+left unread by both. That cuts the cheat-sheet pass to the tail, makes the common cards deterministic and free, and
+gives every new set a human-written source within days of release. Licence: the project's GitHub repository is
+private (`gh repo view`, 2026-10-21), so private use needs nothing; to keep publication possible, the Forge checkout
+and the translated records live under `data/raw/` and `data/cache/`, which are gitignored, and are regenerated
+locally, so no GPL-derived data is ever committed `[VERIFIED: .gitignore; INFERRED from the GPL FAQ]`. The
+translator is 1-2 weeks for the top 30 ApiTypes and their parameters `[INFERRED]`.
