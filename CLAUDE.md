@@ -298,11 +298,25 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
 - Calibration: `scripts/calibrate_playtest.py` -> `data/playtest_model.json` (committed), about 20 minutes of CPU.
   2026-10-20, final run of the day, honest and untuned: **calibrated** by the gating checks (66 decks kept, kappa
   symmetric, seed stability 0.89, kappa band 0.99, too fast 3%), so **the loop acts on the certified holes: mana
-  screw only** (hurt 96% of WotC's decks when planted, named in 97%, false alarms 6%). Not certified: few_bodies
-  (100 / 89 / false alarms 11% vs the 10% bar), small_board (100 / named 65% vs 70%), and the rest because the
-  diagnosis doesn't name them when they are planted (clunky 92 / 53, too_much_draw 89 / 33, out_of_gas 97 / 8, walled
-  and no_reach 97 / 2-9, stranded 88 / 0, colors 28 / 35, flood 9 / 0): the naming is the next piece of work. Context
-  (recorded, not gates): WotC pods play to a median of 10 rounds, 3.7% over by round 6 (Playgroup, all brackets: 9,
+  screw only** (hurt 96% of WotC's decks when planted, named in 98%, false alarms 6%). The diagnosis's naming was
+  reworked the same evening (spec s.18 items 17-18; each failing hole's reason sits in the model's "certified"
+  notes, `calibrate_playtest.CERT_NOTES`): the lift rule went (under the literal pace rule lost games are early
+  deaths and stalls, and it dropped the planted board, strategy and closing holes); flood, clunky and out of gas got
+  symptoms WotC's decks actually show (2+ lands stuck in hand on 2+ of turns 6-10, the round log's `hand_lands`; 3+
+  spells the mana doesn't pay for, colors aside; topdecking: at most 1 spell and under 2 lands in hand), the old ones
+  showed in under 1% of WotC's games; the closing holes ask for a board at WotC's p25 (was p50) and no KO by turn 15
+  (was 10, true in 90% of games); the strategy change keeps the bodies (typed triggers only, 3 decks); stranded
+  counts combat deaths (`deaths` in the round log). Named in the top 2, before -> after (hurt / false alarms after):
+  flood 0 -> 58 (hurt 9: six extra basics don't hurt a mana-bound pilot), out_of_gas 8 -> 47 (97 / 9), too_much_draw
+  33 -> 48 (89 / 11; the engine reads cantrips as few bodies), clunky 53 -> 56 (92 / 6), small_board 65 -> 70 (46 of
+  66, the bar is 70), few_bodies 89 -> 74 (100 / 11: the rule's own base rate, a WotC deck in the bottom quarter on
+  both pass share and bodies fires it), no_reach 9 -> 18, walled 2 -> 6 (the defender blocks only to kill and
+  survive, so evasion is worth 12% of combat damage), stranded 0 -> 12 (the biggest resource's payoffs feed
+  themselves), colors 35 -> 37 (hurt 28: WotC's dual-land-rich bases make the change mild; a one-colour base hurts
+  94%). What still distorts the ranking: too_much_draw's WotC line is near zero (p75 1.5% of games), so when it shows
+  it ranks first and outranks few bodies on 17-36 of 66 decks; an arcsine-root distance scale (the same sampling
+  noise at every rate) was measured in a scratch run (few_bodies 76 -> 80, small_board 70 -> 74) and left as the
+  user's decision, not installed. Context (recorded, not gates): WotC pods play to a median of 10 rounds, 3.7% over by round 6 (Playgroup, all brackets: 9,
   13%); combat is 96% of finishes (Playgroup 63%; a conceded game is recorded by the board that won it). WotC's
   precons are on pace in 68% of games at the median under the literal pace reading (p25 65% = the target, p75 71%),
   die in 74%, mean end (unwon games at the cap) p50 18.4. kappa is NOT fitted: it weighs only my seat as a removal

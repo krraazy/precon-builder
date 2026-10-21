@@ -1417,11 +1417,11 @@
     "p90": 3.7712
    },
    "clunky_turns": {
-    "p10": 0.1325,
-    "p25": 0.1662,
-    "p50": 0.2491,
-    "p75": 0.385,
-    "p90": 0.4765
+    "p10": 0.8747,
+    "p25": 1.0631,
+    "p50": 1.2128,
+    "p75": 1.4929,
+    "p90": 1.8792
    },
    "cmdr_out_turns": {
     "p10": 3.1449,
@@ -1445,11 +1445,11 @@
     "p90": 0.487
    },
    "empty_turns": {
-    "p10": 0.0039,
-    "p25": 0.0079,
-    "p50": 0.0149,
-    "p75": 0.0219,
-    "p90": 0.0313
+    "p10": 0.0115,
+    "p25": 0.0288,
+    "p50": 0.0474,
+    "p75": 0.0726,
+    "p90": 0.098
    },
    "extra_draws": {
     "p10": 0.5623,
@@ -1466,11 +1466,11 @@
     "p90": 3.1358
    },
    "flood_turns": {
-    "p10": 0.008,
-    "p25": 0.0144,
-    "p50": 0.0216,
-    "p75": 0.033,
-    "p90": 0.048
+    "p10": 0.0373,
+    "p25": 0.0519,
+    "p50": 0.0845,
+    "p75": 0.1256,
+    "p90": 0.182
    },
    "ko1": {
     "p10": 11.9759,
@@ -1516,10 +1516,10 @@
    },
    "stranded_turns": {
     "p10": 0.0021,
-    "p25": 0.0536,
-    "p50": 0.1435,
-    "p75": 0.2567,
-    "p90": 0.7972
+    "p25": 0.0489,
+    "p50": 0.12,
+    "p75": 0.227,
+    "p90": 0.4736
    },
    "threats": {
     "p10": 3.9963,
@@ -1559,18 +1559,18 @@
     "p90": 0.3386
    },
    "flood": {
-    "p10": 0.004,
-    "p25": 0.006,
-    "p50": 0.009,
-    "p75": 0.0163,
-    "p90": 0.021
+    "p10": 0.029,
+    "p25": 0.045,
+    "p50": 0.0695,
+    "p75": 0.1062,
+    "p90": 0.1542
    },
    "clunky": {
-    "p10": 0.0267,
-    "p25": 0.039,
-    "p50": 0.061,
-    "p75": 0.087,
-    "p90": 0.1282
+    "p10": 0.2489,
+    "p25": 0.329,
+    "p50": 0.3885,
+    "p75": 0.4975,
+    "p90": 0.604
    },
    "too_much_draw": {
     "p10": 0.0,
@@ -1580,11 +1580,11 @@
     "p90": 0.0491
    },
    "out_of_gas": {
-    "p10": 0.0,
-    "p25": 0.0,
-    "p50": 0.002,
-    "p75": 0.0033,
-    "p90": 0.007
+    "p10": 0.006,
+    "p25": 0.0177,
+    "p50": 0.0375,
+    "p75": 0.0578,
+    "p90": 0.0836
    },
    "few_bodies": {
     "p10": 0.3072,
@@ -1616,24 +1616,24 @@
    },
    "stranded": {
     "p10": 0.0035,
-    "p25": 0.0628,
-    "p50": 0.1365,
-    "p75": 0.274,
-    "p90": 0.43
+    "p25": 0.0478,
+    "p50": 0.118,
+    "p75": 0.224,
+    "p90": 0.3533
    },
    "walled": {
-    "p10": 0.1118,
-    "p25": 0.1675,
-    "p50": 0.2255,
-    "p75": 0.277,
-    "p90": 0.3084
+    "p10": 0.1402,
+    "p25": 0.1967,
+    "p50": 0.2575,
+    "p75": 0.3082,
+    "p90": 0.3319
    },
    "no_reach": {
-    "p10": 0.0779,
-    "p25": 0.1005,
-    "p50": 0.116,
-    "p75": 0.1348,
-    "p90": 0.155
+    "p10": 0.067,
+    "p25": 0.085,
+    "p50": 0.1035,
+    "p75": 0.122,
+    "p90": 0.1293
    }
   }
  },
@@ -1700,7 +1700,7 @@
    "ok": true,
    "decks": 66,
    "moved": 0.955,
-   "named": 0.97,
+   "named": 0.985,
    "false_alarm": 0.061,
    "perturbation": "6 lands become blank 4-drops"
   },
@@ -1708,57 +1708,64 @@
    "ok": false,
    "decks": 65,
    "moved": 0.277,
-   "named": 0.354,
-   "false_alarm": 0.046,
-   "perturbation": "the second color's basics become the first color's"
+   "named": 0.369,
+   "false_alarm": 0.092,
+   "perturbation": "the second color's basics become the first color's",
+   "note": "WotC's mana bases are rich in dual lands: with the second colour's basics made the first's, 12+ sources of the colour remain and the engine finds the change mild (hurt 22-28%; a one-colour mana base hurts 94% of decks and shows the symptom in 88% of their games). The symptom follows the change, past WotC's line in about half the decks."
   },
   "flood": {
    "ok": false,
    "decks": 66,
    "moved": 0.091,
-   "named": 0.0,
-   "false_alarm": 0.0,
-   "perturbation": "6 spells become basics"
+   "named": 0.576,
+   "false_alarm": 0.03,
+   "perturbation": "6 spells become basics",
+   "note": "six extra basics don't hurt the engine: the pilot is mana-bound through turn 10 (1.3 spells cast a turn with 3.5 castable in hand), so the pass share doesn't move. The symptom, lands stuck in hand, marks the change in 7 of 10 decks."
   },
   "clunky": {
    "ok": false,
    "decks": 66,
    "moved": 0.924,
-   "named": 0.53,
-   "false_alarm": 0.091,
-   "perturbation": "6 spells of mana value 3 or less cost 6"
+   "named": 0.561,
+   "false_alarm": 0.061,
+   "perturbation": "6 spells of mana value 3 or less cost 6",
+   "note": "the symptom marks the change in about 7 of 10 decks; naming sits near 50% because its line is wide (WotC's decks show it in 32-50% of games), so a deck a few points past it is outranked by a rarer symptom that happens to show (too much draw, stranded)."
   },
   "too_much_draw": {
    "ok": false,
    "decks": 66,
    "moved": 0.894,
-   "named": 0.333,
+   "named": 0.485,
    "false_alarm": 0.106,
-   "perturbation": "6 creatures or token makers become draw-1 sorceries"
+   "perturbation": "6 creatures or token makers become draw-1 sorceries",
+   "note": "in the engine six creatures made into cantrips read as few bodies: the draw spells wait for a small hand (+0.3 cards by turn 8) while the threats fall, and no symptom tried tells the two apart. Its WotC line is near zero (p75 about 1.5% of games), so when it shows it ranks first."
   },
   "out_of_gas": {
    "ok": false,
    "decks": 66,
    "moved": 0.97,
-   "named": 0.076,
-   "false_alarm": 0.015,
-   "perturbation": "the draw cards become blanks"
+   "named": 0.47,
+   "false_alarm": 0.091,
+   "perturbation": "the draw cards become blanks",
+   "note": "the engine's hand runs dry after turn 10: topdecking on turns 5-10 marks the change in half the decks (a later window reaches 56%), and six extra basics show it almost as often (fewer spells drawn)."
   },
   "few_bodies": {
    "ok": false,
    "decks": 66,
    "moved": 1.0,
-   "named": 0.894,
+   "named": 0.742,
    "false_alarm": 0.106,
-   "perturbation": "half the creatures become blanks"
+   "perturbation": "half the creatures become blanks",
+   "note": "its false alarms are the rule's own base rate: a WotC deck in the bottom quarter on both pass share and creatures on turn 8 fires the hole by the rule (6-7 of 66 decks against the 10% bar). The too-much-draw symptom outranks it on decks whose thin board left some draw."
   },
   "small_board": {
    "ok": false,
    "decks": 66,
    "moved": 1.0,
-   "named": 0.652,
+   "named": 0.697,
    "false_alarm": 0.03,
-   "perturbation": "creatures and creature tokens at half power"
+   "perturbation": "creatures and creature tokens at half power",
+   "note": "a third of WotC's decks keep a median board above WotC's p25 deck after halving (they started at twice the line), so by the rule they have no small board; the rest name it."
   },
   "no_recovery": {
    "ok": false,
@@ -1767,35 +1774,39 @@
   },
   "trigger_idle": {
    "ok": false,
-   "decks": 6,
-   "moved": 1.0,
+   "decks": 3,
+   "moved": 0.667,
    "named": 0.0,
    "false_alarm": 0.0,
-   "perturbation": "the cards that fire the commander's trigger become blanks"
+   "perturbation": "the creatures that fire the commander's trigger lose its creature type (the bodies stay), other firers become blanks; typed triggers only",
+   "note": "3 decks with a typed trigger (Knights, Faeries, outlaws): too few to certify. The other three trigger decks' subject is any creature, which can't idle without changing the commander."
   },
   "stranded": {
    "ok": false,
    "decks": 56,
    "moved": 0.875,
-   "named": 0.0,
-   "false_alarm": 0.0,
-   "perturbation": "the producers of the deck's biggest web resource become blanks"
+   "named": 0.125,
+   "false_alarm": 0.071,
+   "perturbation": "the producers of the deck's biggest web resource become blanks",
+   "note": "the change blanks the producers of the deck's biggest web resource, whose payoffs often feed themselves (13 of 20 counter payoffs in Call for Backup) or are cast in a fifth of games: the deck rate moves 16% -> 18% against WotC's 22-27% line."
   },
   "walled": {
    "ok": false,
    "decks": 66,
    "moved": 0.97,
-   "named": 0.015,
-   "false_alarm": 0.0,
-   "perturbation": "evasion, trample and anthems removed"
+   "named": 0.061,
+   "false_alarm": 0.015,
+   "perturbation": "evasion, trample and anthems removed",
+   "note": "the engine's defender blocks only to kill and survive, to trade against power 3+ or to chump against lethal, so attackers connect with or without evasion (12% less combat damage; the change hurts through later clears). No per-game symptom marks it in more than half of WotC's decks."
   },
   "no_reach": {
    "ok": false,
    "decks": 66,
    "moved": 0.97,
-   "named": 0.091,
-   "false_alarm": 0.0,
-   "perturbation": "evasion, trample and anthems removed"
+   "named": 0.182,
+   "false_alarm": 0.015,
+   "perturbation": "evasion, trample and anthems removed",
+   "note": "as walled: evasion removed shows as later clears spread thin across games; a board on turn 8 with no KO by turn 15 marks the change in 4 of 10 decks at best."
   }
  },
  "excluded": [

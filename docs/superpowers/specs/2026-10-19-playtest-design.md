@@ -520,6 +520,21 @@ The questionnaire (`deckbrief.normalize`):
     came out. Measured on WotC's 66 decks with the hole planted, the rule dropped small board in 12, the idle trigger
     in 4 of 6, walled in 10, no reach in 11 and stranded in 15. Rule 2 of s.13 (worse than 3 in 4 WotC precons) is
     the noise filter; nothing else was added in its place.
+18. (2026-10-20, the same work) Four per-game symptoms were redefined so that WotC's own decks show them (a symptom
+    WotC's median deck shows in under 1% of games has no p25-p75 spread to measure a deck against, and the moment it
+    appears its distance is enormous) and so that the planted change moves them. Each was chosen by what the
+    player's question means and checked on all eleven changes at once (a symptom worth keeping lights up under its
+    own change and sits at the base rate under the others); the bars of s.11.6 were not touched. Flood: lands stuck
+    in hand (2+ lands in hand at the end of 2+ of turns 6-10; was 3+ mana unspent with nothing to cast, 0.9% of
+    WotC's games, since the pilot spends its mana). Clunky: 3+ spells in hand the turn's mana doesn't pay for,
+    colors aside, on 2+ of turns 2-6 (was 2+ spells with none castable, 6%). Out of gas: topdecking, at most one
+    spell in hand and no lands waiting, on 2+ of turns 5-10 (was no spell in hand, 0.2%). The closing holes ask for
+    a board at WotC's p25 deck (the line small_board reads; the median line left half of WotC's decks unable to show
+    them) and no reach is no KO by the end of the pace window, turn 15 (the old "by turn 10" held in 90% of games, so
+    the symptom measured board size and fell under its own change). Too much draw keeps the table's symptom: in the
+    engine six creatures made into cantrips read as few bodies (the draw spells wait for a small hand, +0.3 cards by
+    turn 8), and no symptom tried tells the two apart. The strategy change keeps the bodies (s.11.6). What each hole
+    does under the certification after this is in `data/playtest_model.json` ("certified", with a note).
 
 ## 19. Left to the builder
 

@@ -560,6 +560,44 @@ PERTURBATIONS = {
 }
 
 
+# Why a hole can't certify under this engine, as measured 2026-10-20 (scratch certification over the 66 kept decks,
+# 200 games a deck; the model file's own numbers sit next to each note). Written into "certified" for the holes that
+# fail, so the panel's "seen, not acted on" has a reason.
+CERT_NOTES = {
+    "colors": "WotC's mana bases are rich in dual lands: with the second colour's basics made the first's, 12+ "
+              "sources of the colour remain and the engine finds the change mild (hurt 22-28%; a one-colour mana "
+              "base hurts 94% of decks and shows the symptom in 88% of their games). The symptom follows the "
+              "change, past WotC's line in about half the decks.",
+    "flood": "six extra basics don't hurt the engine: the pilot is mana-bound through turn 10 (1.3 spells cast a "
+             "turn with 3.5 castable in hand), so the pass share doesn't move. The symptom, lands stuck in hand, "
+             "marks the change in 7 of 10 decks.",
+    "clunky": "the symptom marks the change in about 7 of 10 decks; naming sits near 50% because its line is wide "
+              "(WotC's decks show it in 32-50% of games), so a deck a few points past it is outranked by a rarer "
+              "symptom that happens to show (too much draw, stranded).",
+    "too_much_draw": "in the engine six creatures made into cantrips read as few bodies: the draw spells wait for a "
+                     "small hand (+0.3 cards by turn 8) while the threats fall, and no symptom tried tells the two "
+                     "apart. Its WotC line is near zero (p75 about 1.5% of games), so when it shows it ranks first.",
+    "out_of_gas": "the engine's hand runs dry after turn 10: topdecking on turns 5-10 marks the change in half the "
+                  "decks (a later window reaches 56%), and six extra basics show it almost as often (fewer spells "
+                  "drawn).",
+    "few_bodies": "its false alarms are the rule's own base rate: a WotC deck in the bottom quarter on both pass "
+                  "share and creatures on turn 8 fires the hole by the rule (6-7 of 66 decks against the 10% bar). "
+                  "The too-much-draw symptom outranks it on decks whose thin board left some draw.",
+    "small_board": "a third of WotC's decks keep a median board above WotC's p25 deck after halving (they started at "
+                   "twice the line), so by the rule they have no small board; the rest name it.",
+    "trigger_idle": "3 decks with a typed trigger (Knights, Faeries, outlaws): too few to certify. The other three "
+                    "trigger decks' subject is any creature, which can't idle without changing the commander.",
+    "stranded": "the change blanks the producers of the deck's biggest web resource, whose payoffs often feed "
+                "themselves (13 of 20 counter payoffs in Call for Backup) or are cast in a fifth of games: the deck "
+                "rate moves 16% -> 18% against WotC's 22-27% line.",
+    "walled": "the engine's defender blocks only to kill and survive, to trade against power 3+ or to chump against "
+              "lethal, so attackers connect with or without evasion (12% less combat damage; the change hurts "
+              "through later clears). No per-game symptom marks it in more than half of WotC's decks.",
+    "no_reach": "as walled: evasion removed shows as later clears spread thin across games; a board on turn 8 with "
+                "no KO by turn 15 marks the change in 4 of 10 decks at best.",
+}
+
+
 def perturb(kind, lib, ctx):
     """The library with PERTURBATIONS[kind]'s change, or None when it doesn't apply (one color, no trigger)."""
     return PERTURBATIONS[kind][0](lib, ctx)
@@ -606,6 +644,8 @@ def certify(rows, P, n, say):
             d = t["decks"]
             out[k] = dict(certify_hole(t["moved"] / d if d else 0.0, t["named"] / d if d else 0.0,
                                        t["alarm"] / d if d else 0.0, d), perturbation=label)
+            if not out[k]["ok"] and k in CERT_NOTES:
+                out[k]["note"] = CERT_NOTES[k]
             say("  %-13s %s: %d decks; hurt %.0f%%, named in the top 2 %.0f%%, fires unchanged %.0f%% -> %s"
                 % (k, label, d, 100 * out[k]["moved"], 100 * out[k]["named"], 100 * out[k]["false_alarm"],
                    "certified" if out[k]["ok"] else "not certified"))
