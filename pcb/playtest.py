@@ -36,7 +36,9 @@ turn, at most one removal spell a turn) when a target worth it exists, aimed at 
 any permanent), where kappa, the one fitted number, weighs my seat against the others as the target (1.0: like any
 other seat; 0: never me); a held wipe is cast with the wipe curve times wipe_base times the width multiplier of the
 widest opposing board (1.0x / 1.3x / 2.5x at 0-1 / 2 / 3+ creatures), never before Playgroup's round 5, never on an
-empty table, never a symmetric wipe when the caster's own board is the biggest. I can die: at 0 life, 10 poison, 21
+empty table, never a symmetric wipe when the caster's own board is the biggest. The table concedes (H2, P["concede_turns"]) at
+the start of a round to a seat whose attackers would kill every other seat within that many swings when the others
+together could not kill it as fast and none holds a wipe. I can die: at 0 life, 10 poison, 21
 from one commander or a draw from an empty library my game ends there (died = that turn, end None); with P["play_out"]
 the table plays on until one seat is left (game_end, game_end_cause: the calibration's length histogram). A KO is
 mine when my deck caused at least half of what that seat lost on that axis (commander damage: my commander; poison:
@@ -2576,6 +2578,7 @@ class _Table:
         self.t, self.depth, self.over = 0, 0, False
         self.skip_first = bool(P["engine"].get("first_player_skips_draw"))  # two-player rule; off in a pod (CR 103.8c)
         self.blow_cause = P.get("ko_cause", "blow") != "majority"             # H3a: a life KO's cause is the finishing blow
+        self.concede_n = P.get("concede_turns")                                # H2: None plays every last point
         self.game_end = self.game_end_cause = None
         rm = random.Random(seed * 16 + 1)
         me_k = rm.randrange(4)
@@ -2607,6 +2610,8 @@ class _Table:
             for s in self.seats:
                 s.t = t
                 s.new_round()
+            if not self.over:
+                self._concede()
             for s in self.seats:
                 if s.out is None:
                     s.turn(self.skip_first and t == 1 and s.k == 0)
@@ -2619,6 +2624,51 @@ class _Table:
             if self.over:
                 break
         return me.log(self)
+
+    def _concede(self):
+        """H2 (P["concede_turns"] = N): at the start of a round the table concedes to a seat that has the game
+        decided: its attackers would kill every other living seat within N of its attacks (life, or poison; under each
+        seat's own blocks, _forecast), the others together could not kill it within N turns, and none of them holds a
+        wipe (the one card that undoes a board: "anyone have anything?"). The others go out that round, the leader's
+        KOs, by combat (poison when that is the clock that kills). Piloted tables only; None plays every last point,
+        as the build did."""
+        N = self.concede_n
+        if N is None or self.rates:
+            return
+        living = [s for s in self.seats if s.out is None]
+        if len(living) < 2:
+            return
+        for s in living:
+            s._fresh()
+        for L in living:
+            others = [v for v in living if v is not L]
+            if any(p.wipe is not None for v in others for p in v.hand):
+                continue
+            units = L._attack_units()
+            if not units:
+                continue
+            cause = "combat"
+            for v in others:
+                life_d, pois_d = L._through(units, v)
+                if N * life_d >= v.life:
+                    continue
+                if pois_d and N * pois_d >= 10 - v.pois:
+                    cause = "poison"
+                    continue
+                break
+            else:
+                back_life = back_pois = 0
+                for v in others:
+                    ld, pd = v._through(v._attack_units(), L)
+                    back_life += ld
+                    back_pois += pd
+                if N * back_life >= L.life or (back_pois and N * back_pois >= 10 - L.pois):
+                    continue
+                me = self.me
+                for v in sorted(others, key=lambda v: v is me):  # my own concession last: it may end the game
+                    if v.out is None:
+                        self.eliminate(v, cause, L.k, L is me)
+                return
 
     def mirror(self, t):
         m = self.mirror_tbl

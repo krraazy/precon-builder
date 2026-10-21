@@ -329,6 +329,77 @@ class XBurn(unittest.TestCase):
         self.assertIn(plan, g.hand)  # no blocker to kill, no face in range: held
 
 
+class Concession(unittest.TestCase):
+    """H2 (2026-10-20): the table concedes to a seat that has the game decided (P["concede_turns"] swings on
+    everyone, no lethal back, no wipe held); null plays every last point."""
+
+    def table(self, n=2, my_power=8):
+        P = with_pods()
+        P["concede_turns"] = n
+        lib, cmdrs = anowon()
+        pod = playtest._pod_entries([(d["lib"], d["cmdrs"]) for d in pods()[:3]])
+        T = playtest._Table(playtest._deck(list(lib), list(cmdrs)), P, 0, "", pod)
+        T.t = 9
+        for s in T.seats:
+            s.t = 9
+            s._new_round()
+            s.hand = []  # nobody holds anything
+        me = T.me
+        b = playtest._Body(None, "Giant", 3, my_power, my_power, 0, frozenset({"giant"}), playtest._CREATURE, False)
+        me._enter_body(b)
+        return T, me
+
+    def test_the_table_concedes_to_a_decided_board(self):
+        T, me = self.table(2)        # three 8/8s: 24 a swing, two swings kill a seat at 40 with no blockers
+        T._concede()
+        self.assertTrue(T.over)
+        self.assertEqual((T.game_end, T.game_end_cause), (9, "combat"))
+        self.assertEqual([v.out for v in me.opps], [9, 9, 9])
+        self.assertEqual(me.outs, [[9, "combat", True]] * 3)   # the leader's KOs
+        self.assertEqual((me.ko1, me.end, me.died), (9, 9, None))
+
+    def test_null_plays_every_last_point(self):
+        T, me = self.table(None)
+        T._concede()
+        self.assertFalse(T.over)
+        self.assertEqual([v.out for v in me.opps], [None, None, None])
+
+    def test_a_held_wipe_keeps_the_table_playing(self):
+        T, me = self.table(2)
+        v = me.opps[0]
+        wipe = next((p for d in pods() for p in playtest._deck(d["lib"], d["cmdrs"])[0] if p.wipe is not None), None)
+        self.assertIsNotNone(wipe)
+        v.hand = [wipe]
+        T._concede()
+        self.assertFalse(T.over)
+
+    def test_one_swing_short_keeps_the_table_playing(self):
+        T, me = self.table(2, my_power=6)   # 18 a swing: two swings deal 36 against 40
+        T._concede()
+        self.assertFalse(T.over)
+        T.concede_n = 3
+        T._concede()
+        self.assertTrue(T.over)
+
+    def test_lethal_back_keeps_the_table_playing(self):
+        T, me = self.table(2)
+        for v in me.opps:
+            b = playtest._Body(None, "Dragon", 1, 7, 7, playtest.FLYING, frozenset({"dragon"}), playtest._CREATURE, False)
+            v._enter_body(b)                  # 7 flying each: together 21 a turn, 42 in two against my 40
+        T._concede()
+        self.assertFalse(T.over)
+
+    def test_my_own_concession_ends_my_game(self):
+        T, me = self.table(2, my_power=1)
+        L = me.opps[0]
+        b = playtest._Body(None, "Giant", 3, 8, 8, 0, frozenset({"giant"}), playtest._CREATURE, False)
+        L._enter_body(b)
+        T._concede()
+        self.assertEqual((me.died, me.out), (9, 9))
+        self.assertTrue(T.over)
+        self.assertEqual(me.outs, [[9, "combat", False], [9, "combat", False]])  # the two others conceded first
+
+
 class Goldfish(unittest.TestCase):
     def test_a_deck_of_lands_never_wins(self):
         lib, cmdrs = compiled([("Mountain", 99)], [], "Krenko, Mob Boss")
