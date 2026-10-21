@@ -83,7 +83,8 @@ pace.death_in_window_counts true restores the death turn as the end), "died" (th
 (the turn one seat was left, or None: unknown when I died without play_out, or the cap), "game_end_cause",
 "opponents" (the three decks' names, None for the rate model), "on_pace", "too_fast" (never when I died), "seat",
 "mulligans", "outs" ([turn, cause, mine] per opponent out, in order), "out_turns" (per opponent), "ko_causes" (causes
-of my KOs: combat, drain, burn, commander, poison, mill), "received" ({"removal", "wipes"} that resolved against
+of my KOs: combat, drain, burn, commander, poison, mill; a life KO is labelled by its finishing blow, what the
+winning table records, P["ko_cause"] "blow", or by the axis that took most of the life with "majority"), "received" ({"removal", "wipes"} that resolved against
 me), "turns": one dict per round, "cards": {name: {"drawn" (turn it first reached my hand, 0 = the opening hand),
 "cast", "turn_cast", "stuck" (my turns it ended in hand), "damage", "cards" (drawn by it), "mana" (made by it),
 "tokens", "gone" (turn it left the battlefield)}} for the cards I saw}.
@@ -388,6 +389,7 @@ class _Seat:
         # life and what I lost to whom (the KO's attribution, spec s.8)
         self.life, self.pois = O["life"], 0
         self.lost, self.pois_by, self.mill_by, self.cmd = {}, {}, {}, {}
+        self.blow = 0            # the axis of the last life I lost (_CAUSES): the finishing blow when it kills
         self.drawn_n = 0
         self.out = None
         self.opps = []           # the other seats, set by the table
@@ -511,7 +513,8 @@ class _Seat:
                 self._kill(b)
 
     def hurt(self, n, cause, by):
-        """Life lost to seat by (None: the rate model's table), on one of the three axes (_CAUSES)."""
+        """Life lost to seat by (None: the rate model's table), on one of the three axes (_CAUSES); the last one is
+        the finishing blow when it kills (H3a)."""
         if n <= 0 or self.out is not None:
             return
         self.life -= n
@@ -519,6 +522,7 @@ class _Seat:
         if lost is None:
             lost = self.lost[by] = [0, 0, 0]
         lost[cause] += n
+        self.blow = cause
         self.check()
 
     def poison(self, n, by):
@@ -1022,21 +1026,31 @@ class _Seat:
             for p in sorted(held, key=lambda p: p.cost):
                 if self.over or p not in self.hand:
                     continue
-                if not (self._wipe_ok(p.wipe) if p.wipe is not None else any(self._useful(a) for a in p.rem)):
-                    continue
                 g, pips = self._cost(p, None)
                 paid = self._pay(g, pips)
-                if paid is not None:
-                    self._commit(paid)
-                    self._cast(p, None, 0)
+                if paid is None:
+                    continue
+                xval = len(paid[0]) if p.x else 0  # H3b: X is what's left after the cost
+                if p.x and xval < 1:
+                    continue
+                if not (self._wipe_ok(p.wipe) if p.wipe is not None else any(self._useful(a, xval) for a in p.rem)):
+                    continue
+                self._commit(paid, spend_all=bool(p.x))
+                self._cast(p, None, xval)
         else:
             self._interact_curve()
         for src in self.bodies + self.perms:
             if self.over or src.plan is None:
                 continue
             for a in src.plan.acts:
-                if a.effect in ("removal", "burn") and (self._useful(a) if self.is_me else
-                                                        self._aim_ex(a.effect, a.extra, a.amount) is not None):
+                if a.effect not in ("removal", "burn"):
+                    continue
+                c = a.extra["cost"]
+                xval = max(0, len(self.pool) - c["generic"] - sum(c["pips"].values())) if c["x"] else 0
+                if c["x"] and xval < 1:
+                    continue
+                if (self._useful(a, xval) if self.is_me else
+                        self._aim_ex(a.effect, a.extra, a.amount, xval) is not None):
                     self._activate_one(src, a)
 
     def _interact_curve(self):
@@ -1078,30 +1092,33 @@ class _Seat:
             else:
                 if roll[2] or roll[0] >= _curve(PG["timing"]["removal"], t):
                     continue
-                aim = self._aim(p.rem)
-                if aim is None:
-                    continue
                 g, pips = self._cost(p, None)
                 paid = self._pay(g, pips)
                 if paid is None:
                     continue
-                self._commit(paid)
+                xval = len(paid[0]) if p.x else 0  # H3b: X is what's left after the cost
+                if p.x and xval < 1:
+                    continue
+                aim = self._aim(p.rem, xval)
+                if aim is None:
+                    continue
+                self._commit(paid, spend_all=bool(p.x))
                 roll[2] = True
                 self.aim = aim
-                self._cast(p, None, 0)
+                self._cast(p, None, xval)
                 self.aim = None
 
-    def _aim(self, abilities):
+    def _aim(self, abilities, xval=0):
         a = abilities[0]
-        return self._aim_ex(a.effect, a.extra, a.amount)
+        return self._aim_ex(a.effect, a.extra, a.amount, xval)
 
-    def _aim_ex(self, effect, ex, amount):
+    def _aim_ex(self, effect, ex, amount, xval=0):
         """Where a piloted opponent's removal or burn goes: (victim, entity) by the threat scores of the living
         seats, my seat's weighed by kappa, drawn in proportion; burn goes to the face when that's lethal; an edict
         names the victim only. None when no seat has a threat worth threat_min (the spell stays held, the trigger
-        does nothing)."""
+        does nothing). xval: an X spell's X (H3b)."""
         burn = effect == "burn"
-        n = self._amt(amount) if burn else None
+        n = self._amt(amount, 0, xval) if burn else None
         if burn:
             dmg = n
         elif ex.get("fight"):
@@ -1142,12 +1159,12 @@ class _Seat:
             return o.nb_units() >= self.ow_blockers
         return (sum(v.nb_units() for v in self.opps) >= self.sw_blockers and self._power() < self.sw_power)
 
-    def _useful(self, a):
+    def _useful(self, a, xval=0):
         o = self._target()
         if o is None:
             return False
         if a.effect == "burn":
-            n = self._amt(a.amount)
+            n = self._amt(a.amount, 0, xval)
             return (any(v.out is None and v.life <= n for v in self.opps)
                     or self._stopper(o, n) is not None)
         dmg = a.extra.get("dmg")
@@ -2334,6 +2351,7 @@ class _Rate:
         self.t = 0
         self.life, self.pois, self.lib_n, self.drawn_n = O["life"], 0, O["library"], 0
         self.lost, self.pois_by, self.mill_by, self.cmd = {}, {}, {}, {}
+        self.blow = 0
         self.out = None
         self.board, self.pend, self.rem, self.wipe = [], [], 0, 0
         self.cur = {"cast": []}
@@ -2405,6 +2423,7 @@ class _Rate:
         if lost is None:
             lost = self.lost[by] = [0, 0, 0]
         lost[cause] += n
+        self.blow = cause
         self.check()
 
     def poison(self, n, by):
@@ -2520,7 +2539,9 @@ class _Rate:
 # ------------------------------------------------------------------------------------------------ the table
 def _check(s):
     """A seat at 10 poison, 21 from one commander or 0 life is out, with the cause and who did it: the one who dealt
-    the most on that axis; a KO is mine when my deck caused at least half of what it lost there (spec s.8)."""
+    the most on that axis; a KO is mine when my deck caused at least half of what it lost there (spec s.8). A life
+    KO's cause is the finishing blow's axis (combat, drain or burn: what the winning table records, H3a,
+    P["ko_cause"] "blow"), or with "majority" the axis that took most of the life, as the build labelled it."""
     if s.out is not None:
         return
     T = s.table
@@ -2535,7 +2556,12 @@ def _check(s):
         tot = sum(sum(v) for v in s.lost.values())
         mine = me_k in s.lost and 2 * sum(s.lost[me_k]) >= tot
         by = me_k if mine else max(s.lost, key=lambda k: sum(s.lost[k]))
-        cause = "table" if by is None else _CAUSES[max(range(3), key=lambda i: s.lost[by][i])]
+        if by is None:
+            cause = "table"
+        elif T.blow_cause:
+            cause = _CAUSES[s.blow]
+        else:
+            cause = _CAUSES[max(range(3), key=lambda i: s.lost[by][i])]
         T.eliminate(s, cause, by, mine)
 
 
@@ -2549,6 +2575,7 @@ class _Table:
         self.mirror_tbl = P.get("mirror") or []
         self.t, self.depth, self.over = 0, 0, False
         self.skip_first = bool(P["engine"].get("first_player_skips_draw"))  # two-player rule; off in a pod (CR 103.8c)
+        self.blow_cause = P.get("ko_cause", "blow") != "majority"             # H3a: a life KO's cause is the finishing blow
         self.game_end = self.game_end_cause = None
         rm = random.Random(seed * 16 + 1)
         me_k = rm.randrange(4)

@@ -264,6 +264,71 @@ class AlphaStrike(unittest.TestCase):
         self.assertEqual(f[4], [b])                # the stack is the one that dies without killing
 
 
+class FinishingBlow(unittest.TestCase):
+    """H3a (2026-10-20): a life KO is labelled by its finishing blow, what the winning table records (Playgroup);
+    P["ko_cause"] "majority" restores the build's label, the axis that took most of the life. Who gets the KO is the
+    same either way."""
+
+    def kill(self, ko_cause):
+        P = params(kappa=0.0, mirror=[0] * 21, opponents={"creature_per99": 0})
+        P["ko_cause"] = ko_cause
+        lib, cmdrs = anowon()
+        g = table(lib, cmdrs, P)
+        v = g.opps[0]
+        v.life = 10
+        g._hurt(v, 9, 0, "Knight")   # combat took most of it
+        g._hurt(v, 1, 1, "Vampire")  # a drain finished it
+        return g, v
+
+    def test_the_drain_that_finished_it_is_the_cause(self):
+        g, v = self.kill("blow")
+        self.assertEqual(v.out, 1)
+        self.assertEqual(g.outs, [[1, "drain", True]])
+        self.assertEqual(g.ko_causes, ["drain"])
+
+    def test_majority_is_the_builds_label(self):
+        g, v = self.kill("majority")
+        self.assertEqual(g.outs, [[1, "combat", True]])
+
+    def test_the_default_is_the_finishing_blow(self):
+        self.assertEqual(simcards.params()["ko_cause"], "blow")
+
+
+class XBurn(unittest.TestCase):
+    """H3b (2026-10-20): a held X burn spell is judged and cast with X = the mana left after its cost; the build used
+    X = 0, so Electrodominance was never cast."""
+
+    def seat(self):
+        P = params(kappa=0.0, mirror=[0] * 21, opponents={"creature_per99": 0})
+        lib, cmdrs = compiled([("Mountain", 90)], [("Electrodominance", 9)], "Krenko, Mob Boss")
+        g = table(lib, cmdrs, P)
+        g.t = 7
+        plan = next(p for p in g.plans if p.name == "Electrodominance")
+        self.assertTrue(plan.held and plan.x and plan.rem)
+        g.hand = [plan]
+        for _ in range(7):
+            g._land_in(next(p for p in g.plans if p.land), False)
+        g.in_main = True
+        g.pool = g._pool()
+        return g, plan
+
+    def test_x_burn_finishes_a_seat_at_x_life(self):
+        g, plan = self.seat()
+        v = g.opps[0]
+        v.life = 5  # {X}{R}{R} with 7 lands: X = 5
+        g._interact()
+        self.assertIsNotNone(v.out)
+        self.assertEqual([o[1:] for o in g.outs], [["burn", True]])  # the table's clock stays on turn 1 in this harness
+        self.assertNotIn(plan, g.hand)
+
+    def test_x_burn_stays_held_when_nothing_is_in_range(self):
+        g, plan = self.seat()
+        for v in g.opps:
+            v.life = 40
+        g._interact()
+        self.assertIn(plan, g.hand)  # no blocker to kill, no face in range: held
+
+
 class Goldfish(unittest.TestCase):
     def test_a_deck_of_lands_never_wins(self):
         lib, cmdrs = compiled([("Mountain", 99)], [], "Krenko, Mob Boss")
