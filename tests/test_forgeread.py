@@ -615,4 +615,23 @@ class GraveyardMappings(unittest.TestCase):
         self.assertEqual((ab(u)[4]["if"], u.complete), (("grave", E, "GE", 7), True))
         u = one("T:Mode$ Phase | Phase$ End of Turn | ValidPlayer$ You | Delirium$ True | TriggerZones$ Battlefield | Execute$ TrigDraw | TriggerDescription$ Delirium — At the beginning of your end step, if there are four or more card types among cards in your graveyard, draw a card.\nSVar:TrigDraw:DB$ Draw\n")
         self.assertEqual((ab(u)[4]["if"], u.complete), (("grave_types", "GE", 4), True))
-        self.assertEqual(forgeread.FORGE_VERSION, 2)
+        self.assertEqual(forgeread.FORGE_VERSION, 3)
+
+
+class PilotFixes(unittest.TestCase):
+    """FORGE_VERSION 3: two translator gaps the cheat-sheet pilot's disagreements showed (spec s.7)."""
+
+    def test_investigate_that_many_times_reads_num(self):
+        u = one("T:Mode$ DamageDone | ValidSource$ Card.Self | ValidTarget$ Player | Execute$ TrigInvestigate | CombatDamage$ True | "
+                "TriggerDescription$ Whenever NICKNAME deals combat damage to a player, investigate that many times.\n"
+                "SVar:TrigInvestigate:DB$ Investigate | Num$ X | Defined$ You\nSVar:X:TriggerCount$DamageAmount\n")
+        w, s, e, n, ex = ab(u)
+        self.assertEqual((w, e, n, ex.get("clue")), ("self_hit", "draw", ("damage",), True))
+        self.assertTrue(u.complete)
+
+    def test_you_and_target_opponent_each_draw(self):
+        u = one("A:SP$ Draw | NumCards$ 3 | ValidTgts$ Opponent | Defined$ TargetedAndYou | SpellDescription$ You and target opponent each draw three cards.\n")
+        got = sorted(((a.effect, a.amount, a.extra.get("who") or "") for a in u.abilities))
+        self.assertEqual(got, [("draw", 3, ""), ("draw", 3, "opponent")])
+        u = one("A:SP$ Draw | NumCards$ 2 | Defined$ You & Opponent | SpellDescription$ You and each opponent draw two cards.\n")
+        self.assertEqual(sorted(a.extra.get("who") or "" for a in u.abilities), ["", "opponent"])

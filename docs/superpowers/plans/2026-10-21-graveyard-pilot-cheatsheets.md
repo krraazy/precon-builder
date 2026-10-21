@@ -50,7 +50,7 @@ plan; `from` "any" always, "not_battlefield" when origin != "battlefield"; whose
 `_holds` reads `("grave", subject, cmp, n)` and `("grave_types", cmp, n)`; `_amt` reads `("grave", subject)`;
 `_Plan.needs_grave`; `_value` for `return`.
 
-- [ ] Tests: `test_dead_cards_milled_and_discarded_land_in_the_graveyard` (a nontoken body dies, 3 milled, 1
+- [x] Tests: `test_dead_cards_milled_and_discarded_land_in_the_graveyard` (a nontoken body dies, 3 milled, 1
   discarded: `len(g.grave) == 5` and a token death adds nothing); `test_the_commander_never_goes_to_the_graveyard`;
   `test_a_spell_goes_to_the_graveyard_after_resolving`; `test_return_to_battlefield_picks_the_biggest_creature`
   (grave holds a 2/2 and a 4/4 plan: the 4/4 is on the battlefield, sick, and `len(g.grave) == 1`);
@@ -58,7 +58,7 @@ plan; `from` "any" always, "not_battlefield" when origin != "battlefield"; whose
   `test_a_land_return_enters_tapped_without_using_the_drop`; `test_to_grave_and_leaves_grave_triggers` (a `to_grave`
   drain fires on a mill, not on a death when `from` is not_battlefield; `leaves_grave` fires once per return);
   `test_grave_counts_and_threshold`; `test_a_return_spell_waits_for_a_target`.
-- [ ] Implement; run `tests.test_playtest`; commit `pcb/playtest.py pcb/simcards.py tests/test_playtest.py`.
+- [x] Implement; run `tests.test_playtest`; commit `pcb/playtest.py pcb/simcards.py tests/test_playtest.py`.
 
 ### Task 2: Forge mappings for the graveyard (FORGE_VERSION 2)
 
@@ -68,17 +68,17 @@ Graveyard, `_svar_cond` ValidGraveyard, Threshold / Delirium, Remembered after a
 Disa, Syr Konrad is not a commander: Teval's land return, Quintorius / Teval `leaves_grave`, Yuma's Desert, Winter,
 Mirko stays cond, Dogmeat's hand return, Sidar Jabari's Knight return).
 
-- [ ] Tests on synthetic scripts per row of spec table 5; fixtures; `FORGE_VERSION = 2`; run; commit.
+- [x] Tests on synthetic scripts per row of spec table 5; fixtures; `FORGE_VERSION = 2`; run; commit.
 
 ### Task 3: Attackers tap (H10, H10b)
 
 **Files:** `pcb/playtest.py` (`units()` skips tapped; `_combat` reservation), `data/playtest.json`
 (`_reserve_when_lethal` note + `reserve_when_lethal: true`), `tests/test_playtest.py` (class `AttackersTap`).
 
-- [ ] Tests: `test_tapped_attackers_do_not_block` (after my attack, `units()` is empty until my untap);
+- [x] Tests: `test_tapped_attackers_do_not_block` (after my attack, `units()` is empty until my untap);
   `test_blockers_stay_home_when_the_crack_back_is_lethal` (life 6, opponent has a 5/5 and a 3/3: one 4/4 stays
   home); `test_everything_attacks_when_safe` (life 20); `test_the_flag_off_restores_the_old_rule`.
-- [ ] Implement; run; commit.
+- [x] Implement; run; commit.
 
 ### Task 4: The cheat-sheet harness and the `claude` reader
 
@@ -94,12 +94,12 @@ sheet) -> (abilities, noops, unread, errors)`; `sheet_path(card, model) -> str` 
 retrieve until ended, results; raises `claude.ClaudeError` with a safe message); `agreement(forge_abilities,
 claude_abilities) -> (exact, effect_only)` using `forgeread.words`.
 
-- [ ] Tests: `test_the_schema_names_every_when_and_effect`; `test_validate_keeps_good_lines_and_drops_bad_ones`
+- [x] Tests: `test_the_schema_names_every_when_and_effect`; `test_validate_keeps_good_lines_and_drops_bad_ones`
   (`test_a_bad_sheet_is_dropped_line_by_line`); `test_the_cache_key_changes_with_the_prompt_and_schema_versions`;
   `test_run_batch_with_a_fake_client` (a fake with create / retrieve / results); `test_the_claude_reader_uses_a_cached_sheet`
   (a sheet file for Stolen Identity read by `compile_card` with readers ("claude", "regex"): `reader == "claude"`);
   `test_agreement_counts_exact_and_effect_only`.
-- [ ] Implement; run; commit.
+- [x] Implement; run; commit.
 
 ### Task 5: The pilot batch and its report
 
@@ -107,12 +107,12 @@ claude_abilities) -> (exact, effect_only)` using `forgeread.words`.
 (`test_dry_run_touches_no_network`: with `--dry-run` the script writes the request list and token estimate and
 makes no client), `docs/research/2026-10-21-cheatsheet-pilot.md` (written by the run).
 
-- [ ] Implement the script (sample 100 known + 100 unread by seed 2026, build requests for one model, dry-run or
+- [x] Implement the script (sample 100 known + 100 unread by seed 2026, build requests for one model, dry-run or
   run, write the sheets to the cache, measure, write the markdown). Run `--dry-run`, then `--model haiku`, then
   `--model sonnet` (ask nothing: the spec's estimate is under a dollar; print the cost from the batch's usage).
   Commit the script, test and report.
 
 ### Task 6: Version, calibration, docs
 
-- [ ] `PARSER_VERSION = 4`; `scripts/calibrate_playtest.py` in the background; CLAUDE.md lines; the reader report
+- [x] `PARSER_VERSION = 4`; `scripts/calibrate_playtest.py` in the background; CLAUDE.md lines; the reader report
   regenerated; the model committed with the certified list before -> after; the hand-over note updated.

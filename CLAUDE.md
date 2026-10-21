@@ -298,8 +298,8 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
 - Calibration: `scripts/calibrate_playtest.py` -> `data/playtest_model.json` (committed), about 20 minutes of CPU.
   2026-10-20, final run of the day, honest and untuned: **calibrated** by the gating checks (66 decks kept, kappa
   symmetric, seed stability 0.89, kappa band 0.99, too fast 3%), so **the loop acts on the certified holes: mana
-  screw only** (2026-10-21, with the Forge reader and PARSER_VERSION 3: 74 decks kept, screw and few bodies certified;
-  see the Forge reader section) (hurt 96% of WotC's decks when planted, named in 98%, false alarms 6%). The diagnosis's naming was
+  screw only** (2026-10-21: under PARSER_VERSION 3, the Forge reader, screw and few bodies certified; under
+  PARSER_VERSION 4, slice 2, none, so the loop is report only: see the Forge reader and Slice 2 sections) (hurt 96% of WotC's decks when planted, named in 98%, false alarms 6%). The diagnosis's naming was
   reworked the same evening (spec s.18 items 17-18; each failing hole's reason sits in the model's "certified"
   notes, `calibrate_playtest.CERT_NOTES`): the lift rule went (under the literal pace rule lost games are early
   deaths and stalls, and it dropped the planted board, strategy and closing holes); flood, clunky and out of gas got
@@ -393,7 +393,12 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   The review list held 856 lines after the first full run. Built decks draw from the whole pool, so the report also
   compiles every Commander-legal nonland card (30,986, against a five-color identity): read 82.7% -> 89.0%,
   unmodelled 17.3% -> 11.0%, 9,194 cards (29.7%) play differently, 37 have no Forge script; the whole-pool unread list
-  (21,143 cards) is `data/user/reader_unread_all.json`.
+  (21,143 cards) is `data/user/reader_unread_all.json`. Under FORGE_VERSION 2 (the graveyard, slice 2, same day):
+  precon pool parsed 862, partial 1,500, vanilla 519, unmodelled 230 (read 92.6%), 1,069 cards (34%) play
+  differently, unread list 2,249; whole pool parsed 33.8%, unmodelled 10.0%, 9,972 cards (32%) play differently,
+  unread list 20,512. FORGE_VERSION 3 (the pilot's two translator fixes: `Investigate` reads `Num$` too, a `Draw`
+  with `Defined$ TargetedAndYou` or `You & X` draws for both players) moves two cards: 1,067 play differently,
+  whole-pool unread list 20,515.
 - Calibration under PARSER_VERSION 3 (2026-10-21, 1,397 s CPU, `scripts/calibrate_playtest.py`, honest and untuned):
   **calibrated**; 74 of 75 decks kept (the better-read decks pass the 80% filter; only Masters of Evil stays out),
   seed stability 0.885, kappa band 0.985, too fast 2.6%; WotC pass share p25 / p50 / p75 0.633 / 0.663 / 0.712 (was
@@ -434,6 +439,32 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   out, effort medium, the system prompt under a cache breakpoint; `--dry-run` builds the requests without the
   network; `--report` rewrites docs/research/2026-10-21-cheatsheet-pilot.md). tests/__init__.py points the live
   directory at a temp folder for the gate. No sheet carries a value, grade or priority.
+- **Pilot results** (docs/research/2026-10-21-cheatsheet-pilot.md, numbers only; every run scores the same 200 cards,
+  kept in `pilot/<model>/requests_v<N>.json`; `--remeasure [--prompt-version N]` re-scores saved sheets after a
+  harness fix without the network; loose = exact once `cond` and the ignorable extras are dropped): of the 129 lines
+  Forge read on the 100 known cards, Haiku 5.5 prompt v1 exact 54% / loose 60% / effect-only 78%, 47 cards fully
+  exact, $0.027; prompt v2 (modal bullets, monarch, the +1/+1 counter name, a trigger's payment as a cost, keyword
+  lists by comma) 60% / 65% / 78%, 52 cards, $0.028. Sonnet 5.5 v1 67% / 76% / 83%, 62 cards, $0.258; v2 66% / 75% /
+  83%, 59 cards, $0.259: no change. On the 100 unread cards: 91-95 schema-valid sheets, a reading for 63-68 cards
+  (84-98 lines). What still differs is convention, not error: Forge reads "look at the top N, you may put one in
+  hand" as an impulse draw and "gains indestructible" as protect where Claude leaves the line or writes a grant;
+  `each` against `all`; -1/-1 counters as removal. Invalid sheets fail on amounts the schema lacks (`count:defender`,
+  `x*2`) and keywords it lacks (ward). Nothing is live: promoting a model's sheets is Colt's call.
+- **Calibration under PARSER_VERSION 4** (2026-10-21, 1,365 s CPU, honest and untuned; it ran under FORGE_VERSION 2,
+  and the two FORGE_VERSION 3 fixes move two cards): **calibrated** (74 decks kept, seed stability 0.889, kappa band
+  0.990, too fast 3.1%; WotC pass share p25 / p50 / p75 0.622 / 0.656 / 0.708, so the default target is 62%; mean end
+  p50 18.6, died p50 0.76) but **no hole certified**: mana screw hurt 96%, named 96%, false alarms 10.8% (8 of 74
+  unchanged decks against the 10% bar; 5.4% under PARSER_VERSION 3) and few bodies 100% / 78% / 14.9% (8.1% before). So the
+  reslot loop is report only until a hole certifies again (`reslot` swaps only for certified holes; the diagnosis
+  still names them). The rest, named / false alarms: colors 36% / 6% (hurt 33%), flood 68% / 5% (hurt 10%), clunky
+  58% / 10%, too much draw 43% / 16%, out of gas 45% / 12%, small board 62% / 4%, trigger idle 25% / 0% (4 decks),
+  stranded 14% / 11%, walled 8% / 5%, no reach 24% / 3%. A false alarm is the full rule on an unchanged WotC deck
+  (below the target, the bottom quarter, and past WotC's 3-in-4 line), so about 6% is its floor if the two were
+  independent and four decks flip it either way; naming counts the top 2 holes while the alarm counts any firing
+  (a scratch re-run of the unchanged decks: 20 of 74 sit below the target, screw fires on 8 of them and is in the
+  top 2 on 4, which would be 5.4%). Whether the bar, that definition or the holes change is Colt's call; nothing was
+  tuned. Context, not gates: games over by round 6
+  2.9%, median 10 rounds, KO causes combat +33 points over Playgroup, noncombat -22.
 
 ## Next ideas (not built)
 - Measure fun as well as accuracy: how often we find WotC's low-EDHREC reprints; the user's own ratings (the

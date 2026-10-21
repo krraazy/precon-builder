@@ -29,7 +29,7 @@ import time
 from . import claude, net, simcards
 from .simcards import CHOSEN, EFFECTS, KEYWORDS, NONTOKEN, ONCE, WHENS, Ability
 
-PROMPT_VERSION = 1
+PROMPT_VERSION = 2  # 2: modal bullets, monarch, the +1/+1 counter name, costs on triggers, keyword lists by comma
 SCHEMA_VERSION = simcards.PARSER_VERSION
 MODELS = {"haiku": "claude-haiku-5-5", "sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-5"}
 EFFORT = "medium"
@@ -45,7 +45,19 @@ _BOOLS = {"other", "incl_self", "batch", "cond", "tapped", "attacking", "any", "
           "clue", "impulse", "monarch", "extra_drop", "from_hand", "each", "team", "approx", "amass", "any_grave"}
 _STRS = {"who": {"self", "one", "each", "all", "opponent"}, "until": {"turn", "next_turn", "ever"}, "to": {"battlefield", "hand"},
          "from": {"any", "not_battlefield"}, "whose": {"mine", "theirs", "any"}, "only": {"creature", "noncreature"},
-         "kind": None, "cond_text": None}
+         "kind": None, "cond_text": None, "modal": {"one", "any"}}
+_KW_ALIASES = {"unblockable": simcards.UNBLOCKABLE, "can't be blocked": simcards.UNBLOCKABLE, "cant be blocked": simcards.UNBLOCKABLE,
+               "shroud": simcards.HEXPROOF}
+
+
+def _kw_bits(value):
+    """Keyword bits from a comma list ("flying, double strike") or a list; unknown words are ignored."""
+    words = value if isinstance(value, (list, tuple)) else str(value or "").split(",")
+    bits = 0
+    for w in words:
+        w = str(w).strip().lower()
+        bits |= KEYWORDS.get(w, _KW_ALIASES.get(w, 0))
+    return bits
 _INTS = {"nth", "hand", "min", "discard", "max_power", "max_cmc"}
 _AMOUNTS = {"t", "p", "dmg"}
 _WORD_LISTS = {"subject", "types", "what", "ignored"}
@@ -101,10 +113,10 @@ EFFECT_DOC = {
     "land": "puts basic lands from your library onto the battlefield: amount; hand=N for lands that go to hand; from_hand=true; extra_drop=true for an extra land drop",
     "treasure": "makes Treasure tokens (amount)", "food": "makes Food tokens", "blood": "makes Blood tokens",
     "tokens": "makes creature tokens: amount, p, t (power/toughness as amounts), types (creature types), keywords (flying,haste...), tapped, attacking; amass=true for amass",
-    "draw": "draws cards: amount; clue=true for investigate; impulse=true (+until=turn/next_turn/ever) for exile-and-may-play; discard=N for 'then discard N'; who=opponent when the opponent draws",
+    "draw": "draws cards: amount; clue=true for investigate; impulse=true (+until=turn/next_turn/ever) for exile-and-may-play; discard=N for 'then discard N'; who=opponent when the opponent draws (two abilities when both of you draw); monarch=true with when=end for 'you become the monarch'",
     "drain": "an opponent loses life or takes noncombat damage: amount; who=one or each", "burn": "damage to any target: amount",
     "gain": "you gain life", "lose": "you lose life", "mill": "mills: amount; who=self (you), one, each, all",
-    "poison": "poison counters to an opponent (amount; who=each)", "counters": "+1/+1 counters (kind=p1p1, or charge, time, oil...): scope=self, it (the creature the trigger is about), target, or team (+subject)",
+    "poison": "poison counters to an opponent (amount; who=each)", "counters": "counters: kind=p1p1 for +1/+1 (the default), or charge, time, oil, loyalty...; scope=self, it (the creature the trigger is about), target, or team (+subject). The amount form for 'the number of +1/+1 counters on this' is ctr:p1p1",
     "energy": "you get energy", "anthem": "a lasting +X/+Y to creatures of the scope (static only): amount=X, t=Y, scope = a creature type list or self, other=true for 'other'",
     "pump": "+X/+Y until end of turn: amount=X, t=Y, scope as anthem or target/it/self", "grant": "gives keywords: amount = keyword list; scope; eot=true until end of turn",
     "equip": "(not for sheets: equipment bonuses are read from the card's own equip lines)", "reduce": "spells of the subject cost N less (amount); kind=ability for activated abilities of the subject",
@@ -146,7 +158,10 @@ def system_prompt(cdb):
               "Costs on an activated ability (or a 'you may pay... if you do' trigger): cost.tap=true, cost.generic=2, cost.pips=GG, "
               "cost.x=true, cost.sac=1:creature (sacrifice one creature; 1:land; 2:treasure), cost.energy=3, cost.life=2, cost.discard=1.",
               "Subject and scope words: creature types from the game (lower case), plus " + ", ".join(sorted(simcards._CARD_WORDS | _EXTRA_WORDS)) +
-              ", nontoken, once (triggers only once each turn), chosen (the chosen type).",
+              ", nontoken, once (triggers only once each turn), chosen (the chosen type). Keyword lists (grant amounts, token keywords) "
+              "are comma-separated: \"flying, double strike\". A bullet line under 'Choose one —' takes modal=one (modal=any under "
+              "'choose one or more' / 'any number'). A trigger that says 'you may pay {2} / {E}{E} / sacrifice a creature. When you do, ...' "
+              "takes the payment as cost.* on its effects, not cond.",
               "", "Rules:",
               "  1. Never invent an amount. If the text scales by something you can't count, give the printed floor and add approx=true.",
               "  2. A line (or part of a line) the vocabulary cannot say goes in `unread` (its line index). Lines made only of keywords "
@@ -430,10 +445,7 @@ def _extras(cdb, effect, when, raw, x_ok):
             if s is not None:
                 ex[k] = s
         elif k in ("keywords", "kw"):
-            bits = 0
-            for w in (v if isinstance(v, (list, tuple)) else re.split(r"[,\s]+", str(v))):
-                bits |= KEYWORDS.get(str(w).strip().lower(), 0)
-            ex["kw"] = bits
+            ex["kw"] = _kw_bits(v)
         elif k == "colors":
             cols = frozenset(ch for ch in str(v).upper() if ch in "WUBRGC") if not isinstance(v, (list, tuple)) else frozenset(str(x).upper()[:1] for x in v if str(x))
             if "ANY" in str(v).upper():
@@ -525,12 +537,9 @@ def validate(cdb, card, sheet):
             errors.append("ability %d: unknown subject word in %r" % (i, a.get("subject")))
             unread.add(line)
             continue
-        if effect == "grant":  # the amount is the keyword list ("flying,haste"), as bits
+        if effect == "grant":  # the amount is the keyword list ("flying, double strike"), as bits
             raw_amt = a.get("amount")
-            words = raw_amt if isinstance(raw_amt, (list, tuple)) else re.split(r"[,\s]+", str(raw_amt or ""))
-            amount = 0
-            for w in words:
-                amount |= KEYWORDS.get(str(w).strip().lower(), 0)
+            amount = _kw_bits(raw_amt)
             if not amount:
                 errors.append("ability %d: a grant with no known keyword %r" % (i, raw_amt))
                 unread.add(line)
@@ -662,12 +671,19 @@ def lines_for(cdb, card):
     return {"abilities": by, "noops": nb, "unread": unread}
 
 
+def _loose(a):
+    """An ability without the cond flag and the read-but-ignorable extras: the two readers mark restrictions
+    differently (Forge ignores a wipe's "nonenchantment", Claude flags it with cond)."""
+    return a._replace(extra={k: v for k, v in a.extra.items() if k not in ("cond", "cond_text", "tapped", "whose", "incl_self", "other")})
+
+
 def agreement(forge, claude_abilities):
-    """(exact, effect_only) between two readings of one line: the same sorted comparison words, or at least the
-    same effect names."""
+    """(exact, effect_only, loose) between two readings of one line: the same sorted comparison words; at least
+    the same effect names; the same words once cond and the ignorable extras are dropped."""
     from . import forgeread
     f = sorted(forgeread.words(a) for a in forge)
     c = sorted(forgeread.words(a) for a in claude_abilities)
     exact = bool(f) and f == c
     effects = sorted(a.effect for a in forge) == sorted(a.effect for a in claude_abilities) and bool(forge)
-    return exact, effects
+    loose = bool(f) and sorted(forgeread.words(_loose(a)) for a in forge) == sorted(forgeread.words(_loose(a)) for a in claude_abilities)
+    return exact, effects, loose

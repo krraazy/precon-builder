@@ -1,7 +1,7 @@
 {
  "about": "Fitted by scripts/calibrate_playtest.py (spec s.11): kappa wins over data/playtest.json's hypothesis; the references are WotC's own precons under the same model, against WotC pods.",
  "version": 2,
- "parser_version": 3,
+ "parser_version": 4,
  "date": "2026-10-21",
  "source": {
   "fit": "data/playtest.json kappa 1.0 by symmetry (my seat weighed like any other seat; not fitted)",
@@ -39,21 +39,21 @@
   "seed_set": "C",
   "decks_n": 74,
   "pass_share": {
-   "p10": 0.5885,
-   "p25": 0.6328,
-   "p50": 0.6625,
-   "p75": 0.7117,
-   "p90": 0.747
+   "p10": 0.5675,
+   "p25": 0.6222,
+   "p50": 0.656,
+   "p75": 0.7082,
+   "p90": 0.742
   },
   "mean_end": {
-   "p10": 16.5645,
-   "p25": 17.5165,
-   "p50": 18.776,
-   "p75": 19.4685,
-   "p90": 20.0005
+   "p10": 16.2075,
+   "p25": 17.3817,
+   "p50": 18.5785,
+   "p75": 19.6508,
+   "p90": 19.8995
   },
   "ko1_median": {
-   "p10": 12.0,
+   "p10": 11.0,
    "p25": 21.0,
    "p50": 21.0,
    "p75": 21.0,
@@ -67,28 +67,28 @@
    "p90": 21.0
   },
   "died_share": {
-   "p10": 0.5655,
-   "p25": 0.6548,
-   "p50": 0.7715,
-   "p75": 0.8402,
-   "p90": 0.8925
+   "p10": 0.5775,
+   "p25": 0.6568,
+   "p50": 0.757,
+   "p75": 0.864,
+   "p90": 0.8865
   },
   "received_per_game": {
-   "removal": 1.054,
-   "wipes": 0.911
+   "removal": 1.017,
+   "wipes": 0.885
   },
   "length_buckets": {
-   "<=6": 2.1,
-   "7-9": 31.9,
-   "10-13": 50.9,
-   ">=14": 15.1
+   "<=6": 2.9,
+   "7-9": 34.0,
+   "10-13": 52.4,
+   ">=14": 10.7
   },
   "length_median": 10.0,
   "my_end_buckets": {
-   "<=6": 8.3,
-   "7-9": 42.6,
-   "10-13": 39.8,
-   ">=14": 9.3
+   "<=6": 10.5,
+   "7-9": 44.7,
+   "10-13": 38.3,
+   ">=14": 6.5
   },
   "playgroup_buckets": {
    "<=6": 13.2,
@@ -97,11 +97,11 @@
    ">=14": 6.3
   },
   "ko_causes": {
-   "combat": 96.7,
-   "noncombat": 1.9,
+   "combat": 95.4,
+   "noncombat": 2.9,
    "commander": 1.0,
    "mill": 0.0,
-   "poison": 0.5
+   "poison": 0.7
   },
   "playgroup_ko_causes": {
    "combat": 62.6,
@@ -114,978 +114,979 @@
    {
     "name": "Corrupting Influence",
     "release_date": "2023-02-10",
-    "pass_share": 0.683,
-    "mean_end": 19.518,
+    "pass_share": 0.665,
+    "mean_end": 19.244,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.856,
+    "died_share": 0.836,
     "died_median": 9.0,
     "received_per_game": {
-     "removal": 1.088,
-     "wipes": 0.815
+     "removal": 1.073,
+     "wipes": 0.823
     },
     "causes": {
-     "poison": 517,
-     "combat": 72,
-     "drain": 2,
-     "burn": 1
+     "poison": 510,
+     "combat": 75
     }
    },
    {
     "name": "Rebellion Rising",
     "release_date": "2023-02-10",
-    "pass_share": 0.73,
-    "mean_end": 16.753,
-    "ko1_median": 12.0,
+    "pass_share": 0.739,
+    "mean_end": 16.1,
+    "ko1_median": 11.0,
     "end_median": 21.0,
-    "died_share": 0.619,
-    "died_median": 9,
+    "died_share": 0.575,
+    "died_median": 8,
     "received_per_game": {
-     "removal": 1.041,
-     "wipes": 0.802
+     "removal": 1.008,
+     "wipes": 0.786
     },
     "causes": {
-     "combat": 1080,
-     "drain": 18,
-     "commander": 6,
-     "burn": 3
+     "combat": 1144,
+     "drain": 15,
+     "burn": 5,
+     "commander": 4
     }
    },
    {
     "name": "Call for Backup",
     "release_date": "2023-04-21",
-    "pass_share": 0.617,
-    "mean_end": 20.029,
+    "pass_share": 0.628,
+    "mean_end": 19.981,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.9,
+    "died_share": 0.902,
     "died_median": 9.0,
     "received_per_game": {
-     "removal": 0.802,
-     "wipes": 0.905
+     "removal": 0.809,
+     "wipes": 0.877
     },
     "causes": {
-     "combat": 268,
-     "drain": 7,
-     "burn": 4
+     "combat": 278,
+     "drain": 8,
+     "burn": 3
     }
    },
    {
     "name": "Cavalry Charge",
     "release_date": "2023-04-21",
-    "pass_share": 0.752,
-    "mean_end": 15.756,
-    "ko1_median": 12.0,
-    "end_median": 21.0,
-    "died_share": 0.528,
-    "died_median": 9.0,
+    "pass_share": 0.765,
+    "mean_end": 14.968,
+    "ko1_median": 10.0,
+    "end_median": 13.0,
+    "died_share": 0.471,
+    "died_median": 8,
     "received_per_game": {
-     "removal": 1.122,
-     "wipes": 0.895
+     "removal": 1.107,
+     "wipes": 0.89
     },
     "causes": {
-     "combat": 1080,
-     "drain": 44,
-     "commander": 11,
-     "burn": 2
+     "combat": 1194,
+     "drain": 53,
+     "commander": 10,
+     "burn": 1
     }
    },
    {
     "name": "Divine Convocation",
     "release_date": "2023-04-21",
-    "pass_share": 0.665,
-    "mean_end": 18.657,
+    "pass_share": 0.673,
+    "mean_end": 18.306,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.753,
-    "died_median": 9,
+    "died_share": 0.736,
+    "died_median": 9.0,
     "received_per_game": {
-     "removal": 0.927,
-     "wipes": 0.888
+     "removal": 0.933,
+     "wipes": 0.884
     },
     "causes": {
-     "combat": 632,
+     "combat": 623,
      "drain": 40,
-     "commander": 21,
-     "burn": 6
+     "commander": 24,
+     "burn": 3
     }
    },
    {
     "name": "Growing Threat",
     "release_date": "2023-04-21",
-    "pass_share": 0.651,
-    "mean_end": 19.133,
+    "pass_share": 0.632,
+    "mean_end": 18.856,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.81,
-    "died_median": 9.0,
+    "died_share": 0.791,
+    "died_median": 9,
     "received_per_game": {
-     "removal": 0.865,
-     "wipes": 0.91
+     "removal": 0.853,
+     "wipes": 0.872
     },
     "causes": {
-     "combat": 470,
-     "drain": 18
+     "combat": 483,
+     "drain": 23,
+     "burn": 1
     }
    },
    {
     "name": "Tinker Time",
     "release_date": "2023-04-21",
-    "pass_share": 0.64,
-    "mean_end": 19.254,
+    "pass_share": 0.627,
+    "mean_end": 19.621,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.817,
+    "died_share": 0.867,
     "died_median": 9,
     "received_per_game": {
-     "removal": 0.961,
-     "wipes": 0.903
+     "removal": 0.939,
+     "wipes": 0.868
     },
     "causes": {
-     "combat": 466,
-     "drain": 6,
-     "burn": 2,
-     "commander": 2
+     "combat": 369,
+     "drain": 7,
+     "commander": 2,
+     "burn": 1
     }
    },
    {
     "name": "Elven Council",
     "release_date": "2023-06-23",
-    "pass_share": 0.722,
-    "mean_end": 19.037,
+    "pass_share": 0.708,
+    "mean_end": 18.974,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.798,
+    "died_share": 0.806,
     "died_median": 9.0,
     "received_per_game": {
-     "removal": 1.13,
-     "wipes": 0.926
+     "removal": 1.094,
+     "wipes": 0.863
     },
     "causes": {
-     "combat": 535,
-     "commander": 13,
-     "drain": 8,
+     "combat": 494,
+     "drain": 10,
+     "commander": 7,
      "burn": 2
     }
    },
    {
     "name": "Food and Fellowship",
     "release_date": "2023-06-23",
-    "pass_share": 0.67,
-    "mean_end": 19.916,
+    "pass_share": 0.663,
+    "mean_end": 19.761,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.865,
+    "died_share": 0.859,
     "died_median": 10,
     "received_per_game": {
-     "removal": 1.444,
-     "wipes": 0.963
+     "removal": 1.424,
+     "wipes": 0.929
     },
     "causes": {
-     "combat": 235,
-     "drain": 12,
-     "burn": 2
+     "combat": 239,
+     "drain": 22,
+     "burn": 2,
+     "commander": 1
     }
    },
    {
     "name": "Riders of Rohan",
     "release_date": "2023-06-23",
-    "pass_share": 0.745,
-    "mean_end": 16.008,
-    "ko1_median": 11.0,
+    "pass_share": 0.751,
+    "mean_end": 15.678,
+    "ko1_median": 10.0,
     "end_median": 21.0,
-    "died_share": 0.556,
-    "died_median": 9.0,
+    "died_share": 0.541,
+    "died_median": 8,
     "received_per_game": {
-     "removal": 0.995,
-     "wipes": 0.865
+     "removal": 0.976,
+     "wipes": 0.843
     },
     "causes": {
-     "combat": 1186,
+     "combat": 1218,
      "drain": 16,
-     "burn": 13,
-     "commander": 8
+     "burn": 14,
+     "commander": 14
     }
    },
    {
     "name": "The Hosts of Mordor",
     "release_date": "2023-06-23",
-    "pass_share": 0.658,
-    "mean_end": 17.114,
+    "pass_share": 0.64,
+    "mean_end": 16.967,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.655,
+    "died_share": 0.653,
     "died_median": 8,
     "received_per_game": {
-     "removal": 0.748,
-     "wipes": 0.853
+     "removal": 0.744,
+     "wipes": 0.817
     },
     "causes": {
-     "combat": 898,
-     "commander": 22,
-     "burn": 10,
-     "drain": 7
+     "combat": 908,
+     "burn": 18,
+     "drain": 13,
+     "commander": 6
     }
    },
    {
     "name": "Eldrazi Unbound",
     "release_date": "2023-08-04",
-    "pass_share": 0.656,
-    "mean_end": 18.779,
+    "pass_share": 0.632,
+    "mean_end": 18.877,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.783,
+    "died_share": 0.801,
     "died_median": 9,
     "received_per_game": {
-     "removal": 0.923,
-     "wipes": 0.912
+     "removal": 0.93,
+     "wipes": 0.898
     },
     "causes": {
-     "combat": 543,
-     "commander": 16,
-     "drain": 12,
-     "burn": 4
+     "combat": 503,
+     "commander": 21,
+     "drain": 11,
+     "burn": 2
     }
    },
    {
     "name": "Enduring Enchantments",
     "release_date": "2023-08-04",
-    "pass_share": 0.714,
-    "mean_end": 16.682,
+    "pass_share": 0.71,
+    "mean_end": 17.209,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.582,
+    "died_share": 0.636,
     "died_median": 9.0,
     "received_per_game": {
-     "removal": 1.05,
-     "wipes": 0.907
+     "removal": 1.062,
+     "wipes": 0.901
     },
     "causes": {
-     "combat": 916,
-     "drain": 11,
-     "burn": 2,
-     "commander": 2
+     "combat": 779,
+     "drain": 9,
+     "burn": 1,
+     "commander": 1
     }
    },
    {
     "name": "Planeswalker Party",
     "release_date": "2023-08-04",
-    "pass_share": 0.565,
-    "mean_end": 20.11,
+    "pass_share": 0.568,
+    "mean_end": 19.803,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.912,
+    "died_share": 0.884,
     "died_median": 9.0,
     "received_per_game": {
-     "removal": 0.617,
-     "wipes": 0.922
+     "removal": 0.653,
+     "wipes": 0.89
     },
     "causes": {
-     "combat": 199,
-     "drain": 55
+     "combat": 230,
+     "drain": 62,
+     "burn": 1
     }
    },
    {
     "name": "Sliver Swarm",
     "release_date": "2023-08-04",
     "pass_share": 0.706,
-    "mean_end": 17.783,
+    "mean_end": 18.114,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.698,
+    "died_share": 0.742,
     "died_median": 9.0,
     "received_per_game": {
-     "removal": 0.933,
-     "wipes": 0.933
+     "removal": 0.918,
+     "wipes": 0.906
     },
     "causes": {
-     "combat": 754,
-     "commander": 25,
-     "drain": 12,
+     "combat": 711,
+     "commander": 20,
+     "drain": 11,
      "burn": 1
     }
    },
    {
     "name": "Fae Dominion",
     "release_date": "2023-09-08",
-    "pass_share": 0.758,
-    "mean_end": 17,
+    "pass_share": 0.713,
+    "mean_end": 17.924,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.646,
-    "died_median": 9.0,
+    "died_share": 0.729,
+    "died_median": 9,
     "received_per_game": {
-     "removal": 1.016,
-     "wipes": 0.879
+     "removal": 1.075,
+     "wipes": 0.861
     },
     "causes": {
-     "combat": 908,
-     "drain": 29,
-     "burn": 2
+     "combat": 766,
+     "drain": 23,
+     "burn": 3
     }
    },
    {
     "name": "Virtue and Valor",
     "release_date": "2023-09-08",
-    "pass_share": 0.746,
-    "mean_end": 17.241,
+    "pass_share": 0.752,
+    "mean_end": 17.028,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.63,
-    "died_median": 9.0,
+    "died_share": 0.627,
+    "died_median": 9,
     "received_per_game": {
-     "removal": 1.168,
-     "wipes": 0.97
+     "removal": 1.178,
+     "wipes": 0.904
     },
     "causes": {
-     "combat": 820,
-     "commander": 21,
-     "drain": 17,
+     "combat": 809,
+     "commander": 23,
+     "drain": 16,
      "burn": 3
     }
    },
    {
     "name": "Blast from the Past",
     "release_date": "2023-10-13",
-    "pass_share": 0.658,
-    "mean_end": 19.654,
+    "pass_share": 0.648,
+    "mean_end": 19.892,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.854,
-    "died_median": 9.0,
+    "died_share": 0.885,
+    "died_median": 9,
     "received_per_game": {
-     "removal": 1.505,
-     "wipes": 0.907
+     "removal": 1.463,
+     "wipes": 0.905
     },
     "causes": {
-     "combat": 352,
-     "drain": 9,
-     "commander": 7,
-     "burn": 2
+     "combat": 315,
+     "drain": 7,
+     "commander": 5
     }
    },
    {
     "name": "Paradox Power",
     "release_date": "2023-10-13",
-    "pass_share": 0.606,
-    "mean_end": 19.615,
+    "pass_share": 0.593,
+    "mean_end": 19.819,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.858,
+    "died_share": 0.888,
     "died_median": 9.0,
     "received_per_game": {
-     "removal": 1.096,
-     "wipes": 0.902
+     "removal": 1.108,
+     "wipes": 0.864
     },
     "causes": {
-     "combat": 350,
-     "burn": 11,
-     "drain": 9,
+     "combat": 295,
+     "drain": 17,
+     "burn": 3,
      "commander": 3
     }
    },
    {
     "name": "Timey-Wimey",
     "release_date": "2023-10-13",
-    "pass_share": 0.661,
-    "mean_end": 19.506,
+    "pass_share": 0.632,
+    "mean_end": 19.905,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.832,
-    "died_median": 9.0,
+    "died_share": 0.885,
+    "died_median": 9,
     "received_per_game": {
-     "removal": 1.211,
-     "wipes": 0.909
+     "removal": 1.158,
+     "wipes": 0.872
     },
     "causes": {
-     "combat": 423,
-     "commander": 17,
-     "drain": 12,
+     "combat": 355,
+     "drain": 15,
+     "commander": 11,
      "burn": 3
     }
    },
    {
     "name": "Ahoy Mateys",
     "release_date": "2023-11-17",
-    "pass_share": 0.645,
-    "mean_end": 19.873,
-    "ko1_median": 21.0,
+    "pass_share": 0.751,
+    "mean_end": 16.175,
+    "ko1_median": 9.0,
     "end_median": 21.0,
-    "died_share": 0.885,
+    "died_share": 0.595,
     "died_median": 9,
     "received_per_game": {
-     "removal": 1.117,
-     "wipes": 0.879
+     "removal": 1.006,
+     "wipes": 0.823
     },
     "causes": {
-     "combat": 378,
-     "drain": 11,
-     "burn": 1
+     "combat": 1223,
+     "drain": 18,
+     "burn": 8
     }
    },
    {
     "name": "Blood Rites",
     "release_date": "2023-11-17",
-    "pass_share": 0.858,
-    "mean_end": 12.371,
+    "pass_share": 0.816,
+    "mean_end": 13.557,
     "ko1_median": 8.0,
-    "end_median": 10.0,
-    "died_share": 0.298,
-    "died_median": 9.0,
+    "end_median": 11.0,
+    "died_share": 0.384,
+    "died_median": 8.0,
     "received_per_game": {
-     "removal": 1.031,
-     "wipes": 0.852
+     "removal": 1.099,
+     "wipes": 0.838
     },
     "causes": {
-     "combat": 1789,
-     "drain": 81,
-     "burn": 6
+     "combat": 1593,
+     "drain": 82,
+     "burn": 5
     }
    },
    {
     "name": "Explorers of the Deep",
     "release_date": "2023-11-17",
-    "pass_share": 0.682,
-    "mean_end": 18.534,
+    "pass_share": 0.688,
+    "mean_end": 18.408,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.763,
+    "died_share": 0.757,
     "died_median": 9,
     "received_per_game": {
-     "removal": 1.195,
-     "wipes": 0.904
+     "removal": 1.169,
+     "wipes": 0.902
     },
     "causes": {
-     "combat": 591,
-     "drain": 6,
-     "burn": 2,
-     "commander": 2
+     "combat": 589,
+     "drain": 13,
+     "burn": 1,
+     "commander": 1
     }
    },
    {
     "name": "Veloci-Ramp-Tor",
     "release_date": "2023-11-17",
-    "pass_share": 0.743,
-    "mean_end": 17.446,
+    "pass_share": 0.74,
+    "mean_end": 17.391,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.644,
-    "died_median": 10.0,
+    "died_share": 0.656,
+    "died_median": 9.0,
     "received_per_game": {
-     "removal": 0.995,
-     "wipes": 0.957
+     "removal": 0.963,
+     "wipes": 0.894
     },
     "causes": {
-     "combat": 833,
-     "drain": 18,
-     "burn": 6
+     "combat": 830,
+     "drain": 17,
+     "burn": 6,
+     "commander": 1
     }
    },
    {
     "name": "Blame Game",
     "release_date": "2024-02-09",
-    "pass_share": 0.601,
-    "mean_end": 19.175,
+    "pass_share": 0.605,
+    "mean_end": 19.077,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.812,
-    "died_median": 9.0,
+    "died_share": 0.807,
+    "died_median": 9,
     "received_per_game": {
-     "removal": 0.972,
-     "wipes": 0.896
+     "removal": 0.957,
+     "wipes": 0.881
     },
     "causes": {
-     "combat": 456,
-     "drain": 12,
-     "burn": 1,
+     "combat": 443,
+     "drain": 15,
+     "burn": 2,
      "commander": 1
     }
    },
    {
     "name": "Deadly Disguise",
     "release_date": "2024-02-09",
-    "pass_share": 0.633,
-    "mean_end": 19.074,
+    "pass_share": 0.66,
+    "mean_end": 18.694,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.789,
+    "died_share": 0.763,
     "died_median": 9,
     "received_per_game": {
-     "removal": 1.217,
-     "wipes": 0.911
+     "removal": 1.228,
+     "wipes": 0.909
     },
     "causes": {
-     "combat": 461,
-     "drain": 4,
-     "burn": 2
+     "combat": 492,
+     "drain": 7,
+     "burn": 3
     }
    },
    {
     "name": "Deep Clue Sea",
     "release_date": "2024-02-09",
-    "pass_share": 0.656,
-    "mean_end": 18.448,
+    "pass_share": 0.639,
+    "mean_end": 18.894,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.74,
+    "died_share": 0.782,
     "died_median": 9.0,
     "received_per_game": {
-     "removal": 1.144,
-     "wipes": 0.963
+     "removal": 1.18,
+     "wipes": 0.942
     },
     "causes": {
-     "combat": 537,
-     "drain": 12,
-     "commander": 10,
-     "burn": 5
+     "combat": 441,
+     "drain": 14,
+     "burn": 5,
+     "commander": 4
     }
    },
    {
     "name": "Revenant Recon",
     "release_date": "2024-02-09",
-    "pass_share": 0.622,
-    "mean_end": 20.072,
+    "pass_share": 0.624,
+    "mean_end": 19.681,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.9,
-    "died_median": 9.0,
+    "died_share": 0.863,
+    "died_median": 9,
     "received_per_game": {
-     "removal": 0.513,
-     "wipes": 0.888
+     "removal": 0.548,
+     "wipes": 0.83
     },
     "causes": {
-     "combat": 235,
-     "drain": 20,
-     "burn": 1
+     "combat": 269,
+     "drain": 19
     }
    },
    {
     "name": "Hail, Caesar",
     "release_date": "2024-03-08",
-    "pass_share": 0.683,
-    "mean_end": 19.005,
+    "pass_share": 0.652,
+    "mean_end": 18.681,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.778,
+    "died_share": 0.758,
     "died_median": 9.0,
     "received_per_game": {
-     "removal": 1.21,
-     "wipes": 0.914
+     "removal": 1.196,
+     "wipes": 0.88
     },
     "causes": {
-     "combat": 480,
-     "drain": 24,
-     "burn": 3,
-     "commander": 2
+     "combat": 510,
+     "drain": 32,
+     "commander": 3,
+     "burn": 2
     }
    },
    {
     "name": "Mutant Menace",
     "release_date": "2024-03-08",
-    "pass_share": 0.658,
-    "mean_end": 19.456,
+    "pass_share": 0.628,
+    "mean_end": 19.371,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.841,
-    "died_median": 9,
+    "died_share": 0.848,
+    "died_median": 9.0,
     "received_per_game": {
-     "removal": 0.867,
-     "wipes": 0.915
+     "removal": 0.842,
+     "wipes": 0.894
     },
     "causes": {
-     "combat": 381,
-     "commander": 5,
-     "burn": 4,
-     "drain": 3
+     "combat": 372,
+     "drain": 9,
+     "commander": 3,
+     "burn": 2
     }
    },
    {
     "name": "Science!",
     "release_date": "2024-03-08",
-    "pass_share": 0.575,
-    "mean_end": 20.139,
+    "pass_share": 0.543,
+    "mean_end": 19.912,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.912,
-    "died_median": 9.0,
+    "died_share": 0.895,
+    "died_median": 8,
     "received_per_game": {
-     "removal": 1.022,
-     "wipes": 0.865
+     "removal": 1.005,
+     "wipes": 0.84
     },
     "causes": {
-     "combat": 225,
-     "burn": 5,
-     "drain": 2
+     "combat": 246,
+     "burn": 6,
+     "drain": 6
     }
    },
    {
     "name": "Scrappy Survivors",
     "release_date": "2024-03-08",
-    "pass_share": 0.595,
-    "mean_end": 20.331,
+    "pass_share": 0.594,
+    "mean_end": 19.648,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.924,
-    "died_median": 9.0,
+    "died_share": 0.871,
+    "died_median": 9,
     "received_per_game": {
-     "removal": 1.043,
-     "wipes": 0.849
+     "removal": 0.965,
+     "wipes": 0.82
     },
     "causes": {
-     "combat": 205,
-     "commander": 27,
-     "burn": 4,
-     "drain": 4
+     "combat": 302,
+     "commander": 61,
+     "drain": 5,
+     "burn": 4
     }
    },
    {
     "name": "Desert Bloom",
     "release_date": "2024-04-19",
-    "pass_share": 0.611,
-    "mean_end": 18.807,
+    "pass_share": 0.586,
+    "mean_end": 18.405,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.767,
-    "died_median": 9,
+    "died_share": 0.735,
+    "died_median": 8,
     "received_per_game": {
-     "removal": 0.839,
-     "wipes": 0.886
+     "removal": 0.856,
+     "wipes": 0.87
     },
     "causes": {
-     "combat": 483,
-     "burn": 10,
-     "drain": 5,
-     "commander": 4
+     "combat": 543,
+     "burn": 6,
+     "drain": 6,
+     "commander": 2
     }
    },
    {
     "name": "Grand Larceny",
     "release_date": "2024-04-19",
-    "pass_share": 0.7,
-    "mean_end": 18.716,
+    "pass_share": 0.669,
+    "mean_end": 19.197,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.768,
-    "died_median": 9.5,
-    "received_per_game": {
-     "removal": 0.915,
-     "wipes": 0.955
-    },
-    "causes": {
-     "combat": 555,
-     "drain": 42,
-     "burn": 7,
-     "commander": 3
-    }
-   },
-   {
-    "name": "Most Wanted",
-    "release_date": "2024-04-19",
-    "pass_share": 0.653,
-    "mean_end": 18.442,
-    "ko1_median": 21.0,
-    "end_median": 21.0,
-    "died_share": 0.728,
-    "died_median": 9.0,
-    "received_per_game": {
-     "removal": 1.079,
-     "wipes": 0.963
-    },
-    "causes": {
-     "combat": 572,
-     "drain": 21,
-     "commander": 12,
-     "burn": 1
-    }
-   },
-   {
-    "name": "Quick Draw",
-    "release_date": "2024-04-19",
-    "pass_share": 0.571,
-    "mean_end": 20.403,
-    "ko1_median": 21.0,
-    "end_median": 21.0,
-    "died_share": 0.929,
+    "died_share": 0.827,
     "died_median": 9,
     "received_per_game": {
-     "removal": 1.059,
-     "wipes": 0.832
+     "removal": 0.924,
+     "wipes": 0.886
     },
     "causes": {
-     "combat": 171,
-     "burn": 17,
-     "drain": 14
-    }
-   },
-   {
-    "name": "Creative Energy",
-    "release_date": "2024-06-14",
-    "pass_share": 0.69,
-    "mean_end": 18.058,
-    "ko1_median": 21.0,
-    "end_median": 21.0,
-    "died_share": 0.71,
-    "died_median": 9.0,
-    "received_per_game": {
-     "removal": 1.084,
-     "wipes": 0.866
-    },
-    "causes": {
-     "combat": 691,
-     "burn": 42,
-     "drain": 27,
-     "commander": 17
-    }
-   },
-   {
-    "name": "Eldrazi Incursion",
-    "release_date": "2024-06-14",
-    "pass_share": 0.678,
-    "mean_end": 17.718,
-    "ko1_median": 21.0,
-    "end_median": 21.0,
-    "died_share": 0.687,
-    "died_median": 9,
-    "received_per_game": {
-     "removal": 0.725,
-     "wipes": 0.946
-    },
-    "causes": {
-     "combat": 680,
-     "commander": 10,
-     "drain": 4,
-     "burn": 1
-    }
-   },
-   {
-    "name": "Graveyard Overdrive",
-    "release_date": "2024-06-14",
-    "pass_share": 0.651,
-    "mean_end": 19.432,
-    "ko1_median": 21.0,
-    "end_median": 21.0,
-    "died_share": 0.834,
-    "died_median": 9.0,
-    "received_per_game": {
-     "removal": 0.895,
-     "wipes": 0.911
-    },
-    "causes": {
-     "combat": 422,
-     "drain": 27,
-     "commander": 12,
-     "burn": 10
-    }
-   },
-   {
-    "name": "Tricky Terrain",
-    "release_date": "2024-06-14",
-    "pass_share": 0.588,
-    "mean_end": 19.685,
-    "ko1_median": 21.0,
-    "end_median": 21.0,
-    "died_share": 0.864,
-    "died_median": 9.0,
-    "received_per_game": {
-     "removal": 1.057,
-     "wipes": 0.895
-    },
-    "causes": {
-     "combat": 298,
-     "drain": 4,
-     "burn": 1
-    }
-   },
-   {
-    "name": "Animated Army",
-    "release_date": "2024-08-02",
-    "pass_share": 0.699,
-    "mean_end": 17.887,
-    "ko1_median": 21.0,
-    "end_median": 21.0,
-    "died_share": 0.705,
-    "died_median": 9,
-    "received_per_game": {
-     "removal": 1.152,
-     "wipes": 0.922
-    },
-    "causes": {
-     "combat": 725,
-     "burn": 20,
-     "commander": 9,
-     "drain": 9
-    }
-   },
-   {
-    "name": "Family Matters",
-    "release_date": "2024-08-02",
-    "pass_share": 0.744,
-    "mean_end": 18.861,
-    "ko1_median": 21.0,
-    "end_median": 21.0,
-    "died_share": 0.772,
-    "died_median": 10.0,
-    "received_per_game": {
-     "removal": 1.417,
-     "wipes": 0.963
-    },
-    "causes": {
-     "combat": 515,
-     "burn": 22,
-     "drain": 14
-    }
-   },
-   {
-    "name": "Peace Offering",
-    "release_date": "2024-08-02",
-    "pass_share": 0.757,
-    "mean_end": 15.777,
-    "ko1_median": 12.0,
-    "end_median": 21.0,
-    "died_share": 0.52,
-    "died_median": 9.0,
-    "received_per_game": {
-     "removal": 1.063,
-     "wipes": 1.083
-    },
-    "causes": {
-     "combat": 1037,
-     "commander": 71,
-     "drain": 48
-    }
-   },
-   {
-    "name": "Squirreled Away",
-    "release_date": "2024-08-02",
-    "pass_share": 0.699,
-    "mean_end": 17.81,
-    "ko1_median": 21.0,
-    "end_median": 21.0,
-    "died_share": 0.685,
-    "died_median": 9,
-    "received_per_game": {
-     "removal": 1.173,
-     "wipes": 0.941
-    },
-    "causes": {
-     "combat": 658,
-     "drain": 57,
+     "combat": 454,
+     "drain": 30,
      "burn": 4,
      "commander": 1
     }
    },
    {
-    "name": "Death Toll",
-    "release_date": "2024-09-27",
-    "pass_share": 0.652,
-    "mean_end": 18.692,
+    "name": "Most Wanted",
+    "release_date": "2024-04-19",
+    "pass_share": 0.67,
+    "mean_end": 18.052,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.771,
+    "died_share": 0.712,
+    "died_median": 9.0,
+    "received_per_game": {
+     "removal": 1.061,
+     "wipes": 0.966
+    },
+    "causes": {
+     "combat": 590,
+     "drain": 26,
+     "commander": 5,
+     "burn": 3
+    }
+   },
+   {
+    "name": "Quick Draw",
+    "release_date": "2024-04-19",
+    "pass_share": 0.565,
+    "mean_end": 20.126,
+    "ko1_median": 21.0,
+    "end_median": 21.0,
+    "died_share": 0.903,
     "died_median": 9,
     "received_per_game": {
-     "removal": 1.172,
+     "removal": 1.117,
+     "wipes": 0.832
+    },
+    "causes": {
+     "combat": 189,
+     "burn": 17,
+     "drain": 16
+    }
+   },
+   {
+    "name": "Creative Energy",
+    "release_date": "2024-06-14",
+    "pass_share": 0.613,
+    "mean_end": 18.762,
+    "ko1_median": 21.0,
+    "end_median": 21.0,
+    "died_share": 0.791,
+    "died_median": 8,
+    "received_per_game": {
+     "removal": 0.998,
+     "wipes": 0.802
+    },
+    "causes": {
+     "combat": 569,
+     "burn": 24,
+     "drain": 23,
+     "commander": 10
+    }
+   },
+   {
+    "name": "Eldrazi Incursion",
+    "release_date": "2024-06-14",
+    "pass_share": 0.645,
+    "mean_end": 18.298,
+    "ko1_median": 21.0,
+    "end_median": 21.0,
+    "died_share": 0.741,
+    "died_median": 9,
+    "received_per_game": {
+     "removal": 0.744,
      "wipes": 0.912
     },
     "causes": {
-     "combat": 527,
-     "drain": 4,
+     "combat": 572,
+     "drain": 16,
+     "burn": 3,
+     "commander": 1
+    }
+   },
+   {
+    "name": "Graveyard Overdrive",
+    "release_date": "2024-06-14",
+    "pass_share": 0.624,
+    "mean_end": 19.006,
+    "ko1_median": 21.0,
+    "end_median": 21.0,
+    "died_share": 0.796,
+    "died_median": 9.0,
+    "received_per_game": {
+     "removal": 1.008,
+     "wipes": 0.894
+    },
+    "causes": {
+     "combat": 457,
+     "drain": 34,
+     "burn": 14,
+     "commander": 2
+    }
+   },
+   {
+    "name": "Tricky Terrain",
+    "release_date": "2024-06-14",
+    "pass_share": 0.572,
+    "mean_end": 19.7,
+    "ko1_median": 21.0,
+    "end_median": 21.0,
+    "died_share": 0.875,
+    "died_median": 9,
+    "received_per_game": {
+     "removal": 1.022,
+     "wipes": 0.866
+    },
+    "causes": {
+     "combat": 275,
+     "drain": 5,
      "burn": 3
+    }
+   },
+   {
+    "name": "Animated Army",
+    "release_date": "2024-08-02",
+    "pass_share": 0.672,
+    "mean_end": 18.226,
+    "ko1_median": 21.0,
+    "end_median": 21.0,
+    "died_share": 0.745,
+    "died_median": 9,
+    "received_per_game": {
+     "removal": 1.15,
+     "wipes": 0.906
+    },
+    "causes": {
+     "combat": 641,
+     "burn": 10,
+     "commander": 8,
+     "drain": 5
+    }
+   },
+   {
+    "name": "Family Matters",
+    "release_date": "2024-08-02",
+    "pass_share": 0.732,
+    "mean_end": 18.523,
+    "ko1_median": 21.0,
+    "end_median": 21.0,
+    "died_share": 0.746,
+    "died_median": 10.0,
+    "received_per_game": {
+     "removal": 1.378,
+     "wipes": 0.927
+    },
+    "causes": {
+     "combat": 559,
+     "burn": 29,
+     "drain": 19
+    }
+   },
+   {
+    "name": "Peace Offering",
+    "release_date": "2024-08-02",
+    "pass_share": 0.708,
+    "mean_end": 16.388,
+    "ko1_median": 13.0,
+    "end_median": 21.0,
+    "died_share": 0.58,
+    "died_median": 8.0,
+    "received_per_game": {
+     "removal": 1.041,
+     "wipes": 1.007
+    },
+    "causes": {
+     "combat": 923,
+     "commander": 74,
+     "drain": 42,
+     "poison": 2
+    }
+   },
+   {
+    "name": "Squirreled Away",
+    "release_date": "2024-08-02",
+    "pass_share": 0.688,
+    "mean_end": 18.03,
+    "ko1_median": 21.0,
+    "end_median": 21.0,
+    "died_share": 0.714,
+    "died_median": 9.0,
+    "received_per_game": {
+     "removal": 1.116,
+     "wipes": 0.904
+    },
+    "causes": {
+     "combat": 598,
+     "drain": 46,
+     "burn": 3,
+     "commander": 2
+    }
+   },
+   {
+    "name": "Death Toll",
+    "release_date": "2024-09-27",
+    "pass_share": 0.646,
+    "mean_end": 18.581,
+    "ko1_median": 21.0,
+    "end_median": 21.0,
+    "died_share": 0.757,
+    "died_median": 9,
+    "received_per_game": {
+     "removal": 1.139,
+     "wipes": 0.944
+    },
+    "causes": {
+     "combat": 522,
+     "drain": 6,
+     "burn": 1
     }
    },
    {
     "name": "Endless Punishment",
     "release_date": "2024-09-27",
-    "pass_share": 0.761,
-    "mean_end": 16.962,
-    "ko1_median": 11.0,
+    "pass_share": 0.744,
+    "mean_end": 17.354,
+    "ko1_median": 12.0,
     "end_median": 21.0,
-    "died_share": 0.589,
-    "died_median": 9,
+    "died_share": 0.65,
+    "died_median": 9.0,
     "received_per_game": {
-     "removal": 1.202,
-     "wipes": 0.939
+     "removal": 1.157,
+     "wipes": 0.933
     },
     "causes": {
-     "combat": 866,
-     "drain": 228,
-     "burn": 4,
-     "commander": 3
+     "combat": 776,
+     "drain": 207,
+     "burn": 5,
+     "commander": 5
     }
    },
    {
     "name": "Jump Scare!",
     "release_date": "2024-09-27",
-    "pass_share": 0.643,
-    "mean_end": 18.773,
+    "pass_share": 0.62,
+    "mean_end": 18.837,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.778,
-    "died_median": 9.0,
+    "died_share": 0.801,
+    "died_median": 9,
     "received_per_game": {
-     "removal": 0.905,
-     "wipes": 0.94
+     "removal": 0.824,
+     "wipes": 0.883
     },
     "causes": {
-     "combat": 505,
-     "drain": 15,
+     "combat": 459,
+     "drain": 12,
      "burn": 3
     }
    },
    {
     "name": "Miracle Worker",
     "release_date": "2024-09-27",
-    "pass_share": 0.581,
-    "mean_end": 19.784,
+    "pass_share": 0.567,
+    "mean_end": 19.771,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.872,
+    "died_share": 0.878,
     "died_median": 9.0,
     "received_per_game": {
-     "removal": 0.628,
-     "wipes": 0.899
+     "removal": 0.594,
+     "wipes": 0.853
     },
     "causes": {
-     "combat": 315,
-     "drain": 5
+     "combat": 298,
+     "drain": 4
     }
    },
    {
     "name": "Eternal Might",
     "release_date": "2025-02-14",
-    "pass_share": 0.729,
-    "mean_end": 16.928,
-    "ko1_median": 12.0,
+    "pass_share": 0.728,
+    "mean_end": 16.445,
+    "ko1_median": 11.0,
     "end_median": 21.0,
-    "died_share": 0.625,
-    "died_median": 9,
+    "died_share": 0.596,
+    "died_median": 9.0,
     "received_per_game": {
-     "removal": 0.969,
-     "wipes": 0.909
+     "removal": 0.965,
+     "wipes": 0.874
     },
     "causes": {
-     "combat": 1012,
-     "drain": 44,
-     "commander": 19,
-     "burn": 2
+     "combat": 1060,
+     "drain": 45,
+     "commander": 15,
+     "burn": 3
     }
    },
    {
     "name": "Living Energy",
     "release_date": "2025-02-14",
-    "pass_share": 0.637,
-    "mean_end": 19.145,
+    "pass_share": 0.623,
+    "mean_end": 19.432,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.8,
-    "died_median": 9.0,
+    "died_share": 0.835,
+    "died_median": 9,
     "received_per_game": {
-     "removal": 1.076,
-     "wipes": 0.932
+     "removal": 1.012,
+     "wipes": 0.911
     },
     "causes": {
-     "combat": 441,
-     "drain": 10,
+     "combat": 386,
+     "drain": 9,
      "commander": 3,
      "burn": 2
     }
@@ -1093,350 +1094,348 @@
    {
     "name": "Abzan Armor",
     "release_date": "2025-04-11",
-    "pass_share": 0.543,
-    "mean_end": 19.972,
+    "pass_share": 0.539,
+    "mean_end": 20.061,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.885,
+    "died_share": 0.895,
     "died_median": 9,
     "received_per_game": {
-     "removal": 0.823,
-     "wipes": 0.913
+     "removal": 0.831,
+     "wipes": 0.907
     },
     "causes": {
-     "combat": 201,
-     "drain": 8,
-     "burn": 2
+     "combat": 154,
+     "drain": 8
     }
    },
    {
     "name": "Jeskai Striker",
     "release_date": "2025-04-11",
-    "pass_share": 0.654,
-    "mean_end": 18.997,
+    "pass_share": 0.678,
+    "mean_end": 18.576,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.778,
+    "died_share": 0.754,
     "died_median": 9.0,
     "received_per_game": {
-     "removal": 1.162,
-     "wipes": 0.916
+     "removal": 1.111,
+     "wipes": 0.895
     },
     "causes": {
-     "combat": 466,
-     "drain": 27,
-     "burn": 19,
+     "combat": 506,
+     "drain": 29,
+     "burn": 22,
      "commander": 12
     }
    },
    {
     "name": "Mardu Surge",
     "release_date": "2025-04-11",
-    "pass_share": 0.711,
-    "mean_end": 18.214,
+    "pass_share": 0.714,
+    "mean_end": 17.639,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.736,
+    "died_share": 0.692,
     "died_median": 9.0,
     "received_per_game": {
-     "removal": 1.073,
-     "wipes": 0.896
+     "removal": 1.12,
+     "wipes": 0.92
     },
     "causes": {
-     "combat": 741,
-     "drain": 44,
-     "burn": 9,
-     "commander": 1
+     "combat": 812,
+     "drain": 40,
+     "burn": 8
     }
    },
    {
     "name": "Sultai Arisen",
     "release_date": "2025-04-11",
-    "pass_share": 0.672,
-    "mean_end": 18.852,
+    "pass_share": 0.711,
+    "mean_end": 17.351,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.779,
+    "died_share": 0.657,
     "died_median": 9,
     "received_per_game": {
-     "removal": 1.108,
-     "wipes": 0.983
+     "removal": 1.115,
+     "wipes": 0.943
     },
     "causes": {
-     "combat": 539,
+     "combat": 796,
+     "drain": 27,
      "commander": 10,
-     "drain": 8,
-     "burn": 4
+     "burn": 3
     }
    },
    {
     "name": "Temur Roar",
     "release_date": "2025-04-11",
-    "pass_share": 0.734,
-    "mean_end": 15.368,
-    "ko1_median": 11.0,
-    "end_median": 15.5,
-    "died_share": 0.493,
-    "died_median": 8,
+    "pass_share": 0.693,
+    "mean_end": 16.267,
+    "ko1_median": 12.0,
+    "end_median": 21.0,
+    "died_share": 0.58,
+    "died_median": 8.0,
     "received_per_game": {
-     "removal": 1.014,
-     "wipes": 0.915
+     "removal": 0.993,
+     "wipes": 0.885
     },
     "causes": {
-     "combat": 1190,
-     "drain": 62,
-     "burn": 28,
-     "commander": 1
+     "combat": 1014,
+     "drain": 57,
+     "burn": 27
     }
    },
    {
     "name": "Counter Blitz (FINAL FANTASY X)",
     "release_date": "2025-06-13",
-    "pass_share": 0.682,
-    "mean_end": 18.286,
+    "pass_share": 0.688,
+    "mean_end": 18.363,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.717,
-    "died_median": 10,
+    "died_share": 0.747,
+    "died_median": 9,
     "received_per_game": {
-     "removal": 1.23,
-     "wipes": 0.943
+     "removal": 1.206,
+     "wipes": 0.907
     },
     "causes": {
-     "combat": 607,
+     "combat": 589,
      "drain": 10,
-     "burn": 9,
-     "commander": 1
+     "burn": 9
     }
    },
    {
     "name": "Limit Break (FINAL FANTASY VII)",
     "release_date": "2025-06-13",
-    "pass_share": 0.748,
-    "mean_end": 17.206,
-    "ko1_median": 14.0,
+    "pass_share": 0.687,
+    "mean_end": 17.693,
+    "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.641,
+    "died_share": 0.703,
     "died_median": 9,
     "received_per_game": {
-     "removal": 1.052,
-     "wipes": 0.892
+     "removal": 0.979,
+     "wipes": 0.844
     },
     "causes": {
-     "combat": 928,
-     "commander": 43,
-     "drain": 25,
-     "burn": 5
+     "combat": 834,
+     "drain": 32,
+     "commander": 28,
+     "burn": 6
     }
    },
    {
     "name": "Revival Trance (FINAL FANTASY VI)",
     "release_date": "2025-06-13",
-    "pass_share": 0.653,
-    "mean_end": 18.963,
+    "pass_share": 0.644,
+    "mean_end": 17.939,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.788,
-    "died_median": 9.0,
+    "died_share": 0.705,
+    "died_median": 9,
     "received_per_game": {
-     "removal": 1.191,
-     "wipes": 0.921
+     "removal": 1.105,
+     "wipes": 0.91
     },
     "causes": {
-     "combat": 516,
-     "drain": 25,
-     "burn": 12
+     "combat": 678,
+     "drain": 36,
+     "burn": 15,
+     "commander": 1
     }
    },
    {
     "name": "Scions & Spellcraft (FINAL FANTASY XIV)",
     "release_date": "2025-06-13",
-    "pass_share": 0.664,
-    "mean_end": 17.674,
+    "pass_share": 0.705,
+    "mean_end": 16.808,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.654,
+    "died_share": 0.582,
     "died_median": 9.0,
     "received_per_game": {
-     "removal": 1.142,
-     "wipes": 0.949
+     "removal": 1.044,
+     "wipes": 0.936
     },
     "causes": {
-     "combat": 652,
-     "drain": 74,
-     "burn": 2
+     "combat": 730,
+     "drain": 73,
+     "burn": 4
     }
    },
    {
     "name": "Counter Intelligence",
     "release_date": "2025-08-01",
-    "pass_share": 0.537,
-    "mean_end": 19.246,
+    "pass_share": 0.477,
+    "mean_end": 19.934,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.817,
+    "died_share": 0.891,
     "died_median": 8,
     "received_per_game": {
-     "removal": 0.569,
-     "wipes": 0.866
+     "removal": 0.554,
+     "wipes": 0.837
     },
     "causes": {
-     "combat": 443,
-     "drain": 51,
+     "combat": 302,
+     "drain": 38,
      "burn": 3
     }
    },
    {
     "name": "World Shaper",
     "release_date": "2025-08-01",
-    "pass_share": 0.589,
-    "mean_end": 19.582,
+    "pass_share": 0.526,
+    "mean_end": 19.746,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.852,
-    "died_median": 9.0,
+    "died_share": 0.876,
+    "died_median": 8.0,
     "received_per_game": {
-     "removal": 0.898,
-     "wipes": 0.921
+     "removal": 0.853,
+     "wipes": 0.879
     },
     "causes": {
-     "combat": 339,
-     "burn": 8,
-     "drain": 6
+     "combat": 282,
+     "burn": 9,
+     "drain": 8
     }
    },
    {
     "name": "Blight Curse",
     "release_date": "2026-01-23",
-    "pass_share": 0.632,
-    "mean_end": 19.164,
+    "pass_share": 0.64,
+    "mean_end": 18.871,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.792,
+    "died_share": 0.782,
     "died_median": 9.0,
     "received_per_game": {
-     "removal": 1.078,
-     "wipes": 0.974
+     "removal": 1.045,
+     "wipes": 0.916
     },
     "causes": {
-     "combat": 454,
-     "drain": 28,
-     "burn": 5
+     "combat": 480,
+     "drain": 23,
+     "burn": 1,
+     "commander": 1
     }
    },
    {
     "name": "Dance of the Elements",
     "release_date": "2026-01-23",
-    "pass_share": 0.704,
-    "mean_end": 18.253,
+    "pass_share": 0.691,
+    "mean_end": 18.096,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.732,
-    "died_median": 10.0,
+    "died_share": 0.727,
+    "died_median": 9,
     "received_per_game": {
-     "removal": 0.818,
-     "wipes": 0.994
+     "removal": 0.815,
+     "wipes": 0.976
     },
     "causes": {
-     "combat": 664,
-     "burn": 34,
-     "drain": 9
+     "combat": 657,
+     "burn": 30,
+     "drain": 13
     }
    },
    {
     "name": "Turtle Power!",
     "release_date": "2026-03-06",
-    "pass_share": 0.739,
-    "mean_end": 16.447,
+    "pass_share": 0.737,
+    "mean_end": 16.24,
     "ko1_median": 10.0,
     "end_median": 21.0,
-    "died_share": 0.562,
+    "died_share": 0.556,
     "died_median": 9.0,
     "received_per_game": {
-     "removal": 0.974,
-     "wipes": 0.91
+     "removal": 0.957,
+     "wipes": 0.871
     },
     "causes": {
-     "combat": 915,
-     "commander": 275,
-     "drain": 17,
+     "combat": 962,
+     "commander": 238,
+     "drain": 18,
      "burn": 11
     }
    },
    {
     "name": "Lorehold Spirit",
     "release_date": "2026-04-24",
-    "pass_share": 0.693,
-    "mean_end": 16.719,
-    "ko1_median": 14.0,
-    "end_median": 21.0,
-    "died_share": 0.569,
+    "pass_share": 0.716,
+    "mean_end": 15.124,
+    "ko1_median": 11.0,
+    "end_median": 13.0,
+    "died_share": 0.461,
     "died_median": 8,
     "received_per_game": {
-     "removal": 1.095,
-     "wipes": 0.964
+     "removal": 0.995,
+     "wipes": 0.952
     },
     "causes": {
-     "combat": 974,
-     "drain": 35,
+     "combat": 1223,
+     "drain": 29,
      "burn": 4
     }
    },
    {
     "name": "Prismari Artistry",
     "release_date": "2026-04-24",
-    "pass_share": 0.639,
-    "mean_end": 20.289,
+    "pass_share": 0.611,
+    "mean_end": 20.18,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.914,
+    "died_share": 0.908,
     "died_median": 9.0,
     "received_per_game": {
-     "removal": 1.097,
-     "wipes": 0.896
+     "removal": 1.039,
+     "wipes": 0.879
     },
     "causes": {
-     "combat": 262,
-     "drain": 7,
+     "combat": 270,
+     "drain": 6,
      "burn": 3
     }
    },
    {
     "name": "Quandrix Unlimited",
     "release_date": "2026-04-24",
-    "pass_share": 0.61,
-    "mean_end": 19.364,
+    "pass_share": 0.578,
+    "mean_end": 19.727,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.838,
+    "died_share": 0.88,
     "died_median": 9.0,
     "received_per_game": {
-     "removal": 1.012,
-     "wipes": 0.876
+     "removal": 0.969,
+     "wipes": 0.84
     },
     "causes": {
-     "combat": 382,
-     "drain": 10,
-     "burn": 1,
-     "commander": 1
+     "combat": 322,
+     "commander": 5,
+     "drain": 2,
+     "burn": 1
     }
    },
    {
     "name": "Silverquill Influence",
     "release_date": "2026-04-24",
-    "pass_share": 0.727,
-    "mean_end": 17.54,
+    "pass_share": 0.709,
+    "mean_end": 17.173,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.667,
-    "died_median": 9,
+    "died_share": 0.644,
+    "died_median": 9.0,
     "received_per_game": {
-     "removal": 1.228,
-     "wipes": 0.906
+     "removal": 1.233,
+     "wipes": 0.88
     },
     "causes": {
-     "combat": 739,
-     "drain": 29,
+     "combat": 797,
+     "drain": 23,
      "commander": 6,
      "burn": 3
     }
@@ -1444,362 +1443,360 @@
    {
     "name": "Witherbloom Pestilence",
     "release_date": "2026-04-24",
-    "pass_share": 0.699,
-    "mean_end": 18.538,
+    "pass_share": 0.695,
+    "mean_end": 18.317,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.744,
-    "died_median": 9.0,
+    "died_share": 0.735,
+    "died_median": 9,
     "received_per_game": {
-     "removal": 1.306,
-     "wipes": 0.913
+     "removal": 1.307,
+     "wipes": 0.877
     },
     "causes": {
-     "combat": 544,
-     "drain": 42,
-     "burn": 2
+     "combat": 555,
+     "drain": 48,
+     "burn": 3
     }
    },
    {
     "name": "Avengers Assemble",
     "release_date": "2026-06-26",
-    "pass_share": 0.853,
-    "mean_end": 14.664,
+    "pass_share": 0.822,
+    "mean_end": 15.264,
     "ko1_median": 8.0,
-    "end_median": 13.0,
-    "died_share": 0.464,
-    "died_median": 9.0,
+    "end_median": 21.0,
+    "died_share": 0.521,
+    "died_median": 9,
     "received_per_game": {
-     "removal": 1.044,
-     "wipes": 0.823
+     "removal": 1.047,
+     "wipes": 0.794
     },
     "causes": {
-     "combat": 1534,
-     "burn": 20,
-     "drain": 20,
-     "commander": 17
+     "combat": 1464,
+     "commander": 23,
+     "burn": 19,
+     "drain": 18
     }
    },
    {
     "name": "Doom Prevails",
     "release_date": "2026-06-26",
-    "pass_share": 0.632,
-    "mean_end": 19.416,
+    "pass_share": 0.608,
+    "mean_end": 19.659,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.84,
-    "died_median": 9.0,
+    "died_share": 0.871,
+    "died_median": 9,
     "received_per_game": {
-     "removal": 1.012,
-     "wipes": 0.895
+     "removal": 0.995,
+     "wipes": 0.886
     },
     "causes": {
-     "combat": 415,
-     "drain": 11,
-     "burn": 3,
-     "commander": 2
+     "combat": 369,
+     "drain": 6,
+     "burn": 1
     }
    },
    {
     "name": "The Fantastic Four",
     "release_date": "2026-06-26",
-    "pass_share": 0.635,
-    "mean_end": 19.908,
+    "pass_share": 0.649,
+    "mean_end": 19.894,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.865,
-    "died_median": 10,
+    "died_share": 0.873,
+    "died_median": 9,
     "received_per_game": {
-     "removal": 1.183,
-     "wipes": 0.923
+     "removal": 1.202,
+     "wipes": 0.903
     },
     "causes": {
-     "combat": 310,
-     "drain": 6,
-     "commander": 3,
-     "burn": 2
+     "combat": 300,
+     "drain": 7,
+     "commander": 6,
+     "burn": 1
     }
    },
    {
     "name": "Wakanda Forever",
     "release_date": "2026-06-26",
-    "pass_share": 0.687,
-    "mean_end": 18.492,
+    "pass_share": 0.634,
+    "mean_end": 18.752,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.746,
+    "died_share": 0.782,
     "died_median": 9.0,
     "received_per_game": {
-     "removal": 1.233,
-     "wipes": 0.928
+     "removal": 1.218,
+     "wipes": 0.887
     },
     "causes": {
-     "combat": 617,
-     "commander": 32,
-     "drain": 9,
-     "burn": 2
+     "combat": 550,
+     "commander": 37,
+     "drain": 10,
+     "burn": 3
     }
    },
    {
     "name": "Multiverse Reforged",
     "release_date": "2026-10-02",
-    "pass_share": 0.606,
-    "mean_end": 16.82,
+    "pass_share": 0.566,
+    "mean_end": 17.913,
     "ko1_median": 21.0,
     "end_median": 21.0,
-    "died_share": 0.587,
-    "died_median": 8,
+    "died_share": 0.69,
+    "died_median": 8.0,
     "received_per_game": {
-     "removal": 0.604,
-     "wipes": 0.872
+     "removal": 0.606,
+     "wipes": 0.851
     },
     "causes": {
-     "combat": 961,
-     "drain": 17,
-     "burn": 1
+     "combat": 721,
+     "drain": 13
     }
    }
   ],
   "measures": {
    "big_losses": {
-    "p10": 0.8683,
-    "p25": 0.9932,
-    "p50": 1.0745,
-    "p75": 1.1537,
-    "p90": 1.2037
+    "p10": 0.799,
+    "p25": 0.9463,
+    "p50": 1.0276,
+    "p75": 1.0835,
+    "p90": 1.1482
    },
    "blocked": {
-    "p10": 0.2211,
-    "p25": 0.3244,
-    "p50": 0.3945,
-    "p75": 0.4939,
-    "p90": 1.8245
+    "p10": 0.1701,
+    "p25": 0.2466,
+    "p50": 0.3117,
+    "p75": 0.3885,
+    "p90": 0.4872
    },
    "bodies_t8": {
-    "p10": 2.2918,
-    "p25": 2.506,
-    "p50": 2.8524,
-    "p75": 3.1604,
-    "p90": 3.6952
+    "p10": 2.4234,
+    "p25": 2.6806,
+    "p50": 2.9631,
+    "p75": 3.3686,
+    "p90": 4.0612
    },
    "clunky_turns": {
-    "p10": 0.8637,
-    "p25": 1.0465,
-    "p50": 1.168,
-    "p75": 1.4213,
-    "p90": 1.8067
+    "p10": 0.8621,
+    "p25": 1.0474,
+    "p50": 1.1689,
+    "p75": 1.4169,
+    "p90": 1.8024
    },
    "cmdr_out_turns": {
-    "p10": 3.1824,
-    "p25": 3.4597,
-    "p50": 3.9097,
-    "p75": 4.6319,
-    "p90": 5.1165
+    "p10": 2.9119,
+    "p25": 3.5464,
+    "p50": 3.8256,
+    "p75": 4.5894,
+    "p90": 4.9122
    },
    "cmdr_removed": {
-    "p10": 0.2413,
-    "p25": 0.4716,
-    "p50": 0.9453,
-    "p75": 1.0263,
-    "p90": 1.2256
+    "p10": 0.2362,
+    "p25": 0.4434,
+    "p50": 0.904,
+    "p75": 1.0038,
+    "p90": 1.1892
    },
    "color_turns": {
     "p10": 0.0996,
-    "p25": 0.1969,
+    "p25": 0.1974,
     "p50": 0.274,
-    "p75": 0.4269,
-    "p90": 0.4968
+    "p75": 0.4286,
+    "p90": 0.4936
    },
    "empty_turns": {
-    "p10": 0.0152,
-    "p25": 0.0299,
-    "p50": 0.0423,
-    "p75": 0.0664,
-    "p90": 0.0989
+    "p10": 0.0107,
+    "p25": 0.024,
+    "p50": 0.0359,
+    "p75": 0.058,
+    "p90": 0.0862
    },
    "extra_draws": {
-    "p10": 0.6988,
-    "p25": 1.0343,
-    "p50": 1.777,
-    "p75": 3.0112,
-    "p90": 4.0956
+    "p10": 0.684,
+    "p25": 0.9599,
+    "p50": 1.7373,
+    "p75": 2.9921,
+    "p90": 4.1331
    },
    "fire_turns": {
-    "p10": 0.5723,
-    "p25": 1.378,
-    "p50": 2.1509,
-    "p75": 2.9949,
-    "p90": 4.2635
+    "p10": 0.1944,
+    "p25": 1.1998,
+    "p50": 2.2843,
+    "p75": 2.9485,
+    "p90": 4.1262
    },
    "flood_turns": {
-    "p10": 0.0464,
-    "p25": 0.0604,
-    "p50": 0.0858,
-    "p75": 0.1274,
-    "p90": 0.1993
+    "p10": 0.0438,
+    "p25": 0.0618,
+    "p50": 0.0814,
+    "p75": 0.116,
+    "p90": 0.194
    },
    "ko1": {
-    "p10": 11.9367,
-    "p25": 20.6178,
-    "p50": 20.7548,
-    "p75": 20.8241,
-    "p90": 20.8906
+    "p10": 10.8299,
+    "p25": 20.5953,
+    "p50": 20.7361,
+    "p75": 20.8423,
+    "p90": 20.8873
    },
    "lands_t4": {
     "p10": 3.8502,
     "p25": 3.8796,
     "p50": 3.9526,
-    "p75": 4.0741,
-    "p90": 4.155
+    "p75": 4.076,
+    "p90": 4.1618
    },
    "late_recasts": {
-    "p10": 0.0492,
-    "p25": 0.1607,
-    "p50": 0.2236,
-    "p75": 0.2634,
-    "p90": 0.311
+    "p10": 0.0501,
+    "p25": 0.1667,
+    "p50": 0.2163,
+    "p75": 0.2567,
+    "p90": 0.2981
    },
    "missed_drops": {
-    "p10": 0.2038,
-    "p25": 0.2457,
-    "p50": 0.2937,
-    "p75": 0.3241,
+    "p10": 0.2018,
+    "p25": 0.2449,
+    "p50": 0.2899,
+    "p75": 0.3227,
     "p90": 0.3482
    },
    "power_t8": {
-    "p10": 5.2258,
-    "p25": 6.977,
-    "p50": 7.7054,
-    "p75": 9.2622,
-    "p90": 10.6433
+    "p10": 5.4792,
+    "p25": 7.3053,
+    "p50": 8.3494,
+    "p75": 9.7661,
+    "p90": 11.4811
    },
    "stopped": {
-    "p10": 7.204,
-    "p25": 8.7434,
-    "p50": 10.9724,
-    "p75": 12.6188,
-    "p90": 14.7142
+    "p10": 6.71,
+    "p25": 7.9989,
+    "p50": 10.5784,
+    "p75": 12.138,
+    "p90": 13.8452
    },
    "stranded_turns": {
-    "p10": 0.0015,
-    "p25": 0.0445,
-    "p50": 0.1167,
-    "p75": 0.231,
-    "p90": 0.5522
+    "p10": 0.0008,
+    "p25": 0.0389,
+    "p50": 0.1184,
+    "p75": 0.2164,
+    "p90": 0.517
    },
    "threats": {
-    "p10": 4.4111,
-    "p25": 4.9749,
-    "p50": 5.506,
-    "p75": 6.0123,
-    "p90": 6.3145
+    "p10": 4.3316,
+    "p25": 4.8919,
+    "p50": 5.4588,
+    "p75": 5.9256,
+    "p90": 6.4334
    },
    "through": {
-    "p10": 7.3969,
-    "p25": 8.8073,
-    "p50": 10.9057,
-    "p75": 14.372,
-    "p90": 16.1458
+    "p10": 6.7717,
+    "p25": 8.5765,
+    "p50": 11.2571,
+    "p75": 13.8438,
+    "p90": 16.8583
    },
    "unrecovered": {
-    "p10": 0.0411,
-    "p25": 0.0516,
-    "p50": 0.0609,
-    "p75": 0.0765,
-    "p90": 0.0924
+    "p10": 0.0336,
+    "p25": 0.0435,
+    "p50": 0.0531,
+    "p75": 0.0688,
+    "p90": 0.0841
    }
   },
   "symptoms": {
    "screw": {
-    "p10": 0.101,
-    "p25": 0.1245,
+    "p10": 0.1,
+    "p25": 0.123,
     "p50": 0.138,
-    "p75": 0.151,
-    "p90": 0.1675
+    "p75": 0.152,
+    "p90": 0.1645
    },
    "colors": {
-    "p10": 0.0924,
-    "p25": 0.164,
-    "p50": 0.237,
-    "p75": 0.2895,
-    "p90": 0.3468
+    "p10": 0.0906,
+    "p25": 0.1625,
+    "p50": 0.234,
+    "p75": 0.29,
+    "p90": 0.3412
    },
    "flood": {
-    "p10": 0.0365,
-    "p25": 0.0495,
-    "p50": 0.07,
-    "p75": 0.097,
-    "p90": 0.1555
+    "p10": 0.035,
+    "p25": 0.046,
+    "p50": 0.0685,
+    "p75": 0.0935,
+    "p90": 0.154
    },
    "clunky": {
-    "p10": 0.229,
-    "p25": 0.3163,
+    "p10": 0.2295,
+    "p25": 0.317,
     "p50": 0.379,
-    "p75": 0.4698,
-    "p90": 0.5925
+    "p75": 0.4685,
+    "p90": 0.592
    },
    "too_much_draw": {
     "p10": 0.003,
-    "p25": 0.006,
-    "p50": 0.011,
-    "p75": 0.021,
-    "p90": 0.0685
+    "p25": 0.008,
+    "p50": 0.013,
+    "p75": 0.0235,
+    "p90": 0.0635
    },
    "out_of_gas": {
-    "p10": 0.0075,
-    "p25": 0.019,
-    "p50": 0.033,
-    "p75": 0.0553,
-    "p90": 0.078
+    "p10": 0.0085,
+    "p25": 0.0147,
+    "p50": 0.0285,
+    "p75": 0.0503,
+    "p90": 0.0635
    },
    "few_bodies": {
-    "p10": 0.327,
-    "p25": 0.3808,
-    "p50": 0.4325,
-    "p75": 0.4992,
-    "p90": 0.548
+    "p10": 0.294,
+    "p25": 0.3465,
+    "p50": 0.4105,
+    "p75": 0.4648,
+    "p90": 0.517
    },
    "small_board": {
-    "p10": 0.018,
-    "p25": 0.0278,
-    "p50": 0.047,
-    "p75": 0.083,
-    "p90": 0.1625
+    "p10": 0.033,
+    "p25": 0.0518,
+    "p50": 0.0725,
+    "p75": 0.125,
+    "p90": 0.219
    },
    "no_recovery": {
-    "p10": 0.1575,
-    "p25": 0.1945,
-    "p50": 0.252,
-    "p75": 0.2765,
-    "p90": 0.305
+    "p10": 0.14,
+    "p25": 0.1828,
+    "p50": 0.2355,
+    "p75": 0.2622,
+    "p90": 0.2905
    },
    "trigger_idle": {
-    "p10": 0.0264,
-    "p25": 0.1313,
-    "p50": 0.3175,
-    "p75": 0.5333,
-    "p90": 0.7565
+    "p10": 0.0336,
+    "p25": 0.126,
+    "p50": 0.271,
+    "p75": 0.5035,
+    "p90": 0.7214
    },
    "stranded": {
-    "p10": 0.001,
-    "p25": 0.0443,
-    "p50": 0.1175,
-    "p75": 0.2273,
-    "p90": 0.347
+    "p10": 0.0005,
+    "p25": 0.0418,
+    "p50": 0.1205,
+    "p75": 0.2258,
+    "p90": 0.346
    },
    "walled": {
-    "p10": 0.1585,
-    "p25": 0.207,
-    "p50": 0.294,
-    "p75": 0.341,
-    "p90": 0.389
+    "p10": 0.1335,
+    "p25": 0.1735,
+    "p50": 0.2525,
+    "p75": 0.3075,
+    "p90": 0.355
    },
    "no_reach": {
-    "p10": 0.081,
-    "p25": 0.1023,
-    "p50": 0.1235,
-    "p75": 0.1395,
-    "p90": 0.153
+    "p10": 0.078,
+    "p25": 0.0958,
+    "p50": 0.1205,
+    "p75": 0.1355,
+    "p90": 0.151
    }
   }
  },
@@ -1822,23 +1819,23 @@
    "note": "kappa was not fitted: data/playtest.json's value by symmetry, my seat weighed like any other seat. The whole-table length histogram can tell kappas apart only by making one seat (the deck under test) immune to removal, which is no calibration (2026-10-20: with the concession rule the fit picked 0.00 that way)."
   },
   "seed_stability": {
-   "value": 0.8853,
+   "value": 0.8892,
    "ok": true,
    "min": 0.85
   },
   "kappa_band": {
-   "value": 0.9845,
+   "value": 0.9898,
    "ok": true,
    "min": 0.85
   },
   "too_fast": {
-   "value": 0.0259,
+   "value": 0.0306,
    "ok": true,
    "max": 0.05
   },
   "length_shape": {
    "value": {
-    "<=6": 2.1,
+    "<=6": 2.9,
     "median": 10.0
    },
    "ok": false,
@@ -1851,8 +1848,8 @@
   },
   "ko_causes": {
    "value": {
-    "combat": 34.1,
-    "noncombat": -22.6
+    "combat": 32.8,
+    "noncombat": -21.6
    },
    "ok": false,
    "within": 10,
@@ -1863,72 +1860,73 @@
  "calibrated": true,
  "certified": {
   "screw": {
-   "ok": true,
+   "ok": false,
    "decks": 74,
-   "moved": 0.946,
-   "named": 0.986,
-   "false_alarm": 0.054,
+   "moved": 0.959,
+   "named": 0.959,
+   "false_alarm": 0.108,
    "perturbation": "6 lands become blank 4-drops"
   },
   "colors": {
    "ok": false,
    "decks": 73,
-   "moved": 0.397,
-   "named": 0.37,
-   "false_alarm": 0.068,
+   "moved": 0.329,
+   "named": 0.356,
+   "false_alarm": 0.055,
    "perturbation": "the second color's basics become the first color's",
    "note": "WotC's mana bases are rich in dual lands: with the second colour's basics made the first's, 12+ sources of the colour remain and the engine finds the change mild (hurt 22-28%; a one-colour mana base hurts 94% of decks and shows the symptom in 88% of their games). The symptom follows the change, past WotC's line in about half the decks."
   },
   "flood": {
    "ok": false,
    "decks": 74,
-   "moved": 0.122,
-   "named": 0.689,
-   "false_alarm": 0.027,
+   "moved": 0.095,
+   "named": 0.676,
+   "false_alarm": 0.054,
    "perturbation": "6 spells become basics",
    "note": "six extra basics don't hurt the engine: the pilot is mana-bound through turn 10 (1.3 spells cast a turn with 3.5 castable in hand), so the pass share doesn't move. The symptom, lands stuck in hand, marks the change in 7 of 10 decks."
   },
   "clunky": {
    "ok": false,
    "decks": 74,
-   "moved": 0.905,
-   "named": 0.608,
-   "false_alarm": 0.041,
+   "moved": 0.892,
+   "named": 0.581,
+   "false_alarm": 0.095,
    "perturbation": "6 spells of mana value 3 or less cost 6",
    "note": "the symptom marks the change in about 7 of 10 decks; naming sits near 50% because its line is wide (WotC's decks show it in 32-50% of games), so a deck a few points past it is outranked by a rarer symptom that happens to show (too much draw, stranded)."
   },
   "too_much_draw": {
    "ok": false,
    "decks": 74,
-   "moved": 0.824,
-   "named": 0.473,
-   "false_alarm": 0.122,
+   "moved": 0.878,
+   "named": 0.432,
+   "false_alarm": 0.162,
    "perturbation": "6 creatures or token makers become draw-1 sorceries",
    "note": "in the engine six creatures made into cantrips read as few bodies: the draw spells wait for a small hand (+0.3 cards by turn 8) while the threats fall, and no symptom tried tells the two apart. Its WotC line is near zero (p75 about 1.6% of games): on the arcsine-root scale (s.18 item 19) it still ranks above a planted few bodies on 29 of 66 decks, and its own naming didn't move (48 -> 47%)."
   },
   "out_of_gas": {
    "ok": false,
    "decks": 74,
-   "moved": 0.973,
-   "named": 0.432,
-   "false_alarm": 0.095,
+   "moved": 0.986,
+   "named": 0.446,
+   "false_alarm": 0.122,
    "perturbation": "the draw cards become blanks",
    "note": "the engine's hand runs dry after turn 10: topdecking on turns 5-10 marks the change in half the decks (a later window reaches 56%), and six extra basics show it almost as often (fewer spells drawn). Named 42% on the arcsine-root scale (47% in raw rate, s.18 item 19): few bodies, a median hole whose units the scale doesn't touch, outranks it on 14 decks."
   },
   "few_bodies": {
-   "ok": true,
+   "ok": false,
    "decks": 74,
    "moved": 1.0,
-   "named": 0.743,
-   "false_alarm": 0.081,
-   "perturbation": "half the creatures become blanks"
+   "named": 0.784,
+   "false_alarm": 0.149,
+   "perturbation": "half the creatures become blanks",
+   "note": "its false alarms are the rule's own base rate: a WotC deck in the bottom quarter on both pass share and creatures on turn 8 fires the hole by the rule (6-7 of 66 decks against the 10% bar). The too-much-draw symptom outranks it on 29 of 66 decks whose thin board left some draw (named 76% on the arcsine-root scale, s.18 item 19; 74% in raw rate)."
   },
   "small_board": {
    "ok": false,
    "decks": 74,
-   "moved": 0.986,
-   "named": 0.635,
-   "false_alarm": 0.054,
+   "moved": 1.0,
+   "named": 0.622,
+   "false_alarm": 0.041,
    "perturbation": "creatures and creature tokens at half power",
    "note": "a third of WotC's decks keep a median board above WotC's p25 deck after halving (they started at twice the line), so by the rule they have no small board; the rest name it."
   },
@@ -1941,7 +1939,7 @@
    "ok": false,
    "decks": 4,
    "moved": 1.0,
-   "named": 0.5,
+   "named": 0.25,
    "false_alarm": 0.0,
    "perturbation": "the creatures that fire the commander's trigger lose its creature type (the bodies stay), other firers become blanks; typed triggers only",
    "note": "3 decks with a typed trigger (Knights, Faeries, outlaws): too few to certify. The other three trigger decks' subject is any creature, which can't idle without changing the commander."
@@ -1949,9 +1947,9 @@
   "stranded": {
    "ok": false,
    "decks": 63,
-   "moved": 0.905,
-   "named": 0.159,
-   "false_alarm": 0.079,
+   "moved": 0.873,
+   "named": 0.143,
+   "false_alarm": 0.111,
    "perturbation": "the producers of the deck's biggest web resource become blanks",
    "note": "the change blanks the producers of the deck's biggest web resource, whose payoffs often feed themselves (13 of 20 counter payoffs in Call for Backup) or are cast in a fifth of games: the deck rate moves 16% -> 18% against WotC's 22-27% line."
   },
@@ -1959,8 +1957,8 @@
    "ok": false,
    "decks": 74,
    "moved": 0.919,
-   "named": 0.162,
-   "false_alarm": 0.0,
+   "named": 0.081,
+   "false_alarm": 0.054,
    "perturbation": "evasion, trample and anthems removed",
    "note": "the engine's defender blocks only to kill and survive, to trade against power 3+ or to chump against lethal, so attackers connect with or without evasion (12% less combat damage; the change hurts through later clears). No per-game symptom marks it in more than half of WotC's decks."
   },
@@ -1968,8 +1966,8 @@
    "ok": false,
    "decks": 74,
    "moved": 0.919,
-   "named": 0.135,
-   "false_alarm": 0.014,
+   "named": 0.243,
+   "false_alarm": 0.027,
    "perturbation": "evasion, trample and anthems removed",
    "note": "as walled: evasion removed shows as later clears spread thin across games; a board on turn 8 with no KO by turn 15 marks the change in 4 of 10 decks at best."
   }
@@ -1985,136 +1983,136 @@
   "decks": 75,
   "pods": "WotC's modern precons, drawn per game, never the deck's own commander",
   "coverage": {
-   "Corrupting Influence": 0.902,
+   "Corrupting Influence": 0.951,
    "Rebellion Rising": 0.984,
-   "Call for Backup": 0.902,
+   "Call for Backup": 0.918,
    "Cavalry Charge": 0.967,
    "Divine Convocation": 0.95,
-   "Growing Threat": 0.951,
+   "Growing Threat": 0.967,
    "Tinker Time": 0.934,
-   "Elven Council": 0.951,
+   "Elven Council": 0.967,
    "Food and Fellowship": 0.983,
    "Riders of Rohan": 0.967,
    "The Hosts of Mordor": 0.934,
    "Eldrazi Unbound": 0.951,
-   "Enduring Enchantments": 0.919,
+   "Enduring Enchantments": 0.935,
    "Planeswalker Party": 0.803,
    "Sliver Swarm": 0.984,
-   "Fae Dominion": 0.933,
-   "Virtue and Valor": 0.9,
+   "Fae Dominion": 0.95,
+   "Virtue and Valor": 0.933,
    "Blast from the Past": 0.839,
    "Masters of Evil": 0.774,
    "Paradox Power": 0.839,
    "Timey-Wimey": 0.852,
    "Ahoy Mateys": 0.984,
    "Blood Rites": 0.919,
-   "Explorers of the Deep": 0.921,
-   "Veloci-Ramp-Tor": 0.967,
-   "Blame Game": 0.839,
+   "Explorers of the Deep": 0.937,
+   "Veloci-Ramp-Tor": 0.983,
+   "Blame Game": 0.871,
    "Deadly Disguise": 0.903,
    "Deep Clue Sea": 0.952,
-   "Revenant Recon": 0.887,
+   "Revenant Recon": 0.903,
    "Hail, Caesar": 0.952,
    "Mutant Menace": 0.85,
    "Science!": 0.839,
    "Scrappy Survivors": 0.82,
-   "Desert Bloom": 0.966,
+   "Desert Bloom": 0.983,
    "Grand Larceny": 0.869,
-   "Most Wanted": 0.952,
-   "Quick Draw": 0.885,
+   "Most Wanted": 0.968,
+   "Quick Draw": 0.918,
    "Creative Energy": 0.984,
    "Eldrazi Incursion": 0.984,
    "Graveyard Overdrive": 0.967,
    "Tricky Terrain": 0.909,
    "Animated Army": 0.934,
    "Family Matters": 0.967,
-   "Peace Offering": 0.951,
+   "Peace Offering": 0.967,
    "Squirreled Away": 0.967,
    "Death Toll": 0.967,
    "Endless Punishment": 0.967,
    "Jump Scare!": 0.885,
-   "Miracle Worker": 0.855,
-   "Eternal Might": 0.967,
+   "Miracle Worker": 0.871,
+   "Eternal Might": 0.983,
    "Living Energy": 0.951,
-   "Abzan Armor": 0.951,
+   "Abzan Armor": 0.984,
    "Jeskai Striker": 0.935,
    "Mardu Surge": 0.968,
-   "Sultai Arisen": 0.903,
+   "Sultai Arisen": 0.968,
    "Temur Roar": 0.952,
    "Counter Blitz (FINAL FANTASY X)": 0.887,
-   "Limit Break (FINAL FANTASY VII)": 0.952,
-   "Revival Trance (FINAL FANTASY VI)": 0.935,
+   "Limit Break (FINAL FANTASY VII)": 0.968,
+   "Revival Trance (FINAL FANTASY VI)": 0.968,
    "Scions & Spellcraft (FINAL FANTASY XIV)": 0.952,
    "Counter Intelligence": 0.915,
    "World Shaper": 0.982,
-   "Blight Curse": 0.883,
+   "Blight Curse": 0.9,
    "Dance of the Elements": 0.966,
    "Turtle Power!": 0.983,
-   "Lorehold Spirit": 0.935,
+   "Lorehold Spirit": 0.952,
    "Prismari Artistry": 0.918,
    "Quandrix Unlimited": 0.887,
-   "Silverquill Influence": 0.871,
+   "Silverquill Influence": 0.903,
    "Witherbloom Pestilence": 1.0,
-   "Avengers Assemble": 0.951,
-   "Doom Prevails": 0.903,
+   "Avengers Assemble": 0.984,
+   "Doom Prevails": 0.919,
    "The Fantastic Four": 0.806,
-   "Wakanda Forever": 0.918,
+   "Wakanda Forever": 0.951,
    "Multiverse Reforged": 0.967
   },
   "grid": [
    {
     "kappa": 1.0,
-    "distance": 49.4,
+    "distance": 43.6,
     "buckets": {
-     "<=6": 2.1,
-     "7-9": 31.9,
-     "10-13": 50.9,
-     ">=14": 15.1
+     "<=6": 2.9,
+     "7-9": 34.0,
+     "10-13": 52.4,
+     ">=14": 10.7
     },
     "median": 10.0,
     "ko": {
-     "combat": 96.7,
-     "noncombat": 1.9,
+     "combat": 95.4,
+     "noncombat": 2.9,
      "commander": 1.0,
      "mill": 0.0,
-     "poison": 0.5
+     "poison": 0.7
     },
-    "pass_share_p50": 0.7
+    "pass_share_p50": 0.67
    }
   ],
   "band": {
    "low": {
     "kappa": 0.75,
     "pass_share": {
-     "p10": 0.595,
-     "p25": 0.645,
-     "p50": 0.71,
-     "p75": 0.75,
-     "p90": 0.8
+     "p10": 0.545,
+     "p25": 0.62,
+     "p50": 0.67,
+     "p75": 0.7425,
+     "p90": 0.795
     },
     "mean_end": {
-     "p10": 16.065,
-     "p25": 17.1625,
-     "p50": 18.285,
-     "p75": 19.145,
-     "p90": 19.83
+     "p10": 15.49,
+     "p25": 16.9125,
+     "p50": 18.3,
+     "p75": 19.32,
+     "p90": 19.73
     }
    },
    "high": {
     "kappa": 1.25,
     "pass_share": {
-     "p10": 0.575,
-     "p25": 0.635,
-     "p50": 0.695,
-     "p75": 0.7425,
+     "p10": 0.53,
+     "p25": 0.6075,
+     "p50": 0.665,
+     "p75": 0.74,
      "p90": 0.78
     },
     "mean_end": {
-     "p10": 16.47,
-     "p25": 17.4375,
-     "p50": 18.615,
-     "p75": 19.31,
-     "p90": 19.94
+     "p10": 15.765,
+     "p25": 17.0925,
+     "p50": 18.545,
+     "p75": 19.37,
+     "p90": 19.995
     }
    }
   },

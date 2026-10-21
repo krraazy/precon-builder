@@ -121,10 +121,10 @@ class Validate(unittest.TestCase):
     def test_agreement_counts_exact_and_effect_only(self):
         A = simcards.Ability
         f = [A("etb", E, "draw", 2, {"by": "forge"})]
-        self.assertEqual(cheatsheet.agreement(f, [A("etb", E, "draw", 2, {"by": "claude"})]), (True, True))
-        self.assertEqual(cheatsheet.agreement(f, [A("etb", E, "draw", 1, {"by": "claude"})]), (False, True))
-        self.assertEqual(cheatsheet.agreement(f, [A("etb", E, "mill", 2, {"by": "claude"})]), (False, False))
-        self.assertEqual(cheatsheet.agreement(f, []), (False, False))
+        self.assertEqual(cheatsheet.agreement(f, [A("etb", E, "draw", 2, {"by": "claude"})]), (True, True, True))
+        self.assertEqual(cheatsheet.agreement(f, [A("etb", E, "draw", 1, {"by": "claude"})]), (False, True, False))
+        self.assertEqual(cheatsheet.agreement(f, [A("etb", E, "mill", 2, {"by": "claude"})]), (False, False, False))
+        self.assertEqual(cheatsheet.agreement(f, []), (False, False, False))
 
 
 class FakeBatches:
@@ -203,3 +203,24 @@ class Reader(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PromptV2(unittest.TestCase):
+    def test_multi_word_keywords_and_modal(self):
+        sheet = {"abilities": [
+            {"line": 0, "when": "act", "subject": [], "effect": "grant", "amount": "double strike, vigilance", "extra": [{"key": "scope", "value": "knight"}, {"key": "cost.generic", "value": "3"}]},
+            {"line": 0, "when": "etb", "subject": [], "effect": "tokens", "amount": "1", "extra": [{"key": "keywords", "value": "flying, first strike"}, {"key": "modal", "value": "one"}]}],
+            "noops": [], "unread": []}
+        abilities, noops, unread, errors = cheatsheet.validate(helpers.cdb(), card("Valiant Knight"), sheet)
+        self.assertEqual(errors, [])
+        self.assertEqual(abilities[0].amount, simcards.DOUBLE_STRIKE | simcards.VIGILANCE)
+        self.assertEqual((abilities[1].extra["kw"], abilities[1].extra["modal"]), (FLYING | simcards.FIRST_STRIKE, "one"))
+        self.assertIn("modal=one", cheatsheet.system_prompt(helpers.cdb()))
+        self.assertIn("ctr:p1p1", cheatsheet.system_prompt(helpers.cdb()))
+        self.assertEqual(cheatsheet.PROMPT_VERSION, 2)
+
+    def test_loose_agreement_ignores_cond(self):
+        A = simcards.Ability
+        f = [A("spell", E, "wipe", 1, {"one_sided": False, "dmg": None, "by": "forge"})]
+        c = [A("spell", E, "wipe", 1, {"one_sided": False, "dmg": None, "cond": True, "cond_text": "nonenchantment", "by": "claude"})]
+        self.assertEqual(cheatsheet.agreement(f, c), (False, True, True))

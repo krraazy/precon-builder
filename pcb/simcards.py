@@ -50,7 +50,7 @@ import re
 
 from . import builder, curate, engine, net, roles, rules, tune, web
 
-PARSER_VERSION = 3  # bump when what a card compiles to changes: the calibration (data/playtest_model.json) is stale
+PARSER_VERSION = 4  # bump when what a card compiles to changes: the calibration (data/playtest_model.json) is stale
 # The readers, in order (spec docs/superpowers/specs/2026-10-21-forge-reader-design.md section 9): Forge's card script
 # first (pcb/forgeread.py), a live cheat sheet next (pcb/cheatsheet.py; none until promoted), the regex last, Oracle
 # line by Oracle line. PCB_READERS="regex" is the old reader alone.

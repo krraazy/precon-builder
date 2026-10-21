@@ -28,9 +28,9 @@ class Sampling(unittest.TestCase):
         results = {cheatsheet.sheet_key(c, "haiku"): {"sheet": good, "usage": {"input_tokens": 100, "output_tokens": 50}, "error": None}}
         if forgeread.available():
             rows = pilot.measure(helpers.cdb(), [(c, info)], results, "haiku", True)
-            self.assertEqual((rows[0]["valid"], rows[0]["lines"], rows[0]["exact"]), (True, 1, 1))
+            self.assertEqual((rows[0]["valid"], rows[0]["lines"], rows[0]["exact"], rows[0]["loose"]), (True, 1, 1, 1))
             s = pilot.summarize(rows, True)
-            self.assertEqual((s["cards"], s["lines"], s["exact"], s["cards_exact"]), (1, 1, 1, 1))
+            self.assertEqual((s["cards"], s["lines"], s["exact"], s["cards_exact"], s["cards_loose"]), (1, 1, 1, 1, 1))
         rows = pilot.measure(helpers.cdb(), [(c, info)], results, "haiku", False)
         self.assertEqual((rows[0]["valid"], rows[0]["claimed"]), (True, 1))
         md = pilot.markdown({"haiku": {"known": pilot.summarize(rows, True), "unread": pilot.summarize(rows, False),
@@ -43,7 +43,7 @@ class Sampling(unittest.TestCase):
                 with mock.patch.object(pilot, "unread_cards", lambda cdb, decks, n, seed=0: ([], 0)), \
                         mock.patch.object(pilot, "known_cards", lambda cdb, decks, n, seed=0: [(helpers.card("Sol Ring"), {"card": helpers.card("Krenko, Mob Boss"), "partner": None, "color_identity": "R", "mechanics": [], "tribe": None})]):
                     self.assertEqual(pilot.main(["--model", "haiku", "--dry-run", "--known", "1", "--unread", "0"]), 0)
-            with open(os.path.join(d, "haiku", "requests.json")) as f:
+            with open(os.path.join(d, "haiku", "requests_v%d.json" % cheatsheet.PROMPT_VERSION)) as f:
                 reqs = json.load(f)
         self.assertEqual(reqs["cards"], ["Sol Ring"])
         self.assertEqual(reqs["requests"][0]["params"]["model"], "claude-haiku-5-5")

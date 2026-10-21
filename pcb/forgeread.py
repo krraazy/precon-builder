@@ -25,7 +25,7 @@ import os
 
 from . import net
 
-FORGE_VERSION = 2  # bump when the mapping tables change what a card compiles to (with simcards.PARSER_VERSION)
+FORGE_VERSION = 3  # bump when the mapping tables change what a card compiles to (with simcards.PARSER_VERSION)
 # 2: the graveyard (slice 2, docs/superpowers/specs/2026-10-21-graveyard-pilot-cheatsheets-design.md s.5)
 ROOT = os.path.join(net.DATA, "raw", "forge", "repo")
 PIN_PATH = os.path.join(net.DATA, "forge_pin.json")
@@ -688,6 +688,13 @@ def _effect(ctx, api, node, whens, subject, st, x_ok):
         if _heads(node.get("ValidTgts", "")) == {"Player"}:
             who = "self"  # "target player draws": the caster targets themself
         n, exact = _amt(ctx, node, "NumCards", 1, x_ok)
+        defined = node.get("Defined", "")
+        if defined == "TargetedAndYou" or (" & " in defined and "You" in defined.split(" & ")):
+            # "you and target opponent each draw": both (FORGE_VERSION 3; the pilot's Secret Rendezvous)
+            _add(st, whens, subject, "draw", n, {}, exact)
+            _add(st, whens, subject, "draw", n, {"who": "opponent"}, exact)
+            st["prev"] = None
+            return
         if who == "self":
             _add(st, whens, subject, "draw", n, {}, exact)
         elif who in ("one", "each"):
@@ -798,7 +805,7 @@ def _effect(ctx, api, node, whens, subject, st, x_ok):
         _token(ctx, node, whens, subject, st, x_ok)
         return
     if api == "Investigate":
-        n, exact = _amt(ctx, node, "Amount", 1, x_ok)
+        n, exact = _amt(ctx, node, "Amount" if "Amount" in node else "Num", 1, x_ok)
         _add(st, whens, subject, "draw", n, {"clue": True}, exact)
         return
     if api == "Amass":
