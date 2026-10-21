@@ -1,0 +1,479 @@
+{
+ "about": "The research session's tiering of the 79 WotC commanders against the simulator's vocabulary (docs/research/PLAYTEST_BOTS.md, 2026-10-21 addendum): deck, commander, the regex reader's label on 2026-10-20, tier (today = every effect and trigger has a word in the simulator; step1 = needs only the planned engine moves; beyond = needs a concept the engine lacks). Names and labels only.",
+ "rows": [
+  [
+   "Corrupting Influence",
+   "Ixhel, Scion of Atraxa",
+   "partial",
+   "step1"
+  ],
+  [
+   "Rebellion Rising",
+   "Neyali, Suns' Vanguard",
+   "partial",
+   "beyond"
+  ],
+  [
+   "Call for Backup",
+   "Bright-Palm, Soul Awakener",
+   "vanilla",
+   "beyond"
+  ],
+  [
+   "Cavalry Charge",
+   "Sidar Jabari of Zhalfir",
+   "partial",
+   "step1"
+  ],
+  [
+   "Divine Convocation",
+   "Kasla, the Broken Halo",
+   "parsed",
+   "step1"
+  ],
+  [
+   "Growing Threat",
+   "Brimaz, Blight of Oreskos",
+   "vanilla",
+   "beyond"
+  ],
+  [
+   "Tinker Time",
+   "Gimbal, Gremlin Prodigy",
+   "partial",
+   "step1"
+  ],
+  [
+   "Elven Council",
+   "Galadriel, Elven-Queen",
+   "parsed",
+   "beyond"
+  ],
+  [
+   "Food and Fellowship",
+   "Frodo, Adventurous Hobbit",
+   "partial",
+   "beyond"
+  ],
+  [
+   "Food and Fellowship",
+   "Sam, Loyal Attendant",
+   "vanilla",
+   "today"
+  ],
+  [
+   "Riders of Rohan",
+   "Éowyn, Shieldmaiden",
+   "parsed",
+   "step1"
+  ],
+  [
+   "The Hosts of Mordor",
+   "Sauron, Lord of the Rings",
+   "partial",
+   "beyond"
+  ],
+  [
+   "Eldrazi Unbound",
+   "Zhulodok, Void Gorger",
+   "vanilla",
+   "today"
+  ],
+  [
+   "Enduring Enchantments",
+   "Anikthea, Hand of Erebos",
+   "partial",
+   "beyond"
+  ],
+  [
+   "Planeswalker Party",
+   "Commodore Guff",
+   "partial",
+   "today"
+  ],
+  [
+   "Sliver Swarm",
+   "Sliver Gravemother",
+   "vanilla",
+   "beyond"
+  ],
+  [
+   "Fae Dominion",
+   "Tegwyll, Duke of Splendor",
+   "parsed",
+   "today"
+  ],
+  [
+   "Virtue and Valor",
+   "Ellivere of the Wild Court",
+   "partial",
+   "today"
+  ],
+  [
+   "Blast from the Past",
+   "The Fourth Doctor",
+   "vanilla",
+   "step1"
+  ],
+  [
+   "Blast from the Past",
+   "Sarah Jane Smith",
+   "parsed",
+   "step1"
+  ],
+  [
+   "Masters of Evil",
+   "Davros, Dalek Creator",
+   "parsed",
+   "beyond"
+  ],
+  [
+   "Paradox Power",
+   "The Thirteenth Doctor",
+   "partial",
+   "beyond"
+  ],
+  [
+   "Paradox Power",
+   "Yasmin Khan",
+   "parsed",
+   "step1"
+  ],
+  [
+   "Timey-Wimey",
+   "The Tenth Doctor",
+   "vanilla",
+   "beyond"
+  ],
+  [
+   "Timey-Wimey",
+   "Rose Tyler",
+   "partial",
+   "today"
+  ],
+  [
+   "Ahoy Mateys",
+   "Admiral Brass, Unsinkable",
+   "vanilla",
+   "step1"
+  ],
+  [
+   "Blood Rites",
+   "Clavileño, First of the Blessed",
+   "partial",
+   "beyond"
+  ],
+  [
+   "Explorers of the Deep",
+   "Hakbal of the Surging Soul",
+   "partial",
+   "step1"
+  ],
+  [
+   "Veloci-Ramp-Tor",
+   "Pantlaza, Sun-Favored",
+   "vanilla",
+   "beyond"
+  ],
+  [
+   "Blame Game",
+   "Nelly Borca, Impulsive Accuser",
+   "vanilla",
+   "beyond"
+  ],
+  [
+   "Deadly Disguise",
+   "Kaust, Eyes of the Glade",
+   "vanilla",
+   "beyond"
+  ],
+  [
+   "Deep Clue Sea",
+   "Morska, Undersea Sleuth",
+   "parsed",
+   "step1"
+  ],
+  [
+   "Revenant Recon",
+   "Mirko, Obsessive Theorist",
+   "vanilla",
+   "step1"
+  ],
+  [
+   "Hail, Caesar",
+   "Caesar, Legion's Emperor",
+   "partial",
+   "beyond"
+  ],
+  [
+   "Mutant Menace",
+   "The Wise Mothman",
+   "vanilla",
+   "beyond"
+  ],
+  [
+   "Science!",
+   "Dr. Madison Li",
+   "partial",
+   "today"
+  ],
+  [
+   "Scrappy Survivors",
+   "Dogmeat, Ever Loyal",
+   "vanilla",
+   "today"
+  ],
+  [
+   "Desert Bloom",
+   "Yuma, Proud Protector",
+   "partial",
+   "today"
+  ],
+  [
+   "Grand Larceny",
+   "Gonti, Canny Acquisitor",
+   "vanilla",
+   "step1"
+  ],
+  [
+   "Most Wanted",
+   "Olivia, Opulent Outlaw",
+   "parsed",
+   "step1"
+  ],
+  [
+   "Quick Draw",
+   "Stella Lee, Wild Card",
+   "partial",
+   "beyond"
+  ],
+  [
+   "Creative Energy",
+   "Satya, Aetherflux Genius",
+   "vanilla",
+   "beyond"
+  ],
+  [
+   "Eldrazi Incursion",
+   "Ulalek, Fused Atrocity",
+   "vanilla",
+   "beyond"
+  ],
+  [
+   "Graveyard Overdrive",
+   "Disa the Restless",
+   "vanilla",
+   "beyond"
+  ],
+  [
+   "Tricky Terrain",
+   "Omo, Queen of Vesuva",
+   "vanilla",
+   "today"
+  ],
+  [
+   "Animated Army",
+   "Bello, Bard of the Brambles",
+   "vanilla",
+   "step1"
+  ],
+  [
+   "Family Matters",
+   "Zinnia, Valley's Voice",
+   "partial",
+   "today"
+  ],
+  [
+   "Peace Offering",
+   "Ms. Bumbleflower",
+   "parsed",
+   "step1"
+  ],
+  [
+   "Squirreled Away",
+   "Hazel of the Rootbloom",
+   "partial",
+   "beyond"
+  ],
+  [
+   "Death Toll",
+   "Winter, Cynical Opportunist",
+   "vanilla",
+   "step1"
+  ],
+  [
+   "Endless Punishment",
+   "Valgavoth, Harrower of Souls",
+   "vanilla",
+   "beyond"
+  ],
+  [
+   "Jump Scare!",
+   "Zimone, Mystery Unraveler",
+   "vanilla",
+   "beyond"
+  ],
+  [
+   "Miracle Worker",
+   "Aminatou, Veil Piercer",
+   "vanilla",
+   "step1"
+  ],
+  [
+   "Eternal Might",
+   "Temmet, Naktamun's Will",
+   "parsed",
+   "step1"
+  ],
+  [
+   "Living Energy",
+   "Saheeli, Radiant Creator",
+   "vanilla",
+   "beyond"
+  ],
+  [
+   "Abzan Armor",
+   "Felothar the Steadfast",
+   "partial",
+   "beyond"
+  ],
+  [
+   "Jeskai Striker",
+   "Shiko and Narset, Unified",
+   "parsed",
+   "beyond"
+  ],
+  [
+   "Mardu Surge",
+   "Zurgo Stormrender",
+   "vanilla",
+   "beyond"
+  ],
+  [
+   "Sultai Arisen",
+   "Teval, the Balanced Scale",
+   "vanilla",
+   "today"
+  ],
+  [
+   "Temur Roar",
+   "Eshki, Temur's Roar",
+   "parsed",
+   "step1"
+  ],
+  [
+   "Counter Blitz (FINAL FANTASY X)",
+   "Tidus, Yuna's Guardian",
+   "partial",
+   "beyond"
+  ],
+  [
+   "Limit Break (FINAL FANTASY VII)",
+   "Cloud, Ex-SOLDIER",
+   "partial",
+   "beyond"
+  ],
+  [
+   "Revival Trance (FINAL FANTASY VI)",
+   "Terra, Herald of Hope",
+   "vanilla",
+   "beyond"
+  ],
+  [
+   "Scions & Spellcraft (FINAL FANTASY XIV)",
+   "Y'shtola, Night's Blessed",
+   "parsed",
+   "step1"
+  ],
+  [
+   "Counter Intelligence",
+   "Inspirit, Flagship Vessel",
+   "partial",
+   "beyond"
+  ],
+  [
+   "World Shaper",
+   "Hearthhull, the Worldseed",
+   "partial",
+   "today"
+  ],
+  [
+   "Blight Curse",
+   "Auntie Ool, Cursewretch",
+   "vanilla",
+   "step1"
+  ],
+  [
+   "Dance of the Elements",
+   "Ashling, the Limitless",
+   "vanilla",
+   "beyond"
+  ],
+  [
+   "Turtle Power!",
+   "Heroes in a Half Shell",
+   "vanilla",
+   "today"
+  ],
+  [
+   "Lorehold Spirit",
+   "Quintorius, History Chaser",
+   "partial",
+   "today"
+  ],
+  [
+   "Prismari Artistry",
+   "Rootha, Mastering the Moment",
+   "partial",
+   "step1"
+  ],
+  [
+   "Quandrix Unlimited",
+   "Zimone, Infinite Analyst",
+   "partial",
+   "step1"
+  ],
+  [
+   "Silverquill Influence",
+   "Killian, Decisive Mentor",
+   "vanilla",
+   "beyond"
+  ],
+  [
+   "Witherbloom Pestilence",
+   "Dina, Essence Brewer",
+   "partial",
+   "step1"
+  ],
+  [
+   "Avengers Assemble",
+   "Captain America, Team Leader",
+   "vanilla",
+   "today"
+  ],
+  [
+   "Doom Prevails",
+   "Doctor Doom, King of Latveria",
+   "vanilla",
+   "beyond"
+  ],
+  [
+   "The Fantastic Four",
+   "Invisible Woman",
+   "partial",
+   "beyond"
+  ],
+  [
+   "Wakanda Forever",
+   "T'Challa, the Black Panther",
+   "partial",
+   "today"
+  ],
+  [
+   "Multiverse Reforged",
+   "Jace, Multiverse Architect",
+   "partial",
+   "step1"
+  ]
+ ]
+}
