@@ -283,11 +283,16 @@ Rate model (superseded): three opponents built like a typical WotC modern precon
    sets give per-deck pass-share Spearman >= 0.85; κ x0.75 vs x1.25 rank Spearman on mean end >= 0.85; the pooled
    `<= 6` share is 8-25% and the median end is 8-10 (Playgroup's shape, with room for precon pods being slower than
    the all-bracket mix); KO-cause shares within 10 points of Playgroup's for combat and non-combat damage; at least
-   50 of the 75 decks pass the coverage cut. Note (2026-10-20, the pods' open work): under every pilot rule tried
-   (H1-H4, `data/playtest.json`) WotC precon pods end 0-3% of their games by round 6 and the table's length does not
-   depend on κ at all (κ only aims removal at my seat), so the `<= 6` bound and the κ-fit check measure the
-   all-bracket population and the wrong lever for a piloted table; Playgroup publishes no per-bracket length (checked
-   2026-10-20). Whether to re-base these two checks on bracket 2 is the user's call, not a tuning. **Uncalibrated means report only**: the playtest still runs and
+   50 of the 75 decks pass the coverage cut. Revised 2026-10-20 (the pods' open work, then the user's mandate to build to the
+   experience): under every pilot rule tried (H1-H4, `data/playtest.json`) WotC precon pods end 0-3% of their games
+   by round 6, and the table's length depends on κ only through the deck under test's own immunity to removal (κ aims
+   removal at my seat alone; with concessions the fit picked κ 0.00 that way). Playgroup publishes no per-bracket
+   length (checked 2026-10-20; the site-wide median is 9 rounds, 8.8 on average). So: κ is 1.0 by symmetry and not
+   fitted (`--histogram` runs the fit as a diagnostic); the `<= 6` / median shape and the KO-cause comparison are
+   recorded and shown as context (`gates: false`), and `calibrated` is the gating checks alone (decks kept, κ's
+   status, seed stability, the κ band, too fast). Whether the loop may act is decided hole by hole by the
+   certification (s.11.6): a certified hole's swaps run under a calibrated model, the rest stay "seen, not acted
+   on". The certification runs 500 games a deck per change (200 left three holes flipping across runs). **Uncalibrated means report only**: the playtest still runs and
    shows its numbers labelled "uncalibrated", but the loop swaps nothing. Making every check pass is not open-ended
    work: fix what a check points at when it's a clear parser or engine gap (planeswalkers, colors, a missed template),
    time-boxed to this build, and ship the label for the rest.
@@ -495,10 +500,20 @@ The questionnaire (`deckbrief.normalize`):
     s.9/s.10. A game that ends on turns 10-15 is on pace even when the player's own deck died in it; the death turn is
     the game's end for the pace rule (`pace.wotc.death_in_window_counts` true). This overrules Task 4c's ruling 3,
     which set the flag false because under the literal reading a deck with six blank lands passed the pace as often as
-    the real one (it died inside the window); the user accepts that, and keeps the literal rule. State of the repo when
-    this was recorded: `data/playtest.json` still reads false and `data/playtest_model.json`'s references (the WotC
-    pass shares, the target) were computed under false; flipping the flag changes every pass share and needs a model
-    re-run, so that flip is a separate, visible change, not folded into this note.
+    the real one (it died inside the window); the user accepts that, and keeps the literal rule. The flag was flipped
+    to true and the model re-run the same day (the died share and died turn stay next to the pass share so a deck
+    that only dies inside the window can be told apart from one that wins).
+15. (2026-10-20, the user's mandate: build to the experience, as close to a real pod as code gets) The table concedes
+    at three swings (`concede_turns` 3, was my a-priori 2): a table that sees the leader three swings from clearing
+    it, with no one able to race and no wipe in hand, calls it. It is also the depth closest to Playgroup's histogram,
+    said so that the choice isn't mistaken for a derivation. κ fixed at 1.0 by symmetry; the shape and cause checks
+    are context; the loop acts per certified hole (s.11.4 as revised).
+16. (2026-10-20, same day) The measures never reward dying. Under the literal pace reading (14) the first re-run
+    showed the pass share collapsing into a 60-76% band across WotC's decks and the mana-screw change "hurting" only
+    64% of them (was 79-86%), because a deck that dies inside the window now passes, and its mean end turn falls. So
+    `playtest.clear_turn`: for mean end, the paired comparisons, the loop's acceptance and the certification, a game
+    the deck didn't win (by the cap or by dying) counts at the cap, as it did before the flip. `on_pace` alone follows
+    the literal rule. The panel's "game over turn" and "mean end" are therefore the deck's own clearing of the table.
 
 ## 19. Left to the builder
 

@@ -400,6 +400,22 @@ class Concession(unittest.TestCase):
         self.assertEqual(me.outs, [[9, "combat", False], [9, "combat", False]])  # the two others conceded first
 
 
+class ClearTurn(unittest.TestCase):
+    """2026-10-20: the pace rule reads a death in the window as on pace (the user's), but the quality measures (mean
+    end, paired comparisons) count a game the deck didn't win at the cap, so dying sooner never reads as better."""
+
+    def test_a_death_is_on_pace_but_counts_at_the_cap(self):
+        from pcb import diagnose
+        won = {"end": 12, "died": None, "on_pace": True}
+        died = {"end": 12, "died": 12, "on_pace": True}       # the literal reading: on pace
+        never = {"end": None, "died": None, "on_pace": False}
+        self.assertEqual([playtest.clear_turn(g) for g in (won, died, never)], [12, 21, 21])
+        d = diagnose.paired([won, won], [died, won])
+        self.assertEqual((d["pass"], d["end"]), (0.0, 4.5))  # same pace, but one game no longer won: worse by 9/2
+        d = diagnose.paired([died], [{"end": 9, "died": 9, "on_pace": True}])
+        self.assertEqual(d["end"], 0.0)                      # dying sooner is not an improvement
+
+
 class Goldfish(unittest.TestCase):
     def test_a_deck_of_lands_never_wins(self):
         lib, cmdrs = compiled([("Mountain", 99)], [], "Krenko, Mob Boss")
@@ -778,7 +794,8 @@ class Pods(unittest.TestCase):
             self.assertFalse(g["too_fast"])         # dying early is a loss, not a fast win
             self.assertEqual(g["turns"][-1]["t"], g["died"])  # my log stops where I went out
         s = playtest.summarize(logs)
-        self.assertLess(s["mean_end"], 21.0)        # the death turn counts as the end
+        self.assertEqual(s["mean_end"], 21.0)       # the measures count a game the deck didn't win at the cap
+        self.assertEqual(s["cleared_share"], 0.0)   # a deck of lands never clears the table
         self.assertGreater(s["died_share"], 0.6)
         self.assertEqual(s["died_median"], statistics.median(g["died"] for g in died))
         P2 = with_pods()

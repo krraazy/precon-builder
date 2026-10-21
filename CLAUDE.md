@@ -270,12 +270,17 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
 - Code only, no AI, no network: `pcb/simcards.py` compiles each card into a Sim (cost, body, abilities with timing
   and amounts, a quality label: parsed / partial / vanilla / unmodelled; `describe()` says it in words; PARSER_VERSION 2);
   `pcb/playtest.py` plays seeded four-player games: my deck in one seat, three of WotC's 75 modern precons drawn per
-  game from the seed (`wotcdecks.pods`, never the deck's own commander) piloted by the same code (attack the player
-  closest to dying, greedy blocks, held removal and wipes cast on Playgroup.gg's measured timing curves, aimed at the
-  biggest threat; kappa weighs my seat as a target, 1.0 = like any other); I can die. Without a pod source the old rate
-  model is the fallback and the report says so. `end` = the turn I cleared the table; a game I died in has `died` and
-  no `end` (ruling 2026-10-20: under the literal reading a deck with six blank lands passed the pace as often, since it
-  died inside the window; `pace.wotc.death_in_window_counts` restores it).
+  game from the seed (`wotcdecks.pods`, never the deck's own commander) piloted by the same code (attack the seat
+  closest to dying by the damage that connects under its blocks, swing with the rest when the damage pays for the
+  board it costs, greedy blocks, held removal and wipes cast on Playgroup.gg's measured timing curves, aimed at the
+  biggest threat; the table concedes to a seat three swings from clearing it when nobody can race and no wipe is
+  held; kappa weighs my seat as a removal target, fixed at 1.0 = like any other, not fitted); I can die. Without a pod
+  source the old rate model is the fallback and the report says so. `end` = the turn the game ended for me: the table
+  cleared, or the turn I died (`pace.wotc.death_in_window_counts` true, the user's literal reading, 2026-10-20: a
+  game over on turns 10-15 is on pace whoever won it; known limitation: a deck of blank lands can pass by dying inside
+  the window, so the died share stays next to the pass share). The quality measures never reward dying:
+  `playtest.clear_turn` counts a game the deck didn't win at the cap for mean end, the paired comparisons, the loop's
+  acceptance and the certification.
 - Pace (the user's rule, fixed): on pace = a KO by turn 8, or the game over on turns 10-15 (turn 9 counts). Target =
   WotC's p25 deck's pass share (`default_target: "wotc_p25"`, resolved by `playtest.target`), a player's number wins.
 - `pcb/diagnose.py`: 13 holes in the user's categories (mana, cards, board, strategy, closing); a hole fires when the

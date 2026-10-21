@@ -70,6 +70,7 @@ play(lib, cmdrs, P, seed, style="", pod=None)   one game -> GameLog dict (keys b
 run(lib, cmdrs, P, seed_set, style="", n=None)   the games of seed set "A" / "B" / "C" / "D" (P["seeds"]: [base, games])
 on_pace(ko1, end, pace), too_fast(end, bracket)   the user's pace rule and the bracket's floor (review.GAME_TURNS)
 summarize(logs, pace=None)            pass share with a Wilson 95% interval, medians, shares, deaths, interaction
+clear_turn(g, cap=21)                 the turn the deck cleared the table, or the cap: the quality measures' end
 pace_for(state_or_key, P=None)        the pace a deck is held to: the user's rule, or bracket 3/4's inferred one
 target(P, state=None, override=None)  the share of games on pace a deck must reach: WotC's p25 deck's by default
 target_words(P, override=None)        the target as the panel says it ("as good as 3 in 4 WotC precons (87% ...)")
@@ -2796,6 +2797,14 @@ def too_fast(end, bracket):
     return end is not None and end < review.GAME_TURNS.get(bracket, 8)
 
 
+def clear_turn(g, cap=21):
+    """The turn the deck cleared the table, for the quality measures (mean end, the paired comparisons, the loop's
+    acceptance, the certification): a game the deck didn't win counts at the cap, whether it ran out of turns or the
+    deck died. The pace rule is separate: under pace.death_in_window_counts a death inside the window is on pace (the
+    user's literal reading), but no measure of "better" ever rewards dying sooner (2026-10-20)."""
+    return g["end"] if g["end"] is not None and g.get("died") is None else cap
+
+
 def wilson(k, n, z=1.96):
     """The Wilson 95% interval of k successes in n."""
     if not n:
@@ -2808,9 +2817,11 @@ def wilson(k, n, z=1.96):
 
 
 def summarize(logs, pace=None):
-    """A deck's numbers over its games. Turn medians and the mean end count a game that never ended (or never got a
-    KO) as turn 21, one past the cap. pace: the shares' ko_by and end window (WotC's, the user's rule, by default).
-    died_share: the games I went out of; died_median: the turn, over those games (None when I never died)."""
+    """A deck's numbers over its games. Turn medians and the mean end count a game the deck didn't win (never ended,
+    or it died) as turn 21, one past the cap (clear_turn); ko1 likewise when there was no KO. pace: the shares' ko_by
+    and end window (WotC's, the user's rule, by default); on_pace itself comes from the game log, where a death in the
+    window counts under the user's literal reading. died_share: the games I went out of; died_median: the turn, over
+    those games (None when I never died)."""
     P = simcards.params() if pace is None else None
     pace = pace or P["pace"]["wotc"]
     cap = (P["max_turn"] if P else 20) + 1
@@ -2820,7 +2831,7 @@ def summarize(logs, pace=None):
     passed = sum(1 for g in logs if g["on_pace"])
     lo, hi = wilson(passed, n)
     ko1 = [g["ko1"] if g["ko1"] is not None else cap for g in logs]
-    end = [g["end"] if g["end"] is not None else cap for g in logs]
+    end = [clear_turn(g, cap) for g in logs]
     died = [g["died"] for g in logs if g.get("died") is not None]
     w_lo, w_hi = pace["end"]
     causes = collections.Counter(c for g in logs for c in g["ko_causes"])
@@ -2831,6 +2842,7 @@ def summarize(logs, pace=None):
             "ko_by8_share": share(sum(1 for g in logs if g["ko1"] is not None and g["ko1"] <= pace["ko_by"])),
             "end_window_share": share(sum(1 for g in logs if g["end"] is not None and w_lo <= g["end"] <= w_hi)),
             "never_share": share(sum(1 for g in logs if g["end"] is None)),
+            "cleared_share": share(sum(1 for g in logs if g["end"] is not None and g.get("died") is None)),
             "too_fast_share": share(sum(1 for g in logs if g["too_fast"])),
             "died_share": share(len(died)), "died_median": statistics.median(died) if died else None,
             "received_per_game": {k: round(sum(g["received"][k] for g in logs) / n, 3) for k in ("removal", "wipes")},

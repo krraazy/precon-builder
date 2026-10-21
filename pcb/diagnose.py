@@ -542,12 +542,12 @@ def holes(logs, ctx, P, target_gate=True):
 # ---------------------------------------------------------------------------------------------------- comparing
 def paired(before, after, cap=21):
     """The same seeds played by two decks (game i of each): mean change in on-pace (after - before, so negative is
-    worse) and in end turn (a game never over counts as cap, so positive is slower), each with its paired standard
+    worse) and in the turn the deck cleared the table (playtest.clear_turn: a game it didn't win, by the cap or by
+    dying, counts as cap, so positive is worse and dying sooner never reads as better), each with its paired standard
     error (stdev of the per-game differences / sqrt(n))."""
     n = min(len(before), len(after))
     dp = [int(b["on_pace"]) - int(a["on_pace"]) for a, b in zip(before[:n], after[:n])]
-    de = [(b["end"] if b["end"] is not None else cap) - (a["end"] if a["end"] is not None else cap)
-          for a, b in zip(before[:n], after[:n])]
+    de = [playtest.clear_turn(b, cap) - playtest.clear_turn(a, cap) for a, b in zip(before[:n], after[:n])]
 
     def se(d):
         return statistics.stdev(d) / math.sqrt(len(d)) if len(d) > 1 else 0.0
