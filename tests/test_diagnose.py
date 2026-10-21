@@ -52,7 +52,7 @@ def turn(t, **over):
          "color_blocked": 0, "drop": True, "blockers": 2, "bodies": min(t, 6), "power": 2 * min(t, 8), "damage": 8,
          "combat": 8, "blocked": 0, "milled": 0, "fires": 1 if t >= 3 else 0, "cmdr_out": t >= 3, "drew": 1,
          "threats": 1, "discarded": 0, "cast": [], "wiped": False, "removed": 0, "lost_power": 0, "cmdr_removed": 0,
-         "life": 40}
+         "life": 40, "hand_lands": 0}
     r.update(over)
     return r
 
@@ -307,10 +307,12 @@ class Symptoms(unittest.TestCase):
         self.assertFalse(self.has("colors", {3: {"color_blocked": 1}, 9: {"color_blocked": 1}}))  # turn 9: too late
 
     def test_flood(self):
-        idle = {"mana": 8, "spent": 3, "castable": 0, "spells": 0}
+        """Lands stuck in hand (2026-10-20): the engine spends its mana, so unspent mana never showed a flood."""
+        idle = {"hand_lands": 2}
         self.assertTrue(self.has("flood", {6: idle, 9: idle}))
-        self.assertFalse(self.has("flood", {6: idle, 9: dict(idle, castable=1)}))  # something to cast
-        self.assertFalse(self.has("flood", {6: idle, 9: dict(idle, spent=6)}))     # only 2 left over
+        self.assertFalse(self.has("flood", {6: idle, 9: {"hand_lands": 1}}))  # one land in hand is normal
+        self.assertFalse(self.has("flood", {6: idle, 11: idle}))              # turn 11: past the window
+        self.assertFalse(self.has("flood", {6: dict(idle, mana=8, spent=3, castable=0)}))  # one turn only
 
     def test_clunky(self):
         stuck = {"spells": 3, "castable": 0}

@@ -19,7 +19,10 @@ on 2026-10-20: under the literal pace rule "lost" games are early deaths and sta
 idle trigger or stranded payoff is rarer in the stalls (the deck stalls in the games its board came together), so the
 rule dropped the very hole it was looking at (small board in 12 of 66 WotC decks, the idle trigger in 4 of 6, walled
 10, no reach 11, stranded 15). The per-game cut-offs are hypotheses in data/playtest.json ("diagnosis"); the ones that say
-"wotc" read WotC's reference percentiles of per-deck medians (interpolated inside whole numbers). A wall is power that
+"wotc" read WotC's reference percentiles of per-deck medians (interpolated inside whole numbers). Flood is lands stuck in
+hand (2026-10-20: the old "3+ mana unspent and nothing to cast" showed in 0.9% of WotC's games, the engine spends
+its mana; six extra basics put 2+ lands in hand on 2+ of turns 6-10 in 71% of WotC's decks, no other change does).
+A wall is power that
 didn't connect, blocked or kept home: the engine never makes an attack its blockers would eat, so blocked power alone
 almost never shows one. Each hole carries a finding in plain words built from counts only ("In 20 of the 30 simulated
 games that missed the pace, ... (games on pace: 2 of 70). Across all 100 games it happened in 22% of games; WotC
@@ -174,8 +177,7 @@ def measures(log, ctx):
     m = {"lands_t%d" % S["turn"]: at(S["turn"])["lands"],
          "missed_drops": sum(1 for r in _window(hand, S["turns"]) if not r["drop"]),
          "color_turns": sum(1 for r in _window(hand, cut["colors"]["turns"]) if r["color_blocked"]),
-         "flood_turns": sum(1 for r in _window(hand, F["turns"])
-                            if r["mana"] - r["spent"] >= F["unspent"] and r["castable"] == 0)}
+         "flood_turns": sum(1 for r in _window(hand, F["turns"]) if r.get("hand_lands", 0) >= F["lands_in_hand"])}
     cmdrs = set(ctx["cmdrs"])
     m["clunky_turns"] = sum(1 for r in _window(hand, K["turns"])
                             if r["spells"] >= K["spells"] and r["castable"] == 0 and not cmdrs & set(r["cast"]))
@@ -353,8 +355,7 @@ def _words(key, ctx, detail):
     if key == "colors":
         return "a spell you had the mana for waited on its colors on %d+ of turns %s" % (c["min_turns"], span(c))
     if key == "flood":
-        return ("you had %d+ mana left over and nothing to cast on %d+ of turns %s"
-                % (c["unspent"], c["min_turns"], span(c)))
+        return "you ended %d+ of turns %s holding %d+ lands" % (c["min_turns"], span(c), c["lands_in_hand"])
     if key == "clunky":
         return ("you held %d+ spells and could cast none of them on %d+ of turns %s"
                 % (c["spells"], c["min_turns"], span(c)))

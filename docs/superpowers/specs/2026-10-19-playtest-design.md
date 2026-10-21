@@ -348,7 +348,7 @@ category, label, the finding sentence, the numbers, the cut kind and the add kin
 |---|---|---|---|
 | Mana | Am I stuck on lands? | lands on turn 4 <= 2, or 2+ missed drops turns 2-5 | +1 land (untapped, `tune.land_fits`) if lands < range high, else +1 cheap ramp, else a 3+ cmc ramp card for a <= 2 one |
 | Mana | Wrong colors? | 2+ turns (2-8) a spell was affordable by amount, not by colors | land for land: one that makes the short color |
-| Mana | Flooding / too much ramp? | 2+ turns (6-10) with 3+ mana unspent and nothing to cast | too many lands: cut a basic (if lands > low), add a threat or mana sink; too much ramp: cut the plain highest-cmc ramp (if ramp > low), add a threat |
+| Mana | Flooding / too much ramp? | 2+ turns (6-10) ending with 2+ lands in hand (was: 3+ mana unspent and nothing to cast; s.18 item 18) | too many lands: cut a basic (if lands > low), add a threat or mana sink; too much ramp: cut the plain highest-cmc ramp (if ramp > low), add a threat |
 | Cards | Hand full of cards I can't cast yet? | 2+ turns (2-6) holding 2+ spells, none affordable | a >= 6-cmc theme card for one doing the same job at <= 3 |
 | Cards | Drawing too much, too few threats? | 4+ extra cards drawn by turn 8 and <= 3 threats cast | cut the plain weakest draw card (if draw > low), add a threat in the style's direction; at the low: a draw spell for a creature that draws |
 | Cards | Running out of gas? | 2+ turns (5-10) starting with no spell in hand, not flooding | add draw (repeatable for grind, a creature that draws otherwise) if draw < high |

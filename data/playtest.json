@@ -137,7 +137,7 @@
   "low_coverage": 0.75,
   "screw": {"turn": 4, "max_lands": 2, "missed_drops": 2, "turns": [2, 5]},
   "colors": {"min_turns": 2, "turns": [2, 8]},
-  "flood": {"min_turns": 2, "turns": [6, 10], "unspent": 3},
+  "flood": {"min_turns": 2, "turns": [6, 10], "lands_in_hand": 2},
   "clunky": {"min_turns": 2, "turns": [2, 6], "spells": 2},
   "too_much_draw": {"by_turn": 8, "extra_cards": 4, "max_threats": 3},
   "out_of_gas": {"min_turns": 2, "turns": [5, 10]},

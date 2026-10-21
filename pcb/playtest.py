@@ -98,7 +98,7 @@ amount but not by colors), "drop" (a land played from hand), "blockers" (opponen
 damage through), "blocked" (attacking power that was blocked), "milled", "fires" (my commanders' triggers and
 activations), "cmdr_out", "drew" (cards drawn, the draw step included), "threats" (creatures and token makers cast),
 "discarded", "cast" (names), "wiped", "removed", "lost_power" and "cmdr_removed" (to the opponents' removal and wipes
-this round), "life", "table" (per opponent, at the end of the round: {"life", "bodies", "power", "cast": names it
+this round), "life", "hand_lands" (lands in hand at the end of my turn), "table" (per opponent, at the end of the round: {"life", "bodies", "power", "cast": names it
 cast this round}).
 """
 import collections
@@ -576,7 +576,8 @@ class _Seat:
                     "spells": 0, "castable": 0, "color_blocked": 0, "drop": False, "blockers": 0,
                     "bodies": self.nb, "power": self._power(), "damage": 0, "combat": 0, "blocked": 0, "milled": 0,
                     "fires": 0, "cmdr_out": False, "drew": 0, "threats": 0, "discarded": 0, "cast": [],
-                    "wiped": False, "removed": 0, "lost_power": 0, "cmdr_removed": 0, "life": self.life}
+                    "wiped": False, "removed": 0, "lost_power": 0, "cmdr_removed": 0, "life": self.life,
+                    "hand_lands": 0}
 
     def _stat(self, name):
         if not self.is_me:
@@ -685,6 +686,7 @@ class _Seat:
         self.pool = []
         cur["spent"] = self.spent
         cur["lands"], cur["hand"], cur["bodies"] = len(self.lands), len(self.hand), self.nb
+        cur["hand_lands"] = sum(1 for p in self.hand if p.land)
         cur["power"] = self._power()
         cur["cmdr_out"] = cur["cmdr_out"] or any(x.cmdr >= 0 for x in self.bodies) or any(
             x.cmdr >= 0 for x in self.perms)
