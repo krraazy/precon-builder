@@ -14,8 +14,11 @@ the pace in only 10-15% of games, too few to diagnose from lost games alone. A h
 Holes rank by how far past WotC's line the deck sits, in WotC's p25-p75 spreads (never less than the deck's own
 sampling noise, so a symptom WotC's decks barely show doesn't rank first on a few games' luck). Each lost game is still
 put down to the first symptom it shows in a fixed why-chain (HOLES, in order: mana, then cards, board, strategy,
-closing; "failing"), and with 20+ lost games a hole whose rate in them is lower than in games on pace (lift under 1.0)
-is dropped as noise. The per-game cut-offs are hypotheses in data/playtest.json ("diagnosis"); the ones that say
+closing; "failing"). The old lift rule (a hole rarer in lost games than in games on pace was dropped as noise) went
+on 2026-10-20: under the literal pace rule "lost" games are early deaths and stalls, and a planted small board,
+idle trigger or stranded payoff is rarer in the stalls (the deck stalls in the games its board came together), so the
+rule dropped the very hole it was looking at (small board in 12 of 66 WotC decks, the idle trigger in 4 of 6, walled
+10, no reach 11, stranded 15). The per-game cut-offs are hypotheses in data/playtest.json ("diagnosis"); the ones that say
 "wotc" read WotC's reference percentiles of per-deck medians (interpolated inside whole numbers). A wall is power that
 didn't connect, blocked or kept home: the engine never makes an attack its blockers would eat, so blocked power alone
 almost never shows one. Each hole carries a finding in plain words built from counts only ("In 20 of the 30 simulated
@@ -466,18 +469,10 @@ def _line(h, rows, ctx, P, rate):
             "distance": (line - value) / max(hi - line, noise, 1 / n)}
 
 
-def _lifted(fr, pr, lift_min):
-    """Lost games show it at least lift_min times as often as games on pace (none in lost games: no lift)."""
-    if not fr:
-        return False
-    return not pr or fr / pr >= lift_min
-
-
 def holes(logs, ctx, P, target_gate=True):
     """The holes that fire on these games (spec s.13): the deck is below its target (ctx["target"]; its pass share is
-    ctx["pass_share"] when set, else these games') and past WotC's line for the hole; with lift_games or more lost
-    games, a hole whose lift is under lift_min is dropped as noise. Furthest past WotC's line first (ties in why-chain
-    order): [{"key", "category", "question", "failing" (lost games put down to it first), "nf", "np", "with_failing" /
+    ctx["pass_share"] when set, else these games') and past WotC's line for the hole. Furthest past WotC's line first
+    (ties in why-chain order): [{"key", "category", "question", "failing" (lost games put down to it first), "nf", "np", "with_failing" /
     "with_passing" (games showing it), "failing_rate", "passing_rate", "rate" (all games), "line_kind" ("rate" or
     "median"), "value" (the deck's number on WotC's line: its rate or its median), "wotc_line", "distance",
     "wotc_rate" (WotC's p75 deck's rate), "wotc_median" (its median deck's), "certified", "acted_on", "finding",
@@ -513,8 +508,6 @@ def holes(logs, ctx, P, target_gate=True):
         fr, pr = (a / nf if nf else 0.0), (b / np_ if np_ else 0.0)
         line = _line(h, rows, ctx, P, (a + b) / n)
         if line is None:
-            continue
-        if nf >= D["lift_games"] and not _lifted(fr, pr, D["lift_min"]):
             continue
         detail = None
         if k == "stranded":

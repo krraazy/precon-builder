@@ -18,15 +18,13 @@ def pods():
 
 
 def params(**over):
-    """A calibrated model with every hole certified, small seed sets and a long budget: the loop's mechanics. The
-    diagnosis's lift rule is off (40 games can't tell lift from luck) and WotC's bodies line is pinned above the weak
-    deck's board, so the same hole fires whatever the committed references say."""
+    """A calibrated model with every hole certified, small seed sets and a long budget: the loop's mechanics. WotC's
+    bodies line is pinned above the weak deck's board, so the same hole fires whatever the committed references say."""
     P = simcards.params()
     P["seeds"] = dict(SMALL)
     P["calibrated"] = True
     P["certified"] = {k: {"ok": True} for k in diagnose.KEYS}
     P["reslot"] = dict(P["reslot"], budget_seconds=300)
-    P["diagnosis"] = dict(P["diagnosis"], lift_games=10 ** 6)
     ref = dict(P.get("reference") or {})
     ref["measures"] = dict(ref.get("measures") or {},
                            bodies_t8={"p10": 4.5, "p25": 5.0, "p50": 5.5, "p75": 6.0, "p90": 6.5})

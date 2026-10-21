@@ -1,6 +1,6 @@
 """pcb.diagnose: why a deck misses the pace, from its simulated games, measured against WotC's precons. Synthetic game
 logs pin the target gate, WotC's line (a rate above WotC's p75 deck, or a median below its p25 deck where low is bad),
-the ranking by distance past that line, the lift check, the why-chain and the finding sentence; one real deck (the
+the ranking by distance past that line, the why-chain and the finding sentence; one real deck (the
 Anowon precon with half its creatures turned into Islands) checks that a deck short on bodies is diagnosed as one.
 playtest.target (the default target: WotC's p25 deck) is pinned here too. Offline: Anowon's EDHREC pages are cached;
 every game is seeded."""
@@ -202,14 +202,15 @@ class Holes(unittest.TestCase):
         self.assertEqual([h["key"] for h in found], ["screw"])
         self.assertIn("In 5 of the 30 simulated games that missed the pace", found[0]["finding"])
 
-    def test_with_20_lost_games_a_symptom_rarer_in_them_is_noise(self):
+    def test_a_symptom_rarer_in_lost_games_still_fires(self):
+        """The lift rule went 2026-10-20 (spec s.18 item 17): under the literal pace rule lost games are early deaths
+        and stalls, and a planted hole was rarer in the stalls. The deck's own rate against WotC's line decides."""
         P = P_ref()
-        # 5 of 30 lost games (17%) against 20 of 70 on pace (29%): lift under 1.0
+        # 5 of 30 lost games (17%) against 20 of 70 on pace (29%): 25% of all games, past WotC's 10%
         found = diagnose.holes(logs(SCREWED, 5, 30, SCREWED, 20, 70), ctx_for(P), P)
-        self.assertNotIn("screw", [h["key"] for h in found])
-        # with fewer than 20 lost games there's too little to compare: the deck's own rate decides
-        found = diagnose.holes(logs(SCREWED, 2, 15, SCREWED, 20, 70), ctx_for(P), P)
         self.assertIn("screw", [h["key"] for h in found])
+        self.assertEqual(found[0]["with_failing"], 5)
+        self.assertEqual(found[0]["with_passing"], 20)
 
     def test_bodies_fire_on_the_decks_median_below_wotcs_p25(self):
         P = P_ref()

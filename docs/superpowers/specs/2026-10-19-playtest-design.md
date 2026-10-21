@@ -338,8 +338,8 @@ games, certified nothing). So a hole fires when both hold:
    8, trigger fires), the deck's median is below WotC's p25 deck. All from `playtest_model.json`'s per-deck references.
 Holes that fire are ranked by how far past WotC's line the deck sits (in units of WotC's p25-p75 spread). The why-chain
 (mana -> cards -> board -> strategy -> closing: each game that missed the pace is put down to its first symptom)
-still counts the lost games for the finding sentence, and when there are 20+ lost games a hole whose rate is no higher
-in lost games than in games on pace (lift < 1.0) is dropped as noise. The per-game cut-offs in the table are fixed
+still counts the lost games for the finding sentence. (The lift rule, which dropped a hole whose rate was no higher
+in lost games than in games on pace, was removed 2026-10-20: s.18 item 17.) The per-game cut-offs in the table are fixed
 hypotheses in `data/playtest.json`. The finding sentence adds the WotC comparison: "... (games on pace: {b} of {np}).
 Across all {n} games it happened in {r}% of games; WotC precons: {w}% (3 in 4 do better)." Every hole carries:
 category, label, the finding sentence, the numbers, the cut kind and the add kind.
@@ -514,6 +514,12 @@ The questionnaire (`deckbrief.normalize`):
     `playtest.clear_turn`: for mean end, the paired comparisons, the loop's acceptance and the certification, a game
     the deck didn't win (by the cap or by dying) counts at the cap, as it did before the flip. `on_pace` alone follows
     the literal rule. The panel's "game over turn" and "mean end" are therefore the deck's own clearing of the table.
+17. (2026-10-20, the certification's "named" check) The lift rule is gone. Under the literal pace reading (14) a lost
+    game is an early death or a stall past turn 15, and a planted hole shows less in the stalls: a deck whose board is
+    small stalls in the games its board came together, a deck whose trigger idles stalls when its commander never
+    came out. Measured on WotC's 66 decks with the hole planted, the rule dropped small board in 12, the idle trigger
+    in 4 of 6, walled in 10, no reach in 11 and stranded in 15. Rule 2 of s.13 (worse than 3 in 4 WotC precons) is
+    the noise filter; nothing else was added in its place.
 
 ## 19. Left to the builder
 
