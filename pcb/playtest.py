@@ -79,9 +79,9 @@ P may also carry "pace_key" ("wotc", "b3", "b4"; default "wotc") and "bracket" (
 too_fast flags, "pod_source" (pcb/wotcdecks.pods() output) and "play_out" (above).
 
 GameLog: {"seed", "ko1" (the turn my deck knocked out its first opponent, or None), "end" (the turn the last opponent
-went out, any cause; None by the turn cap, and None when I died first: the game ended for me, not by my deck, so
-the pace rule's end window needs a win and mean end counts it at the cap; data/playtest.json's
-pace.death_in_window_counts true restores the death turn as the end), "died" (the turn I went out, or None), "game_end"
+went out, any cause, or the turn I died when pace.death_in_window_counts is true: the user's literal reading of the
+pace rule, 2026-10-20, so a game over on turns 10-15 is on pace whoever won it; false leaves a game I died in with no
+end, so that only a KO by turn 8 counts; None by the turn cap), "died" (the turn I went out, or None), "game_end"
 (the turn one seat was left, or None: unknown when I died without play_out, or the cap), "game_end_cause",
 "opponents" (the three decks' names, None for the rate model), "on_pace", "too_fast" (never when I died), "seat",
 "mulligans", "outs" ([turn, cause, mine] per opponent out, in order), "out_turns" (per opponent), "ko_causes" (causes

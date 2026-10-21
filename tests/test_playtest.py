@@ -771,19 +771,21 @@ class Pods(unittest.TestCase):
         logs = [playtest.play(list(lib), [], P, s) for s in range(30)]
         died = [g for g in logs if g["died"] is not None]
         self.assertGreater(len(died), 20)  # a deck of lands against three precons
+        self.assertIs(P["pace"]["wotc"]["death_in_window_counts"], True)  # the user's literal reading (2026-10-20)
         for g in died:
-            self.assertIsNone(g["end"])        # the game ended for me, not by my deck
-            self.assertFalse(g["on_pace"])     # no KO by 8 from a deck of lands: never on pace
-            self.assertFalse(g["too_fast"])    # dying early is a loss, not a fast win
+            self.assertEqual(g["end"], g["died"])   # the turn I died is the game's end for the pace rule
+            self.assertEqual(g["on_pace"], 9 <= g["died"] <= 15)  # inside the window (turn 9 counts): on pace
+            self.assertFalse(g["too_fast"])         # dying early is a loss, not a fast win
             self.assertEqual(g["turns"][-1]["t"], g["died"])  # my log stops where I went out
         s = playtest.summarize(logs)
-        self.assertEqual(s["mean_end"], 21.0)  # a death counts at the cap: the deck never finished the table
+        self.assertLess(s["mean_end"], 21.0)        # the death turn counts as the end
         self.assertGreater(s["died_share"], 0.6)
         self.assertEqual(s["died_median"], statistics.median(g["died"] for g in died))
         P2 = with_pods()
-        P2["pace"]["wotc"]["death_in_window_counts"] = True
+        P2["pace"]["wotc"]["death_in_window_counts"] = False  # Task 4c's reading, by the data flag
         g = playtest.play(list(lib), [], P2, died[0]["seed"])
-        self.assertEqual(g["end"], g["died"])  # the literal reading, by the data flag
+        self.assertIsNone(g["end"])
+        self.assertFalse(g["on_pace"])
 
     def test_a_deck_that_wins_does_not_die(self):
         lib, cmdrs = anowon()
