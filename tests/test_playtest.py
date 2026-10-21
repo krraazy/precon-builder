@@ -175,6 +175,95 @@ class FirstDraw(unittest.TestCase):
         self.assertGreaterEqual(playtest.play(list(lib), list(cmdrs), P, other)["turns"][0]["drew"], 1)
 
 
+class Targeting(unittest.TestCase):
+    """H1a (2026-10-20): the attack target is the seat closest to dying by the damage I can actually connect for
+    under its own blocks, not by raw power against its life."""
+
+    def seats(self, by_through):
+        P = params(kappa=0.0, mirror=[0] * 21, opponents={"creature_per99": 0})
+        P["engine"]["target_by_through"] = by_through
+        lib, cmdrs = anowon()
+        g = table(lib, cmdrs, P)
+        g.t = 5
+        b = stack(g, 2, "Soldier", 3, 3)  # two 3/3s
+        walled, open_ = g.opps[0], g.opps[1]
+        walled.life, open_.life, g.opps[2].life = 20, 40, 40
+        walled.board = [[5, 5, 0, 5, None], [5, 5, 0, 5, None]]  # two 5/5s kill both 3/3s and survive: nothing connects
+        return g, walled, open_, b
+
+    def test_the_open_seat_is_the_target_when_the_low_seat_is_walled(self):
+        g, walled, open_, _ = self.seats(True)
+        self.assertIs(g._target(), open_)
+        g, walled, open_, _ = self.seats(False)
+        self.assertIs(g._target(), walled)  # the build's rule: 20 life / 6 power beats 40 / 6
+
+    def test_the_clock_counts_unblocked_damage(self):
+        g, walled, open_, b = self.seats(True)
+        units = g._attack_units()
+        self.assertEqual(len(units), 2)
+        self.assertEqual(g._through(units, walled), (0, 0))
+        self.assertEqual(g._through(units, open_), (6, 0))
+        walled.board = walled.board[:1]                          # one 5/5: it blocks one 3/3, the other connects
+        self.assertEqual(g._through(units, walled), (3, 0))
+
+    def test_the_lowest_life_wins_when_everyone_is_walled(self):
+        g, walled, open_, _ = self.seats(True)
+        for v in g.opps:
+            v.board = [[5, 5, 0, 5, None], [5, 5, 0, 5, None]]
+        self.assertIs(g._target(), walled)
+
+
+class AlphaStrike(unittest.TestCase):
+    """H1b (2026-10-20): the attackers the per-body rule leaves home join when the damage they add pays for the
+    board they cost under the defender's own blocks (engine.attack_exchange); null keeps the build's rule."""
+
+    def seats(self, exchange, n, blockers=1):
+        P = params(kappa=0.0, mirror=[0] * 21, opponents={"creature_per99": 0})
+        P["engine"]["attack_exchange"] = exchange
+        lib, cmdrs = anowon()
+        g = table(lib, cmdrs, P)
+        g.t = 5
+        b = playtest._Body(None, "Knight", n, 3, 3, 0, frozenset({"knight"}), playtest._CREATURE, False)  # n 3/3 cards
+        g._enter_body(b)
+        g._fresh()
+        b.sick = False
+        for v in g.opps:
+            v.board = [[5, 5, 0, 5, None] for _ in range(blockers)]  # every seat walled alike: the per-body rule says stay home
+        return g, g._target(), b
+
+    def test_five_knights_swing_into_one_wall(self):
+        g, o, b = self.seats(1.0, 5)
+        g._combat()
+        self.assertEqual(o.life, 40 - 12)          # one blocked and killed, four connect
+        self.assertEqual(b.n, 4)
+
+    def test_the_builds_rule_keeps_them_home(self):
+        g, o, b = self.seats(None, 5)
+        g._combat()
+        self.assertEqual((o.life, b.n), (40, 5))
+
+    def test_one_knight_stays_home(self):
+        g, o, b = self.seats(1.0, 1)
+        g._combat()
+        self.assertEqual((o.life, b.n), (40, 1))   # it would die for nothing
+
+    def test_two_knights_into_one_wall_is_even_and_goes(self):
+        g, o, b = self.seats(1.0, 2)
+        g._combat()
+        self.assertEqual((o.life, b.n), (37, 1))   # 3 damage for a 3-power body: the even exchange
+
+    def test_two_knights_stay_home_at_a_dearer_exchange(self):
+        g, o, b = self.seats(2.0, 2)
+        g._combat()
+        self.assertEqual((o.life, b.n), (40, 2))
+
+    def test_the_forecast_reads_the_defenders_blocks(self):
+        g, o, b = self.seats(1.0, 5)
+        f = g._forecast(g._attack_units(), o)
+        self.assertEqual(f[:4], [12, 0, 3, 0])     # 12 through, nothing to poison, one 3/3 lost, the 5/5 lives
+        self.assertEqual(f[4], [b])                # the stack is the one that dies without killing
+
+
 class Goldfish(unittest.TestCase):
     def test_a_deck_of_lands_never_wins(self):
         lib, cmdrs = compiled([("Mountain", 99)], [], "Krenko, Mob Boss")

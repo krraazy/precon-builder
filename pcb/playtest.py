@@ -17,8 +17,11 @@ their rules (one-sided: the target has 2+ blockers; symmetric: 7+ blockers on th
 counterspells and protection answer removal and wipes aimed at me, if their mana was left up. Then {T} abilities on
 bodies that wouldn't deal more by attacking, planeswalkers' plus lines, equipment and auras on the best evasive body
 they leave alive (one that pays off on its creature's death, Skullclamp, only on a token it kills), combat (1 + up to
-2 extra) against the player closest to dying (life, poison, commander damage, library; ties to fewer blockers), a
-second main phase, end step, discard to 7. The defender blocks greedily (kill and survive, trade only against power
+2 extra) against the player closest to dying by the damage my attackers would connect for under its own blocks
+(life, poison, commander damage, library; ties to lower life, fewer blockers; H1a), a second main phase, end step,
+discard to 7. Who attacks: every body that is evasive, survives the best blocker or trades up (spec s.8), tokens
+that outnumber the blockers, and (H1b) the rest when the damage they add is worth the board they cost under the
+blocks foreseen (engine.attack_exchange). The defender blocks greedily (kill and survive, trade only against power
 3+, chump only against lethal). Identical tokens are one record with a count; a trigger about a stack of them
 happens once per token.
 
@@ -361,6 +364,9 @@ class _Seat:
         self.max_extra, self.cap = E["extra_combats"], E["bodies"]
         self.cond_p, self.cond_from, self.swarm, self.pump_max = (E["cond_p"], E["cond_static_from"], E["swarm"],
                                                                   E["pump_repeats"])
+        self.target_by_through = bool(E.get("target_by_through", True))
+        self.exchange = E.get("attack_exchange")          # None: the per-body rule alone, as the build did
+        self.poison_weight = E.get("poison_weight", 4)    # a poison counter is a tenth of a life total, a point of damage a fortieth
         self.O = O
         self.t = 0
         self.lands, self.bodies, self.perms, self.hand, self.lib, self.pool = [], [], [], [], [], []
@@ -1956,32 +1962,84 @@ class _Seat:
         return None
 
     # ---------------------------------------------------------------- combat
-    def _target(self):
-        """The living seat with the fewest turns to kill (life, poison, commander damage, library), ties to fewer
-        blockers, then seat order."""
-        self._fresh()
-        power = infect = 0
+    def _attack_units(self, ready_only=False):
+        """My attack-capable bodies as combat units (one per member of a stack, biggest first: the order _blocks
+        reads): power above 0, no defender; ready_only leaves out tapped and summoning-sick ones."""
+        units = []
         for b in self.bodies:
-            if b.p > 0 and not b.kw & DEFENDER:
-                d = b.p * b.n * (2 if b.kw & DOUBLE_STRIKE else 1)
-                if b.kw & INFECT:
-                    infect += d
-                else:
-                    power += d
+            if b.p <= 0 or b.kw & DEFENDER:
+                continue
+            if ready_only and (b.tapped or b.sick and not b.kw & HASTE):
+                continue
+            units += [b] * b.n
+        units.sort(key=lambda b: -b.p)
+        return units
+
+    def _forecast(self, units, v):
+        """What these attackers (biggest first) would do against seat v under its own block rule (_blocks is
+        deterministic, so a pilot foresees the blocks exactly): [life damage through, poison through, power of mine
+        that dies, power of its blockers that die, the attackers that die without killing their blocker]. Double
+        strike hits twice, first strike before the blocker hits back, deathtouch kills; trample's overflow, pumps and
+        tricks are left out (H1a and H1b, data/playtest.json)."""
+        out = [0, 0, 0, 0, []]
+        if not units:
+            return out
+        for b, bl in zip(units, self._blocks(units, v)):
+            k = b.kw
+            if bl is None:
+                out[1 if k & INFECT else 0] += b.p * (2 if k & DOUBLE_STRIKE else 1)
+                continue
+            x = bl[0]
+            kills = b.p >= x[1] or (k & DEATHTOUCH and b.p > 0)
+            back = sum(y[0] for y in bl)
+            if k & (FIRST_STRIKE | DOUBLE_STRIKE) and kills:
+                back -= x[0]
+            if kills:
+                out[3] += x[0]
+            if back >= b.t and not k & INDESTRUCTIBLE:
+                out[2] += b.p
+                if not kills:
+                    out[4].append(b)
+        return out
+
+    def _through(self, units, v):
+        """(life damage, poison) these attackers would connect for against seat v: what a player counts as "my clock"
+        on a seat (H1a)."""
+        f = self._forecast(units, v)
+        return f[0], f[1]
+
+    def _target(self):
+        """The living seat with the fewest turns to kill (life, poison, commander damage, library), ties to lower
+        life, fewer blockers, then seat order. The clock counts the damage my attackers would connect for under that
+        seat's own blocks (H1a, engine.target_by_through); with the flag off, raw power, as the build did."""
+        self._fresh()
+        by_through = self.target_by_through
+        units = self._attack_units()
+        if by_through:
+            raw = infect = 0
+        else:
+            raw = sum(b.p * (2 if b.kw & DOUBLE_STRIKE else 1) for b in units if not b.kw & INFECT)
+            infect = sum(b.p * (2 if b.kw & DOUBLE_STRIKE else 1) for b in units if b.kw & INFECT)
         best = None
         for v in self.opps:
             if v.out is not None:
                 continue
-            turns = v.life / max(1, power)
-            if infect:
-                turns = min(turns, (10 - v.pois) / infect)
+            if by_through:
+                life_d, pois_d = self._through(units, v)
+                turns = v.life / life_d if life_d > 0 else math.inf
+                if pois_d:
+                    turns = min(turns, (10 - v.pois) / pois_d)
+            else:
+                turns = v.life / max(1, raw)
+                if infect:
+                    turns = min(turns, (10 - v.pois) / infect)
             for b in self.bodies:
                 if b.cmdr >= 0 and b.p > 0:
                     turns = min(turns, (21 - v.cmd.get((self.k, b.cmdr), 0)) / b.p)
             milled = v.mill_by.get(self.k, 0)
             if milled and self.t > 1:
                 turns = min(turns, v.lib_n / (milled / (self.t - 1)))
-            key = (turns, v.nb_units(), v.k)
+            key = (turns, v.life, v.nb_units(), v.k)
             if best is None or key < best[0]:
                 best = (key, v)
         return best[1] if best else None
@@ -2020,6 +2078,8 @@ class _Seat:
         swarm = [b for b in ready if b.token and b not in att]
         if swarm and sum(b.n for b in swarm) >= self.swarm * len(board):
             att += swarm  # more tokens than their blockers can stop: most get through
+        if self.exchange is not None and len(att) < len(ready):
+            att = self._join(att, [b for b in ready if b not in att], o)
         if not att:
             return
         for b in att:
@@ -2038,6 +2098,36 @@ class _Seat:
         units.sort(key=lambda b: -b.p)
         blocks = self._blocks(units, o)
         self._damage(units, blocks, o)
+
+    def _join(self, att, extra, o):
+        """H1b (data/playtest.json engine.attack_exchange): the attackers the per-body rule left home join the attack
+        on seat o when, under o's own blocks foreseen exactly (_forecast), the damage they add is worth the board they
+        cost: gain = extra life damage through (+ poison_weight per extra poison counter), cost = the extra power of
+        mine that dies minus the extra power of its blockers that die; they join when gain >= exchange x cost and
+        something is gained (damage through, or a board edge). A second look drops the ones that would just die
+        without killing their blocker and asks again; the per-body attackers go either way."""
+        safe = self._forecast(self._units_of(att), o)
+        cand = extra
+        for _ in range(2):
+            f = self._forecast(self._units_of(att + cand), o)
+            gain = (f[0] - safe[0]) + self.poison_weight * (f[1] - safe[1])
+            cost = (f[2] - safe[2]) - (f[3] - safe[3])
+            if (gain > 0 or cost < 0) and gain >= self.exchange * cost:
+                return att + cand
+            losers = {id(b) for b in f[4]}
+            kept = [b for b in cand if id(b) not in losers]
+            if not kept or len(kept) == len(cand):
+                return att
+            cand = kept
+        return att
+
+    @staticmethod
+    def _units_of(bodies):
+        units = []
+        for b in bodies:
+            units += [b] * b.n
+        units.sort(key=lambda b: -b.p)
+        return units
 
     def _attack_triggers(self, att, o):
         for b in list(att):

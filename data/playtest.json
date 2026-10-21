@@ -30,7 +30,12 @@
   "pump_repeats": 5,
   "default_blocker": [3, 3, 0, 3],
   "_first_player_skips_draw": "H4 (2026-10-20, calibration open work): the engine had seat 0 skip its first draw, the two-player rule (CR 103.8a). CR 103.8c: in a multiplayer game no player skips the draw step of their first turn; Playgroup's turn-order page (read 2026-10-20): 'In a multiplayer pod nobody skips a draw: everyone, including the first player, draws on their first turn.' false = the pod rule; true = the two-player rule. Test: tests/test_playtest.py FirstDraw.",
-  "first_player_skips_draw": false
+  "first_player_skips_draw": false,
+  "_target_by_through": "H1a (2026-10-20, calibration open work: the engine's pods ended games 4 rounds later than Playgroup's real ones). The build aimed every attack, drain and burn at the seat closest to dying by raw power (life / my total power), so a seat at 20 life behind a wall of blockers drew attacks that connected for nothing while a seat at 40 with an open board was left alone; measured over 66 WotC precons x 40 whole games, an all-in on the best open seat would have connected for 7.2 a combat against the 5.2 the pilots took. true: the clock on a seat counts the damage my attackers would connect for under that seat's own block rule (_blocks is deterministic, so the pilot foresees the blocks exactly), the way a player counts 'who is open'; false: raw power, as the build did. Test: tests/test_playtest.py Targeting.",
+  "target_by_through": true,
+  "_attack_exchange": "H1b (2026-10-20, calibration open work). The build attacked body by body: a creature attacked only when it was evasive, survived the best blocker or traded up, so five 3/3s stayed home in front of one 5/5 that could block only one of them, and boards stalled (19% of combats with ready attackers attacked nothing; an all-in would have connected for 38% more). Real precon play swings when the defender cannot block enough of it. Rule: the attackers the per-body rule leaves home join when, under the defender's own blocks foreseen exactly, the damage they add is at least attack_exchange times the board they cost (my dying attackers' power minus their dying blockers'); 1.0 = a point of damage for a point of power, the even exchange, chosen a priori, not fitted; null = the build's per-body rule alone. poison_weight: a poison counter counts as this many points of damage (a tenth of a life total against a fortieth). Test: tests/test_playtest.py AlphaStrike.",
+  "attack_exchange": 1.0,
+  "poison_weight": 4
  },
  "pace": {
   "wotc": {"ko_by": 8, "end": [10, 15], "end9_on_pace": true, "death_in_window_counts": false,
