@@ -509,9 +509,18 @@ def _stranded(lib, ctx):
 
 
 def _strategy(lib, ctx):
-    if not diagnose.applies("trigger_idle", ctx):  # trigger decks only, and only a trigger the compiler read
+    """The commander's trigger idles while the bodies stay (2026-10-20: blanking every firer, 28-43 cards, planted
+    few bodies, not an idle trigger). For a trigger about a creature type (Knights, Faeries, outlaws) each creature
+    that fires it keeps its cost, power and toughness and loses the trigger's types (and so the trigger, and any
+    anthem for that type); each other firer (a token maker of the type) becomes a blank. A trigger about any
+    creature or token can't idle without changing the commander (only the 99 change): None, as for a trigger the
+    compiler didn't read. Tokens a kept creature makes may still carry the type: a small leak, left as is."""
+    trig = ctx.get("trig") or {}
+    if not diagnose.applies("trigger_idle", ctx) or not trig.get("types"):
         return None
-    return _put(lib, {i: _blank_of(s) for i, s in enumerate(lib) if s.fires})
+    gone = frozenset(t.lower() for t in trig["types"]) | {simcards.EVERY_TYPE}
+    return _put(lib, {i: _copy(s, types=s.types - gone, fires=False) if s.creature else _blank_of(s)
+                      for i, s in enumerate(lib) if s.fires})
 
 
 def _closing(lib, ctx):
@@ -544,7 +553,8 @@ PERTURBATIONS = {
     "out_of_gas": (_out_of_gas, ("out_of_gas",), "the draw cards become blanks"),
     "bodies": (_bodies, ("few_bodies",), "half the creatures become blanks"),
     "small_board": (_small_board, ("small_board",), "creatures and creature tokens at half power"),
-    "strategy": (_strategy, ("trigger_idle",), "the cards that fire the commander's trigger become blanks"),
+    "strategy": (_strategy, ("trigger_idle",), "the creatures that fire the commander's trigger lose its creature "
+                                                "type (the bodies stay), other firers become blanks; typed triggers only"),
     "stranded": (_stranded, ("stranded",), "the producers of the deck's biggest web resource become blanks"),
     "closing": (_closing, ("walled", "no_reach"), "evasion, trample and anthems removed"),
 }

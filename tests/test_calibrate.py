@@ -474,9 +474,21 @@ class Perturbations(unittest.TestCase):
                 if x.effect == "tokens" and isinstance(x.extra["p"], int):
                     self.assertEqual(y.extra["p"], x.extra["p"] // 2)
 
-    def test_strategy_blanks_the_cards_that_fire_the_trigger(self):
-        lib, new, changed = self.perturbed("strategy", "Blood Rites")  # "whenever you attack": read
+    def test_strategy_idles_the_trigger_and_keeps_the_bodies(self):
+        lib, new, changed = self.perturbed("strategy", "Cavalry Charge")  # "whenever a Knight attacks": read, typed
         self.assertEqual(changed, [i for i, s in enumerate(lib) if s.fires])
+        self.assertTrue(changed)
+        for i in changed:
+            s, n = lib[i], new[i]
+            self.assertFalse(n.fires, s.name)
+            if s.creature:  # the body stays, the type (and so the trigger) goes
+                self.assertTrue(n.creature)
+                self.assertEqual((n.cmc, n.power, n.tough), (s.cmc, s.power, s.tough))
+                self.assertNotIn("knight", n.types, s.name)
+                self.assertNotIn(simcards.EVERY_TYPE, n.types, s.name)
+            else:
+                self.assertTrue(n.name.startswith("Blank "), s.name)
+        self.assertIsNone(self.perturbed("strategy", "Blood Rites")[1])  # "whenever you attack": every creature fires it
         name = next(d["name"] for d in decks() if engine.read_trigger(d["info"]) is None)
         self.assertIsNone(self.perturbed("strategy", name)[1])  # trigger decks only
         self.assertIsNone(self.perturbed("strategy", "Rebellion Rising")[1])  # its trigger isn't read: can't idle
