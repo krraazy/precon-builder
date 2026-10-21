@@ -491,6 +491,14 @@ The questionnaire (`deckbrief.normalize`):
     die; κ is fitted to Playgroup.gg's four-player game-length histogram, not to an assumed turn. Forge is an offline
     referee only, never in the build loop. Pace and closing holes stay report-only until the Forge cross-check agrees
     (s.20).
+14. (2026-10-20, the user's decision, relayed by the top session) Death in the window: keep the literal reading of
+    s.9/s.10. A game that ends on turns 10-15 is on pace even when the player's own deck died in it; the death turn is
+    the game's end for the pace rule (`pace.wotc.death_in_window_counts` true). This overrules Task 4c's ruling 3,
+    which set the flag false because under the literal reading a deck with six blank lands passed the pace as often as
+    the real one (it died inside the window); the user accepts that, and keeps the literal rule. State of the repo when
+    this was recorded: `data/playtest.json` still reads false and `data/playtest_model.json`'s references (the WotC
+    pass shares, the target) were computed under false; flipping the flag changes every pass share and needs a model
+    re-run, so that flip is a separate, visible change, not folded into this note.
 
 ## 19. Left to the builder
 
