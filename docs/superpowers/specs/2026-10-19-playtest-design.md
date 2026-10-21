@@ -336,7 +336,9 @@ games, certified nothing). So a hole fires when both hold:
 2. the deck's own number for that hole is worse than 3 in 4 WotC precons: its **symptom rate** (share of all its
    games showing the symptom) is above WotC's p75 deck, or, for a measure where low is bad (bodies and power on turn
    8, trigger fires), the deck's median is below WotC's p25 deck. All from `playtest_model.json`'s per-deck references.
-Holes that fire are ranked by how far past WotC's line the deck sits (in units of WotC's p25-p75 spread). The why-chain
+Holes that fire are ranked by how far past WotC's line the deck sits (in units of WotC's p25-p75 spread; a rate on the
+arcsine-root scale, asin(sqrt(p)), where the spread is never less than the deck's own sampling noise, 1 / (2 sqrt n):
+s.18 item 19; a median in its own units). The why-chain
 (mana -> cards -> board -> strategy -> closing: each game that missed the pace is put down to its first symptom)
 still counts the lost games for the finding sentence. (The lift rule, which dropped a hole whose rate was no higher
 in lost games than in games on pace, was removed 2026-10-20: s.18 item 17.) The per-game cut-offs in the table are fixed
@@ -535,6 +537,18 @@ The questionnaire (`deckbrief.normalize`):
     engine six creatures made into cantrips read as few bodies (the draw spells wait for a small hand, +0.3 cards by
     turn 8), and no symptom tried tells the two apart. The strategy change keeps the bodies (s.11.6). What each hole
     does under the certification after this is in `data/playtest_model.json` ("certified", with a note).
+19. (2026-10-20, the user's yes after that re-certification) A rate hole's distance past WotC's line is measured on
+    the arcsine-root scale: (asin(sqrt(rate)) - asin(sqrt(p75))) / max(asin(sqrt(p75)) - asin(sqrt(p25)),
+    1 / (2 sqrt n)). On that scale a rate's sampling noise is the same whatever the rate, so one spread means the
+    same thing for a symptom WotC barely shows as for a common one. In raw rate too much draw's spread (its p75 deck
+    1.6% of games, its p25 deck 0.3%) was a percentage point, so a deck showing it in 5% of games sat 2.5 spreads
+    past its line and outranked the planted few bodies on 36 of 66 WotC decks. The median holes (bodies and power on
+    turn 8, the trigger's fires) keep their own units. Which holes are past the line cannot change (the scale is
+    monotonic), so hurt and false alarms stay where they were; only the order does. Measured first in scratch (200
+    games a deck, in-sample references), named in the top 2: few_bodies 76 -> 80, small_board 70 -> 74, flood 59 ->
+    61, clunky 50 -> 52, screw 94 -> 95, too_much_draw 45 -> 41, out_of_gas 35 -> 33, too much draw still ahead of
+    few bodies on 17 decks (was 36). The full calibration's numbers under the new scale are in CLAUDE.md's
+    calibration bullet and the model file.
 
 ## 19. Left to the builder
 

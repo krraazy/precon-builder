@@ -12,7 +12,10 @@ the pace in only 10-15% of games, too few to diagnose from lost games alone. A h
      8, the trigger's fires), its median of that measure is below WotC's p25 deck. Those three read the median only:
      a deck whose median board is fine has no thin board, however often a game showed one.
 Holes rank by how far past WotC's line the deck sits, in WotC's p25-p75 spreads (never less than the deck's own
-sampling noise, so a symptom WotC's decks barely show doesn't rank first on a few games' luck). Each lost game is still
+sampling noise). A rate is measured on the arcsine-root scale, asin(sqrt(p)), where that noise is the same at every
+rate (1 / (2 sqrt n)): in raw rate the spread of a symptom WotC barely shows (too much draw: its p75 deck 1.6% of
+games) was a percentage point, so a deck showing it in 5% of games outranked a planted few bodies (s.18 item 19,
+2026-10-20). Each lost game is still
 put down to the first symptom it shows in a fixed why-chain (HOLES, in order: mana, then cards, board, strategy,
 closing; "failing"). The old lift rule (a hole rarer in lost games than in games on pace was dropped as noise) went
 on 2026-10-20: under the literal pace rule "lost" games are early deaths and stalls, and a planted small board,
@@ -459,10 +462,18 @@ def _median(rows, name):
     return statistics.median_grouped(vals), noise
 
 
+def _asr(p):
+    """The arcsine-root scale, asin(sqrt(p)): a rate's sampling noise on it is 1 / (2 sqrt n) whatever the rate."""
+    return math.asin(math.sqrt(min(max(p, 0.0), 1.0)))
+
+
 def _line(h, rows, ctx, P, rate):
     """Where the deck sits against WotC's line for this hole: {"kind" ("rate" or "median"), "measure", "value",
     "line", "distance" (past the line, in WotC's p25-p75 spreads)}, or None when it isn't past the line (or there's no
-    reference: before calibration, nothing fires). The spread is never less than the deck's own sampling noise."""
+    reference: before calibration, nothing fires). The spread is never less than the deck's own sampling noise. A
+    rate's distance is measured on the arcsine-root scale (spec s.18 item 19), so a symptom WotC barely shows (too
+    much draw: its p75 deck 1.6% of games) no longer ranks first the moment it shows; a median's stays in its own
+    units."""
     ref = P.get("reference") or {}
     n = len(rows)
     if not h["low_is_bad"]:
@@ -470,9 +481,8 @@ def _line(h, rows, ctx, P, rate):
         line, lo = w.get("p75"), w.get("p25")
         if line is None or lo is None or rate <= line:
             return None
-        noise = math.sqrt(line * (1 - line) / n) if 0 < line < 1 else 1 / n
         return {"kind": "rate", "measure": h["measure"], "value": rate, "line": line,
-                "distance": (rate - line) / max(line - lo, noise)}
+                "distance": (_asr(rate) - _asr(line)) / max(_asr(line) - _asr(lo), 1 / (2 * math.sqrt(n)))}
     meas = ref.get("measures") or {}
     name = ctx["cut"][h["key"]]["measure"] if h["key"] in ("few_bodies", "small_board") else h["measure"]
     w = meas.get(name) or {}

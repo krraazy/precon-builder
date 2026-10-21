@@ -6,6 +6,7 @@ playtest.target (the default target: WotC's p25 deck) is pinned here too. Offlin
 every game is seeded."""
 import copy
 import functools
+import math
 import unittest
 
 from pcb import diagnose, playtest, simcards, web
@@ -75,6 +76,11 @@ FEW_BODIES = {8: {"bodies": 1}}
 def logs(fail_with, n_fail_with, n_fail, pass_with, n_pass_with, n_pass):
     return ([game(False, at=fail_with) for _ in range(n_fail_with)] + [game(False) for _ in range(n_fail - n_fail_with)]
             + [game(True, at=pass_with) for _ in range(n_pass_with)] + [game(True) for _ in range(n_pass - n_pass_with)])
+
+
+def asr(p):
+    """The arcsine-root scale a rate hole's distance is measured on (s.18 item 19)."""
+    return math.asin(math.sqrt(p))
 
 
 FINDING_SCREW = ("In 20 of the 30 simulated games that missed the pace, you had 2 or fewer lands on turn 4 or missed 2+ "
@@ -156,7 +162,8 @@ class Holes(unittest.TestCase):
         self.assertAlmostEqual(h["rate"], 0.22)
         self.assertEqual((h["wotc_rate"], h["wotc_line"], h["line_kind"]), (0.10, 0.10, "rate"))
         self.assertAlmostEqual(h["value"], 0.22)
-        self.assertAlmostEqual(h["distance"], (0.22 - 0.10) / (0.10 - 0.02))  # in WotC's p25-p75 spreads
+        # past WotC's line in its p25-p75 spread, on the arcsine-root scale (s.18 item 19)
+        self.assertAlmostEqual(h["distance"], (asr(0.22) - asr(0.10)) / (asr(0.10) - asr(0.02)))
         self.assertEqual(h["finding"], FINDING_SCREW)
         self.assertIn("WotC precons:", h["finding"])
         self.assertIn("3 in 4 do better", h["finding"])
@@ -244,6 +251,35 @@ class Holes(unittest.TestCase):
         self.assertEqual([h["key"] for h in found], ["few_bodies", "screw"])
         self.assertEqual((found[1]["failing"], found[0]["failing"]), (20, 10))
         self.assertGreater(found[0]["distance"], found[1]["distance"])
+
+    def test_a_rare_symptom_at_a_modest_rate_doesnt_outrank_a_common_one_far_past_its_line(self):
+        """Rate holes are measured on the arcsine-root scale (2026-10-20, s.18 item 19), where a symptom's spread means
+        the same sampling noise at every rate. Too much draw, which WotC's p75 deck shows in 1.6% of games, in 6% of
+        a deck's games sits 1.6 spreads past its line; a clunky hand (WotC 33-50%) in 90% of them sits 2.7 past. In
+        raw rate the rare symptom's spread is a percentage point, so it sat 3.2 past against 2.4 and ranked first."""
+        P = P_ref()
+        P["reference"]["symptoms"].update(too_much_draw=pct(0.0, 0.0028, 0.007, 0.0163, 0.03),
+                                          clunky=pct(0.2, 0.329, 0.3885, 0.4975, 0.6))
+        stuck = {3: {"spells": 3, "castable": 0}, 5: {"spells": 3, "castable": 0}}
+        both = {t: {"drew": 2, "threats": 0, **stuck.get(t, {})} for t in range(1, 9)}
+        games = ([game(False, at=both) for _ in range(6)] + [game(False, at=stuck) for _ in range(24)]
+                 + [game(True, at=stuck) for _ in range(60)] + [game(True) for _ in range(10)])
+        found = diagnose.holes(games, ctx_for(P), P)
+        self.assertEqual([h["key"] for h in found], ["clunky", "too_much_draw"])
+        self.assertAlmostEqual(found[0]["distance"], (asr(0.90) - asr(0.4975)) / (asr(0.4975) - asr(0.329)))
+        self.assertAlmostEqual(found[1]["distance"], (asr(0.06) - asr(0.0163)) / (asr(0.0163) - asr(0.0028)))
+
+    def test_a_few_games_measure_a_narrow_line_against_their_own_noise(self):
+        """The spread is never less than the deck's sampling noise, 1 / (2 sqrt n) on the arcsine-root scale: 20
+        games can't tell WotC's p75 deck's 1.6% from its p25 deck's 0.3%."""
+        P = P_ref()
+        P["reference"]["symptoms"]["too_much_draw"] = pct(0.0, 0.0028, 0.007, 0.0163, 0.03)
+        drew = {t: {"drew": 2, "threats": 0} for t in range(1, 9)}
+        games = [game(False, at=drew) for _ in range(2)] + [game(False) for _ in range(4)] + [game(True) for _ in range(14)]
+        found = diagnose.holes(games, ctx_for(P), P)
+        self.assertEqual([h["key"] for h in found], ["too_much_draw"])
+        self.assertLess(asr(0.0163) - asr(0.0028), 1 / (2 * math.sqrt(20)))  # the line's spread is under the noise
+        self.assertAlmostEqual(found[0]["distance"], (asr(0.10) - asr(0.0163)) / (1 / (2 * math.sqrt(20))))
 
     def test_a_game_goes_to_the_first_symptom_in_the_why_chain(self):
         P = P_ref()
