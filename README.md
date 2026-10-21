@@ -82,10 +82,12 @@ the result as a revision you can undo. The pace rule is yours: one opponent out 
 every number says "(simulated)", and you can replay any game turn by turn and read what the simulator understood each
 card to do (unread cards are flagged and never cut).
 
-Where it stands (2026-10-20): the calibration against Playgroup.gg's real four-player game lengths fails. WotC pods
-in this model play to a median of 13 rounds (real games: 9) and end by combat 92% of the time (real: 63%), and no hole
-passed certification, so the model is marked **uncalibrated: the playtest reports its numbers and the loop makes no
-swap**. Your own games are the real test; log them on the feedback form.
+Where it stands (2026-10-20): the calibration against Playgroup.gg's real four-player game lengths still fails, by
+less. After the pilots learned to attack the open seat, to swing when the damage pays for the board it costs, and to
+concede a decided board (four labelled hypotheses in `data/playtest.json`), WotC pods in this model play to a median of
+11 rounds (real games: 9; it was 13) and end by combat 96% of the time (real: 63%; a conceded game is recorded by the
+board that won it), and no hole passed certification, so the model is marked **uncalibrated: the playtest reports its
+numbers and the loop makes no swap**. Your own games are the real test; log them on the feedback form.
 
 ## Your review and notes
 

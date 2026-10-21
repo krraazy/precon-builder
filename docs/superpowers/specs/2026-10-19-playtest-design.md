@@ -146,7 +146,12 @@ as `cardname`), `tune.always_tapped`, `roles.land_kind`, `builder._is_fixer`, `b
 - **Combat** (1 + up to 2 extra): target = the living opponent with the fewest turns to kill (life / my damage, poison,
   commander damage, library / mill), ties to fewer blockers. A body attacks if it's evasive against that opponent's
   blockers, survives their best blocker, trades up, is a token while the commander rewards attacks, or if total power is
-  lethal (then everything attacks). The opponent blocks greedily: kill-and-survive first, trade only against power 3+,
+  lethal (then everything attacks). Revised 2026-10-20 (calibration open work, H1, `data/playtest.json`
+  `engine.target_by_through` and `engine.attack_exchange`): "my damage" in the clock is the damage my attackers would
+  connect for under that opponent's own blocks (the block rule is deterministic, so the pilot foresees it), ties to
+  lower life; and the bodies the per-body rule leaves home join the attack when the damage they add is at least the
+  power the attack loses (my dying attackers minus their dying blockers; the even exchange, chosen a priori). The
+  per-body rule above still decides who attacks regardless. The opponent blocks greedily: kill-and-survive first, trade only against power 3+,
   chump only when unblocked damage is lethal; flying needs flying/reach, menace needs 2. Damage: trample overflow,
   double/first strike, deathtouch, lifelink, infect/toxic to poison, commander damage tracked (21 = out). Attack and
   combat-damage triggers fire (once per combat for "one or more", per creature for "each"); deaths fire dies
@@ -160,7 +165,12 @@ as `cardname`), `tune.always_tapped`, `roles.land_kind`, `builder._is_fixer`, `b
   stuck in hand, damage / cards / mana / tokens produced.
 - **End**: an opponent is out at life <= 0, poison >= 10, commander damage >= 21 or a draw from an empty library. The
   KO is mine when my deck caused at least half of what they lost on that axis (commander damage and poison always).
-  The game ends when all three are out; cap turn 20.
+  The game ends when all three are out; cap turn 20. Revised 2026-10-20: a life KO's cause is the finishing blow's
+  axis (combat, drain or burn: what Playgroup's winning table records; H3a, `ko_cause`), not the axis that took most
+  of the life; and the table concedes (H2, `concede_turns` 2) at the start of a round to a seat whose attackers
+  would kill every other seat within two swings when the others together could not kill it as fast and none holds a
+  wipe: those seats go out that round as its KOs. X burn spells are cast with X = the mana left after the cost (H3b;
+  the build cast them with X = 0, so never).
 
 ## 9. Opponents and "a normal amount of interaction"
 
@@ -175,7 +185,8 @@ burn never finished anyone (0% vs 21% non-combat endings in real games). So:
   (one `_Game` state per seat: library, hand, mana, board, life, commander tax). They attack, block, remove, wipe and
   drain each other and me with their own cards. The "mirror" fixed point and the blocker table go away; blockers,
   interaction and table damage now fall out of the decks. The attack target rule is the same for every seat (the
-  player closest to dying, ties to fewer blockers). Removal targeting is the same for every seat (the biggest threat
+  player closest to dying by the damage that would connect under its blocks, ties to lower life and fewer blockers;
+  revised 2026-10-20, H1a). Removal targeting is the same for every seat (the biggest threat
   on the table, with the commander and noncreature-engine bonuses). An opponent's decision depth is the same as
   mine; no seat gets a smarter pilot.
 - **I can die.** My life is tracked and checked like theirs; a game where I'm out before the table is cleared ends for
@@ -272,7 +283,11 @@ Rate model (superseded): three opponents built like a typical WotC modern precon
    sets give per-deck pass-share Spearman >= 0.85; κ x0.75 vs x1.25 rank Spearman on mean end >= 0.85; the pooled
    `<= 6` share is 8-25% and the median end is 8-10 (Playgroup's shape, with room for precon pods being slower than
    the all-bracket mix); KO-cause shares within 10 points of Playgroup's for combat and non-combat damage; at least
-   50 of the 75 decks pass the coverage cut. **Uncalibrated means report only**: the playtest still runs and
+   50 of the 75 decks pass the coverage cut. Note (2026-10-20, the pods' open work): under every pilot rule tried
+   (H1-H4, `data/playtest.json`) WotC precon pods end 0-3% of their games by round 6 and the table's length does not
+   depend on κ at all (κ only aims removal at my seat), so the `<= 6` bound and the κ-fit check measure the
+   all-bracket population and the wrong lever for a piloted table; Playgroup publishes no per-bracket length (checked
+   2026-10-20). Whether to re-base these two checks on bracket 2 is the user's call, not a tuning. **Uncalibrated means report only**: the playtest still runs and
    shows its numbers labelled "uncalibrated", but the loop swaps nothing. Making every check pass is not open-ended
    work: fix what a check points at when it's a clear parser or engine gap (planeswalkers, colors, a missed template),
    time-boxed to this build, and ship the label for the rest.

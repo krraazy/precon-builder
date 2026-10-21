@@ -45,8 +45,15 @@ single-winner games, median 9 rounds). Code only: no AI, no network (the card DB
 
 What it can't know: the user's own games (no code reads the feedback files). --kappa X writes a hand-chosen kappa
 with source "user playtests <date>" and plays the references at it; --no-histogram skips the fit and keeps the
-hand-set kappa; --show REV_ID prints a saved deck's simulated numbers, so the user can put them next to the turn a
-real game ended.
+hand-set kappa (the kappa_fit check then reads "skipped" or "hand-set" with a note, not "fitted"); --show REV_ID prints
+a saved deck's simulated numbers, so the user can put them next to the turn a real game ended.
+
+Why the committed model skips the fit (2026-10-20): kappa weighs only the deck under test's seat as a removal target,
+so the whole table's length histogram can vary with kappa only through that one seat's immunity. Once the pilots
+conceded decided boards (data/playtest.json concede_turns) that was enough to break the flat fit, and it picked kappa
+0.00: the opponents would never remove the deck under test's permanents. That is no calibration; the symmetric prior
+(1.0, my seat like any other) is the only defensible value for piloted tables, so the model is written with
+--no-histogram and says so.
 
     python3 scripts/calibrate_playtest.py                  # about 40 minutes of CPU
     python3 scripts/calibrate_playtest.py --kappa 0.55     # the user's playtests say so
@@ -607,17 +614,18 @@ def calibrate(a, say):
     today = datetime.date.today().isoformat()
     checks = {"decks_kept": {"value": len(kept), "ok": len(kept) >= MIN_DECKS, "min": MIN_DECKS}}
 
+    fit_mode = "fitted"
     if a.kappa is not None:
         fit_source = "user playtests %s" % today
         say("kappa set by hand: %.2f (the references played at it)" % a.kappa)
         best, results = fit(kept, P, [round(a.kappa, 3)], a.games, say)
-        best = dict(best, flat=False)
+        best, fit_mode = dict(best, flat=False), "hand-set"
         checks["holdout_buckets"] = {"value": None, "ok": True, "note": "kappa set by hand: nothing refitted"}
     elif not a.histogram:
         fit_source = "data/playtest.json kappa %s (the histogram fit skipped)" % P["kappa"]
         say("histogram fit skipped: kappa %.2f from data/playtest.json" % P["kappa"])
         best, results = fit(kept, P, [round(float(P["kappa"]), 3)], a.games, say)
-        best = dict(best, flat=False)
+        best, fit_mode = dict(best, flat=False), "skipped"
         checks["holdout_buckets"] = {"value": None, "ok": True, "note": "histogram fit skipped: nothing refitted"}
     else:
         fit_source = ("scripts/calibrate_playtest.py: kappa fitted on WotC's %d modern precons (2023+) in WotC-only "
@@ -627,10 +635,16 @@ def calibrate(a, say):
             % (a.games, " ".join("%s %.1f%%" % kv for kv in PG["length_buckets"]["target"].items())))
         best, results = fit(kept, P, grid_of(a.grid), a.games, say)
         checks["holdout_buckets"] = holdout(kept, P, grid_of(a.grid), a.games, say)
-    checks["kappa_fit"] = {"value": "flat" if best.get("flat") else "fitted", "ok": not best.get("flat"),
+    checks["kappa_fit"] = {"value": "flat" if best.get("flat") else fit_mode, "ok": not best.get("flat"),
                            "tolerance": FIT_TOL,
                            "spread": (round(max(r["distance"] for r in results.values())
                                             - min(r["distance"] for r in results.values()), 2) if results else None)}
+    if fit_mode != "fitted":
+        checks["kappa_fit"]["note"] = ("kappa was not fitted: %s. The whole-table length histogram can tell kappas apart "
+                                       "only by making one seat (the deck under test) immune to removal, which is no "
+                                       "calibration (2026-10-20: with the concession rule the fit picked 0.00 that way)."
+                                       % ("set by hand from the user's playtests" if fit_mode == "hand-set" else
+                                          "data/playtest.json's value, my seat weighed like any other seat"))
     P["kappa"] = best["kappa"]
     for r in kept:
         r["ctx"] = diagnose.context(cdb, precon_model, r["state"], r["lib"], P)

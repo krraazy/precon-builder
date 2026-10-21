@@ -348,6 +348,19 @@ class Calibrate(unittest.TestCase):
         m, _ = self.run_main("--decks", "2", "--games", "10", "--kappa", "0.7", "--ref-games", "20")
         self.assertEqual(m["kappa"], 0.7)
         self.assertTrue(m["source"]["fit"].startswith("user playtests "))
+        self.assertEqual(m["checks"]["kappa_fit"]["value"], "hand-set")  # never "fitted" when it wasn't
+        self.assertIn("note", m["checks"]["kappa_fit"])
+
+    def test_a_skipped_histogram_fit_says_so(self):
+        """2026-10-20: the committed model keeps data/playtest.json's kappa (my seat like any other seat) because the
+        whole-table histogram can identify kappa only through the deck under test's own immunity to removal."""
+        m, printed = self.run_main("--decks", "2", "--games", "10", "--no-histogram", "--ref-games", "20")
+        self.assertEqual(m["kappa"], calibrate.base_params()["kappa"])
+        self.assertIn("histogram fit skipped", m["source"]["fit"])
+        self.assertEqual(m["checks"]["kappa_fit"], dict(m["checks"]["kappa_fit"], value="skipped", ok=True))
+        self.assertIn("immune", m["checks"]["kappa_fit"]["note"])
+        self.assertIn("nothing refitted", m["checks"]["holdout_buckets"]["note"])
+        self.assertIn("histogram fit skipped", printed)
 
     def test_show_prints_a_saved_decks_simulated_numbers(self):
         st = helpers.precon_state()
