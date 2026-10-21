@@ -351,6 +351,49 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
 - Gate note: tests use shrunk seed sets and patch the acceptance helpers (`improves`, `confirmed`, `net_ok`); the
   committed model must match PARSER_VERSION (`tests/test_calibrate.CommittedModel`).
 
+## Forge reader (built 2026-10-21, spec docs/superpowers/specs/2026-10-21-forge-reader-design.md, plan docs/superpowers/plans/2026-10-21-forge-reader.md)
+- Slice 1 of "the playtest plays the deck's own cards" (docs/research/PLAYTEST_BOTS.md step 3-4 and the 2026-10-21
+  addendum). `scripts/fetch_forge.py` makes a sparse, shallow checkout of Forge's `cardsfolder` and `tokenscripts`
+  under `data/raw/forge/repo` (gitignored) at the commit in `data/forge_pin.json` (committed: a sha only; `--refresh`
+  moves it). **Licence rule (Forge is GPL-3.0): the checkout and anything derived from it live under data/raw and
+  data/cache and are never committed; tests use synthetic scripts in Forge's format written here, never copies.**
+  The files are untrusted data: read as text, never executed, paths checked to stay inside the checkout.
+- `pcb/forgeread.py` translates a card's script into `simcards.Ability` records unit by unit (a `T:`/`A:`/`S:` root
+  with its SubAbility chain): the mapping tables for trigger modes, ApiTypes, statics, selectors, costs, `Count$`
+  amounts and the conditions the engine evaluates are the spec's sections 7.3-7.9. A unit attaches to its Oracle
+  line by description (the text after an activation's cost too). Anything it can't map stays unread with the line
+  kept, as the regex does; an unmappable selector restriction fires the broad trigger with `cond` and lists the line.
+  `FORGE_VERSION` sits next to `PARSER_VERSION`.
+- Reader order (`simcards.compile_card(..., readers=)`, default `READERS` = `PCB_READERS` env or "forge,regex"):
+  Forge first, the regex second, line by line; where both read a line and differ, a JSON line goes to
+  `data/user/reader_review.jsonl` (Colt's review list; nothing reads it back) and Forge's reading is kept. `Sim.reader`
+  (forge / regex / both / none) and `extra["by"]` carry provenance; `Sim.noops` holds lines read as "not modelled"
+  (scry, surveil, an opponent's life gain); `describe()` shows all of it. A Forge unit's activation with several
+  effects is one `multi` ability (`simcards.flat()` lists the parts); the regex's activations are unchanged.
+  tests/test_simcards.py's existing classes pin `readers=("regex",)`; Forge is tested in tests/test_forgeread.py
+  (synthetic scripts), tests/test_simcards.Readers and tests/test_simcards_cards.py (one fixture per commander Forge
+  reads; skipped without the checkout). tests/__init__.py points the review log at a temp file for the gate.
+- Schema growth: when `sac` (whenever you sacrifice); effects `food`, `blood` (counts like Treasure), `energy` (a pool),
+  `lose` (life I lose), `discard`, `tap`; amounts `("stat", power|toughness, self|it)` and `("ctr", kind)`; counters
+  carry `kind`; `draw` `who: opponent`, `mill` `who: self|all`, `impulse` with `until` (turn / next_turn / ever);
+  `extra["if"]` is a condition the engine evaluates (count, cast / entered this turn, my_turn, hand, life, lands, its
+  own counters or power, the spell's power, an opponent's life lost this turn, life gained), `cond` stays the half-the-time
+  fallback; costs gain `sac_what`, `ctr`, `energy`, `life`, `discard`; a triggered ability may carry a `cost` ("you
+  may pay {2}. When you do"), paid from the pool on my turn, from `open` off-turn, never at my upkeep.
+- Engine hypotheses H5-H9 in data/playtest.json (a priori, labelled): Food cracked while life <= 30, Blood with a dead
+  land and 7+ lands, sacrifice costs from tokens then lands above 7 (never a nontoken creature or the commander),
+  life costs above 20, discard costs from 4+ cards. `_Body.frozen` is a tap effect's flag (attackers tapping but
+  still blocking on other seats' turns is an older limitation, left as is).
+- Measured (`scripts/reader_report.py` -> docs/research/2026-10-21-forge-reader-report.md, numbers only): over the
+  3,111 pool cards unmodelled 402 -> 265, vanilla 815 -> 564, partial 1,104 -> 1,480, parsed 790 -> 802 (eight
+  commanders lost "parsed" honestly: Forge marks a clause the regex skipped); read 87.1% -> 91.5%; 968 cards (31%)
+  play differently; Forge reads a line on 56 of the 79 commanders and changes play for 48. The unread list for the
+  later Claude pass: `data/user/reader_unread.json` (2,309 cards with an unread line, rewritten by the report script).
+  The review list held 856 lines after the first full run. Built decks draw from the whole pool, so the report also
+  compiles every Commander-legal nonland card (30,986, against a five-color identity): read 82.7% -> 89.0%,
+  unmodelled 17.3% -> 11.0%, 9,194 cards (29.7%) play differently, 37 have no Forge script; the whole-pool unread list
+  (21,143 cards) is `data/user/reader_unread_all.json`.
+
 ## Next ideas (not built)
 - Measure fun as well as accuracy: how often we find WotC's low-EDHREC reprints; the user's own ratings (the
   feedback files). No AI scoring, judging or grading (the user's rule, 2026-10-15).
