@@ -685,13 +685,18 @@ class _Loop:
                                   if shares else None)
         honesty = [HONESTY]
         if P.get("pod_source"):
-            honesty.append("Opponents: three of WotC's modern precons, drawn per game and piloted by the same code; "
-                           "interaction set so a pod of WotC precons ends its games like real four-player games "
-                           "(kappa %s)." % P["kappa"])
+            honesty.append("Opponents: three of WotC's modern precons, drawn per game and piloted by the same code, "
+                           "aiming their removal at your seat like at any other (kappa %s)." % P["kappa"])
+            if ref.get("length_median") is not None:
+                honesty.append("A pod of WotC precons in this model plays to a median of %g rounds; Playgroup.gg's "
+                               "real four-player games, all brackets mixed, to 9." % ref["length_median"])
         else:
             honesty.append("Opponents modelled as rates (no deck source).")
         if not P.get("calibrated"):
             honesty.append("The model is uncalibrated (a calibration check failed): report only, no swap.")
+        else:
+            honesty.append("Swaps only for the holes the calibration certified (the diagnosis finds them when they "
+                           "are planted in WotC's own decks).")
         honesty.append("Read %d of %d spells%s." % (self.cov["read"], self.cov["total"],
                                                    "; unread: " + ", ".join(self.cov["unread"]) if self.cov["unread"]
                                                    else ""))

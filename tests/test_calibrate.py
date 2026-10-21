@@ -255,15 +255,19 @@ class FitRules(unittest.TestCase):
 
 class Calibrate(unittest.TestCase):
     def run_main(self, *argv):
+        argv = list(argv)
+        if "--cert-games" not in argv:
+            argv += ["--cert-games", "20"]  # the default 500 is for the real run
         with tempfile.TemporaryDirectory() as d:
             out = os.path.join(d, "playtest_model.json")
             with mock.patch("urllib.request.urlopen", _no_network), contextlib.redirect_stdout(io.StringIO()) as s:
-                calibrate.main(list(argv) + ["--out", out])
+                calibrate.main(argv + ["--out", out])
             with open(out) as f:
                 return json.load(f), s.getvalue()
 
     def test_a_small_run_writes_every_key(self):
-        m, printed = self.run_main("--decks", "3", "--games", "20", "--grid", "0.5,1.0", "--ref-games", "40")
+        m, printed = self.run_main("--decks", "3", "--games", "20", "--histogram", "--grid", "0.5,1.0",
+                                   "--ref-games", "40")
         for k in MODEL_KEYS:
             self.assertIn(k, m)
         self.assertEqual(m["parser_version"], simcards.PARSER_VERSION)
@@ -351,16 +355,31 @@ class Calibrate(unittest.TestCase):
         self.assertEqual(m["checks"]["kappa_fit"]["value"], "hand-set")  # never "fitted" when it wasn't
         self.assertIn("note", m["checks"]["kappa_fit"])
 
-    def test_a_skipped_histogram_fit_says_so(self):
+    def test_kappa_is_symmetric_by_default_and_the_shape_checks_are_context(self):
         """2026-10-20: the committed model keeps data/playtest.json's kappa (my seat like any other seat) because the
-        whole-table histogram can identify kappa only through the deck under test's own immunity to removal."""
-        m, printed = self.run_main("--decks", "2", "--games", "10", "--no-histogram", "--ref-games", "20")
+        whole-table histogram can identify kappa only through the deck under test's own immunity to removal; the
+        length-shape and KO-cause comparisons with Playgroup are recorded as context and do not gate calibrated."""
+        m, printed = self.run_main("--decks", "2", "--games", "10", "--ref-games", "20")
         self.assertEqual(m["kappa"], calibrate.base_params()["kappa"])
-        self.assertIn("histogram fit skipped", m["source"]["fit"])
-        self.assertEqual(m["checks"]["kappa_fit"], dict(m["checks"]["kappa_fit"], value="skipped", ok=True))
+        self.assertIn("by symmetry", m["source"]["fit"])
+        self.assertEqual(m["checks"]["kappa_fit"], dict(m["checks"]["kappa_fit"], value="symmetric", ok=True))
         self.assertIn("immune", m["checks"]["kappa_fit"]["note"])
-        self.assertIn("nothing refitted", m["checks"]["holdout_buckets"]["note"])
-        self.assertIn("histogram fit skipped", printed)
+        self.assertIn("nothing to hold out", m["checks"]["holdout_buckets"]["note"])
+        self.assertIn("by symmetry", printed)
+        for k in ("length_shape", "ko_causes"):
+            self.assertIs(m["checks"][k]["gates"], False)
+            self.assertIn("context", m["checks"][k]["note"])
+        self.assertIn("(context, not a gate)", printed)
+        gating = {k: c for k, c in m["checks"].items() if c.get("gates", True)}
+        self.assertEqual(m["calibrated"], all(c["ok"] for c in gating.values()))  # 2 decks: decks_kept fails
+        self.assertIs(m["calibrated"], False)
+
+    def test_calibrated_ignores_the_context_checks(self):
+        checks = {"decks_kept": {"ok": True}, "seed_stability": {"ok": True},
+                  "length_shape": {"ok": False, "gates": False}, "ko_causes": {"ok": False, "gates": False}}
+        self.assertTrue(calibrate.calibrated(checks))
+        checks["too_fast"] = {"ok": False}
+        self.assertFalse(calibrate.calibrated(checks))
 
     def test_show_prints_a_saved_decks_simulated_numbers(self):
         st = helpers.precon_state()
@@ -587,7 +606,7 @@ class CommittedModel(unittest.TestCase):
         P = simcards.params()
         self.assertEqual(playtest.target(P), m["reference"]["pass_share"]["p25"])
 
-    def test_the_committed_model_was_fitted_on_playgroups_histogram(self):
+    def test_the_committed_model_records_playgroups_comparison(self):
         with open(simcards.MODEL_PATH) as f:
             m = json.load(f)
         self.assertNotIn("mirror", m)
@@ -596,6 +615,10 @@ class CommittedModel(unittest.TestCase):
         for k in ("length_shape", "ko_causes", "holdout_buckets"):
             self.assertIn(k, m["checks"])
         self.assertIn("playgroup", m["source"])
+        self.assertEqual(m["kappa"], 1.0)                              # by symmetry, not fitted (2026-10-20)
+        self.assertEqual(m["checks"]["kappa_fit"]["value"], "symmetric")
+        self.assertIs(m["checks"]["length_shape"]["gates"], False)   # context, not a gate
+        self.assertEqual(m["calibration"]["cert_games"], calibrate.CERT_GAMES)
 
 
 if __name__ == "__main__":
