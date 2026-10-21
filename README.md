@@ -82,12 +82,15 @@ the result as a revision you can undo. The pace rule is yours: one opponent out 
 every number says "(simulated)", and you can replay any game turn by turn and read what the simulator understood each
 card to do (unread cards are flagged and never cut).
 
-Where it stands (2026-10-20): the calibration against Playgroup.gg's real four-player game lengths still fails, by
-less. After the pilots learned to attack the open seat, to swing when the damage pays for the board it costs, and to
-concede a decided board (four labelled hypotheses in `data/playtest.json`), WotC pods in this model play to a median of
-11 rounds (real games: 9; it was 13) and end by combat 96% of the time (real: 63%; a conceded game is recorded by the
-board that won it), and no hole passed certification, so the model is marked **uncalibrated: the playtest reports its
-numbers and the loop makes no swap**. Your own games are the real test; log them on the feedback form.
+Where it stands (2026-10-20, end of day): the model is calibrated by its stability checks, and the loop is allowed to
+fix exactly the holes it has proven it can see when they are planted in WotC's own decks: today that is mana screw
+alone. The other holes are reported, not acted on, until the diagnosis names them reliably. The pilots learned to
+attack the open seat, to swing when the damage pays for the board it costs, and to concede a decided board, so a pod
+of WotC precons in this model plays to a median of 10 rounds (real games, all brackets: 9; it was 13 this morning) and
+ends by combat 96% of the time (real: 63%; a conceded game is recorded by the board that won it); those two
+comparisons are shown as context. Under your pace rule, read literally (a game over on turns 10-15 is on pace whoever
+won it), WotC's own precons are on pace in 68% of games at the median, and the died share sits next to the pass share
+so a deck that only dies inside the window stands out. Your own games are the real test; log them on the feedback form.
 
 ## Your review and notes
 

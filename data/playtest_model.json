@@ -46,11 +46,11 @@
    "p90": 0.7572
   },
   "mean_end": {
-   "p10": 9.3345,
-   "p25": 9.6118,
-   "p50": 9.8325,
-   "p75": 10.0987,
-   "p90": 10.2656
+   "p10": 16.4657,
+   "p25": 17.581,
+   "p50": 18.4115,
+   "p75": 19.0882,
+   "p90": 19.7093
   },
   "ko1_median": {
    "p10": 12.0,
@@ -60,11 +60,11 @@
    "p90": 21.0
   },
   "end_median": {
-   "p10": 9.0,
-   "p25": 9.0,
-   "p50": 9.0,
-   "p75": 10.0,
-   "p90": 10.0
+   "p10": 21.0,
+   "p25": 21.0,
+   "p50": 21.0,
+   "p75": 21.0,
+   "p90": 21.0
   },
   "died_share": {
    "p10": 0.5702,
@@ -115,9 +115,9 @@
     "name": "Corrupting Influence",
     "release_date": "2023-02-10",
     "pass_share": 0.652,
-    "mean_end": 9.471,
+    "mean_end": 19.541,
     "ko1_median": 21.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.857,
     "died_median": 9,
     "received_per_game": {
@@ -133,9 +133,9 @@
     "name": "Rebellion Rising",
     "release_date": "2023-02-10",
     "pass_share": 0.764,
-    "mean_end": 9.272,
+    "mean_end": 16.207,
     "ko1_median": 10.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.588,
     "died_median": 9.0,
     "received_per_game": {
@@ -153,9 +153,9 @@
     "name": "Call for Backup",
     "release_date": "2023-04-21",
     "pass_share": 0.613,
-    "mean_end": 9.747,
+    "mean_end": 20.411,
     "ko1_median": 21.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.937,
     "died_median": 9,
     "received_per_game": {
@@ -173,9 +173,9 @@
     "name": "Cavalry Charge",
     "release_date": "2023-04-21",
     "pass_share": 0.76,
-    "mean_end": 9.694,
+    "mean_end": 15.641,
     "ko1_median": 12.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.502,
     "died_median": 9.0,
     "received_per_game": {
@@ -193,9 +193,9 @@
     "name": "Divine Convocation",
     "release_date": "2023-04-21",
     "pass_share": 0.702,
-    "mean_end": 9.885,
+    "mean_end": 17.807,
     "ko1_median": 21.0,
-    "end_median": 10.0,
+    "end_median": 21.0,
     "died_share": 0.671,
     "died_median": 9,
     "received_per_game": {
@@ -213,9 +213,9 @@
     "name": "Growing Threat",
     "release_date": "2023-04-21",
     "pass_share": 0.673,
-    "mean_end": 9.966,
+    "mean_end": 18.916,
     "ko1_median": 21.0,
-    "end_median": 10.0,
+    "end_median": 21.0,
     "died_share": 0.778,
     "died_median": 9.0,
     "received_per_game": {
@@ -232,9 +232,9 @@
     "name": "Tinker Time",
     "release_date": "2023-04-21",
     "pass_share": 0.659,
-    "mean_end": 9.807,
+    "mean_end": 18.799,
     "ko1_median": 21.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.781,
     "died_median": 9,
     "received_per_game": {
@@ -252,9 +252,9 @@
     "name": "Elven Council",
     "release_date": "2023-06-23",
     "pass_share": 0.712,
-    "mean_end": 10.217,
+    "mean_end": 18.77,
     "ko1_median": 21.0,
-    "end_median": 10.0,
+    "end_median": 21.0,
     "died_share": 0.766,
     "died_median": 9.0,
     "received_per_game": {
@@ -272,9 +272,9 @@
     "name": "Food and Fellowship",
     "release_date": "2023-06-23",
     "pass_share": 0.679,
-    "mean_end": 10.774,
+    "mean_end": 19.9,
     "ko1_median": 21.0,
-    "end_median": 10.0,
+    "end_median": 21.0,
     "died_share": 0.865,
     "died_median": 10,
     "received_per_game": {
@@ -291,9 +291,9 @@
     "name": "Riders of Rohan",
     "release_date": "2023-06-23",
     "pass_share": 0.766,
-    "mean_end": 9.339,
+    "mean_end": 15.822,
     "ko1_median": 10.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.541,
     "died_median": 9,
     "received_per_game": {
@@ -311,9 +311,9 @@
     "name": "The Hosts of Mordor",
     "release_date": "2023-06-23",
     "pass_share": 0.684,
-    "mean_end": 9.105,
+    "mean_end": 16.65,
     "ko1_median": 21.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.618,
     "died_median": 8.0,
     "received_per_game": {
@@ -331,9 +331,9 @@
     "name": "Eldrazi Unbound",
     "release_date": "2023-08-04",
     "pass_share": 0.64,
-    "mean_end": 9.584,
+    "mean_end": 18.52,
     "ko1_median": 21.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.759,
     "died_median": 9,
     "received_per_game": {
@@ -351,9 +351,9 @@
     "name": "Enduring Enchantments",
     "release_date": "2023-08-04",
     "pass_share": 0.708,
-    "mean_end": 9.631,
+    "mean_end": 17.041,
     "ko1_median": 21.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.618,
     "died_median": 9.0,
     "received_per_game": {
@@ -369,9 +369,9 @@
     "name": "Sliver Swarm",
     "release_date": "2023-08-04",
     "pass_share": 0.698,
-    "mean_end": 9.95,
+    "mean_end": 17.946,
     "ko1_median": 21.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.707,
     "died_median": 9,
     "received_per_game": {
@@ -389,9 +389,9 @@
     "name": "Fae Dominion",
     "release_date": "2023-09-08",
     "pass_share": 0.786,
-    "mean_end": 9.858,
+    "mean_end": 16.574,
     "ko1_median": 16.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.6,
     "died_median": 9.0,
     "received_per_game": {
@@ -408,9 +408,9 @@
     "name": "Virtue and Valor",
     "release_date": "2023-09-08",
     "pass_share": 0.756,
-    "mean_end": 10.186,
+    "mean_end": 16.899,
     "ko1_median": 21.0,
-    "end_median": 10.0,
+    "end_median": 21.0,
     "died_share": 0.597,
     "died_median": 9,
     "received_per_game": {
@@ -428,9 +428,9 @@
     "name": "Paradox Power",
     "release_date": "2023-10-13",
     "pass_share": 0.646,
-    "mean_end": 9.417,
+    "mean_end": 18.702,
     "ko1_median": 21.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.786,
     "died_median": 9.0,
     "received_per_game": {
@@ -448,9 +448,9 @@
     "name": "Ahoy Mateys",
     "release_date": "2023-11-17",
     "pass_share": 0.679,
-    "mean_end": 10.096,
+    "mean_end": 19.155,
     "ko1_median": 21.0,
-    "end_median": 10.0,
+    "end_median": 21.0,
     "died_share": 0.799,
     "died_median": 9,
     "received_per_game": {
@@ -467,9 +467,9 @@
     "name": "Blood Rites",
     "release_date": "2023-11-17",
     "pass_share": 0.873,
-    "mean_end": 8.901,
+    "mean_end": 11.927,
     "ko1_median": 8.0,
-    "end_median": 8.0,
+    "end_median": 10.0,
     "died_share": 0.255,
     "died_median": 9,
     "received_per_game": {
@@ -485,9 +485,9 @@
     "name": "Explorers of the Deep",
     "release_date": "2023-11-17",
     "pass_share": 0.675,
-    "mean_end": 9.751,
+    "mean_end": 18.745,
     "ko1_median": 21.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.781,
     "died_median": 9,
     "received_per_game": {
@@ -503,9 +503,9 @@
     "name": "Veloci-Ramp-Tor",
     "release_date": "2023-11-17",
     "pass_share": 0.731,
-    "mean_end": 10.216,
+    "mean_end": 17.509,
     "ko1_median": 21.0,
-    "end_median": 10.0,
+    "end_median": 21.0,
     "died_share": 0.651,
     "died_median": 9,
     "received_per_game": {
@@ -523,9 +523,9 @@
     "name": "Deadly Disguise",
     "release_date": "2024-02-09",
     "pass_share": 0.619,
-    "mean_end": 9.873,
+    "mean_end": 19.496,
     "ko1_median": 21.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.83,
     "died_median": 9.0,
     "received_per_game": {
@@ -542,9 +542,9 @@
     "name": "Deep Clue Sea",
     "release_date": "2024-02-09",
     "pass_share": 0.652,
-    "mean_end": 9.723,
+    "mean_end": 18.385,
     "ko1_median": 21.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.733,
     "died_median": 9,
     "received_per_game": {
@@ -561,9 +561,9 @@
     "name": "Hail, Caesar",
     "release_date": "2024-03-08",
     "pass_share": 0.707,
-    "mean_end": 10.311,
+    "mean_end": 18.325,
     "ko1_median": 21.0,
-    "end_median": 10.0,
+    "end_median": 21.0,
     "died_share": 0.713,
     "died_median": 9,
     "received_per_game": {
@@ -580,9 +580,9 @@
     "name": "Mutant Menace",
     "release_date": "2024-03-08",
     "pass_share": 0.637,
-    "mean_end": 9.829,
+    "mean_end": 19.678,
     "ko1_median": 21.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.864,
     "died_median": 9.0,
     "received_per_game": {
@@ -600,9 +600,9 @@
     "name": "Scrappy Survivors",
     "release_date": "2024-03-08",
     "pass_share": 0.606,
-    "mean_end": 9.701,
+    "mean_end": 20.398,
     "ko1_median": 21.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.93,
     "died_median": 9.0,
     "received_per_game": {
@@ -620,9 +620,9 @@
     "name": "Desert Bloom",
     "release_date": "2024-04-19",
     "pass_share": 0.624,
-    "mean_end": 9.478,
+    "mean_end": 18.342,
     "ko1_median": 21.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.751,
     "died_median": 9,
     "received_per_game": {
@@ -640,9 +640,9 @@
     "name": "Grand Larceny",
     "release_date": "2024-04-19",
     "pass_share": 0.688,
-    "mean_end": 10.107,
+    "mean_end": 18.851,
     "ko1_median": 21.0,
-    "end_median": 10.0,
+    "end_median": 21.0,
     "died_share": 0.786,
     "died_median": 9.0,
     "received_per_game": {
@@ -660,9 +660,9 @@
     "name": "Most Wanted",
     "release_date": "2024-04-19",
     "pass_share": 0.668,
-    "mean_end": 10.302,
+    "mean_end": 18.974,
     "ko1_median": 21.0,
-    "end_median": 10.0,
+    "end_median": 21.0,
     "died_share": 0.775,
     "died_median": 9,
     "received_per_game": {
@@ -680,9 +680,9 @@
     "name": "Quick Draw",
     "release_date": "2024-04-19",
     "pass_share": 0.571,
-    "mean_end": 9.457,
+    "mean_end": 19.738,
     "ko1_median": 21.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.852,
     "died_median": 9.0,
     "received_per_game": {
@@ -699,9 +699,9 @@
     "name": "Creative Energy",
     "release_date": "2024-06-14",
     "pass_share": 0.708,
-    "mean_end": 10.112,
+    "mean_end": 19.021,
     "ko1_median": 21.0,
-    "end_median": 10.0,
+    "end_median": 21.0,
     "died_share": 0.797,
     "died_median": 9,
     "received_per_game": {
@@ -719,9 +719,9 @@
     "name": "Eldrazi Incursion",
     "release_date": "2024-06-14",
     "pass_share": 0.657,
-    "mean_end": 9.518,
+    "mean_end": 17.605,
     "ko1_median": 21.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.67,
     "died_median": 9.0,
     "received_per_game": {
@@ -739,9 +739,9 @@
     "name": "Graveyard Overdrive",
     "release_date": "2024-06-14",
     "pass_share": 0.657,
-    "mean_end": 10.023,
+    "mean_end": 19.24,
     "ko1_median": 21.0,
-    "end_median": 10.0,
+    "end_median": 21.0,
     "died_share": 0.807,
     "died_median": 9,
     "received_per_game": {
@@ -759,9 +759,9 @@
     "name": "Animated Army",
     "release_date": "2024-08-02",
     "pass_share": 0.689,
-    "mean_end": 9.728,
+    "mean_end": 17.957,
     "ko1_median": 21.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.714,
     "died_median": 9.0,
     "received_per_game": {
@@ -779,9 +779,9 @@
     "name": "Family Matters",
     "release_date": "2024-08-02",
     "pass_share": 0.698,
-    "mean_end": 10.512,
+    "mean_end": 18.791,
     "ko1_median": 21.0,
-    "end_median": 10.0,
+    "end_median": 21.0,
     "died_share": 0.755,
     "died_median": 10,
     "received_per_game": {
@@ -798,9 +798,9 @@
     "name": "Peace Offering",
     "release_date": "2024-08-02",
     "pass_share": 0.732,
-    "mean_end": 9.324,
+    "mean_end": 15.249,
     "ko1_median": 11.0,
-    "end_median": 9.0,
+    "end_median": 14.0,
     "died_share": 0.481,
     "died_median": 8,
     "received_per_game": {
@@ -818,9 +818,9 @@
     "name": "Squirreled Away",
     "release_date": "2024-08-02",
     "pass_share": 0.699,
-    "mean_end": 9.768,
+    "mean_end": 17.768,
     "ko1_median": 21.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.68,
     "died_median": 9.0,
     "received_per_game": {
@@ -838,9 +838,9 @@
     "name": "Death Toll",
     "release_date": "2024-09-27",
     "pass_share": 0.673,
-    "mean_end": 9.696,
+    "mean_end": 18.047,
     "ko1_median": 21.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.714,
     "died_median": 9.0,
     "received_per_game": {
@@ -856,9 +856,9 @@
     "name": "Endless Punishment",
     "release_date": "2024-09-27",
     "pass_share": 0.779,
-    "mean_end": 10.481,
+    "mean_end": 16.905,
     "ko1_median": 12.0,
-    "end_median": 10.0,
+    "end_median": 21.0,
     "died_share": 0.572,
     "died_median": 10.0,
     "received_per_game": {
@@ -876,9 +876,9 @@
     "name": "Jump Scare!",
     "release_date": "2024-09-27",
     "pass_share": 0.628,
-    "mean_end": 9.632,
+    "mean_end": 18.83,
     "ko1_median": 21.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.788,
     "died_median": 9.0,
     "received_per_game": {
@@ -895,9 +895,9 @@
     "name": "Miracle Worker",
     "release_date": "2024-09-27",
     "pass_share": 0.586,
-    "mean_end": 9.621,
+    "mean_end": 19.624,
     "ko1_median": 21.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.854,
     "died_median": 9.0,
     "received_per_game": {
@@ -913,9 +913,9 @@
     "name": "Eternal Might",
     "release_date": "2025-02-14",
     "pass_share": 0.734,
-    "mean_end": 9.646,
+    "mean_end": 16.938,
     "ko1_median": 12.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.616,
     "died_median": 9.0,
     "received_per_game": {
@@ -933,9 +933,9 @@
     "name": "Living Energy",
     "release_date": "2025-02-14",
     "pass_share": 0.648,
-    "mean_end": 9.866,
+    "mean_end": 19.583,
     "ko1_median": 21.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.845,
     "died_median": 9,
     "received_per_game": {
@@ -953,9 +953,9 @@
     "name": "Abzan Armor",
     "release_date": "2025-04-11",
     "pass_share": 0.588,
-    "mean_end": 9.836,
+    "mean_end": 19.697,
     "ko1_median": 21.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.861,
     "died_median": 9,
     "received_per_game": {
@@ -972,9 +972,9 @@
     "name": "Jeskai Striker",
     "release_date": "2025-04-11",
     "pass_share": 0.641,
-    "mean_end": 9.925,
+    "mean_end": 18.851,
     "ko1_median": 21.0,
-    "end_median": 10.0,
+    "end_median": 21.0,
     "died_share": 0.761,
     "died_median": 9,
     "received_per_game": {
@@ -992,9 +992,9 @@
     "name": "Mardu Surge",
     "release_date": "2025-04-11",
     "pass_share": 0.689,
-    "mean_end": 9.659,
+    "mean_end": 18.096,
     "ko1_median": 21.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.72,
     "died_median": 9.0,
     "received_per_game": {
@@ -1011,9 +1011,9 @@
     "name": "Sultai Arisen",
     "release_date": "2025-04-11",
     "pass_share": 0.666,
-    "mean_end": 10.013,
+    "mean_end": 18.87,
     "ko1_median": 21.0,
-    "end_median": 10.0,
+    "end_median": 21.0,
     "died_share": 0.775,
     "died_median": 9,
     "received_per_game": {
@@ -1030,9 +1030,9 @@
     "name": "Temur Roar",
     "release_date": "2025-04-11",
     "pass_share": 0.72,
-    "mean_end": 9.461,
+    "mean_end": 16.213,
     "ko1_median": 12.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.566,
     "died_median": 9.0,
     "received_per_game": {
@@ -1049,9 +1049,9 @@
     "name": "Counter Blitz (FINAL FANTASY X)",
     "release_date": "2025-06-13",
     "pass_share": 0.712,
-    "mean_end": 10.308,
+    "mean_end": 18.072,
     "ko1_median": 21.0,
-    "end_median": 10.0,
+    "end_median": 21.0,
     "died_share": 0.696,
     "died_median": 10.0,
     "received_per_game": {
@@ -1069,9 +1069,9 @@
     "name": "Limit Break (FINAL FANTASY VII)",
     "release_date": "2025-06-13",
     "pass_share": 0.733,
-    "mean_end": 9.711,
+    "mean_end": 16.875,
     "ko1_median": 15.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.618,
     "died_median": 9.0,
     "received_per_game": {
@@ -1089,9 +1089,9 @@
     "name": "Revival Trance (FINAL FANTASY VI)",
     "release_date": "2025-06-13",
     "pass_share": 0.662,
-    "mean_end": 10.158,
+    "mean_end": 18.961,
     "ko1_median": 21.0,
-    "end_median": 10.0,
+    "end_median": 21.0,
     "died_share": 0.784,
     "died_median": 9.0,
     "received_per_game": {
@@ -1109,9 +1109,9 @@
     "name": "Scions & Spellcraft (FINAL FANTASY XIV)",
     "release_date": "2025-06-13",
     "pass_share": 0.722,
-    "mean_end": 10.181,
+    "mean_end": 16.637,
     "ko1_median": 15.0,
-    "end_median": 10.0,
+    "end_median": 21.0,
     "died_share": 0.561,
     "died_median": 9,
     "received_per_game": {
@@ -1128,9 +1128,9 @@
     "name": "Counter Intelligence",
     "release_date": "2025-08-01",
     "pass_share": 0.545,
-    "mean_end": 9.127,
+    "mean_end": 19.113,
     "ko1_median": 21.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.807,
     "died_median": 8,
     "received_per_game": {
@@ -1147,9 +1147,9 @@
     "name": "World Shaper",
     "release_date": "2025-08-01",
     "pass_share": 0.56,
-    "mean_end": 9.498,
+    "mean_end": 20.008,
     "ko1_median": 21.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.896,
     "died_median": 9.0,
     "received_per_game": {
@@ -1166,9 +1166,9 @@
     "name": "Blight Curse",
     "release_date": "2026-01-23",
     "pass_share": 0.649,
-    "mean_end": 10.25,
+    "mean_end": 19.157,
     "ko1_median": 21.0,
-    "end_median": 10.0,
+    "end_median": 21.0,
     "died_share": 0.783,
     "died_median": 9,
     "received_per_game": {
@@ -1185,9 +1185,9 @@
     "name": "Dance of the Elements",
     "release_date": "2026-01-23",
     "pass_share": 0.703,
-    "mean_end": 10.208,
+    "mean_end": 18.483,
     "ko1_median": 21.0,
-    "end_median": 10.0,
+    "end_median": 21.0,
     "died_share": 0.755,
     "died_median": 10,
     "received_per_game": {
@@ -1204,9 +1204,9 @@
     "name": "Turtle Power!",
     "release_date": "2026-03-06",
     "pass_share": 0.691,
-    "mean_end": 9.769,
+    "mean_end": 17.965,
     "ko1_median": 13.0,
-    "end_median": 10.0,
+    "end_median": 21.0,
     "died_share": 0.701,
     "died_median": 9,
     "received_per_game": {
@@ -1224,9 +1224,9 @@
     "name": "Lorehold Spirit",
     "release_date": "2026-04-24",
     "pass_share": 0.649,
-    "mean_end": 9.962,
+    "mean_end": 18.296,
     "ko1_median": 21.0,
-    "end_median": 10.0,
+    "end_median": 21.0,
     "died_share": 0.716,
     "died_median": 9.0,
     "received_per_game": {
@@ -1243,9 +1243,9 @@
     "name": "Prismari Artistry",
     "release_date": "2026-04-24",
     "pass_share": 0.641,
-    "mean_end": 10.023,
+    "mean_end": 20.082,
     "ko1_median": 21.0,
-    "end_median": 10.0,
+    "end_median": 21.0,
     "died_share": 0.896,
     "died_median": 9.0,
     "received_per_game": {
@@ -1262,9 +1262,9 @@
     "name": "Quandrix Unlimited",
     "release_date": "2026-04-24",
     "pass_share": 0.677,
-    "mean_end": 9.45,
+    "mean_end": 18.011,
     "ko1_median": 21.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.734,
     "died_median": 9.0,
     "received_per_game": {
@@ -1281,9 +1281,9 @@
     "name": "Silverquill Influence",
     "release_date": "2026-04-24",
     "pass_share": 0.688,
-    "mean_end": 10.047,
+    "mean_end": 18.438,
     "ko1_median": 21.0,
-    "end_median": 10.0,
+    "end_median": 21.0,
     "died_share": 0.734,
     "died_median": 9.0,
     "received_per_game": {
@@ -1301,9 +1301,9 @@
     "name": "Witherbloom Pestilence",
     "release_date": "2026-04-24",
     "pass_share": 0.703,
-    "mean_end": 10.173,
+    "mean_end": 18.069,
     "ko1_median": 21.0,
-    "end_median": 10.0,
+    "end_median": 21.0,
     "died_share": 0.699,
     "died_median": 9,
     "received_per_game": {
@@ -1319,9 +1319,9 @@
     "name": "Avengers Assemble",
     "release_date": "2026-06-26",
     "pass_share": 0.743,
-    "mean_end": 9.987,
+    "mean_end": 17.621,
     "ko1_median": 21.0,
-    "end_median": 10.0,
+    "end_median": 21.0,
     "died_share": 0.679,
     "died_median": 9,
     "received_per_game": {
@@ -1339,9 +1339,9 @@
     "name": "Doom Prevails",
     "release_date": "2026-06-26",
     "pass_share": 0.678,
-    "mean_end": 9.97,
+    "mean_end": 19.08,
     "ko1_median": 21.0,
-    "end_median": 10.0,
+    "end_median": 21.0,
     "died_share": 0.808,
     "died_median": 9.0,
     "received_per_game": {
@@ -1358,9 +1358,9 @@
     "name": "Wakanda Forever",
     "release_date": "2026-06-26",
     "pass_share": 0.718,
-    "mean_end": 10.078,
+    "mean_end": 17.979,
     "ko1_median": 21.0,
-    "end_median": 10.0,
+    "end_median": 21.0,
     "died_share": 0.689,
     "died_median": 9,
     "received_per_game": {
@@ -1378,9 +1378,9 @@
     "name": "Multiverse Reforged",
     "release_date": "2026-10-02",
     "pass_share": 0.603,
-    "mean_end": 9.314,
+    "mean_end": 16.942,
     "ko1_median": 21.0,
-    "end_median": 9.0,
+    "end_median": 21.0,
     "died_share": 0.594,
     "died_median": 8.0,
     "received_per_game": {
@@ -1661,7 +1661,7 @@
    "min": 0.85
   },
   "kappa_band": {
-   "value": 0.9612,
+   "value": 0.9887,
    "ok": true,
    "min": 0.85
   },
@@ -1697,9 +1697,9 @@
  "calibrated": true,
  "certified": {
   "screw": {
-   "ok": false,
+   "ok": true,
    "decks": 66,
-   "moved": 0.636,
+   "moved": 0.955,
    "named": 0.97,
    "false_alarm": 0.061,
    "perturbation": "6 lands become blank 4-drops"
@@ -1707,7 +1707,7 @@
   "colors": {
    "ok": false,
    "decks": 65,
-   "moved": 0.169,
+   "moved": 0.277,
    "named": 0.354,
    "false_alarm": 0.046,
    "perturbation": "the second color's basics become the first color's"
@@ -1715,7 +1715,7 @@
   "flood": {
    "ok": false,
    "decks": 66,
-   "moved": 0.106,
+   "moved": 0.091,
    "named": 0.0,
    "false_alarm": 0.0,
    "perturbation": "6 spells become basics"
@@ -1723,7 +1723,7 @@
   "clunky": {
    "ok": false,
    "decks": 66,
-   "moved": 0.712,
+   "moved": 0.924,
    "named": 0.53,
    "false_alarm": 0.091,
    "perturbation": "6 spells of mana value 3 or less cost 6"
@@ -1731,7 +1731,7 @@
   "too_much_draw": {
    "ok": false,
    "decks": 66,
-   "moved": 0.515,
+   "moved": 0.894,
    "named": 0.333,
    "false_alarm": 0.106,
    "perturbation": "6 creatures or token makers become draw-1 sorceries"
@@ -1739,7 +1739,7 @@
   "out_of_gas": {
    "ok": false,
    "decks": 66,
-   "moved": 0.636,
+   "moved": 0.97,
    "named": 0.076,
    "false_alarm": 0.015,
    "perturbation": "the draw cards become blanks"
@@ -1755,7 +1755,7 @@
   "small_board": {
    "ok": false,
    "decks": 66,
-   "moved": 0.97,
+   "moved": 1.0,
    "named": 0.652,
    "false_alarm": 0.03,
    "perturbation": "creatures and creature tokens at half power"
@@ -1776,7 +1776,7 @@
   "stranded": {
    "ok": false,
    "decks": 56,
-   "moved": 0.714,
+   "moved": 0.875,
    "named": 0.0,
    "false_alarm": 0.0,
    "perturbation": "the producers of the deck's biggest web resource become blanks"
@@ -1784,7 +1784,7 @@
   "walled": {
    "ok": false,
    "decks": 66,
-   "moved": 0.682,
+   "moved": 0.97,
    "named": 0.015,
    "false_alarm": 0.0,
    "perturbation": "evasion, trample and anthems removed"
@@ -1792,7 +1792,7 @@
   "no_reach": {
    "ok": false,
    "decks": 66,
-   "moved": 0.682,
+   "moved": 0.97,
    "named": 0.091,
    "false_alarm": 0.0,
    "perturbation": "evasion, trample and anthems removed"
@@ -1925,11 +1925,11 @@
      "p90": 0.779
     },
     "mean_end": {
-     "p10": 9.377,
-     "p25": 9.6275,
-     "p50": 10.03,
-     "p75": 10.26,
-     "p90": 10.5
+     "p10": 15.682,
+     "p25": 17.0175,
+     "p50": 18.06,
+     "p75": 18.7925,
+     "p90": 19.659
     }
    },
    "high": {
@@ -1942,11 +1942,11 @@
      "p90": 0.76
     },
     "mean_end": {
-     "p10": 9.324,
-     "p25": 9.58,
-     "p50": 9.99,
-     "p75": 10.1675,
-     "p90": 10.453
+     "p10": 16.173,
+     "p25": 17.2575,
+     "p50": 18.355,
+     "p75": 19.18,
+     "p90": 19.714
     }
    }
   },

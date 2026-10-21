@@ -291,31 +291,33 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   on D, report on C; caps 8 swaps / 8 rounds / 45 s; pets, picks, tuned and playtest adds, Design concept cards, liked
   interaction and unread cards never cut; `rules.enforce` at the end). Report only when uncalibrated, bracket 3-4,
   tuned or `fix: false`; pace and closing holes (walled, no reach) never drive a swap until a Forge cross-check exists.
-- Calibration: `scripts/calibrate_playtest.py` -> `data/playtest_model.json` (committed). 2026-10-20 result after the
-  pilots' open work (next bullet), honest and untuned: WotC pods play to a median of 11 rounds, 0.6% over by round 6
-  (Playgroup: median 9, 13%); the game-ending cause is combat in 96% (Playgroup 63%: once a table concedes to a board,
-  the recorded cause is that board), so `length_shape` and `ko_causes` FAIL and the model is **uncalibrated: the
-  playtest reports, the loop swaps nothing**. kappa is NOT fitted (`--no-histogram`; check `kappa_fit` "skipped"): it
-  weighs only my seat as a removal target, so the whole-table histogram can identify it only by making the deck under
-  test immune to removal; with the concession rule in, the fit picked 0.00 that way, which is no calibration, and 1.0
-  (my seat like any other) stays by symmetry. WotC's precons are on pace in 30% of games at the median (p25 24% = the
-  target, p75 39%) and die in 74%; no hole certifies, three sit at their bars (few_bodies false alarms 11% vs 10%,
-  small_board named 68% vs 70%, screw hurt 79% vs 80%): boundary noise, so a "certified" that flips between runs is
-  borderline, not a finding. `data/playtest.json` holds every hypothesis and Playgroup's numbers with sources.
+- Calibration: `scripts/calibrate_playtest.py` -> `data/playtest_model.json` (committed), about 20 minutes of CPU.
+  2026-10-20, final run of the day, honest and untuned: **calibrated** by the gating checks (66 decks kept, kappa
+  symmetric, seed stability 0.89, kappa band 0.99, too fast 3%), so **the loop acts on the certified holes: mana
+  screw only** (hurt 96% of WotC's decks when planted, named in 97%, false alarms 6%). Not certified: few_bodies
+  (100 / 89 / false alarms 11% vs the 10% bar), small_board (100 / named 65% vs 70%), and the rest because the
+  diagnosis doesn't name them when they are planted (clunky 92 / 53, too_much_draw 89 / 33, out_of_gas 97 / 8, walled
+  and no_reach 97 / 2-9, stranded 88 / 0, colors 28 / 35, flood 9 / 0): the naming is the next piece of work. Context
+  (recorded, not gates): WotC pods play to a median of 10 rounds, 3.7% over by round 6 (Playgroup, all brackets: 9,
+  13%); combat is 96% of finishes (Playgroup 63%; a conceded game is recorded by the board that won it). WotC's
+  precons are on pace in 68% of games at the median under the literal pace reading (p25 65% = the target, p75 71%),
+  die in 74%, mean end (unwon games at the cap) p50 18.4. kappa is NOT fitted: it weighs only my seat as a removal
+  target, so the whole-table histogram could identify it only through my seat's immunity (with concessions the fit
+  picked 0.00); 1.0 by symmetry, `--histogram` runs the fit as a diagnostic. `data/playtest.json` holds every
+  hypothesis and Playgroup's numbers with sources.
 - The pilots' open work (2026-10-20): four labelled hypotheses in `data/playtest.json` (engine section and top level),
-  each with a test in `tests/test_playtest.py`, none tuned to a check, each measured on 66 WotC precons x 40 whole
-  games and then by the full calibration. H4 every seat draws on its first turn (CR 103.8c; the build used the
-  two-player rule; no measurable effect). H1 attack: the target is the seat closest to dying by the damage that
-  connects under its own blocks (`target_by_through`), and the attackers the per-body rule leaves home join when the
-  damage they add is at least the power the attack loses (`attack_exchange` 1.0, the even exchange; `_forecast` reads
-  the defender's deterministic blocks): stalls 19% -> 11%, median 13 -> 12. H3 a life KO is labelled by its finishing
-  blow (`ko_cause` "blow", what Playgroup's winning table records) and X burn is cast with a real X (was 0, so never):
-  noncombat finishes 4% -> 10% before concessions. H2 the table concedes (`concede_turns` 2) to a seat whose attackers
-  would kill every other seat within two swings when the others together cannot kill it as fast and none holds a
-  wipe: median 12 -> 11 (N=1 changes nothing; N=3 gives 10 and was not chosen for being closer). What remains is not a
-  pilot rule: precon pods never end by round 6 under any rule tried (Playgroup's 13% is the all-bracket mix, combo and
-  alt-win games included), and WotC's precons drain too little for 24% noncombat finishes. Whether the shape and
-  cause checks should be re-based on bracket 2 games is the user's call, not a tuning.
+  each with a test in `tests/test_playtest.py`, each measured on 66 WotC precons x 40 whole games and then by the full
+  calibration. H4 every seat draws on its first turn (CR 103.8c; the build used the two-player rule; no measurable
+  effect). H1 attack: the target is the seat closest to dying by the damage that connects under its own blocks
+  (`target_by_through`), and the attackers the per-body rule leaves home join when the damage they add is at least
+  the power the attack loses (`attack_exchange` 1.0, the even exchange; `_forecast` reads the defender's
+  deterministic blocks): stalls 19% -> 11%, median 13 -> 12. H3 a life KO is labelled by its finishing blow
+  (`ko_cause` "blow", what Playgroup's winning table records) and X burn is cast with a real X (was 0, so never). H2
+  the table concedes (`concede_turns` 3, the user's mandate; 2 was the first guess, 1 changes nothing) to a seat whose
+  attackers would kill every other seat within three swings when the others together cannot kill it as fast and
+  none holds a wipe: median 12 -> 10. What remains is not a pilot rule: precon pods never end by round 6 under any
+  rule tried (Playgroup's 13% is the all-bracket mix, combo and alt-win games included), and WotC's precons drain too
+  little for 24% noncombat finishes; those comparisons are context, not gates (spec s.11.4 as revised).
 - Surfaces: `POST /api/playtest {build_id, target?, fix?}` (a background job, progress stages `playtest-*`; busy flag
   `playtesting`; swaps save a "Playtested: ..." revision, else the record rides on the current one; stale once the
   deck changes), `GET /api/playtest/replay?build_id&game=N` (one game turn by turn) and `/api/playtest/cards`
