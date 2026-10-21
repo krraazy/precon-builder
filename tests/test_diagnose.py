@@ -315,9 +315,15 @@ class Symptoms(unittest.TestCase):
         self.assertFalse(self.has("flood", {6: dict(idle, mana=8, spent=3, castable=0)}))  # one turn only
 
     def test_clunky(self):
+        """3+ spells in hand the turn's mana doesn't pay for, colors aside (2026-10-20)."""
         stuck = {"spells": 3, "castable": 0}
         self.assertTrue(self.has("clunky", {3: stuck, 5: stuck}))
         self.assertFalse(self.has("clunky", {3: stuck, 5: dict(stuck, spells=1)}))
+        self.assertTrue(self.has("clunky", {3: {"spells": 4, "castable": 1}, 5: {"spells": 5, "castable": 2}}))
+        self.assertFalse(self.has("clunky", {3: {"spells": 3, "castable": 1}, 5: {"spells": 3, "castable": 1}}))
+        # a spell waiting on its colors is the colors hole, not a clunky hand
+        self.assertFalse(self.has("clunky", {3: {"spells": 3, "castable": 0, "color_blocked": 1},
+                                             5: {"spells": 3, "castable": 0, "color_blocked": 1}}))
 
     def test_a_turn_the_commander_was_cast_isnt_clunky(self):
         st, _, _ = anowon()

@@ -22,7 +22,10 @@ rule dropped the very hole it was looking at (small board in 12 of 66 WotC decks
 "wotc" read WotC's reference percentiles of per-deck medians (interpolated inside whole numbers). Flood is lands stuck in
 hand (2026-10-20: the old "3+ mana unspent and nothing to cast" showed in 0.9% of WotC's games, the engine spends
 its mana; six extra basics put 2+ lands in hand on 2+ of turns 6-10 in 71% of WotC's decks, no other change does).
-A wall is power that
+Clunky counts the spells in hand the turn's mana doesn't pay for, colors aside (2026-10-20: "2+ spells, none castable"
+needed a whole hand of unaffordable cards and showed in 6% of WotC's games; 3+ uncastable spells on 2+ of turns 2-6
+shows in 42%, and six cheap spells made to cost 6 put 79% of WotC's decks past the p75 line, mana screw 62%, the rest
+the base rate). A wall is power that
 didn't connect, blocked or kept home: the engine never makes an attack its blockers would eat, so blocked power alone
 almost never shows one. Each hole carries a finding in plain words built from counts only ("In 20 of the 30 simulated
 games that missed the pace, ... (games on pace: 2 of 70). Across all 100 games it happened in 22% of games; WotC
@@ -180,7 +183,8 @@ def measures(log, ctx):
          "flood_turns": sum(1 for r in _window(hand, F["turns"]) if r.get("hand_lands", 0) >= F["lands_in_hand"])}
     cmdrs = set(ctx["cmdrs"])
     m["clunky_turns"] = sum(1 for r in _window(hand, K["turns"])
-                            if r["spells"] >= K["spells"] and r["castable"] == 0 and not cmdrs & set(r["cast"]))
+                            if r["spells"] - r["castable"] - r["color_blocked"] >= K["uncastable"]
+                            and not cmdrs & set(r["cast"]))
     early = _window(turns, (1, T["by_turn"]))
     steps = len(early) - (1 if log["seat"] == 0 and early and early[0]["t"] == 1 else 0)  # seat 0 skips its first
     m["extra_draws"] = sum(r["drew"] for r in early) - steps
@@ -357,8 +361,8 @@ def _words(key, ctx, detail):
     if key == "flood":
         return "you ended %d+ of turns %s holding %d+ lands" % (c["min_turns"], span(c), c["lands_in_hand"])
     if key == "clunky":
-        return ("you held %d+ spells and could cast none of them on %d+ of turns %s"
-                % (c["spells"], c["min_turns"], span(c)))
+        return ("you held %d+ spells you couldn't cast yet (colors aside) on %d+ of turns %s"
+                % (c["uncastable"], c["min_turns"], span(c)))
     if key == "too_much_draw":
         return ("you drew %d+ extra cards by turn %d but cast %d or fewer creatures or token makers"
                 % (c["extra_cards"], c["by_turn"], c["max_threats"]))
