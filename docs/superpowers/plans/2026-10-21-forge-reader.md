@@ -1,6 +1,8 @@
 # Forge reader (slice 1) Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+Status 2026-10-21: all tasks built and committed (a03b6a3, 1737124, b23187d, f8dafdf, then the PARSER_VERSION 3 model commit).
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** The playtest reads each card's Forge script first and the regex second, with the engine moves that let the
 "step 1" commanders' lines play (Food, sacrifice costs, other counters, conditions, impulse), validated per card.
@@ -60,22 +62,22 @@ labelled hypotheses. A report script measures lines read vs play changed; the ca
 - `fetch_forge.py`: `main(argv)`, `--refresh` (moves the pin to the remote's `master` head), `--remote`, `--root`;
   the pin `{"remote", "commit", "fetched", "paths"}`.
 
-- [ ] **Step 1: Write the failing tests** in `tests/test_fetch_forge.py`: `test_the_pin_has_the_four_keys` (reads
+- [x] **Step 1: Write the failing tests** in `tests/test_fetch_forge.py`: `test_the_pin_has_the_four_keys` (reads
   `data/forge_pin.json`: `remote` ends with `Card-Forge/forge.git`, `commit` is 40 hex chars, `paths` == the two
   res dirs); `test_build_index_reads_name_lines` (a temp tree with `cardsfolder/a/x.txt` holding `Name:Foo // Bar`
   and `tokenscripts/c_a_food_sac.txt`; `build_index(tmp)["cards"]["foo // bar"]` and `["tokens"]["c_a_food_sac"]`);
   `test_read_script_refuses_paths_outside_the_root` (`read_script("../../etc/passwd")` is None with ROOT patched to
   the temp tree); `test_script_for_falls_back_to_the_front_face` (index patched: `{"murderous rider": "m/x.txt"}`,
   `script_for({"name": "Murderous Rider // Swift End"})` reads the file).
-- [ ] **Step 2: Run** `.venv/bin/python -m unittest tests.test_fetch_forge -v`; expected: ImportError / AttributeError.
-- [ ] **Step 3: Implement** `pcb/forgeread.py` index functions and `scripts/fetch_forge.py` (subprocess git: clone
+- [x] **Step 2: Run** `.venv/bin/python -m unittest tests.test_fetch_forge -v`; expected: ImportError / AttributeError.
+- [x] **Step 3: Implement** `pcb/forgeread.py` index functions and `scripts/fetch_forge.py` (subprocess git: clone
   `--depth 1 --filter=blob:none --sparse`, `sparse-checkout set`, `fetch --depth 1 origin <commit>` then `checkout`;
   `--refresh` runs `git ls-remote <remote> refs/heads/master` and rewrites the pin). Write `data/forge_pin.json` with
   commit `7ba2ebbc29d545500534131f2fe74d9936036a31`, fetched `2026-10-21`.
-- [ ] **Step 4: Run** the tests; expected PASS. Run `.venv/bin/python scripts/fetch_forge.py`; expected: the two dirs
+- [x] **Step 4: Run** the tests; expected PASS. Run `.venv/bin/python scripts/fetch_forge.py`; expected: the two dirs
   under `data/raw/forge/repo`, `git -C data/raw/forge/repo rev-parse HEAD` == the pin; `forgeread.index()` has
   34,092 cards and 857 tokens (print the counts).
-- [ ] **Step 5: Commit** `scripts/fetch_forge.py pcb/forgeread.py data/forge_pin.json tests/test_fetch_forge.py`.
+- [x] **Step 5: Commit** `scripts/fetch_forge.py pcb/forgeread.py data/forge_pin.json tests/test_fetch_forge.py`.
 
 ### Task 2: Parsing a script; selectors, costs, amounts, conditions
 
@@ -98,7 +100,7 @@ labelled hypotheses. A report script measures lines read vs play changed; the ca
   tuple or None.
 - `CMP = {"EQ": operator.eq, ...}`; `KW_BITS = {"Flying": FLYING, "Haste": HASTE, ...}` (Forge's spellings).
 
-- [ ] **Step 1: Write the failing tests** (`tests/test_forgeread.py`, class `Parse`, `Selectors`, `Costs`,
+- [x] **Step 1: Write the failing tests** (`tests/test_forgeread.py`, class `Parse`, `Selectors`, `Costs`,
   `Amounts`, `Conditions`): `parse` of a 6-line synthetic script yields 2 roots and 2 svars; `selector("Creature.Pirate+Other+YouCtrl")`
   -> subject `{"pirate"}`, mine, other; `"Card.Self,Dinosaur.YouCtrl+Other"` -> incl_self, subject `{"dinosaur"}`;
   `"Mutant.YouCtrl,Ninja.YouCtrl"` -> `{"mutant", "ninja"}`; `"Card.nonCreature+cmcGE3"` -> subject `{"noncreature"}`,
@@ -112,11 +114,11 @@ labelled hypotheses. A report script measures lines read vs play changed; the ca
   -> `(1, False)`; `condition` on `CheckSVar$ X | SVarCompare$ GE6` with `X: Count$Valid Human.YouCtrl` ->
   `(("count", frozenset({"human"}), "GE", 6), True, ...)`; `Condition$ PlayerTurn` -> `("my_turn",)`;
   `ActivatorThisTurnCast$ EQ2` -> `("cast", frozenset(), "EQ", 2)`; `Delirium$ True` -> `(None, False, "Delirium")`.
-- [ ] **Step 2: Run** `.venv/bin/python -m unittest tests.test_forgeread -v`; expected: failures (names missing).
-- [ ] **Step 3: Implement** the functions in `pcb/forgeread.py`. Selector heads map through `simcards._type_forms`
+- [x] **Step 2: Run** `.venv/bin/python -m unittest tests.test_forgeread -v`; expected: failures (names missing).
+- [x] **Step 3: Implement** the functions in `pcb/forgeread.py`. Selector heads map through `simcards._type_forms`
   and `engine._GROUPS`; card words through `simcards._CARD_WORDS`.
-- [ ] **Step 4: Run** the tests; expected PASS.
-- [ ] **Step 5: Commit** `pcb/forgeread.py tests/test_forgeread.py`.
+- [x] **Step 4: Run** the tests; expected PASS.
+- [x] **Step 5: Commit** `pcb/forgeread.py tests/test_forgeread.py`.
 
 ### Task 3: Units: triggers, statics, ApiTypes, descriptions
 
@@ -133,7 +135,7 @@ labelled hypotheses. A report script measures lines read vs play changed; the ca
   "aura"})`, which Task 4 folds into the card's one `equip` ability.
 - Consumes: Task 2's `parse`, `selector`, `cost`, `amount`, `condition`; Task 1's `token_script`.
 
-- [ ] **Step 1: Write the failing tests** (class `Triggers`, `Effects`, `Statics`, `Attach`), each on a synthetic
+- [x] **Step 1: Write the failing tests** (class `Triggers`, `Effects`, `Statics`, `Attach`), each on a synthetic
   script in Forge's format written in the test: an `etb` Mill 4 Defined You -> `Ability("etb", ∅, "mill", 4, {"who":
   "self"})`; `Phase BeginCombat ValidPlayer You` + `Token c_a_food_sac` (token script via a patched `token_script`
   returning `"Name:Food Token\nTypes:Artifact Food\n..."`) -> `("begin_combat", ∅, "food", 1)`; `AttackersDeclared
@@ -156,14 +158,14 @@ labelled hypotheses. A report script measures lines read vs play changed; the ca
   create a treasure token."]` -> both units on line 1, none unmatched); an unmatched unit (description with no
   overlapping line) lands in the second return value; a Charm root with two choices attaches the choices to the two
   bullet lines with `modal == "one"`.
-- [ ] **Step 2: Run** the tests; expected: failures.
-- [ ] **Step 3: Implement** `translate`, `normalize`, `attach` with the spec's tables as module dicts
+- [x] **Step 2: Run** the tests; expected: failures.
+- [x] **Step 3: Implement** `translate`, `normalize`, `attach` with the spec's tables as module dicts
   (`TRIGGERS`, `EFFECTS`, `NOOPS`, `STATICS`), one function per ApiType family (`_draw`, `_token`, `_damage`,
   `_zone`, `_counter`, `_pump`, ...), the chain walked by `SubAbility$` / `Execute$` with a depth cap of 12 and a
   visited set.
-- [ ] **Step 4: Run** the tests; expected PASS. Smoke: with the checkout present, `translate` on Sam, Loyal Attendant
+- [x] **Step 4: Run** the tests; expected PASS. Smoke: with the checkout present, `translate` on Sam, Loyal Attendant
   yields the Food unit (print it).
-- [ ] **Step 5: Commit** `pcb/forgeread.py tests/test_forgeread.py`.
+- [x] **Step 5: Commit** `pcb/forgeread.py tests/test_forgeread.py`.
 
 ### Task 4: Schema growth, reader order, review log, describe
 
@@ -183,7 +185,7 @@ labelled hypotheses. A report script measures lines read vs play changed; the ca
   `forgeread.words(ability) -> str` (the comparison form: `when effect amount who/scope/dmg`).
 - Consumes: Task 3's `translate`, `attach`, `equip_bonus`.
 
-- [ ] **Step 1: Write the failing tests**: `test_forge_reads_sam_food` (skip without `available()`:
+- [x] **Step 1: Write the failing tests**: `test_forge_reads_sam_food` (skip without `available()`:
   `sim("Sam, Loyal Attendant", info_for("Sam, Loyal Attendant", "Frodo, Adventurous Hobbit"))` has a
   `begin_combat food 1` ability, `reader == "forge"`, quality `"parsed"`); `test_regex_only_is_todays_reading`
   (`compile_card(..., readers=("regex",))` of Sol Ring, Blood Artist, Anowon equals the abilities the current tests
@@ -194,17 +196,17 @@ labelled hypotheses. A report script measures lines read vs play changed; the ca
   `test_the_review_log_dedupes` (compile twice: one line); `test_describe_renders_the_new_forms` (words for
   `("sac", ∅, "draw", 1)`, `food`, an `if` condition `("count", {"human"}, "GE", 6)` -> "if you control 6 or more
   humans", a noop line, "(forge)").
-- [ ] **Step 2: Run** `.venv/bin/python -m unittest tests.test_simcards.Readers -v`; expected: failures.
-- [ ] **Step 3: Implement**: in `_compile`, before the line loop, `units = forgeread.translate(...)` when
+- [x] **Step 2: Run** `.venv/bin/python -m unittest tests.test_simcards.Readers -v`; expected: failures.
+- [x] **Step 3: Implement**: in `_compile`, before the line loop, `units = forgeread.translate(...)` when
   `"forge" in readers and forgeread.available()` and the script exists; `attached, unmatched = forgeread.attach(units,
   lines)`; in the loop, a line with attached units takes their abilities (+ `equip_bonus` into `equip`), runs
   `_line_effects` only to compare (`forgeread.review` on a difference), and is listed unread unless every unit is
   complete; `reader` set from which readers contributed; `noops` collected; unmatched units reviewed with kind
   `"unmatched"`. The `K:` lines are never Forge's: the keyword path stays first in the loop.
-- [ ] **Step 4: Run** the whole gate; expected PASS (existing tests keep passing because every assertion they make
+- [x] **Step 4: Run** the whole gate; expected PASS (existing tests keep passing because every assertion they make
   is on a card Forge reads the same way, or they pin the regex-only mode; where one differs, update the assertion to
   the Forge reading and note why in the test).
-- [ ] **Step 5: Commit** `pcb/simcards.py pcb/forgeread.py tests/test_simcards.py tests/test_forgeread.py`.
+- [x] **Step 5: Commit** `pcb/simcards.py pcb/forgeread.py tests/test_simcards.py tests/test_forgeread.py`.
 
 ### Task 5: Engine: other counters, energy, the condition evaluator, per-turn state
 
@@ -222,18 +224,18 @@ labelled hypotheses. A report script measures lines read vs play changed; the ca
   roll); `_fresh` skips an anthem / grant / reducer whose `if` fails.
 - Consumes: Task 4's schema.
 
-- [ ] **Step 1: Write the failing tests**: `test_a_count_condition_gates_a_trigger` (a hand-built
+- [x] **Step 1: Write the failing tests**: `test_a_count_condition_gates_a_trigger` (a hand-built
   `Ability("begin_combat", ∅, "draw", 1, {"if": ("count", frozenset({"human"}), "GE", 2)})` on a `_Perm` plan via a
   tiny Sim built in the test: with one Human on the table no draw, with two a draw); `test_my_turn_gates_a_static`;
   `test_cast_this_turn_counts_spells` (`put` two cards, `("cast", ∅, "EQ", 2)` holds); `test_charge_counters_live_on_the_permanent`
   (`counters` with `kind: "charge"` on a perm: `ctrs["charge"] == 2`; a `("ctr", "charge")` amount reads 2);
   `test_energy_is_a_pool` (`energy 2` -> `g.energy == 2`); `test_stat_amounts_read_the_body` (`("stat", "power",
   "self")` on a 4/4 -> 4).
-- [ ] **Step 2: Run**; expected: failures.
-- [ ] **Step 3: Implement** in `pcb/playtest.py`: the slots, the per-turn lists reset in `_new_round`, `_holds`,
+- [x] **Step 2: Run**; expected: failures.
+- [x] **Step 3: Implement** in `pcb/playtest.py`: the slots, the per-turn lists reset in `_new_round`, `_holds`,
   `_amt`'s new forms, `_boost` kinds, the `if` checks in `_run`, `_fresh` and `_reduction`.
-- [ ] **Step 4: Run** `tests.test_playtest`; expected PASS.
-- [ ] **Step 5: Commit** `pcb/playtest.py tests/test_playtest.py`.
+- [x] **Step 4: Run** `tests.test_playtest`; expected PASS.
+- [x] **Step 5: Commit** `pcb/playtest.py tests/test_playtest.py`.
 
 ### Task 6: Engine: Food, Blood, sacrifice and other costs, the `sac` trigger, who draws / mills / discards / loses, tap
 
@@ -253,7 +255,7 @@ labelled hypotheses. A report script measures lines read vs play changed; the ca
   opponent`, `mill who self / all`.
 - Consumes: Task 5's state.
 
-- [ ] **Step 1: Write the failing tests**: `test_food_is_cracked_when_low` (`g.food = 1`, life 25, pool 2 ->
+- [x] **Step 1: Write the failing tests**: `test_food_is_cracked_when_low` (`g.food = 1`, life 25, pool 2 ->
   `_sinks` leaves food 0 and life 28; at life 35 food stays); `test_sam_reduces_food_to_one_mana` (a `reduce kind
   ability scope {food}` static on a perm: food costs 1); `test_blood_needs_a_dead_land` (hand with a land, 7 lands
   out, pool 1 -> drew 1 and discarded the land; with 4 lands out nothing); `test_a_sacrifice_cost_takes_a_token_first`
@@ -265,10 +267,10 @@ labelled hypotheses. A report script measures lines read vs play changed; the ca
   grows, mine doesn't); `test_self_mill_thins_my_library`; `test_lose_life_can_kill_me` (`lose 5` at 5 life ->
   `out`); `test_tap_freezes_a_blocker` (the target's one 5/5 is frozen: `units()` is empty this turn, back next
   round); `test_the_new_hypotheses_are_in_the_file` (the five keys and their notes exist).
-- [ ] **Step 2: Run**; expected: failures.
-- [ ] **Step 3: Implement**, with `_build` keeping acts whose cost has only payable parts (`other` still skips).
-- [ ] **Step 4: Run** `tests.test_playtest tests.test_simcards`; expected PASS.
-- [ ] **Step 5: Commit** `pcb/playtest.py data/playtest.json tests/test_playtest.py tests/test_simcards.py`.
+- [x] **Step 2: Run**; expected: failures.
+- [x] **Step 3: Implement**, with `_build` keeping acts whose cost has only payable parts (`other` still skips).
+- [x] **Step 4: Run** `tests.test_playtest tests.test_simcards`; expected PASS.
+- [x] **Step 5: Commit** `pcb/playtest.py data/playtest.json tests/test_playtest.py tests/test_simcards.py`.
 
 ### Task 7: Engine: exile with "may play" (impulse with `until`)
 
@@ -283,11 +285,11 @@ labelled hypotheses. A report script measures lines read vs play changed; the ca
   expiring this turn first within its class; the end step removes expired cards from the hand (not counted in
   `discarded` or `stuck`); a `draw` with `impulse` and no `until` stays today's plain draw.
 
-- [ ] **Step 1: Write the failing tests**: `test_an_unplayed_impulse_card_leaves_at_end_step`;
+- [x] **Step 1: Write the failing tests**: `test_an_unplayed_impulse_card_leaves_at_end_step`;
   `test_an_impulse_card_is_cast_before_a_cheaper_card_of_its_class`; `test_a_next_turn_impulse_survives_one_end_step`;
   `test_an_impulse_land_is_a_land_drop`.
-- [ ] **Step 2: Run**; failures. **Step 3: Implement.** **Step 4: Run**; PASS.
-- [ ] **Step 5: Commit** `pcb/playtest.py tests/test_playtest.py`.
+- [x] **Step 2: Run**; failures. **Step 3: Implement.** **Step 4: Run**; PASS.
+- [x] **Step 5: Commit** `pcb/playtest.py tests/test_playtest.py`.
 
 ### Task 8: Per-card fixtures for every WotC commander the translator reads
 
@@ -303,7 +305,7 @@ labelled hypotheses. A report script measures lines read vs play changed; the ca
   for the 79 WotC commanders (`wotcdecks.load`), every one whose Sim has `reader` in `("forge", "both")` is in
   `FIXTURES` (the list is the spec's coverage claim).
 
-- [ ] **Step 1: Write the fixtures** for the 17 "today" commanders first (Sam: begin_combat -> `food == 1`; Davros:
+- [x] **Step 1: Write the fixtures** for the 17 "today" commanders first (Sam: begin_combat -> `food == 1`; Davros:
   an opponent lost 3 this turn -> a 3/3 Dalek at end; Tegwyll: a Faerie dies -> hand +1, life -1; Temmet: attack ->
   draw and discard, hand unchanged; Anikthea's static: enchantment creatures have menace; Dogmeat: enters -> library
   -5; Captain America: another Hero enters -> counters on both; Teval: attacks -> library -3; Omo: counters of kind
@@ -317,9 +319,9 @@ labelled hypotheses. A report script measures lines read vs play changed; the ca
   Tyler: time counters; Dr. Madison Li: energy on artifact cast and the {T} PayEnergy draw; Satya: energy; Zimone,
   Infinite Analyst: counters on the first X spell; Hearthhull: unread (station) stays partial; ...). Each check is a
   count after one event.
-- [ ] **Step 2: Run** `.venv/bin/python -m unittest tests.test_simcards_cards -v`; fix the translator or the engine
+- [x] **Step 2: Run** `.venv/bin/python -m unittest tests.test_simcards_cards -v`; fix the translator or the engine
   where a fixture fails for a mapping reason (never loosen a fixture to pass).
-- [ ] **Step 3: Commit** `tests/test_simcards_cards.py` (and any translator fix with its unit test).
+- [x] **Step 3: Commit** `tests/test_simcards_cards.py` (and any translator fix with its unit test).
 
 ### Task 9: The report and the unread list
 
@@ -333,10 +335,10 @@ labelled hypotheses. A report script measures lines read vs play changed; the ca
   both / neither; `changed`: cards whose ability multiset (noops excluded, `by` stripped) differs; `main()` writes
   the markdown and `data/user/reader_unread.json` (`{"count", "cards": [{"name", "quality", "unread": [...]}]}`).
 
-- [ ] **Step 1: Write the test** on two Sims; **Step 2: Run**; fail. **Step 3: Implement.** **Step 4: Run** the
+- [x] **Step 1: Write the test** on two Sims; **Step 2: Run**; fail. **Step 3: Implement.** **Step 4: Run** the
   script on the 75 decks; read the numbers against the 2026-10-20 measurement and the addendum's 17 / 26 / 36;
   write the report (numbers only, no Forge text).
-- [ ] **Step 5: Commit** `scripts/reader_report.py docs/research/2026-10-21-forge-reader-report.md tests/test_reader_report.py`.
+- [x] **Step 5: Commit** `scripts/reader_report.py docs/research/2026-10-21-forge-reader-report.md tests/test_reader_report.py`.
 
 ### Task 10: Version bump, calibration, CLAUDE.md
 
@@ -345,12 +347,12 @@ labelled hypotheses. A report script measures lines read vs play changed; the ca
   `CLAUDE.md` (Playtest section: a few lines on the Forge reader, the checkout rule, the hypotheses, the report),
   `data/playtest_model.json` (from the calibration), `README.md` if it lists the parser.
 
-- [ ] **Step 1:** bump, run the gate (the `CommittedModel` test fails until the model is re-run: run the calibration
+- [x] **Step 1:** bump, run the gate (the `CommittedModel` test fails until the model is re-run: run the calibration
   first, in the background: `.venv/bin/python scripts/calibrate_playtest.py > <scratchpad>/calibrate.log 2>&1`,
   20-35 min).
-- [ ] **Step 2:** while it runs, write the CLAUDE.md lines and the memory note.
-- [ ] **Step 3:** when it ends, read `certified` from the new model next to the old (screw only): per hole `ok`,
+- [x] **Step 2:** while it runs, write the CLAUDE.md lines and the memory note.
+- [x] **Step 3:** when it ends, read `certified` from the new model next to the old (screw only): per hole `ok`,
   `moved`, `named`, `false_alarm`; `checks` (decks kept, seed stability, kappa band, too fast); `excluded` decks.
-- [ ] **Step 4:** run the gate; expected PASS.
-- [ ] **Step 5: Commit** `pcb/simcards.py tests/helpers.py data/playtest_model.json CLAUDE.md` with the numbers in
+- [x] **Step 4:** run the gate; expected PASS.
+- [x] **Step 5: Commit** `pcb/simcards.py tests/helpers.py data/playtest_model.json CLAUDE.md` with the numbers in
   the message.

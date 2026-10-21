@@ -1,6 +1,6 @@
 # The Forge reader, measured: lines read and cards whose play changed (2026-10-21)
 
-Written by `scripts/reader_report.py` (spec docs/superpowers/specs/2026-10-21-forge-reader-design.md section 11). Readers compared: the regex alone against Forge first, the regex second (`simcards.READERS`). Forge pin `7ba2ebbc29d545500534131f2fe74d9936036a31`, FORGE_VERSION 1, PARSER_VERSION 2. Numbers only: no Forge text.
+Written by `scripts/reader_report.py` (spec docs/superpowers/specs/2026-10-21-forge-reader-design.md section 11). Readers compared: the regex alone against Forge first, the regex second (`simcards.READERS`). Forge pin `7ba2ebbc29d545500534131f2fe74d9936036a31`, FORGE_VERSION 1, PARSER_VERSION 3. Numbers only: no Forge text.
 
 ## The pool: 3111 distinct nonland cards of the 75 modern precons
 

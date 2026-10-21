@@ -298,7 +298,8 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
 - Calibration: `scripts/calibrate_playtest.py` -> `data/playtest_model.json` (committed), about 20 minutes of CPU.
   2026-10-20, final run of the day, honest and untuned: **calibrated** by the gating checks (66 decks kept, kappa
   symmetric, seed stability 0.89, kappa band 0.99, too fast 3%), so **the loop acts on the certified holes: mana
-  screw only** (hurt 96% of WotC's decks when planted, named in 98%, false alarms 6%). The diagnosis's naming was
+  screw only** (2026-10-21, with the Forge reader and PARSER_VERSION 3: 74 decks kept, screw and few bodies certified;
+  see the Forge reader section) (hurt 96% of WotC's decks when planted, named in 98%, false alarms 6%). The diagnosis's naming was
   reworked the same evening (spec s.18 items 17-18; each failing hole's reason sits in the model's "certified"
   notes, `calibrate_playtest.CERT_NOTES`): the lift rule went (under the literal pace rule lost games are early
   deaths and stalls, and it dropped the planted board, strategy and closing holes); flood, clunky and out of gas got
@@ -393,6 +394,16 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   compiles every Commander-legal nonland card (30,986, against a five-color identity): read 82.7% -> 89.0%,
   unmodelled 17.3% -> 11.0%, 9,194 cards (29.7%) play differently, 37 have no Forge script; the whole-pool unread list
   (21,143 cards) is `data/user/reader_unread_all.json`.
+- Calibration under PARSER_VERSION 3 (2026-10-21, 1,397 s CPU, `scripts/calibrate_playtest.py`, honest and untuned):
+  **calibrated**; 74 of 75 decks kept (the better-read decks pass the 80% filter; only Masters of Evil stays out),
+  seed stability 0.885, kappa band 0.985, too fast 2.6%; WotC pass share p25 / p50 / p75 0.633 / 0.663 / 0.712 (was
+  0.648 / 0.679 / 0.712, so the default target is now 63%), mean end p50 18.8, died p50 0.77. Certified holes:
+  **mana screw** (hurt 95%, named 99%, false alarms 5%) and, new, **few bodies** (hurt 100%, named 74%, false alarms
+  8%, under the 10% bar it missed before at 10.6%), so the reslot loop now acts on both. Still uncertified, before ->
+  after (named / false alarms): colors 37% / 7%, flood 69% / 3% (hurt 12%), clunky 61% / 4%, too much draw 47% / 12%,
+  out of gas 43% / 10%, small board 64% / 5%, trigger idle 50% / 0% (3 decks), stranded 16% / 8%, walled 16% / 0%,
+  no reach 14% / 1%. Context (not gates): games over by round 6 2.1%, median 10 rounds, KO causes combat +34
+  points over Playgroup, noncombat -23.
 
 ## Next ideas (not built)
 - Measure fun as well as accuracy: how often we find WotC's low-EDHREC reprints; the user's own ratings (the
