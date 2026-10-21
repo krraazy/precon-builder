@@ -576,13 +576,17 @@ CERT_NOTES = {
               "symptom that happens to show (too much draw, stranded).",
     "too_much_draw": "in the engine six creatures made into cantrips read as few bodies: the draw spells wait for a "
                      "small hand (+0.3 cards by turn 8) while the threats fall, and no symptom tried tells the two "
-                     "apart. Its WotC line is near zero (p75 about 1.5% of games), so when it shows it ranks first.",
+                     "apart. Its WotC line is near zero (p75 about 1.6% of games): on the arcsine-root scale (s.18 "
+                     "item 19) it still ranks above a planted few bodies on 29 of 66 decks, and its own naming didn't "
+                     "move (48 -> 47%).",
     "out_of_gas": "the engine's hand runs dry after turn 10: topdecking on turns 5-10 marks the change in half the "
                   "decks (a later window reaches 56%), and six extra basics show it almost as often (fewer spells "
-                  "drawn).",
+                  "drawn). Named 42% on the arcsine-root scale (47% in raw rate, s.18 item 19): few bodies, a median "
+                  "hole whose units the scale doesn't touch, outranks it on 14 decks.",
     "few_bodies": "its false alarms are the rule's own base rate: a WotC deck in the bottom quarter on both pass "
                   "share and creatures on turn 8 fires the hole by the rule (6-7 of 66 decks against the 10% bar). "
-                  "The too-much-draw symptom outranks it on decks whose thin board left some draw.",
+                  "The too-much-draw symptom outranks it on 29 of 66 decks whose thin board left some draw (named "
+                  "76% on the arcsine-root scale, s.18 item 19; 74% in raw rate).",
     "small_board": "a third of WotC's decks keep a median board above WotC's p25 deck after halving (they started at "
                    "twice the line), so by the rule they have no small board; the rest name it.",
     "trigger_idle": "3 decks with a typed trigger (Knights, Faeries, outlaws): too few to certify. The other three "

@@ -1735,28 +1735,28 @@
    "ok": false,
    "decks": 66,
    "moved": 0.894,
-   "named": 0.485,
+   "named": 0.47,
    "false_alarm": 0.106,
    "perturbation": "6 creatures or token makers become draw-1 sorceries",
-   "note": "in the engine six creatures made into cantrips read as few bodies: the draw spells wait for a small hand (+0.3 cards by turn 8) while the threats fall, and no symptom tried tells the two apart. Its WotC line is near zero (p75 about 1.5% of games), so when it shows it ranks first."
+   "note": "in the engine six creatures made into cantrips read as few bodies: the draw spells wait for a small hand (+0.3 cards by turn 8) while the threats fall, and no symptom tried tells the two apart. Its WotC line is near zero (p75 about 1.6% of games): on the arcsine-root scale (s.18 item 19) it still ranks above a planted few bodies on 29 of 66 decks, and its own naming didn't move (48 -> 47%)."
   },
   "out_of_gas": {
    "ok": false,
    "decks": 66,
    "moved": 0.97,
-   "named": 0.47,
+   "named": 0.424,
    "false_alarm": 0.091,
    "perturbation": "the draw cards become blanks",
-   "note": "the engine's hand runs dry after turn 10: topdecking on turns 5-10 marks the change in half the decks (a later window reaches 56%), and six extra basics show it almost as often (fewer spells drawn)."
+   "note": "the engine's hand runs dry after turn 10: topdecking on turns 5-10 marks the change in half the decks (a later window reaches 56%), and six extra basics show it almost as often (fewer spells drawn). Named 42% on the arcsine-root scale (47% in raw rate, s.18 item 19): few bodies, a median hole whose units the scale doesn't touch, outranks it on 14 decks."
   },
   "few_bodies": {
    "ok": false,
    "decks": 66,
    "moved": 1.0,
-   "named": 0.742,
+   "named": 0.758,
    "false_alarm": 0.106,
    "perturbation": "half the creatures become blanks",
-   "note": "its false alarms are the rule's own base rate: a WotC deck in the bottom quarter on both pass share and creatures on turn 8 fires the hole by the rule (6-7 of 66 decks against the 10% bar). The too-much-draw symptom outranks it on decks whose thin board left some draw."
+   "note": "its false alarms are the rule's own base rate: a WotC deck in the bottom quarter on both pass share and creatures on turn 8 fires the hole by the rule (6-7 of 66 decks against the 10% bar). The too-much-draw symptom outranks it on 29 of 66 decks whose thin board left some draw (named 76% on the arcsine-root scale, s.18 item 19; 74% in raw rate)."
   },
   "small_board": {
    "ok": false,
@@ -1776,7 +1776,7 @@
    "ok": false,
    "decks": 3,
    "moved": 0.667,
-   "named": 0.0,
+   "named": 0.333,
    "false_alarm": 0.0,
    "perturbation": "the creatures that fire the commander's trigger lose its creature type (the bodies stay), other firers become blanks; typed triggers only",
    "note": "3 decks with a typed trigger (Knights, Faeries, outlaws): too few to certify. The other three trigger decks' subject is any creature, which can't idle without changing the commander."

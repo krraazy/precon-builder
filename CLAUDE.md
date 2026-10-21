@@ -313,10 +313,16 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   both pass share and bodies fires it), no_reach 9 -> 18, walled 2 -> 6 (the defender blocks only to kill and
   survive, so evasion is worth 12% of combat damage), stranded 0 -> 12 (the biggest resource's payoffs feed
   themselves), colors 35 -> 37 (hurt 28: WotC's dual-land-rich bases make the change mild; a one-colour base hurts
-  94%). What still distorts the ranking: too_much_draw's WotC line is near zero (p75 1.5% of games), so when it shows
-  it ranks first and outranks few bodies on 17-36 of 66 decks; an arcsine-root distance scale (the same sampling
-  noise at every rate) was measured in a scratch run (few_bodies 76 -> 80, small_board 70 -> 74) and left as the
-  user's decision, not installed. Context (recorded, not gates): WotC pods play to a median of 10 rounds, 3.7% over by round 6 (Playgroup, all brackets: 9,
+  94%). Rate holes measure their distance on the arcsine-root scale since 2026-10-20 (asin(sqrt(p)): the same
+  sampling noise at every rate, floor 1/(2 sqrt n); median holes keep their units; spec s.18 item 19), installed on
+  the user's yes after a scratch preview promised few_bodies 76 -> 80 and the model re-certified under it (1153 s
+  CPU): hurt and false alarms identical for every hole (the scale is monotonic), named in the top 2 before -> after
+  few_bodies 74 -> 76 (49 -> 50 of 66), trigger_idle 0 -> 33 (1 of 3), too_much_draw 48 -> 47, out_of_gas 47 -> 42
+  (31 -> 28), every other hole unchanged, small_board still 46 of 66 against the 70% bar, screw still the only
+  certified hole. A wash: too much draw (WotC line p75 1.6% of games) still ranks above a planted few bodies on 29 of
+  66 decks, and the scale favours the median holes over every rate hole (few bodies now outranks a planted out of
+  gas on 14 decks). Whether it stays is the user's call; `git revert` of the two 2026-10-20 arcsine commits undoes
+  it. Context (recorded, not gates): WotC pods play to a median of 10 rounds, 3.7% over by round 6 (Playgroup, all brackets: 9,
   13%); combat is 96% of finishes (Playgroup 63%; a conceded game is recorded by the board that won it). WotC's
   precons are on pace in 68% of games at the median under the literal pace reading (p25 65% = the target, p75 71%),
   die in 74%, mean end (unwon games at the cap) p50 18.4. kappa is NOT fitted: it weighs only my seat as a removal

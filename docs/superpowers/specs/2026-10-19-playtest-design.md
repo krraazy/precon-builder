@@ -547,8 +547,13 @@ The questionnaire (`deckbrief.normalize`):
     monotonic), so hurt and false alarms stay where they were; only the order does. Measured first in scratch (200
     games a deck, in-sample references), named in the top 2: few_bodies 76 -> 80, small_board 70 -> 74, flood 59 ->
     61, clunky 50 -> 52, screw 94 -> 95, too_much_draw 45 -> 41, out_of_gas 35 -> 33, too much draw still ahead of
-    few bodies on 17 decks (was 36). The full calibration's numbers under the new scale are in CLAUDE.md's
-    calibration bullet and the model file.
+    few bodies on 17 decks (was 36). The full calibration (500 games a deck, the model's references, 1153 s CPU)
+    moved less. Hurt and false alarms are identical for every hole, as they must be. Named in the top 2, before ->
+    after: few_bodies 74 -> 76 (49 -> 50 of 66 decks), trigger_idle 0 -> 33 (1 of 3), too_much_draw 48 -> 47 (32 ->
+    31), out_of_gas 47 -> 42 (31 -> 28); every other hole unchanged, small_board still 46 of 66 against the 70% bar,
+    screw still the only certified hole. The scale shrinks every rate hole's distance while the median holes (bodies,
+    power, the trigger's fires) keep their units, so it favours those over all rate holes, which is why out of gas
+    lost ground. A wash; whether it stays is the user's call (CLAUDE.md's calibration bullet has the numbers).
 
 ## 19. Left to the builder
 
