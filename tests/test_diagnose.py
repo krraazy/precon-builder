@@ -52,7 +52,7 @@ def turn(t, **over):
          "color_blocked": 0, "drop": True, "blockers": 2, "bodies": min(t, 6), "power": 2 * min(t, 8), "damage": 8,
          "combat": 8, "blocked": 0, "milled": 0, "fires": 1 if t >= 3 else 0, "cmdr_out": t >= 3, "drew": 1,
          "threats": 1, "discarded": 0, "cast": [], "wiped": False, "removed": 0, "lost_power": 0, "cmdr_removed": 0,
-         "life": 40, "hand_lands": 0}
+         "life": 40, "hand_lands": 0, "deaths": 0}
     r.update(over)
     return r
 
@@ -392,6 +392,10 @@ class Symptoms(unittest.TestCase):
         self.assertFalse(self.has("stranded", cards=fed, ctx=ctx))  # a sacrifice outlet from turn 4
         gone = {"Blood Artist": dict(alone["Blood Artist"], gone=5)}
         self.assertFalse(self.has("stranded", cards=gone, ctx=ctx))  # off the battlefield after turn 4
+        died = {t: {"deaths": 1} for t in range(4, 11)}
+        self.assertFalse(self.has("stranded", at=died, cards=alone, ctx=ctx))  # my creatures died: deaths were made
+        died = {t: {"deaths": 1} for t in range(4, 10)}
+        self.assertFalse(self.has("stranded", at=died, cards=alone, ctx=ctx))  # one stranded turn (10) is under 2
 
     def test_walled_and_no_reach(self):
         # 82 power on the board over turns 3-9 could have attacked on turns 4-10; 14 got through

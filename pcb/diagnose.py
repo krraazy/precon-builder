@@ -134,7 +134,9 @@ def _stranded(log, ctx):
     """(rounds in the window with a stranded payoff, Counter of (resource, payoff) over those rounds). A payoff is a
     permanent of mine on the battlefield that consumes one of STRANDED; it's stranded on a turn when no card of mine
     that makes that resource is on the battlefield or cast that turn (any creature counts for creature_tokens: every
-    creature entering feeds "whenever a creature enters")."""
+    creature entering feeds "whenever a creature enters"; a round in which my creatures died, in combat or to the
+    opponents' removal, feeds creature_dies: 2026-10-20, before that Skullclamp sat "stranded" in half of a deck's
+    games while its creatures died in combat)."""
     cards, tags, sims = log["cards"], ctx["web"], ctx["sims"]
     on, cast = [], {}
     for name, st in cards.items():
@@ -154,7 +156,7 @@ def _stranded(log, ctx):
     for r in _window(log["turns"], ctx["cut"]["stranded"]["turns"]):
         t = r["t"]
         live = [n for n, a, b in on if a <= t and (b is None or b > t)] + cast.get(t, [])
-        made = set()
+        made = {"creature_dies"} if r.get("deaths") else set()
         for n in live:
             tg = tags.get(n) or web.EMPTY
             made |= tg["produces"]
