@@ -25,7 +25,11 @@ its mana; six extra basics put 2+ lands in hand on 2+ of turns 6-10 in 71% of Wo
 Clunky counts the spells in hand the turn's mana doesn't pay for, colors aside (2026-10-20: "2+ spells, none castable"
 needed a whole hand of unaffordable cards and showed in 6% of WotC's games; 3+ uncastable spells on 2+ of turns 2-6
 shows in 42%, and six cheap spells made to cost 6 put 79% of WotC's decks past the p75 line, mana screw 62%, the rest
-the base rate). A wall is power that
+the base rate). Out of gas is topdecking: at most one spell in hand at the start of the main phase, with no lands
+waiting either (a hand of lands is flood), on 2+ of turns 5-10 (2026-10-20: "no spell in hand" showed in 0.2% of
+WotC's games, the pilot holds what it can't afford; the new one shows in 4%, and blanking the draw cards puts 50% of
+WotC's decks past the line, six extra basics 45%, the rest the base rate: not certifiable, the engine's hand runs
+dry after turn 10). A wall is power that
 didn't connect, blocked or kept home: the engine never makes an attack its blockers would eat, so blocked power alone
 almost never shows one. Each hole carries a finding in plain words built from counts only ("In 20 of the 30 simulated
 games that missed the pace, ... (games on pace: 2 of 70). Across all 100 games it happened in 22% of games; WotC
@@ -163,8 +167,8 @@ def _stranded(log, ctx):
 
 def measures(log, ctx):
     """One game's numbers, at the cut-offs' turns and windows (ctx["cut"]): lands_tN and missed_drops (screw),
-    color_turns, flood_turns, clunky_turns, extra_draws and threats (cast by the draw turn), empty_turns (no spell
-    in hand), bodies_tN and power_tN, big_losses / unrecovered / cmdr_removed / late_recasts (recovery),
+    color_turns, flood_turns, clunky_turns, extra_draws and threats (cast by the draw turn), empty_turns
+    (topdecking), bodies_tN and power_tN, big_losses / unrecovered / cmdr_removed / late_recasts (recovery),
     cmdr_out_turns and fire_turns (the commander's trigger), stranded_turns, blocked / stopped / through (attacking
     power blocked; my board's power that didn't connect, blocked or kept home; combat damage through), ko1 (the cap
     when there's no KO). A turn the game didn't reach reads as the last round played."""
@@ -189,7 +193,9 @@ def measures(log, ctx):
     steps = len(early) - (1 if log["seat"] == 0 and early and early[0]["t"] == 1 else 0)  # seat 0 skips its first
     m["extra_draws"] = sum(r["drew"] for r in early) - steps
     m["threats"] = sum(r["threats"] for r in early)
-    m["empty_turns"] = sum(1 for r in _window(hand, cut["out_of_gas"]["turns"]) if r["spells"] == 0)
+    O = cut["out_of_gas"]
+    m["empty_turns"] = sum(1 for r in _window(hand, O["turns"])
+                           if r["spells"] <= O["max_spells"] and r.get("hand_lands", 0) < F["lands_in_hand"])
     m[cut["few_bodies"]["measure"]] = at(cut["few_bodies"]["turn"])["bodies"]
     for key, turn in (("small_board", "turn"), ("walled", "power_turn"), ("no_reach", "power_turn")):
         m[cut[key]["measure"]] = at(cut[key][turn])["power"]
@@ -255,7 +261,7 @@ _SYMPTOMS = {
     "clunky": lambda m, x: m["clunky_turns"] >= x["cut"]["clunky"]["min_turns"],
     "too_much_draw": lambda m, x: (m["extra_draws"] >= x["cut"]["too_much_draw"]["extra_cards"]
                                    and m["threats"] <= x["cut"]["too_much_draw"]["max_threats"]),
-    "out_of_gas": lambda m, x: m["empty_turns"] >= x["cut"]["out_of_gas"]["min_turns"] and not _flood(m, x),
+    "out_of_gas": lambda m, x: m["empty_turns"] >= x["cut"]["out_of_gas"]["min_turns"],
     "few_bodies": _few_bodies,
     "small_board": lambda m, x: (x["cut"]["small_board"]["n"] is not None and not _few_bodies(m, x)
                                  and m[x["cut"]["small_board"]["measure"]] < x["cut"]["small_board"]["n"]),
@@ -367,7 +373,8 @@ def _words(key, ctx, detail):
         return ("you drew %d+ extra cards by turn %d but cast %d or fewer creatures or token makers"
                 % (c["extra_cards"], c["by_turn"], c["max_threats"]))
     if key == "out_of_gas":
-        return "you started %d+ of turns %s with no spell in hand" % (c["min_turns"], span(c))
+        return ("you were topdecking on %d+ of turns %s: %d spell in hand at most, and no lands waiting to be played"
+                % (c["min_turns"], span(c), c["max_spells"]))
     if key == "few_bodies":
         return "you had %s or fewer creatures on turn %d" % (_floor(c["n"]), c["turn"])
     if key == "small_board":

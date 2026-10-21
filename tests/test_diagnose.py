@@ -338,8 +338,12 @@ class Symptoms(unittest.TestCase):
         self.assertFalse(self.has("too_much_draw", drew))  # 4 threats cast
 
     def test_out_of_gas(self):
+        """Topdecking (2026-10-20): one spell in hand at most, and no lands waiting, on 2+ of turns 5-10."""
         self.assertTrue(self.has("out_of_gas", {5: {"spells": 0}, 7: {"spells": 0}}))
+        self.assertTrue(self.has("out_of_gas", {5: {"spells": 1}, 7: {"spells": 1}}))
         self.assertFalse(self.has("out_of_gas", {4: {"spells": 0}, 7: {"spells": 0}}))  # turn 4: before the window
+        self.assertFalse(self.has("out_of_gas", {5: {"spells": 2}, 7: {"spells": 1}}))  # two spells is a hand
+        self.assertFalse(self.has("out_of_gas", {5: {"spells": 1, "hand_lands": 2}, 7: {"spells": 1}}))  # flooding
 
     def test_few_bodies_and_small_board(self):
         self.assertTrue(self.has("few_bodies", {8: {"bodies": 4}}))      # at WotC's p25: 4

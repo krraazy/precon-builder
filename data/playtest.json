@@ -140,7 +140,7 @@
   "flood": {"min_turns": 2, "turns": [6, 10], "lands_in_hand": 2},
   "clunky": {"min_turns": 2, "turns": [2, 6], "uncastable": 3},
   "too_much_draw": {"by_turn": 8, "extra_cards": 4, "max_threats": 3},
-  "out_of_gas": {"min_turns": 2, "turns": [5, 10]},
+  "out_of_gas": {"min_turns": 2, "turns": [5, 10], "max_spells": 1},
   "few_bodies": {"turn": 8, "wotc": "p25"},
   "small_board": {"turn": 8, "wotc": "p25"},
   "no_recovery": {"rounds": 2, "share": 0.30, "big_loss": 0.5, "cmdr_removed": 2, "late_turns": 2},
