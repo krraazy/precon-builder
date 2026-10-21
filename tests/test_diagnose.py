@@ -397,7 +397,8 @@ class Symptoms(unittest.TestCase):
         # 82 power on the board over turns 3-9 could have attacked on turns 4-10; 14 got through
         walled = {t: {"blocked": 2, "combat": 2} for t in range(4, 11)}
         self.assertTrue(self.has("walled", walled))
-        self.assertFalse(self.has("walled", {**walled, 8: {"blocked": 2, "combat": 2, "power": 12}}))  # small board
+        self.assertFalse(self.has("walled", {**walled, 8: {"blocked": 2, "combat": 2, "power": 11}}))  # small board
+        self.assertTrue(self.has("walled", {**walled, 8: {"blocked": 2, "combat": 2, "power": 12}}))   # WotC's p25: a board
         held = {t: {"blocked": 0, "combat": 2} for t in range(4, 11)}
         self.assertTrue(self.has("walled", held))  # nothing blocked: the attacks the blockers would eat stayed home
         wiped = {t: {"combat": 2, "wiped": True} for t in range(4, 11)}
@@ -407,9 +408,13 @@ class Symptoms(unittest.TestCase):
         g = game(False)
         g["ko1"] = None
         no_reach = next(h for h in diagnose.HOLES if h["key"] == "no_reach")["symptom"]
-        self.assertTrue(no_reach(g, ctx))           # 16 power on turn 8, nobody out by turn 10
-        g["ko1"] = 10
+        self.assertTrue(no_reach(g, ctx))           # 16 power on turn 8, nobody out by turn 15
+        g["ko1"] = 15
         self.assertFalse(no_reach(g, ctx))
+        g["ko1"] = 16
+        self.assertTrue(no_reach(g, ctx))           # the first KO came after the pace window
+        g["turns"][7]["power"] = 11
+        self.assertFalse(no_reach(g, ctx))          # under WotC's p25 board: small board, not short of reach
         g = game(False, at=walled)
         g["ko1"] = None
         self.assertFalse(no_reach(g, ctx))          # walled, not short of reach

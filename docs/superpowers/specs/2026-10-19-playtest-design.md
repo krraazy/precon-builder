@@ -357,8 +357,8 @@ category, label, the finding sentence, the numbers, the cut kind and the add kin
 | Board | Does my board come back? | after a wipe or big removal, power 2 rounds later < 30% of before; or commander removed 2+ times and recast late | liked counterspell (while removal < high), else protection, recursion (grind), repeating token makers (wide), haste/shroud equipment (commander removals) |
 | Strategy | Is my commander's trigger firing? | commander out 3+ of turns 4-10 but the trigger fires on <= 2 | a card that fires it (evasive firers or the `enable` lever first for combat triggers) for the weakest theme card that doesn't |
 | Strategy | Payoffs without their enablers? | a payoff for resource r stranded 2+ turns (on board, no producer of r) | a producer of r with the highest `web.gain` for the stranded payoff with the lowest score; the web never thins |
-| Closing | A board but walled? | blocked power >= damage through (turns 4-10) with power on turn 8 >= WotC median | an evasive body / team evasion / trample for the weakest non-evasive body that fires nothing; politics liked: goad |
-| Closing | A board but no kill? | power on turn 8 >= WotC median, not walled, first KO after turn 10 | by style: team pump / overrun (wide), drain per event (grind), extra combat, a `second_axis` / `cash_in` card; combo: a tutor while under the bracket's limit |
+| Closing | A board but walled? | blocked power >= damage through (turns 4-10) with power on turn 8 >= WotC p25 (was: median; s.18 item 18) | an evasive body / team evasion / trample for the weakest non-evasive body that fires nothing; politics liked: goad |
+| Closing | A board but no kill? | power on turn 8 >= WotC p25, not walled, first KO after turn 15 (was: median, turn 10; s.18 item 18) | by style: team pump / overrun (wide), drain per event (grind), extra combat, a `second_axis` / `cash_in` card; combo: a tutor while under the bracket's limit |
 
 Being wiped or losing creatures is never a hole by itself; only failing to recover is. If parser coverage is under
 75%, only mana and cards holes are acted on.

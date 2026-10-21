@@ -31,7 +31,14 @@ WotC's games, the pilot holds what it can't afford; the new one shows in 4%, and
 WotC's decks past the line, six extra basics 45%, the rest the base rate: not certifiable, the engine's hand runs
 dry after turn 10). A wall is power that
 didn't connect, blocked or kept home: the engine never makes an attack its blockers would eat, so blocked power alone
-almost never shows one. Each hole carries a finding in plain words built from counts only ("In 20 of the 30 simulated
+almost never shows one. The closing holes ask for "a board": power on turn 8 at or above WotC's p25 deck, the line
+small_board reads (2026-10-20: the p50 line made half of WotC's decks unable to show either hole), and no reach is no
+KO of my deck's by the end of the pace window, turn 15 (the old "by turn 10" held in 90% of games, so the symptom
+only measured board size and fell under its own change). Neither certifies: with evasion, trample and anthems
+removed, WotC's decks lose 12% of their combat damage and clear the table later (hurt 88%), but the engine's defender
+blocks only to kill and survive, to trade against power 3+ or to chump against lethal, so most attackers connect
+with or without evasion and no per-game symptom marks the change in more than half of WotC's decks (best: a board on
+turn 8 and the table not cleared by turn 15, 47%). Each hole carries a finding in plain words built from counts only ("In 20 of the 30 simulated
 games that missed the pace, ... (games on pace: 2 of 70). Across all 100 games it happened in 22% of games; WotC
 precons: 10% (3 in 4 do better).") and the kind of card the reslot loop cuts and adds for it.
 
@@ -392,11 +399,11 @@ def _words(key, ctx, detail):
                     % (detail["payoff"], c["min_turns"], _RES_WORDS[detail["resource"]]))
         return "a payoff sat on the battlefield %d+ turns with nothing of yours feeding it" % c["min_turns"]
     if key == "walled":
-        return ("blockers stopped (or kept home) as much of your power as got through on turns %s, with %d+ power on "
-                "the board on turn %d" % (span(c), math.ceil(c["n"]), c["power_turn"]))
+        return ("blockers stopped (or kept home) as much of your power as got through on turns %s, with a board on "
+                "turn %d (%d+ power, WotC's p25 deck)" % (span(c), c["power_turn"], math.ceil(c["n"])))
     if key == "no_reach":
-        return ("you had %d+ power on the board on turn %d but knocked nobody out by turn %d"
-                % (math.ceil(c["n"]), c["power_turn"], c["ko_after"]))
+        return ("you had a board on turn %d (%d+ power, WotC's p25 deck) but knocked nobody out by turn %d"
+                % (c["power_turn"], math.ceil(c["n"]), c["ko_after"]))
     return key
 
 
