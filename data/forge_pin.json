@@ -1,0 +1,9 @@
+{
+  "remote": "https://github.com/Card-Forge/forge.git",
+  "commit": "7ba2ebbc29d545500534131f2fe74d9936036a31",
+  "fetched": "2026-10-21",
+  "paths": [
+    "forge-gui/res/cardsfolder",
+    "forge-gui/res/tokenscripts"
+  ]
+}
