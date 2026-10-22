@@ -44,7 +44,8 @@ single-winner games, median 9 rounds). Code only: no AI, no network (the card DB
    default). PERTURBATIONS names each change. A hole is certified when the change lowers the pass share or raises the
    mean end by more than 2 paired standard errors in at least 80% of the decks; the hole is among the top 2 holes past
    WotC's line on the changed deck, without the target gate (does the why point at the right hole?), in at least 70%
-   of the changed decks; and the full rule, target gate included, fires it on at most 10% of the unchanged ones. Only
+   of the changed decks; and the full rule, target gate included, names it in the top 2 on at most 10% of the
+   unchanged ones (the top 2 since 2026-10-22, the user's decision; any firing counted before). Only
    the 99 change; the commander stays. No recovery has no fair change: it's reported "seen, not acted on".
 
 What it can't know: the user's own games (no code reads the feedback files). --kappa X writes a hand-chosen kappa
@@ -621,8 +622,9 @@ def certify_hole(moved, named, alarm, decks):
 def certify(rows, P, n, say):
     """{hole: {"ok", "decks", "moved", "named", "false_alarm", "perturbation"}} for every hole: each change played
     against the same deck unchanged, n games on the certification seeds (the same pods). False alarms are the full
-    rule on the unchanged deck (below the target: WotC's p25 deck's pass share from P's reference); naming is the
-    holes past WotC's line on the changed deck, without the target gate."""
+    rule on the unchanged deck (below the target: WotC's p25 deck's pass share from P's reference) naming the hole
+    in its top 2, as the naming check counts (spec s.11.6, 2026-10-22); naming is the holes past WotC's line on the
+    changed deck, without the target gate."""
     P = dict(P, seeds=dict(P["seeds"], cert=[CERT_SEEDS, n]))
     cap = P["max_turn"] + 1
     target = playtest.target(P)
@@ -635,7 +637,7 @@ def certify(rows, P, n, say):
                 continue
             if base is None:
                 base = playtest.run(r["lib"], r["cmdrs"], P, "cert")
-                fired = {h["key"] for h in diagnose.holes(base, ctx, P)}
+                fired = {h["key"] for h in diagnose.holes(base, ctx, P)[:2]}
             logs = playtest.run(lib, r["cmdrs"], P, "cert")
             hurt = moved(diagnose.paired(base, logs, cap))
             top = [h["key"] for h in diagnose.holes(logs, ctx, P, target_gate=False)[:2]]
@@ -650,7 +652,7 @@ def certify(rows, P, n, say):
                                        t["alarm"] / d if d else 0.0, d), perturbation=label)
             if not out[k]["ok"] and k in CERT_NOTES:
                 out[k]["note"] = CERT_NOTES[k]
-            say("  %-13s %s: %d decks; hurt %.0f%%, named in the top 2 %.0f%%, fires unchanged %.0f%% -> %s"
+            say("  %-13s %s: %d decks; hurt %.0f%%, named in the top 2 %.0f%%, in the top 2 unchanged %.0f%% -> %s"
                 % (k, label, d, 100 * out[k]["moved"], 100 * out[k]["named"], 100 * out[k]["false_alarm"],
                    "certified" if out[k]["ok"] else "not certified"))
     for k in diagnose.KEYS:

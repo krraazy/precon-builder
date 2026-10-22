@@ -306,8 +306,10 @@ Rate model (superseded): three opponents built like a typical WotC modern precon
    become blanks, trigger decks only; closing: evasion and anthems removed). A hole is **certified** when the
    perturbation lowers the pass share or raises mean end by > 2 paired SE in >= 80% of decks; the hole is among the
    top 2 holes past WotC's line (rule 2 of section 13, without the target gate: this tests whether the "why" points at
-   the right thing) in >= 70% of perturbed decks; and the full rule (target gate included) fires it on <= 10% of
-   unperturbed decks. Holes with no perturbation (too much draw, out of gas, no recovery, stranded payoffs) get one
+   the right thing) in >= 70% of perturbed decks; and the full rule (target gate included) names it among the top 2
+   holes on <= 10% of unperturbed decks (the user's decision, 2026-10-22: the alarm counts the top 2, as naming does;
+   before, any firing counted, and under PARSER_VERSION 4 mana screw fired somewhere in the list on 8 of 74 unchanged
+   decks, 10.8%, while it was in the top 2 on 4). Holes with no perturbation (too much draw, out of gas, no recovery, stranded payoffs) get one
    where a fair one exists (too much draw: 6 threats become draw-1 cantrips; out of gas: the deck's draw cards become
    blanks; stranded: the producers of the deck's biggest web resource become blanks); otherwise they stay "seen, not
    acted on". Uncertified holes are reported and never drive a swap.
@@ -554,6 +556,16 @@ The questionnaire (`deckbrief.normalize`):
     screw still the only certified hole. The scale shrinks every rate hole's distance while the median holes (bodies,
     power, the trigger's fires) keep their units, so it favours those over all rate holes, which is why out of gas
     lost ground. A wash; whether it stays is the user's call (CLAUDE.md's calibration bullet has the numbers).
+
+20. (2026-10-22, the user's decision) A false alarm (s.11.6) counts only when the hole is in the top 2 on the
+    unchanged deck, as the naming check counts it on the changed deck; before, any firing in the list counted. The
+    reason: under PARSER_VERSION 4 (the graveyard, attackers tap) the model stayed calibrated but no hole certified,
+    mana screw's alarms at 10.8% (8 of 74 unchanged WotC decks) against the 10% bar after 5.4% under PARSER_VERSION
+    3, few bodies at 14.9%; a scratch re-run showed 20 of 74 decks below the target, screw firing on 8 of them and in
+    the top 2 on 4 (5.4%). The alarm is the rule's own base rate (a WotC deck in the bottom quarter on pass share and
+    past the 3-in-4 line on the symptom), about 6% if the two were independent, so four decks flipped it either way
+    and the two checks read different lists. The bar stays 10%; hurt and named are untouched; the model is
+    recalibrated under the new count and its numbers recorded in CLAUDE.md.
 
 ## 19. Left to the builder
 

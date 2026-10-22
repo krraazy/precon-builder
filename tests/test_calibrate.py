@@ -575,6 +575,24 @@ class CertifyGates(unittest.TestCase):
         self.assertEqual({c for c in calls[1:]}, {(False, 0.5)})  # every changed deck: the naming check
         self.assertEqual(set(out), set(diagnose.KEYS))
 
+    def test_a_false_alarm_is_a_hole_in_the_top_2_of_the_unchanged_deck(self):
+        """Spec s.11.6 (2026-10-22): the alarm counts the top 2, as the naming check does; a hole third in the list
+        is no false alarm."""
+        d, lib, cmdrs = deck_named("Blood Rites")
+        row = {"name": d["name"], "lib": lib, "cmdrs": cmdrs, "ctx": ctx_of(d, lib)}
+        P = calibrate.base_params()
+        P["reference"] = {"pass_share": {"p25": 0.5}, "measures": {}, "symptoms": {}}
+
+        def holes(logs, ctx, P, target_gate=True):
+            if target_gate:  # the unchanged deck: flood and clunky lead, screw is third
+                return [{"key": "flood"}, {"key": "clunky"}, {"key": "screw"}]
+            return []
+
+        with mock.patch.object(calibrate.diagnose, "holes", holes):
+            out = calibrate.certify([row], P, 4, lambda line: None)
+        self.assertEqual((out["flood"]["false_alarm"], out["clunky"]["false_alarm"], out["screw"]["false_alarm"]),
+                         (1.0, 1.0, 0.0))
+
 
 class CertifyRules(unittest.TestCase):
     def test_a_hole_certifies_on_all_three_counts(self):

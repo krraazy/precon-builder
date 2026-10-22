@@ -299,7 +299,8 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   2026-10-20, final run of the day, honest and untuned: **calibrated** by the gating checks (66 decks kept, kappa
   symmetric, seed stability 0.89, kappa band 0.99, too fast 3%), so **the loop acts on the certified holes: mana
   screw only** (2026-10-21: under PARSER_VERSION 3, the Forge reader, screw and few bodies certified; under
-  PARSER_VERSION 4, slice 2, none, so the loop is report only: see the Forge reader and Slice 2 sections) (hurt 96% of WotC's decks when planted, named in 98%, false alarms 6%). The diagnosis's naming was
+  PARSER_VERSION 4, slice 2, the same two since the false alarm counts the top 2, 2026-10-22: see the Forge reader
+  and Slice 2 sections) (hurt 96% of WotC's decks when planted, named in 98%, false alarms 6%). The diagnosis's naming was
   reworked the same evening (spec s.18 items 17-18; each failing hole's reason sits in the model's "certified"
   notes, `calibrate_playtest.CERT_NOTES`): the lift rule went (under the literal pace rule lost games are early
   deaths and stalls, and it dropped the planted board, strategy and closing holes); flood, clunky and out of gas got
@@ -450,21 +451,21 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   hand" as an impulse draw and "gains indestructible" as protect where Claude leaves the line or writes a grant;
   `each` against `all`; -1/-1 counters as removal. Invalid sheets fail on amounts the schema lacks (`count:defender`,
   `x*2`) and keywords it lacks (ward). Nothing is live: promoting a model's sheets is Colt's call.
-- **Calibration under PARSER_VERSION 4** (2026-10-21, 1,365 s CPU, honest and untuned; it ran under FORGE_VERSION 2,
-  and the two FORGE_VERSION 3 fixes move two cards): **calibrated** (74 decks kept, seed stability 0.889, kappa band
-  0.990, too fast 3.1%; WotC pass share p25 / p50 / p75 0.622 / 0.656 / 0.708, so the default target is 62%; mean end
-  p50 18.6, died p50 0.76) but **no hole certified**: mana screw hurt 96%, named 96%, false alarms 10.8% (8 of 74
-  unchanged decks against the 10% bar; 5.4% under PARSER_VERSION 3) and few bodies 100% / 78% / 14.9% (8.1% before). So the
-  reslot loop is report only until a hole certifies again (`reslot` swaps only for certified holes; the diagnosis
-  still names them). The rest, named / false alarms: colors 36% / 6% (hurt 33%), flood 68% / 5% (hurt 10%), clunky
-  58% / 10%, too much draw 43% / 16%, out of gas 45% / 12%, small board 62% / 4%, trigger idle 25% / 0% (4 decks),
-  stranded 14% / 11%, walled 8% / 5%, no reach 24% / 3%. A false alarm is the full rule on an unchanged WotC deck
-  (below the target, the bottom quarter, and past WotC's 3-in-4 line), so about 6% is its floor if the two were
-  independent and four decks flip it either way; naming counts the top 2 holes while the alarm counts any firing
-  (a scratch re-run of the unchanged decks: 20 of 74 sit below the target, screw fires on 8 of them and is in the
-  top 2 on 4, which would be 5.4%). Whether the bar, that definition or the holes change is Colt's call; nothing was
-  tuned. Context, not gates: games over by round 6
-  2.9%, median 10 rounds, KO causes combat +33 points over Playgroup, noncombat -22.
+- **Calibration under PARSER_VERSION 4** (2026-10-21/22, honest and untuned): **calibrated** (74 decks kept, seed
+  stability 0.886, kappa band 0.990, too fast 3.0%; WotC pass share p25 / p50 / p75 0.621 / 0.655 / 0.708, so the
+  default target is 62%; mean end p50 18.6, died p50 0.76). The first run (1,365 s CPU, FORGE_VERSION 2) certified
+  **no hole**: mana screw hurt 96%, named 96%, but fired somewhere in the list on 8 of 74 unchanged decks (10.8%
+  against the 10% bar; 5.4% under PARSER_VERSION 3), few bodies on 14.9%. A scratch re-run showed 20 of 74 decks
+  below the target, screw firing on 8 of them and in the top 2 on 4: the naming check counted the top 2 while the
+  alarm counted any firing. Colt's decision (2026-10-22, spec s.11.6 and s.18 item 20): a false alarm is the hole in
+  the top 2 of the unchanged deck, as naming counts it; the bar stays 10%, hurt and named are untouched, nothing
+  else was tuned. Recalibrated under that count (1,934 s CPU, FORGE_VERSION 3, so the model matches the committed
+  translator): certified **mana screw** (hurt 96%, named 96%, false alarms 5.4%) and **few bodies** (100% / 78% /
+  5.4%), so the reslot loop acts on both again. The rest, named / false alarms: colors 37% / 1% (hurt 33%), flood
+  68% / 3% (hurt 10%), clunky 58% / 8%, too much draw 45% / 12%, out of gas 45% / 4%, small board 65% / 3%, trigger
+  idle 25% / 0% (4 decks), stranded 14% / 2%, walled 8% / 1%, no reach 23% / 1%. Hurt and named drifted a point or
+  two between the runs because the two FORGE_VERSION 3 cards changed games they sit in. Context, not gates: games
+  over by round 6 2.9%, median 10 rounds, KO causes combat +33 points over Playgroup, noncombat -22.
 
 ## Next ideas (not built)
 - Measure fun as well as accuracy: how often we find WotC's low-EDHREC reprints; the user's own ratings (the
