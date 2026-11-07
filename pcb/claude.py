@@ -149,7 +149,7 @@ def _call_cli(system, schema, content, runner=None, refusal_hint="", cutoff_hint
 def _save(path, cache_dir, out):
     os.makedirs(cache_dir, exist_ok=True)
     tmp = "%s.%d.tmp" % (path, os.getpid())
-    with open(tmp, "w") as f:
+    with open(tmp, "w", encoding="utf-8") as f:
         json.dump(out, f)
     os.replace(tmp, path)  # atomic: a crash never leaves a half-written cache entry
 
@@ -160,7 +160,7 @@ def call(system, schema, content, cache_dir, client=None, refusal_hint="", cutof
     path = cache_path(cache_dir, system, schema, content)
     if os.path.exists(path):
         try:
-            with open(path) as f:
+            with open(path, encoding="utf-8") as f:
                 out = json.load(f)
             out["cached"] = True
             return out

@@ -45,7 +45,7 @@ class DesignOut(unittest.TestCase):
             path = os.path.join(d, "anowon-brief.json")
             with self.cli(prepare=lambda *x, **k: {"design_brief": brief}, stdout=printed):
                 precon.design_cli(helpers.cdb(), helpers.model(), args(path, brief_only=True))
-            with open(path) as f:
+            with open(path, encoding="utf-8") as f:
                 self.assertEqual(json.load(f), brief)
         self.assertIn("Main plan: Rogues connect", printed.getvalue())
         self.assertIn("--brief " + path, printed.getvalue())
@@ -67,7 +67,7 @@ class DesignOut(unittest.TestCase):
         seen, st = {}, helpers.design_state()
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "b.json")
-            with open(path, "w") as f:
+            with open(path, "w", encoding="utf-8") as f:
                 json.dump({"main_plan": "edited", "twists": [], "big_moments": [], "anchors": []}, f)
             printed = io.StringIO()
             with self.cli(run=lambda *x, **k: seen.update(k) or copy.deepcopy(st), stdout=printed):
@@ -84,9 +84,9 @@ class DesignOut(unittest.TestCase):
             out = os.path.join(d, "compare", "anowon.txt")
             with self.cli(run=lambda *x, **k: st):
                 precon.design_cli(helpers.cdb(), helpers.model(), args(out))
-            with open(out) as f:
+            with open(out, encoding="utf-8") as f:
                 lines = f.read().splitlines()
-            with open(os.path.join(d, "compare", "anowon.design.json")) as f:
+            with open(os.path.join(d, "compare", "anowon.design.json"), encoding="utf-8") as f:
                 rec = json.load(f)
         self.assertEqual(lines[0], "1 Anowon, the Ruin Thief")
         self.assertEqual(sum(int(x.split(" ", 1)[0]) for x in lines), 100)
@@ -122,7 +122,7 @@ class PreconCli(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             out = os.path.join(d, "anowon.txt")
             self.main(["Anowon, the Ruin Thief", "--yes", "--bracket", "2", "--tune", "3", "--out", out])
-            with open(os.path.join(d, "anowon.json")) as f:
+            with open(os.path.join(d, "anowon.json"), encoding="utf-8") as f:
                 rec = json.load(f)
         self.assertEqual((rec["bracket"], rec["tuned"]["bracket"]), (3, 3))
         lands = next(r for r in rec["report"]["comparison"] if r["metric"] == "Lands")
@@ -137,7 +137,7 @@ class PreconCli(unittest.TestCase):
 
         with mock.patch.object(precon.reslot, "run", fake):
             self.main(argv)
-        with open(os.path.splitext(out)[0] + ".json") as f:
+        with open(os.path.splitext(out)[0] + ".json", encoding="utf-8") as f:
             return json.load(f), calls
 
     def test_no_playtest_skips_it(self):
@@ -161,7 +161,7 @@ class PreconCli(unittest.TestCase):
                         mock.patch.object(precon.builder, "find_combos", return_value=[]), \
                         mock.patch.object(review, "ROOT", tempfile.mkdtemp()):
                     precon.main()
-            with open(os.path.join(d, "anowon.json")) as f:
+            with open(os.path.join(d, "anowon.json"), encoding="utf-8") as f:
                 rec = json.load(f)
         text = printed.getvalue()
         self.assertIn("Playtest:", text)

@@ -51,7 +51,7 @@ def _jsonable(o):
 def _write(path, data):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     tmp = "%s.%d.tmp" % (path, os.getpid())
-    with open(tmp, "w") as f:
+    with open(tmp, "w", encoding="utf-8") as f:
         json.dump(data, f, default=_jsonable)
     os.replace(tmp, path)  # atomic: a crash never leaves a half-written file
 
@@ -87,7 +87,7 @@ class Store:
 
     def _read_rev(self, rev_id):
         try:
-            with open(self._rev_path(rev_id)) as f:
+            with open(self._rev_path(rev_id), encoding="utf-8") as f:
                 r = json.load(f)
             if not _well_formed(r):
                 raise ValueError("damaged")
@@ -107,7 +107,7 @@ class Store:
             if not fn.endswith(".json"):
                 continue
             try:
-                with open(os.path.join(self.revs, fn)) as f:
+                with open(os.path.join(self.revs, fn), encoding="utf-8") as f:
                     r = json.load(f)
                 if _well_formed(r):
                     out.append(r)
@@ -127,7 +127,7 @@ class Store:
 
     def load_build(self, build_id):
         try:
-            with open(self._build_path(build_id)) as f:
+            with open(self._build_path(build_id), encoding="utf-8") as f:
                 st = json.load(f)
         except FileNotFoundError:
             raise ValueError("This deck's saved build is gone, so the revision can't be opened.")
@@ -147,7 +147,7 @@ class Store:
             if rev_id:
                 meta = {k: v for k, v in self._read_rev(rev_id).items() if k not in HEAVY}
                 if meta["source"] in ORIGINALS:  # the original changed in place (designer pass): it's the new baseline
-                    with open(self._build_path(build_id)) as f:
+                    with open(self._build_path(build_id), encoding="utf-8") as f:
                         build = json.load(f)
                     build["original"] = sorted(now)
                     _write(self._build_path(build_id), build)
@@ -156,7 +156,7 @@ class Store:
                 meta = {"rev_id": new_id(), "build_id": build_id, "source": source, "comment": comment,
                         "comments": list(parent.get("comments") or []) + ([comment] if comment else []),
                         "created": time.time(), "starred": False}
-            with open(self._build_path(build_id)) as f:
+            with open(self._build_path(build_id), encoding="utf-8") as f:
                 original = set(json.load(f).get("original") or [])
             meta.update(commander=" + ".join(state["info"]["names"]), image=state["info"]["card"].get("image"),
                         name=deck_name(state), diff={"added": sorted(now - original), "cut": sorted(original - now)})

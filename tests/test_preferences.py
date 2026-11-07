@@ -146,7 +146,7 @@ class MemoryStore(unittest.TestCase):
     def test_persists_and_survives_a_corrupt_file(self):
         self.m.add_why(A, "aaaaaaaaaaaa", "X", "Y", chip="cheaper")
         self.assertEqual(len(preferences.Memory(self.path).deck_reasons("aaaaaaaaaaaa")), 1)
-        with open(self.path, "w") as f:
+        with open(self.path, "w", encoding="utf-8") as f:
             f.write('{"reasons": [')
         fresh = preferences.Memory(self.path)
         self.assertEqual(fresh.deck_reasons("aaaaaaaaaaaa"), [])
@@ -156,13 +156,13 @@ class MemoryStore(unittest.TestCase):
         os.makedirs(os.path.dirname(self.path), exist_ok=True)
         good = {"id": "r1", "source": "why", "commander": A, "build_id": "aaaaaaaaaaaa", "cut": "X", "add": "Y",
                 "chip": "cheaper", "text": "t", "scope": "craft", "key": "cheaper", "created": 1}
-        with open(self.path, "w") as f:
+        with open(self.path, "w", encoding="utf-8") as f:
             json.dump({"reasons": [good, {"text": "no keys"}, "junk"], "dismissed": "abc"}, f)
         m = preferences.Memory(self.path)
         self.assertEqual([r["id"] for r in m.deck_reasons("aaaaaaaaaaaa")], ["r1"])
         self.assertEqual(m.craft_lessons(), [])
         self.assertIn("(cut X for Y)", m.prompt_block("aaaaaaaaaaaa", None))
-        with open(self.path, "w") as f:
+        with open(self.path, "w", encoding="utf-8") as f:
             json.dump({"reasons": "abc"}, f)
         self.assertEqual(preferences.Memory(self.path).deck_reasons("aaaaaaaaaaaa"), [])
 

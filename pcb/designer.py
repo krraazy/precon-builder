@@ -27,7 +27,7 @@ def load_env(path):
     """Read KEY=VALUE lines from a .env file into os.environ (never overriding what's already set)."""
     if not os.path.exists(path):
         return
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         for line in f:
             line = line.strip()
             if not line or line.startswith("#") or "=" not in line:
@@ -44,7 +44,8 @@ def available():
     try:
         import anthropic  # noqa: F401
     except ImportError:
-        return False, "The anthropic SDK isn't installed: python3 -m venv .venv && .venv/bin/pip install anthropic"
+        pip = r".venv\Scripts\pip" if os.name == "nt" else ".venv/bin/pip"
+        return False, "The anthropic SDK isn't installed: python3 -m venv .venv && %s install anthropic" % pip
     if not (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")):
         return False, "No API key: put ANTHROPIC_API_KEY=... in .env in the project folder, then restart the app."
     return True, None

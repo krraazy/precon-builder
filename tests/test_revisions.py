@@ -110,10 +110,10 @@ class Revisions(unittest.TestCase):
     def test_missing_card_names_the_card(self):
         a = self.store.save_revision(self.bid, self.state, "original")
         path = os.path.join(self.tmp.name, "revisions", a["rev_id"] + ".json")
-        with open(path) as f:
+        with open(path, encoding="utf-8") as f:
             data = json.load(f)
         data["deck"][0]["name"] = "Zzyzx the Unprinted"
-        with open(path, "w") as f:
+        with open(path, "w", encoding="utf-8") as f:
             json.dump(data, f)
         with self.assertRaises(ValueError) as cm:
             self.store.load_revision(self.cdb, a["rev_id"])
@@ -121,7 +121,7 @@ class Revisions(unittest.TestCase):
 
     def test_corrupt_revision_file_is_skipped(self):
         self.store.save_revision(self.bid, self.state, "original")
-        with open(os.path.join(self.tmp.name, "revisions", "0123456789ab.json"), "w") as f:
+        with open(os.path.join(self.tmp.name, "revisions", "0123456789ab.json"), "w", encoding="utf-8") as f:
             f.write('{"rev_id": "0123')
         self.assertEqual(len(self.store.list_groups()[0]["revisions"]), 1)
 
@@ -130,7 +130,7 @@ class Revisions(unittest.TestCase):
         a = self.store.save_revision(self.bid, self.state, "original")
         for name, data in (("0123456789ab", {"rev_id": "0123456789ab"}), ("0123456789ac", {"rev_id": 5}),
                            ("0123456789ad", ["not", "a", "dict"])):
-            with open(os.path.join(self.tmp.name, "revisions", name + ".json"), "w") as f:
+            with open(os.path.join(self.tmp.name, "revisions", name + ".json"), "w", encoding="utf-8") as f:
                 json.dump(data, f)
         self.assertEqual([r["rev_id"] for r in self.store.list_groups()[0]["revisions"]], [a["rev_id"]])
         self.assertEqual(self.store.delete_revision(a["rev_id"]), [a["rev_id"]])

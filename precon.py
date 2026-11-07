@@ -16,6 +16,14 @@ import uuid
 from pcb import art, builder, creative, engine, reslot, review, rules, salt, tune, web
 
 BAR = "─" * 72
+VENV_PY = r".venv\Scripts\python.exe" if os.name == "nt" else ".venv/bin/python"
+
+
+def quote(s):
+    """shlex.quote, except a plain path stays bare (Windows paths hold backslashes, which shlex would quote)."""
+    return s if re.fullmatch(r"[\w@%+=:,./\\-]+", s) else shlex.quote(s)
+
+
 STEP_INTRO = {
     1: ("Pick the face commander",
         "WotC starts every precon from a theme and a face commander. The commander's text tells us what the "
@@ -177,7 +185,7 @@ def design_cli(cdb, model, a):
     designer.load_env(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
     ok, why = designer.available()
     if not ok:
-        sys.exit(why + " (run with .venv/bin/python)")
+        sys.exit(why + " (run with %s)" % VENV_PY)
     name = a.commander or ask("Commander name", None, False)
     if not name:
         sys.exit("No commander given.")
@@ -189,7 +197,7 @@ def design_cli(cdb, model, a):
         path = out or os.path.join(revisions.ROOT, "briefs", re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
                                    + ".json")
         os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-        with open(path, "w") as f:
+        with open(path, "w", encoding="utf-8") as f:
             json.dump(plan["design_brief"], f, indent=1)
         print("\n" + "\n".join("  " + x for x in designbrief.lines(plan["design_brief"])))
         opts = [name] + (["--partner", a.partner] if a.partner else []) + ["--design"] + \
@@ -197,12 +205,11 @@ def design_cli(cdb, model, a):
             (["--max-price", "%g" % a.max_price] if a.max_price is not None else []) + \
             (["--signal", a.signal] if a.signal and a.signal != "none" else [])
         print("\n  Saved the design brief to %s. Edit it, then build with the same options:\n"
-              "  .venv/bin/python precon.py %s --brief %s" % (path, " ".join(shlex.quote(x) for x in opts),
-                                                           shlex.quote(path)))
+              "  %s precon.py %s --brief %s" % (path, VENV_PY, " ".join(quote(x) for x in opts), quote(path)))
         return
     edited = None
     if a.brief:
-        with open(a.brief) as f:
+        with open(a.brief, encoding="utf-8") as f:
             edited = json.load(f)
     st = designmode.run(cdb, model, name, a.partner, a.bracket or 2, a.max_price or None, signal=a.signal,
                         memory=craft, craft=craft, progress=progress, design_brief=edited)
@@ -258,10 +265,10 @@ def design_cli(cdb, model, a):
     print("\n" + builder.to_text(result))
     if out:  # a decklist file plus the design record
         os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
-        with open(out, "w") as f:
+        with open(out, "w", encoding="utf-8") as f:
             f.write(builder.to_text(result) + "\n")
         side = os.path.splitext(out)[0] + ".design.json"
-        with open(side, "w") as f:
+        with open(side, "w", encoding="utf-8") as f:
             json.dump({"design_mode": dm,
                        "comparison": builder.validate(cdb, model, st["info"], st["skel"], st["deck"],
                                                       st["bracket"])["comparison"],
@@ -418,9 +425,9 @@ def main():
     arts = art.pick_deck(art.ArtIndex(), info, [(e["name"], e["card"].get("oracle_id")) for e in result["deck"]])
     out = a.out or ask("\nSave decklist to file (blank = skip)", "", auto)
     if out:
-        with open(out, "w") as f:
+        with open(out, "w", encoding="utf-8") as f:
             f.write(builder.to_text(result, arts) + "\n")
-        with open(os.path.splitext(out)[0] + ".json", "w") as f:
+        with open(os.path.splitext(out)[0] + ".json", "w", encoding="utf-8") as f:
             rec = builder.to_json(result)
             if played is not None:
                 rec["playtest"] = played

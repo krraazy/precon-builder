@@ -411,7 +411,7 @@ class Params(unittest.TestCase):
     def test_fitted_values_win(self):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "playtest_model.json")
-            with open(path, "w") as f:
+            with open(path, "w", encoding="utf-8") as f:
                 json.dump({"version": 3, "kappa": 0.7, "mirror": [0.5] * 21, "noncreature_removal_share": 0.3,
                            "calibrated": True}, f)
             with mock.patch.object(simcards, "MODEL_PATH", path):

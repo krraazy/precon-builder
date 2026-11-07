@@ -25,7 +25,7 @@ class Taste:
         self.events = []
         self._scores = {}  # card_scores() per commander ("" = all), dropped on every new event
         if os.path.exists(path):
-            with open(path) as f:
+            with open(path, encoding="utf-8") as f:
                 for line in f:
                     try:
                         self.events.append(json.loads(line))
@@ -36,7 +36,7 @@ class Taste:
         event["ts"] = round(time.time())
         with self.lock:
             os.makedirs(os.path.dirname(self.path), exist_ok=True)
-            with open(self.path, "a") as f:
+            with open(self.path, "a", encoding="utf-8") as f:
                 f.write(json.dumps(event) + "\n")
             self.events.append(event)
             self._scores = {}

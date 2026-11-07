@@ -170,7 +170,7 @@ class Net(unittest.TestCase):
             self.assertIsNone(net.cached_at(url))
             path = net.cache_file(url)
             os.makedirs(os.path.dirname(path))
-            with open(path, "w") as f:
+            with open(path, "w", encoding="utf-8") as f:
                 f.write("{}")
             self.assertRegex(net.cached_at(url), r"^\d{4}-\d{2}-\d{2}$")
 

@@ -12,10 +12,17 @@ import sys
 ROOT = os.path.dirname(os.path.abspath(__file__))
 # The Claude designer needs the anthropic SDK, which lives in .venv. Re-run under it so `python3 app.py` keeps working.
 _VENV = os.path.join(ROOT, ".venv")
-if (os.path.exists(os.path.join(_VENV, "bin", "python")) and os.path.realpath(sys.prefix) != os.path.realpath(_VENV)
+_VENV_PY = os.path.join(_VENV, "Scripts", "python.exe") if os.name == "nt" else os.path.join(_VENV, "bin", "python")
+if (os.path.exists(_VENV_PY) and os.path.realpath(sys.prefix) != os.path.realpath(_VENV)
         and not os.environ.get("PCB_NO_VENV")):
     os.environ["PCB_NO_VENV"] = "1"  # re-exec once: a broken .venv must not loop
-    os.execv(os.path.join(_VENV, "bin", "python"), [os.path.join(_VENV, "bin", "python")] + sys.orig_argv[1:])
+    if os.name == "nt":  # execv on Windows detaches from the console; run the venv as a child instead
+        import subprocess
+        try:
+            sys.exit(subprocess.call([_VENV_PY] + sys.orig_argv[1:]))
+        except KeyboardInterrupt:  # Ctrl-C reaches the child too; it has already stopped
+            sys.exit(130)
+    os.execv(_VENV_PY, [_VENV_PY] + sys.orig_argv[1:])
 
 import argparse  # noqa: E402
 import collections  # noqa: E402
@@ -319,7 +326,15 @@ def build_payload(build_id, state):
             "revise": state.get("revise"), "revising": bool(state.get("revising")), "tuned": state.get("tuned"),
             "playtest": playtest_public(state), "playtesting": bool(state.get("playtesting")),
             "decklist": builder.to_text({"info": state["info"], "deck": state["deck"]}, arts),
-            "review": {k: os.path.relpath(v, ROOT) for k, v in (state.get("review") or {}).items()}}
+            "review": {k: _rel(v) for k, v in (state.get("review") or {}).items()}}
+
+
+def _rel(path):
+    """Path relative to the project, or as is when it can't be (Windows: another drive)."""
+    try:
+        return os.path.relpath(path, ROOT)
+    except ValueError:
+        return path
 
 
 # ------------------------------------------------------------------------------------------ API

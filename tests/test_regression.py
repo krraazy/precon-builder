@@ -14,7 +14,7 @@ from tests import helpers
 class BaselineDecks(unittest.TestCase):
     @mock.patch.dict(builder.WEIGHTS, {"web": 0.0})
     def test_level0_matches_baseline(self):
-        with open(os.path.join(helpers.FIXTURES, "baseline_decks.json")) as f:
+        with open(os.path.join(helpers.FIXTURES, "baseline_decks.json"), encoding="utf-8") as f:
             baseline = json.load(f)
         fixed = 0
         for commander, want in baseline.items():

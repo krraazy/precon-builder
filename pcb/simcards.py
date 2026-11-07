@@ -1172,11 +1172,11 @@ def params(reload=False):
     opponents, its version to model_version). calibrated is False without the model file: report only. A copy, so a
     caller's changes never leak into the next run."""
     if reload or "p" not in _PARAMS:
-        with open(PATH) as f:
+        with open(PATH, encoding="utf-8") as f:
             p = json.load(f)
         p["calibrated"] = False
         if os.path.exists(MODEL_PATH):
-            with open(MODEL_PATH) as f:
+            with open(MODEL_PATH, encoding="utf-8") as f:
                 model = json.load(f)
             model = dict(model)
             if "version" in model:
