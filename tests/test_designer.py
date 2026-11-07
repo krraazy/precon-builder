@@ -222,11 +222,11 @@ class CallClaude(unittest.TestCase):
         self.assertEqual(designer.design(helpers.cdb(), state, "", client)["billing"], "api")
 
     def test_corrupt_cache_is_a_miss(self):
-        with open(designer._cache_path("prompt B"), "w") as f:
+        with open(designer._cache_path("prompt B"), "w", encoding="utf-8") as f:
             f.write('{"result": ')
         out = designer.call_claude("prompt B", FakeClient([block("text", '{"ok": 1}')]))
         self.assertEqual(out["result"], {"ok": 1})
-        with open(designer._cache_path("prompt B")) as f:
+        with open(designer._cache_path("prompt B"), encoding="utf-8") as f:
             self.assertEqual(json.load(f)["result"], {"ok": 1})
 
     def test_refusal_and_cutoff_raise_clear_errors(self):

@@ -214,7 +214,7 @@ class Tuning(AppCase):
         self.assertIn("Tuned to bracket 3", t["revision"]["comment"])
         self.assertEqual(sum(e["qty"] for e in t["deck"]) + 1, 100)
         self.assertIn("Tuned: bracket 3", t["report"]["profile"]["label"])
-        with open(app._state(b["build_id"])["review"]["review"]) as f:
+        with open(app._state(b["build_id"])["review"]["review"], encoding="utf-8") as f:
             self.assertIn("## Tuning", f.read())
         opened = app.api_revisions_open({"rev_id": t["revision"]["rev_id"]})
         self.assertEqual((opened["bracket"], opened["tuned"]["bracket"]), (3, 3))
@@ -289,7 +289,7 @@ class Reviews(AppCase):
         self.assertTrue(paths["review"].startswith(os.path.join(self.tmp.name, "user", "reviews")))
         self.assertTrue(os.path.exists(paths["review"]) and os.path.exists(paths["feedback"]))
         self.assertTrue(b["review"]["review"].endswith(".md"))
-        with open(paths["feedback"], "a") as f:
+        with open(paths["feedback"], "a", encoding="utf-8") as f:
             f.write("too many rocks\n")
         card = self.synergy_card(b)
         alt = app.api_alternatives({"build_id": b["build_id"], "name": card["name"]})["alternatives"][0]["name"]
@@ -297,9 +297,9 @@ class Reviews(AppCase):
         saved = app.api_revisions_save({"build_id": b["build_id"]})
         again = app._state(b["build_id"])["review"]
         self.assertNotEqual(again["review"], paths["review"])  # a new revision, a new review
-        with open(again["review"]) as f:
+        with open(again["review"], encoding="utf-8") as f:
             self.assertIn(alt, f.read())
-        with open(paths["feedback"]) as f:
+        with open(paths["feedback"], encoding="utf-8") as f:
             self.assertIn("too many rocks", f.read())  # the player's notes are never touched
         opened = app.api_revisions_open({"rev_id": b["revision"]["rev_id"]})
         self.assertEqual(app._state(opened["build_id"])["review"], paths)
@@ -588,7 +588,7 @@ class Playtest(AppCase):
         self.assertFalse(state.get("unsaved"))
         added = next(e for e in out["deck"] if e.get("tag") == "playtest")
         self.assertTrue(added["why"].startswith("Playtest ("))
-        with open(state["review"]["review"]) as f:
+        with open(state["review"]["review"], encoding="utf-8") as f:
             text = f.read()
         self.assertIn("## Playtest", text)
         self.assertLess(text.index("## Rule checks"), text.index("## Playtest"))

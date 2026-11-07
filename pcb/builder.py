@@ -51,7 +51,7 @@ MECHANICS = {
 
 
 def load_model():
-    with open(MODEL_PATH) as f:
+    with open(MODEL_PATH, encoding="utf-8") as f:
         return json.load(f)
 
 

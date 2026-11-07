@@ -47,6 +47,10 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   share the prompt-hash cache. Personal use on this Mac only: don't deploy the app on the user's login.
 - `app.py` re-executes itself under `.venv/bin/python` when `.venv` exists (the SDK lives there; Homebrew Python is
   externally managed). Set `PCB_NO_VENV=1` to skip that.
+- Windows (2026-11-07): the venv is `.venv\Scripts\python.exe` (app.py runs it as a child process; execv detaches the
+  console there). Every text file is opened with `encoding="utf-8"` (the cp1252 default broke the review files).
+  `app.build_payload` keeps a review path absolute when it sits on another drive than the repo (tests put temp files
+  on C:, the repo may live on D:). `precon.quote` leaves plain paths bare so printed follow-up commands stay copyable.
 
 ## Card art (built 2026-10-13)
 - `scripts/fetch_arts.py` -> `data/arts.db` (gitignored): every artwork (Scryfall unique-artwork bulk, English paper only)

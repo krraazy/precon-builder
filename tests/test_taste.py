@@ -56,7 +56,7 @@ class TasteLog(unittest.TestCase):
     def test_torn_line_is_skipped(self):
         t = taste.Taste(self.path)
         t.record_vote("A", "Sol Ring", 1)
-        with open(self.path, "a") as f:
+        with open(self.path, "a", encoding="utf-8") as f:
             f.write('{"type": "vote", "car')
         self.assertEqual(len(taste.Taste(self.path).events), 1)
 

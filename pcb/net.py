@@ -53,7 +53,7 @@ def get_json(url, params=None, cache_days=7, retries=3):
         url = url + "?" + urllib.parse.urlencode(params)
     path = cache_file(url)
     if cache_days and os.path.exists(path) and time.time() - os.path.getmtime(path) < cache_days * 86400:
-        with open(path) as f:
+        with open(path, encoding="utf-8") as f:
             return json.load(f)
     host = urllib.parse.urlparse(url).netloc
     for attempt in range(retries):
@@ -75,7 +75,7 @@ def get_json(url, params=None, cache_days=7, retries=3):
         raise RuntimeError("failed to fetch " + url)
     if cache_days:
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w") as f:
+        with open(path, "w", encoding="utf-8") as f:
             json.dump(data, f)
     return data
 

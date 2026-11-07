@@ -148,7 +148,7 @@ def _body_detail(have, floor):
 
 @functools.lru_cache(maxsize=1)
 def _profiles():
-    with open(PROFILES_PATH) as f:
+    with open(PROFILES_PATH, encoding="utf-8") as f:
         return json.load(f)
 
 

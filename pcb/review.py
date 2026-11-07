@@ -317,9 +317,9 @@ def write(cdb, model, state, ident, root=None, date=None):
     os.makedirs(root, exist_ok=True)
     base = os.path.join(root, "%s-%s-%s" % (date, slug(state), re.sub(r"[^A-Za-z0-9]+", "", ident or "deck")))
     paths = find(root, ident) or {"review": base + ".md", "feedback": base + "-feedback.md"}  # same id, same files
-    with open(paths["review"], "w") as f:
+    with open(paths["review"], "w", encoding="utf-8") as f:
         f.write(render(cdb, model, state, ident, date))
     if not os.path.exists(paths["feedback"]):
-        with open(paths["feedback"], "w") as f:
+        with open(paths["feedback"], "w", encoding="utf-8") as f:
             f.write(_feedback(state, os.path.basename(paths["review"]), date))
     return paths

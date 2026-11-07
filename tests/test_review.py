@@ -138,18 +138,18 @@ class Write(unittest.TestCase):
             self.assertEqual(os.path.basename(paths["review"]), "2026-10-15-anowon-the-ruin-thief-0123456789ab.md")
             self.assertEqual(os.path.basename(paths["feedback"]),
                              "2026-10-15-anowon-the-ruin-thief-0123456789ab-feedback.md")
-            with open(paths["feedback"]) as f:
+            with open(paths["feedback"], encoding="utf-8") as f:
                 form = f.read()
             for s in ("Date: 2026-10-15", "Commander: Anowon, the Ruin Thief", "## What's wrong",
                       "## “WotC would never” cards", "## Missing cards", "## Playtest log", "| Turn it ended |",
                       "8 turns"):
                 self.assertIn(s, form)
-            with open(paths["feedback"], "a") as f:
+            with open(paths["feedback"], "a", encoding="utf-8") as f:
                 f.write("my notes\n")
             review.write(helpers.cdb(), helpers.model(), st, "0123456789ab", root=d, date="2026-10-15")
-            with open(paths["feedback"]) as f:
+            with open(paths["feedback"], encoding="utf-8") as f:
                 self.assertTrue(f.read().endswith("my notes\n"))  # the player's notes stay
-            with open(paths["review"]) as f:
+            with open(paths["review"], encoding="utf-8") as f:
                 self.assertIn("## Decklist", f.read())
             self.assertEqual(review.find(d, "0123456789ab"), paths)
             later = review.write(helpers.cdb(), helpers.model(), st, "0123456789ab", root=d, date="2026-10-16")

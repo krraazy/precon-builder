@@ -262,7 +262,7 @@ class Calibrate(unittest.TestCase):
             out = os.path.join(d, "playtest_model.json")
             with mock.patch("urllib.request.urlopen", _no_network), contextlib.redirect_stdout(io.StringIO()) as s:
                 calibrate.main(argv + ["--out", out])
-            with open(out) as f:
+            with open(out, encoding="utf-8") as f:
                 return json.load(f), s.getvalue()
 
     def test_a_small_run_writes_every_key(self):
@@ -595,7 +595,7 @@ class CertifyRules(unittest.TestCase):
 
 class CommittedModel(unittest.TestCase):
     def test_the_committed_model_matches_the_parser(self):
-        with open(simcards.MODEL_PATH) as f:
+        with open(simcards.MODEL_PATH, encoding="utf-8") as f:
             m = json.load(f)
         self.assertEqual(m["parser_version"], simcards.PARSER_VERSION,
                          "the card compiler changed: re-run scripts/calibrate_playtest.py")
@@ -603,7 +603,7 @@ class CommittedModel(unittest.TestCase):
             self.assertIn(k, m)
 
     def test_the_committed_model_has_wotcs_diagnosis_references(self):
-        with open(simcards.MODEL_PATH) as f:
+        with open(simcards.MODEL_PATH, encoding="utf-8") as f:
             m = json.load(f)
         self.assertEqual(set(m["reference"]["symptoms"]), set(diagnose.KEYS))
         for k in ("bodies_t8", "power_t8"):  # the board holes' cut-offs
@@ -613,13 +613,13 @@ class CommittedModel(unittest.TestCase):
             self.assertIn("perturbation", m["certified"][k], k)
 
     def test_the_committed_target_is_wotcs_p25_deck(self):
-        with open(simcards.MODEL_PATH) as f:
+        with open(simcards.MODEL_PATH, encoding="utf-8") as f:
             m = json.load(f)
         P = simcards.params()
         self.assertEqual(playtest.target(P), m["reference"]["pass_share"]["p25"])
 
     def test_the_committed_model_records_playgroups_comparison(self):
-        with open(simcards.MODEL_PATH) as f:
+        with open(simcards.MODEL_PATH, encoding="utf-8") as f:
             m = json.load(f)
         self.assertNotIn("mirror", m)
         self.assertIn("length_buckets", m["reference"])

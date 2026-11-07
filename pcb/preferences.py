@@ -150,7 +150,7 @@ class Memory:
         self.data = {"reasons": [], "dismissed": [], "confirmed": []}
         if os.path.exists(path):
             try:
-                with open(path) as f:
+                with open(path, encoding="utf-8") as f:
                     loaded = json.load(f)
                 reasons, dismissed, confirmed = loaded.get("reasons"), loaded.get("dismissed"), loaded.get("confirmed")
                 # hand edits that drop keys or change types lose that entry, not the whole memory
@@ -168,7 +168,7 @@ class Memory:
     def _save(self):
         os.makedirs(os.path.dirname(self.path), exist_ok=True)
         tmp = "%s.%d.tmp" % (self.path, os.getpid())
-        with open(tmp, "w") as f:
+        with open(tmp, "w", encoding="utf-8") as f:
             json.dump(self.data, f, indent=1)
         os.replace(tmp, self.path)
 
