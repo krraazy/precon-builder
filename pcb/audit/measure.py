@@ -261,3 +261,67 @@ def measure(deck, tagged, targets, dials):
                           _spread(counted, ramp=key.startswith("ramp")) if counted and key != "lands" else {}))
     return out
 
+
+
+# ------------------------------------------------------------------------------------------------------ hard limits
+def _any_number(card):
+    """How many copies the card itself allows: no limit, "up to seven", or one."""
+    if "Basic" in card["type_line"]:
+        return None
+    text = card.get("oracle_text") or ""
+    if re.search(r"a deck can have any number of cards named", text, re.I):
+        return None
+    m = re.search(r"a deck can have up to (\w+) cards named", text, re.I)
+    return {"seven": 7, "nine": 9}.get(m.group(1).lower(), 1) if m else 1
+
+
+PAIRS = re.compile(r"\bpartner\b|friends forever|choose a background|doctor's companion|Background|Time Lord Doctor", re.I)
+
+
+def hard_limits(deck, tagged, bracket, combos):
+    """Deck legality and the bracket's restrictions. combos: builder.find_combos' answer, None when it had none."""
+    core, b = primer.load(), "B%d" % bracket
+    rules, changers = core["brackets"], core["game_changers"]
+    qty = collections.Counter(c["name"] for c in deck.commanders)
+    cards = {c["name"]: c for c in deck.commanders}
+    for e in deck.entries:
+        qty[e.card["name"]] += e.qty
+        cards[e.card["name"]] = e.card
+    out = []
+
+    def put(key, label, value, hi, names, note="", lo=None):
+        t = primer.Target(key, label, "limits", lo, hi)
+        out.append(Metric(key, label, "limits", value, t, "ON" if status(value, t) == "ON" else "VIOLATION",
+                          names, note=note))
+    put("size", "Cards in the deck", sum(qty.values()), 100, [], lo=100)
+    extra = [(n, "%d copies" % q) for n, q in qty.items() if _any_number(cards[n]) and q > _any_number(cards[n])]
+    put("singleton", "Cards with too many copies", len(extra), 0, extra)
+    identity = {c for k in deck.commanders for c in k["color_identity"]}
+    off = [(n, "outside your commander's colors") for n, c in cards.items() if set(c["color_identity"]) - identity]
+    put("color_identity", "Cards outside your colors", len(off), 0, off)
+    changes = core["legality_changes"]
+    bad = [(n, "not legal in Commander") for n, c in cards.items() if not changes.get(n, c["legal_commander"])]
+    bad += [(c["name"], "can't be a commander") for c in deck.commanders if not c["can_be_commander"]]
+    if len(deck.commanders) > 1 and (len(deck.commanders) > 2 or not all(
+            PAIRS.search((c["oracle_text"] or "") + c["type_line"]) for c in deck.commanders)):
+        bad.append((" and ".join(c["name"] for c in deck.commanders), "can't lead a deck together"))
+    put("legality", "Cards that aren't legal", len(bad), 0, bad)
+
+    kind = {n: k for k, ns in changers.items() for n in ns}
+    found = [(n, kind[n.split(" //")[0]]) for n in cards if n.split(" //")[0] in kind]
+    put("game_changers", "Game Changers", len(found), rules["game_changers"][b],
+        [(n, "on WotC's Game Changers list") for n, _ in found])
+    fast = [(n, "permanent fast mana") for n, k in found if k == "fast_mana"]
+    put("fast_mana", "Fast mana Game Changers", len(fast), rules["fast_mana"][b], fast)
+    allowed = rules["two_card_combos"][b]
+    pairs = [c for c in combos or [] if c.get("size") == 2 and c.get("infinite") and c.get("cards")]
+    put("two_card_combos", "Two-card combos", len(pairs), None if allowed else 0,
+        [(" + ".join(c["cards"]), "a two-card combo") for c in pairs])
+    if combos is None and not allowed:
+        out[-1].status, out[-1].value = "NOT MEASURED", None
+        out[-1].note = "Commander Spellbook didn't answer, so two-card combos weren't checked."
+    for key, label, tag, free in (("extra_turns", "Extra-turn cards", "extra_turn", 1),
+                                  ("land_denial", "Cards that deny everyone's lands", "land_denial", 0)):
+        have = [(n, tagged[n][tag].why) for n in cards if tag in tagged.get(n, {})]
+        put(key, label, len(have), None if rules[key][b] else free, have)
+    return out
