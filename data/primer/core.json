@@ -1268,7 +1268,8 @@
    "base": 31.42,
    "per_mv": 3.13,
    "per_cheap": 0.28,
-   "src": "31.42 + 3.13 × average nonland MV − 0.28 × cheap draw/ramp spells"
+   "margin": 3,
+   "src": "- **Karsten's formula:** lands ≈ 31.42 + 3.13 × average nonland MV − 0.28 × cheap draw/ramp spells (MV ≤2, cantrips and landcyclers included), good to ±3 [K2]. What 36.5 asks: at average MV 3.0, about 15 cheap spells; at 2.8, about 13 [K2][M]. \"Extra\" cheap ramp/draw (WD): 38 lands with 10 cheap spells, 37 with 14, 36.5 with 15, at average MV 3.0. The raw formula reaches 36 at 17; the primer stops at 36.5."
   },
   "mdfc": {
    "more_than": 2,
