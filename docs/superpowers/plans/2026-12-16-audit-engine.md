@@ -8,14 +8,15 @@
 
 **Tech Stack:** Python stdlib, `unittest`, the existing `pcb.builder.CardDB`, Commander Spellbook through `builder.find_combos`.
 
-**Spec:** `docs/superpowers/specs/2026-12-16-audit-mode-design.md` (read section 5: it corrects sections 2.2 and 2.4)
+**Spec:** `docs/superpowers/specs/2026-12-16-audit-mode-design.md` (read section 5, which corrects 2.2 and 2.4, and section 6, which wins over the rest)
 
 ## Global Constraints
 
 - No AI call anywhere in Phase 1. No new dependencies. No network in tests.
 - Don't change `pcb/rules.py`, `pcb/builder.py`, `pcb/roles.py`, `data/profiles.json` or `data/precon.db`.
 - Every count lists its cards; every tag carries `why` and a confidence.
-- Any LOW leak blocks sign-off unless a dial, the module or the Role Overlap Rule names it. An unresolved card blocks.
+- Any LOW leak blocks sign-off unless a dial, the module or the Role Overlap Rule names it, or the player accepts it (spec 6.1). An unresolved card blocks.
+- Printed text uses plain words (spec 6.3). Internal keys may keep primer terms; `Target.label` may not: `ramp_early` is "Fast ramp", `ramp_scaling` "Scaling ramp", `ramp_explosive` "Burst ramp".
 - Work on `main`; stage explicit paths; one commit per task; don't push.
 - Gate: `.venv/bin/python -m unittest discover -s tests -t .`
 - Commit messages end with the session's `Co-Authored-By` line.
@@ -181,7 +182,7 @@ Also test that resolving never calls `pcb.net` (patch `net.get_json` to raise).
 
 **Interfaces:**
 - Consumes: `primer.load`, `primer.load_module`
-- Produces: `primer.Dials(commander_mv: int, green: bool, bracket: int, profile: str = "P1", role: str = "accelerator", module: str | None = None, ladder: str = "A", overlap: dict = {})` (role: `accelerator|payoff|core_engine`; overlap e.g. `{"card_advantage": 1}`); `primer.Target(key, label, group, lo, hi, floor, power: bool, why: list[str])` (`None` = open end); `primer.targets(d: Dials, avg_mv: float, cheap: int) -> dict[str, Target]`; `primer.CHECKLIST: list[str]`
+- Produces: `primer.Dials(commander_mv: int, green: bool, bracket: int, profile: str = "P1", role: str = "accelerator", module: str | None = None, ladder: str = "A", overlap: dict = {})` (role: `accelerator|payoff|core_engine`; overlap e.g. `{"card_advantage": 1}`); `primer.Target(key, label, group, lo, hi, floor, power: bool, why: list[str])` (`None` = open end); `primer.targets(d: Dials, avg_mv: float, cheap: int) -> dict[str, Target]`; `primer.CHECKLIST: list[str]`; `primer.curve(d: Dials) -> dict[int, int]` (ideal spells at MV 1..6, 6 = 6+); `primer.turn_plan(d: Dials) -> list[tuple[str, str]]` (turn, plain sentence, from A1's ladder)
 
 `CHECKLIST` keys, in report order, grouped:
 - lands: `lands`, `real_lands_for_mdfcs`, `taplands`, `colorless_lands`, `color_sources`
@@ -189,8 +190,8 @@ Also test that resolving never calls `pcb.net` (patch `net.get_json` to raise).
 - cards: `card_advantage`, `ca_engine`, `ca_independent`, `ca_rebuild`, `ca_cheap`, `ca_big`
 - targeted: `targeted`, `targeted_instant`, `targeted_cheap`, `targeted_artench`, `targeted_land`, `targeted_graveyard`, `targeted_catchall`
 - mass: `mass`, `resets`, `creature_wipes`, `resets_cheap`
-- plan: `plan`, `protection`, `protection_cheap`, `mana_sinks`, `finishers`, `closers`, `closers_team`, `two_job`, plus `bucket:<name>` per module bucket
-- curve: `avg_mv`, `share_0_2`, `mv_3_4`, `cap_4`, `cap_5`, `cap_6`, `commander_mv_cap`, `two_mv_peak`, `proactive`
+- plan: `plan`, `protection`, `protection_cheap`, `recursion`, `mana_sinks`, `finishers`, `closers`, `closers_team`, `two_job`, plus `bucket:<name>` per module bucket
+- curve: `avg_mv`, `share_0_2`, `mv_3_4`, `cap_4`, `cap_5`, `cap_6`, `commander_mv_cap`, `two_mv_peak`, `crowded`, `proactive`
 - limits: `tutors`
 - unmeasured: `goldfish_t7`, `stress_1` … `stress_5`
 
@@ -239,6 +240,19 @@ class Targets(unittest.TestCase):
     def test_only_explosive_ramp_and_tutors_are_power(self):
         self.assertEqual({k for k, t in sheet().items() if t.power}, {"ramp_explosive", "tutors"})
 
+    def test_curve_follows_the_commander(self):     # TCZ baseline; the commander's own cost uses its cap
+        d = lambda mv: primer.Dials(commander_mv=mv, green=False, bracket=3)
+        self.assertEqual(primer.curve(d(4)), {1: 9, 2: 18, 3: 15, 4: 7, 5: 5, 6: 5})
+        self.assertEqual(primer.curve(d(5))[5], 3)
+
+    def test_turn_plan_for_a_four_drop(self):
+        turns = [t for t, _ in primer.turn_plan(primer.Dials(commander_mv=4, green=False, bracket=3))]
+        self.assertEqual(turns, ["Turn 2", "Turn 3"])
+
+    def test_labels_are_plain(self):
+        for t in sheet().values():
+            self.assertNotRegex(t.label, r"(?i)\b(MV|CA|P[1-7]|B[1-4]|dial|explosive|leak)\b")
+
     def test_why_names_each_dial(self):
         self.assertTrue(any("B4" in w for w in sheet(bracket=4)["targeted"].why))
 ```
@@ -257,7 +271,7 @@ class Targets(unittest.TestCase):
 **Interfaces:**
 - Produces: `tags.Tag(key: str, why: str, confidence: str, weight: float = 1.0)` (confidence: `confirmed|rule|tagger|uncertain`); `tags.tag(cdb, card: dict, module: dict | None = None, overrides: dict | None = None) -> dict[str, Tag]`; `tags.effective_mv(card) -> float`; `tags.Overrides(path=data/user/card_tags.json)` with `.get(oracle_id) -> dict[str, bool]`, `.set(card, key, value: bool)`
 
-Tag keys: `land` (weight 1.0 / 0.75 / 0.40), `tapland`, `colorless_land`, `ramp_early`, `ramp_scaling`, `ramp_explosive`, `ca_engine`, `ca_independent`, `ca_rebuild`, `targeted`, `targeted_instant`, `targeted_artench`, `targeted_land`, `targeted_graveyard`, `targeted_catchall`, `mass`, `reset`, `creature_wipe`, `protection`, `mana_sink`, `finisher`, `closer`, `closer_team`, `proactive`, `tutor`, `extra_turn`, `land_denial`, `cheap_draw_ramp`, `plan`, `bucket:<name>`.
+Tag keys: `land` (weight 1.0 / 0.75 / 0.40), `tapland`, `colorless_land`, `ramp_early`, `ramp_scaling`, `ramp_explosive`, `ca_engine`, `ca_independent`, `ca_rebuild`, `targeted`, `targeted_instant`, `targeted_artench`, `targeted_land`, `targeted_graveyard`, `targeted_catchall`, `mass`, `reset`, `creature_wipe`, `protection`, `mana_sink`, `recursion`, `finisher`, `closer`, `closer_team`, `proactive`, `tutor`, `extra_turn`, `land_denial`, `cheap_draw_ramp`, `plan`, `bucket:<name>`.
 
 - [ ] **Step 1: Write the fixture from the primer's own rulings**, `{card: {"has": [...], "not": [...], "rule": "B4"}}`. These at least:
 
@@ -351,7 +365,7 @@ class Measure(unittest.TestCase):
 Write each body to assert exactly what its comment states.
 
 - [ ] **Step 2: Run `.venv/bin/python -m unittest tests.test_audit_measure -v`.** Expected: ERROR.
-- [ ] **Step 3: Implement.** Commanders are never counted in the 99's metrics. `two_job` = counted categories summed over lands, ramp, card advantage, targeted, mass and plan, minus 99 (the cards in the list). `depends_on` lists the uncertain cards only when removing all of them changes the status. `color_sources` counts lands, rocks and dorks from `produced_mana`; the pip row for the commander's cost comes from `core.json`.
+- [ ] **Step 3: Implement.** Commanders are never counted in the 99's metrics. `two_job` = counted categories summed over lands, ramp, card advantage, targeted, mass and plan, minus 99 (the cards in the list). `depends_on` lists the uncertain cards only when removing all of them changes the status. `color_sources` counts lands, rocks and dorks from `produced_mana`; the pip row for the commander's cost comes from `core.json`. `crowded` lists each cost, the commander's excepted, running 3+ cards over `primer.curve`; its target is none. `recursion` has no primer number of its own (it shares protection's slots), so it's a count with an open target.
 - [ ] **Step 4: Run the tests again.** Expected: PASS.
 - [ ] **Step 5: Commit** `Audit: measure every checklist number, with its cards`.
 
@@ -364,7 +378,7 @@ Write each body to assert exactly what its comment states.
 
 **Interfaces:**
 - Consumes: `measure.Metric`, `names.Deck`, `primer.load`
-- Produces: `measure.hard_limits(deck, tagged, bracket: int, combos: list | None) -> list[Metric]` (group `limits`, status `ON|VIOLATION|NOT MEASURED`; keys `size`, `singleton`, `color_identity`, `legality`, `game_changers`, `fast_mana`, `two_card_combos`, `extra_turns`, `land_denial`); `signoff.Finding(kind, metric: Metric | None, text, failure_mode)` (kind: `violation|unresolved|up_shift|low|watch|intentional`); `signoff.sign_off(deck, metrics, dials) -> Result(verdict, provisional: list[str], findings: list[Finding])`
+- Produces: `measure.hard_limits(deck, tagged, bracket: int, combos: list | None) -> list[Metric]` (group `limits`, status `ON|VIOLATION|NOT MEASURED`; keys `size`, `singleton`, `color_identity`, `legality`, `game_changers`, `fast_mana`, `two_card_combos`, `extra_turns`, `land_denial`); `signoff.Finding(kind, metric: Metric | None, text, failure_mode)` (kind: `violation|unresolved|up_shift|low|watch|intentional|accepted`); `signoff.Accepted(value: float, reason: str)`; `signoff.sign_off(deck, metrics, dials, accepted: dict[str, Accepted] = {}) -> Result(verdict, provisional: list[str], findings: list[Finding])` (`accepted` is keyed by metric key)
 
 - [ ] **Step 1: Write the failing tests.** Limits: 99 cards; two Sol Rings; two basics of one name are fine; "any number of copies" cards (Relentless Rats) are fine; two partners with 98 cards make 100; Griselbrand legal despite the DB flag; Mana Vault at B3 is a `fast_mana` violation even as the only Game Changer; 4 Game Changers at B3; 3 fast mana at B4 pass and 4 fail; any infinite two-card combo at B3 is a violation, including one Spellbook doesn't tag `R`; a three-card combo isn't; a combo with the commander in it counts; one extra-turn card passes at B3 and two are a violation; mass land denial at B4 is a violation; `combos=None` gives NOT MEASURED. Sign-off:
 
@@ -380,7 +394,12 @@ class SignOff(unittest.TestCase):
     def test_unchecked_combos_cannot_sign_off_clean(self): ...  # all ON, combos NOT MEASURED -> WATCH ITEMS
     def test_goldfish_and_stress_tests_do_not_change_the_verdict(self): ...
     def test_provisional_names_the_cards(self): ...   # a metric's depends_on reaches Result.provisional
-    def test_order(self): ...                  # violation, unresolved, up_shift, low, watch, intentional
+    def test_accepted_low_signs_off(self): ... # the only LOW accepted -> "SIGNED OFF BY YOU"; metric.status stays LOW
+    def test_acceptance_lapses_when_worse(self): ...   # accepted at 8, now 7 -> blocks again; now 9 -> still accepted
+    def test_bracket_rule_accepted_as_house_rule(self): ...  # 4 Game Changers accepted -> text says to tell the table
+    def test_legality_and_unread_names_cannot_be_accepted(self): ...  # size, singleton, color_identity, legality
+    def test_one_open_blocker_still_blocks(self): ...  # one LOW accepted, another not -> NOT SIGNED OFF
+    def test_order(self): ...                  # violation, unresolved, up_shift, low, watch, intentional, accepted
 ```
 
 Write each body to assert exactly what its comment states.
@@ -399,11 +418,11 @@ Write each body to assert exactly what its comment states.
 
 **Interfaces:**
 - Consumes: everything above
-- Produces: `audit.run(cdb, text, bracket, profile="P1", role=None, module=None, ladder="A", overlap=None, commanders=(), overrides=None, find_combos=builder.find_combos) -> Audit(deck, dials, metrics, result, primer_version)`; `report.render(audit) -> str`
+- Produces: `audit.run(cdb, text, bracket, profile="P1", role=None, module=None, ladder="A", overlap=None, commanders=(), overrides=None, accepted=None, find_combos=builder.find_combos) -> Audit(deck, dials, metrics, result, primer_version)`; `report.render(audit) -> str`
 
-- [ ] **Step 1: Write the failing tests**: a rendered report starts with the verdict line; then findings in order; then one section per group where each metric shows value, target, status and its cards; then "To confirm" (uncertain cards) and "Not measured"; `Primer v3.1` appears; a reskin prints as `Bojuka Bog (written as Barrow-Downs)`. CLI: `--audit FILE --bracket 3 --role accelerator` prints the report and exits 0 without touching EDHREC; a missing file, no commander, bracket 5, and `--yes` without `--role` each exit with a one-line message and no traceback; `--audit` with `--design` or `--tune` is an argument error. Patch `builder.find_combos` in all of them.
+- [ ] **Step 1: Write the failing tests**: a rendered report starts with the verdict line; then findings in order; then the curve (deck beside ideal, one row per cost) and the turn plan; then one section per group where each metric shows value, target, status and its cards; then "To confirm" (uncertain cards) and "Not measured"; `Primer v3.1` appears; a reskin prints as `Bojuka Bog (written as Barrow-Downs)`. CLI: `--audit FILE --bracket 3 --role accelerator` prints the report and exits 0 without touching EDHREC; a missing file, no commander, bracket 5, and `--yes` without `--role` each exit with a one-line message and no traceback; `--audit` with `--design` or `--tune` is an argument error. Patch `builder.find_combos` in all of them.
 - [ ] **Step 2: Run `.venv/bin/python -m unittest tests.test_audit_cli -v`.** Expected: FAIL.
-- [ ] **Step 3: Implement.** New flags: `--audit FILE` (`-` reads stdin), `--profile P1..P7`, `--role`, `--module`, `--ladder A|B`, `--overlap card_advantage=1`, `--confirm "Saw in Half:targeted=no"` (repeatable; saves to `card_tags.json`, then audits). Without `--role`, use the module's `dependence` as the suggested answer and ask: "Does the 99 still win if the commander dies 2-3 times?" `find_combos` needs `info["card"]` and `info["partner"]` and entries shaped `{"name", "card"}`: build those here, without `analyze_commander` (it fetches EDHREC).
+- [ ] **Step 3: Implement.** New flags: `--audit FILE` (`-` reads stdin), `--profile P1..P7`, `--role`, `--module`, `--ladder A|B`, `--overlap card_advantage=1`, `--confirm "Saw in Half:targeted=no"` (repeatable; saves to `card_tags.json`, then audits), `--accept "targeted=flavor"` (repeatable; accepts that metric at its current value for this run; saving per deck comes with Phase 2). Without `--role`, use the module's `dependence` as the suggested answer and ask: "Does the 99 still win if the commander dies 2-3 times?" `find_combos` needs `info["card"]` and `info["partner"]` and entries shaped `{"name", "card"}`: build those here, without `analyze_commander` (it fetches EDHREC).
 - [ ] **Step 4: Run the tests, then the whole gate.** Expected: PASS.
 - [ ] **Step 5: Run one real audit** of an exported Teysa build and read it top to bottom for wrong tags. Fix rules that misread a card and add that card to `primer_rulings.json`.
 - [ ] **Step 6: Commit** `Audit: precon.py --audit prints the sign-off`.

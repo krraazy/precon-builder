@@ -162,3 +162,41 @@ Plain words in the UI; primer terms get a one-line tooltip (B11's two-meanings t
 
 ### 5.3 Missing input
 `claude/four-player-test-game-1-review.md` and its four decklists aren't on this Mac. The golden tests need both.
+
+## 6. Additions (Krazy, 2026-12-16, second message). These win over sections 1-5.
+
+### 6.1 The player has the final say
+The auditor's job is to keep the deck on track and say plainly what a choice costs. The player decides.
+- Any finding can be kept on purpose: "Keep it anyway", with an optional reason (flavor, I love this card, my table is
+  fine with it, other). It's saved per deck, and stays visible with its real number: accepting never turns a LOW into ON.
+- A LOW blocks sign-off **until the player accepts it** (refines section 1). With everything left accepted, the verdict
+  is "Signed off by you", listing what was accepted.
+- A bracket rule (Game Changers, two-card combos...) can be accepted too, as a house rule: "Tell your table before you
+  play." WotC's limits apply unless players agree otherwise.
+- Format legality (100 cards, singleton, color identity, banned cards) and unread card names can't be accepted: those
+  are mistakes to fix, not choices.
+- An acceptance covers the number it was given for. If the number gets worse, the finding comes back.
+
+### 6.2 The primer is expected to be wrong sometimes, and to grow
+- Sources: conversations with any user, game logs, and builds. The AI may notice a pattern and draft a patch with its
+  evidence; it never edits a rule itself. Krazy approves primer patches, each one bumps the version and can be undone.
+- A user's own tags and accepted findings apply to that user. Many users making the same correction is evidence for a
+  patch, not a patch.
+- Patches can target the deck builders as well as the primer. A builder patch must also pass the existing regression
+  tests and cold backtest, since Precon mode is tuned to WotC's decks and the primer isn't.
+- A repeatedly accepted finding is a signal too: if players keep overriding one rule, the rule may be wrong.
+
+### 6.3 Plain words, full depth
+- No AI or primer jargon on screen: no "dial", "P1", "LOW leak", "up-shift", "tagger", "confidence". Krazy's words win:
+  fast ramp, scaling ramp, burst ramp.
+- Simple doesn't mean cut down. Each screen answers one question, and every number opens to the cards and the reason.
+- Written in sentences, with room to breathe; no dense tables on the main screen.
+
+### 6.4 What the audit page shows, in order
+1. The verdict in one sentence, and what to do next.
+2. **The mana curve**: the deck's bars against the shape the primer wants for a commander of this cost.
+3. **How the deck should play out**: the turn plan for this commander's cost (A1's ladder, in words).
+4. The archetype and its moving parts (for Aristocrats: creatures, ways to sacrifice them, payoffs).
+5. Every category, opening to its subcategories: ramp (fast, scaling, burst), card advantage (from your engine, works on
+   its own, rebuilds after a wipe), removal, board wipes, and the plan (protection, recursion, mana sinks, finishers).
+Every suggested swap shows what it does to the curve, so fixing one number never quietly breaks another.
