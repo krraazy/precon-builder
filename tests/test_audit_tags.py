@@ -1,0 +1,89 @@
+"""pcb/audit/tags.py: what each card counts as. The fixture holds the primer's own rulings, card by card."""
+import json
+import os
+import tempfile
+import unittest
+
+from pcb.audit import primer, tags
+from tests import helpers
+
+with open(os.path.join(helpers.FIXTURES, "primer_rulings.json"), encoding="utf-8") as _f:
+    RULINGS = json.load(_f)
+
+
+def tag(name, module=None, **k):
+    return tags.tag(helpers.cdb(), helpers.card(name), primer.load_module(module) if module else None, **k)
+
+
+class Tags(unittest.TestCase):
+    def test_primer_rulings(self):
+        for name, want in RULINGS.items():
+            with self.subTest(card=name, rule=want["rule"]):
+                got = tag(name, want.get("module"))
+                for k in want["has"]:
+                    self.assertIn(k, got)
+                for k in want["not"]:
+                    hit = [g for g in got if (g.startswith(k[:-1]) if k.endswith("*") else g == k)]
+                    self.assertEqual(hit, [], [got[h].why for h in hit])
+                if "one_of" in want:
+                    self.assertEqual(sum(k in got for k in want["one_of"]), 1)
+                if "land" in want:
+                    self.assertEqual(got["land"].weight, want["land"])
+
+    def test_effective_mv(self):
+        for name, mv in (("Wayfarer's Bauble", 2), ("Mind Stone", 2), ("Crowded Crypt", 3), ("Gilded Lotus", 5)):
+            self.assertEqual(tags.effective_mv(helpers.card(name)), mv, name)
+
+    def test_every_tag_says_why(self):
+        for name, want in RULINGS.items():
+            for t in tag(name, want.get("module")).values():
+                self.assertTrue(t.why.strip(), (name, t.key))
+                self.assertIn(t.confidence, ("confirmed", "rule", "tagger", "uncertain"))
+
+    def test_tagger_only_hit_is_not_called_rule_matched(self):
+        c = dict(helpers.card("Sol Ring"), oracle_text="")
+        self.assertEqual(tags.tag(helpers.cdb(), c)["ramp_early"].confidence, "tagger")
+
+    def test_saw_in_half_goes_to_review(self):
+        self.assertEqual(tag("Saw in Half")["targeted"].confidence, "uncertain")
+
+    def test_a_modal_card_with_one_removal_mode_goes_to_review(self):
+        self.assertEqual(tag("Abzan Charm")["targeted"].confidence, "uncertain")
+
+    def test_overload_goes_to_review(self):
+        self.assertEqual(tag("Cyclonic Rift")["targeted"].confidence, "uncertain")
+
+    def test_partial_sweepers_and_single_treasures_go_to_review(self):
+        for name, key in (("Aetherize", "reset"), ("Settle the Wreckage", "reset"), ("Deadly Dispute", "ramp_explosive"),
+                          ("Kaya, Geist Hunter", "mass"), ("Exploration", "ramp_early")):
+            self.assertEqual(tag(name)[key].confidence, "uncertain", name)
+
+    def test_your_own_blink_is_not_removal(self):
+        self.assertNotIn("targeted", tag("Cloudshift"))
+
+    def test_confirmed_override_wins_both_ways_and_persists(self):
+        with tempfile.TemporaryDirectory() as d:
+            p, c = os.path.join(d, "t.json"), helpers.card("Saw in Half")
+            o = tags.Overrides(p)
+            o.set(c, "targeted", False)
+            o.set(c, "protection", True)
+            got = tags.tag(helpers.cdb(), c, overrides=tags.Overrides(p).get(c["oracle_id"]))
+            self.assertNotIn("targeted", got)
+            self.assertNotIn("targeted_instant", got)  # the details go with the job
+            self.assertEqual(got["protection"].confidence, "confirmed")
+            self.assertIn("plan", got)
+
+    def test_override_rejects_unknown_jobs(self):
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaises(ValueError):
+                tags.Overrides(os.path.join(d, "t.json")).set(helpers.card("Sol Ring"), "rampp", True)
+
+    def test_no_card_crashes_the_reader(self):
+        module = primer.load_module("aristocrats")
+        for c in helpers.cdb().by_id.values():
+            if c["legal_commander"]:
+                tags.tag(helpers.cdb(), c, module)
+
+
+if __name__ == "__main__":
+    unittest.main()

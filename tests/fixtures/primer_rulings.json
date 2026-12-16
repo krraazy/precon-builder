@@ -1,0 +1,954 @@
+{
+ "Wayfarer's Bauble": {
+  "has": [
+   "ramp_early"
+  ],
+  "not": [
+   "ramp_scaling",
+   "tutor",
+   "ca_*"
+  ],
+  "rule": "B3"
+ },
+ "Gilded Lotus": {
+  "has": [
+   "ramp_scaling"
+  ],
+  "not": [
+   "ramp_explosive",
+   "ramp_early",
+   "mana_sink"
+  ],
+  "rule": "B3"
+ },
+ "Crowded Crypt": {
+  "has": [
+   "ramp_scaling"
+  ],
+  "not": [
+   "ramp_explosive",
+   "ramp_early",
+   "mana_sink"
+  ],
+  "rule": "B3"
+ },
+ "Incubation Druid": {
+  "has": [
+   "ramp_early"
+  ],
+  "not": [
+   "ramp_explosive",
+   "tutor"
+  ],
+  "rule": "B3"
+ },
+ "Sol Ring": {
+  "has": [
+   "ramp_early"
+  ],
+  "not": [
+   "ramp_explosive",
+   "tutor"
+  ],
+  "rule": "B3"
+ },
+ "Nature's Lore": {
+  "has": [
+   "ramp_early"
+  ],
+  "not": [
+   "ramp_explosive",
+   "tutor"
+  ],
+  "rule": "B3"
+ },
+ "Pitiless Plunderer": {
+  "has": [
+   "ramp_explosive",
+   "plan"
+  ],
+  "not": [
+   "ramp_early",
+   "ramp_scaling"
+  ],
+  "rule": "B3"
+ },
+ "Smothering Tithe": {
+  "has": [
+   "ramp_explosive",
+   "plan"
+  ],
+  "not": [
+   "ramp_early",
+   "ramp_scaling"
+  ],
+  "rule": "B3"
+ },
+ "Gyre Sage": {
+  "has": [
+   "ramp_explosive",
+   "plan"
+  ],
+  "not": [
+   "ramp_early",
+   "ramp_scaling"
+  ],
+  "rule": "B3"
+ },
+ "Kami of Whispered Hopes": {
+  "has": [
+   "ramp_explosive",
+   "plan"
+  ],
+  "not": [
+   "ramp_early",
+   "ramp_scaling"
+  ],
+  "rule": "B3"
+ },
+ "Dark Ritual": {
+  "has": [
+   "ramp_explosive",
+   "plan"
+  ],
+  "not": [
+   "ramp_early",
+   "ramp_scaling"
+  ],
+  "rule": "B3"
+ },
+ "Cabal Coffers": {
+  "has": [
+   "land",
+   "ramp_explosive"
+  ],
+  "not": [
+   "ramp_early",
+   "ramp_scaling"
+  ],
+  "rule": "B3"
+ },
+ "Gaea's Cradle": {
+  "has": [
+   "land",
+   "ramp_explosive"
+  ],
+  "not": [
+   "ramp_early",
+   "ramp_scaling"
+  ],
+  "rule": "B3"
+ },
+ "Ponder": {
+  "has": [],
+  "not": [
+   "ca_*"
+  ],
+  "rule": "B4"
+ },
+ "Faithless Looting": {
+  "has": [],
+  "not": [
+   "ca_*"
+  ],
+  "rule": "B4"
+ },
+ "Teferi's Ageless Insight": {
+  "has": [],
+  "not": [
+   "ca_*"
+  ],
+  "rule": "B4"
+ },
+ "Demonic Tutor": {
+  "has": [],
+  "not": [
+   "ca_*"
+  ],
+  "rule": "B4"
+ },
+ "Sensei's Divining Top": {
+  "has": [],
+  "not": [
+   "ca_*"
+  ],
+  "rule": "B4"
+ },
+ "Mind Stone": {
+  "has": [
+   "ramp_early"
+  ],
+  "not": [
+   "ca_*"
+  ],
+  "rule": "B4"
+ },
+ "Skullclamp": {
+  "has": [
+   "ca_engine"
+  ],
+  "not": [
+   "protection"
+  ],
+  "rule": "module 5"
+ },
+ "Night's Whisper": {
+  "has": [
+   "ca_independent"
+  ],
+  "not": [
+   "ca_engine"
+  ],
+  "rule": "B4"
+ },
+ "Phyrexian Arena": {
+  "has": [
+   "ca_independent"
+  ],
+  "not": [
+   "ca_engine"
+  ],
+  "rule": "B4"
+ },
+ "Rhystic Study": {
+  "has": [
+   "ca_independent"
+  ],
+  "not": [
+   "ca_engine"
+  ],
+  "rule": "B4"
+ },
+ "Regrowth": {
+  "has": [
+   "plan",
+   "recursion"
+  ],
+  "not": [
+   "ca_*"
+  ],
+  "rule": "B4"
+ },
+ "Sun Titan": {
+  "has": [
+   "ca_rebuild",
+   "recursion"
+  ],
+  "not": [],
+  "rule": "B4"
+ },
+ "Bojuka Bog": {
+  "has": [
+   "land",
+   "tapland",
+   "targeted",
+   "targeted_graveyard"
+  ],
+  "not": [
+   "targeted_instant",
+   "mass",
+   "colorless_land"
+  ],
+  "rule": "B5"
+ },
+ "Demolition Field": {
+  "has": [
+   "land",
+   "targeted",
+   "targeted_land",
+   "targeted_instant",
+   "colorless_land"
+  ],
+  "not": [
+   "ramp_early",
+   "tutor"
+  ],
+  "rule": "B5"
+ },
+ "Wasteland": {
+  "has": [
+   "land",
+   "targeted",
+   "targeted_land",
+   "targeted_instant",
+   "colorless_land"
+  ],
+  "not": [
+   "ramp_early",
+   "tutor"
+  ],
+  "rule": "B5"
+ },
+ "Soul-Guide Lantern": {
+  "has": [
+   "mass"
+  ],
+  "not": [
+   "reset",
+   "targeted"
+  ],
+  "rule": "B5"
+ },
+ "Disrupt Decorum": {
+  "has": [
+   "mass"
+  ],
+  "not": [
+   "reset",
+   "targeted"
+  ],
+  "rule": "B5"
+ },
+ "Propaganda": {
+  "has": [
+   "mass"
+  ],
+  "not": [
+   "reset",
+   "targeted"
+  ],
+  "rule": "B5"
+ },
+ "Collector Ouphe": {
+  "has": [
+   "mass"
+  ],
+  "not": [
+   "reset",
+   "targeted"
+  ],
+  "rule": "B5"
+ },
+ "Grasp of Fate": {
+  "has": [
+   "mass"
+  ],
+  "not": [
+   "reset",
+   "targeted"
+  ],
+  "rule": "B5"
+ },
+ "Teferi's Protection": {
+  "has": [
+   "mass",
+   "protection"
+  ],
+  "not": [
+   "reset"
+  ],
+  "rule": "A4"
+ },
+ "Grand Abolisher": {
+  "has": [
+   "protection"
+  ],
+  "not": [
+   "mass"
+  ],
+  "rule": "B5"
+ },
+ "Silence": {
+  "has": [
+   "protection"
+  ],
+  "not": [
+   "mass"
+  ],
+  "rule": "B5"
+ },
+ "Kutzil, Malamet Exemplar": {
+  "has": [
+   "protection"
+  ],
+  "not": [
+   "mass"
+  ],
+  "rule": "B5"
+ },
+ "Heroic Intervention": {
+  "has": [
+   "protection",
+   "plan"
+  ],
+  "not": [
+   "mass",
+   "targeted"
+  ],
+  "rule": "B5"
+ },
+ "Snakeskin Veil": {
+  "has": [
+   "protection",
+   "plan"
+  ],
+  "not": [
+   "mass",
+   "targeted"
+  ],
+  "rule": "B5"
+ },
+ "Counterspell": {
+  "has": [
+   "targeted",
+   "targeted_instant",
+   "protection"
+  ],
+  "not": [
+   "proactive"
+  ],
+  "rule": "A4"
+ },
+ "Scavenging Ooze": {
+  "has": [
+   "targeted",
+   "targeted_graveyard",
+   "targeted_instant"
+  ],
+  "not": [
+   "mass"
+  ],
+  "rule": "B5"
+ },
+ "Path to Exile": {
+  "has": [
+   "targeted",
+   "targeted_instant"
+  ],
+  "not": [
+   "ramp_early",
+   "tutor"
+  ],
+  "rule": "B5"
+ },
+ "Reclamation Sage": {
+  "has": [
+   "targeted",
+   "targeted_artench"
+  ],
+  "not": [
+   "targeted_instant"
+  ],
+  "rule": "B1"
+ },
+ "Cyclonic Rift": {
+  "has": [],
+  "not": [],
+  "rule": "B5",
+  "one_of": [
+   "targeted",
+   "mass"
+  ]
+ },
+ "Vandalblast": {
+  "has": [],
+  "not": [],
+  "rule": "B5",
+  "one_of": [
+   "targeted",
+   "mass"
+  ]
+ },
+ "Toxic Deluge": {
+  "has": [
+   "mass",
+   "reset",
+   "creature_wipe"
+  ],
+  "not": [
+   "targeted"
+  ],
+  "rule": "B5"
+ },
+ "Sunfall": {
+  "has": [
+   "mass",
+   "reset",
+   "creature_wipe"
+  ],
+  "not": [
+   "targeted"
+  ],
+  "rule": "B5"
+ },
+ "Farewell": {
+  "has": [
+   "mass",
+   "reset",
+   "creature_wipe"
+  ],
+  "not": [
+   "targeted"
+  ],
+  "rule": "B5"
+ },
+ "Austere Command": {
+  "has": [
+   "mass",
+   "reset",
+   "creature_wipe"
+  ],
+  "not": [
+   "targeted"
+  ],
+  "rule": "B5"
+ },
+ "Living Death": {
+  "has": [
+   "mass",
+   "reset",
+   "creature_wipe"
+  ],
+  "not": [
+   "targeted"
+  ],
+  "rule": "B5"
+ },
+ "Sink into Stupor": {
+  "has": [
+   "land",
+   "targeted"
+  ],
+  "not": [
+   "ramp_early",
+   "tapland"
+  ],
+  "rule": "B2",
+  "land": 0.75
+ },
+ "Witch Enchanter": {
+  "has": [
+   "land",
+   "targeted",
+   "targeted_artench"
+  ],
+  "not": [
+   "ramp_early",
+   "tapland"
+  ],
+  "rule": "B2",
+  "land": 0.75
+ },
+ "Troll of Khazad-dûm": {
+  "has": [
+   "cheap_draw_ramp"
+  ],
+  "not": [
+   "land",
+   "tutor"
+  ],
+  "rule": "B2"
+ },
+ "Marionette Master": {
+  "has": [
+   "finisher",
+   "closer"
+  ],
+  "not": [
+   "targeted"
+  ],
+  "rule": "B10"
+ },
+ "Craterhoof Behemoth": {
+  "has": [
+   "finisher",
+   "closer"
+  ],
+  "not": [
+   "targeted"
+  ],
+  "rule": "B10"
+ },
+ "Time Warp": {
+  "has": [
+   "extra_turn"
+  ],
+  "not": [],
+  "rule": "A3"
+ },
+ "Armageddon": {
+  "has": [
+   "land_denial"
+  ],
+  "not": [
+   "reset"
+  ],
+  "rule": "A3"
+ },
+ "Grave Pact": {
+  "has": [
+   "mass",
+   "bucket:payoffs"
+  ],
+  "not": [
+   "reset",
+   "targeted"
+  ],
+  "rule": "module 5",
+  "module": "aristocrats"
+ },
+ "Blood Artist": {
+  "has": [
+   "bucket:payoffs",
+   "closer"
+  ],
+  "not": [
+   "targeted"
+  ],
+  "rule": "module 5",
+  "module": "aristocrats"
+ },
+ "Zulaport Cutthroat": {
+  "has": [
+   "bucket:payoffs",
+   "closer",
+   "closer_team"
+  ],
+  "not": [
+   "targeted"
+  ],
+  "rule": "B7",
+  "module": "aristocrats"
+ },
+ "Viscera Seer": {
+  "has": [
+   "bucket:outlets"
+  ],
+  "not": [
+   "ca_*"
+  ],
+  "rule": "module 5",
+  "module": "aristocrats"
+ },
+ "Ashnod's Altar": {
+  "has": [
+   "bucket:outlets",
+   "ramp_explosive"
+  ],
+  "not": [
+   "ramp_early",
+   "ramp_scaling"
+  ],
+  "rule": "module 5",
+  "module": "aristocrats"
+ },
+ "Doomed Traveler": {
+  "has": [
+   "bucket:bodies"
+  ],
+  "not": [
+   "bucket:payoffs"
+  ],
+  "rule": "module 4",
+  "module": "aristocrats"
+ },
+ "Bitterblossom": {
+  "has": [
+   "bucket:bodies"
+  ],
+  "not": [
+   "bucket:payoffs"
+  ],
+  "rule": "module 4",
+  "module": "aristocrats"
+ },
+ "Reassembling Skeleton": {
+  "has": [
+   "bucket:bodies"
+  ],
+  "not": [
+   "bucket:payoffs"
+  ],
+  "rule": "module 4",
+  "module": "aristocrats"
+ },
+ "Ophiomancer": {
+  "has": [
+   "bucket:bodies"
+  ],
+  "not": [
+   "bucket:payoffs"
+  ],
+  "rule": "module 4",
+  "module": "aristocrats"
+ },
+ "Evolving Wilds": {
+  "has": [
+   "land"
+  ],
+  "not": [
+   "colorless_land",
+   "ramp_early"
+  ],
+  "rule": "B2"
+ },
+ "Godless Shrine": {
+  "has": [
+   "land"
+  ],
+  "not": [
+   "tapland",
+   "colorless_land"
+  ],
+  "rule": "B2"
+ },
+ "Isolated Chapel": {
+  "has": [
+   "land"
+  ],
+  "not": [
+   "tapland",
+   "colorless_land"
+  ],
+  "rule": "B2"
+ },
+ "Command Tower": {
+  "has": [
+   "land"
+  ],
+  "not": [
+   "tapland",
+   "colorless_land"
+  ],
+  "rule": "B2"
+ },
+ "Growing Rites of Itlimoc": {
+  "has": [],
+  "not": [
+   "land"
+  ],
+  "rule": "B2"
+ },
+ "Erebos, Bleak-Hearted": {
+  "has": [
+   "targeted"
+  ],
+  "not": [
+   "mass",
+   "reset"
+  ],
+  "rule": "found reading saved decks and staples, 2026-12-16; B5"
+ },
+ "Kaya, Geist Hunter": {
+  "has": [
+   "mass"
+  ],
+  "not": [
+   "reset",
+   "creature_wipe"
+  ],
+  "rule": "found reading saved decks and staples, 2026-12-16; B5"
+ },
+ "Scavenger Grounds": {
+  "has": [
+   "mass"
+  ],
+  "not": [
+   "reset",
+   "creature_wipe"
+  ],
+  "rule": "found reading saved decks and staples, 2026-12-16; B5"
+ },
+ "Mimic Vat": {
+  "has": [],
+  "not": [
+   "mass",
+   "reset"
+  ],
+  "rule": "found reading saved decks and staples, 2026-12-16; B5"
+ },
+ "Urza's Command": {
+  "has": [],
+  "not": [
+   "reset"
+  ],
+  "rule": "found reading saved decks and staples, 2026-12-16; B5"
+ },
+ "Cyclone Summoner": {
+  "has": [
+   "mass",
+   "reset"
+  ],
+  "not": [
+   "creature_wipe"
+  ],
+  "rule": "found reading saved decks and staples, 2026-12-16; B5"
+ },
+ "Tragic Arrogance": {
+  "has": [
+   "mass",
+   "reset",
+   "creature_wipe"
+  ],
+  "not": [],
+  "rule": "found reading saved decks and staples, 2026-12-16; B5"
+ },
+ "Single Combat": {
+  "has": [
+   "mass",
+   "reset",
+   "creature_wipe"
+  ],
+  "not": [],
+  "rule": "found reading saved decks and staples, 2026-12-16; B5"
+ },
+ "Carrier Thrall": {
+  "has": [],
+  "not": [
+   "ramp_early"
+  ],
+  "rule": "found reading saved decks and staples, 2026-12-16; B3"
+ },
+ "Priest of Forgotten Gods": {
+  "has": [
+   "ramp_explosive"
+  ],
+  "not": [
+   "ramp_early",
+   "ramp_scaling"
+  ],
+  "rule": "found reading saved decks and staples, 2026-12-16; B3"
+ },
+ "Urza, Lord High Artificer": {
+  "has": [
+   "ramp_explosive"
+  ],
+  "not": [
+   "ramp_early",
+   "ramp_scaling"
+  ],
+  "rule": "found reading saved decks and staples, 2026-12-16; B3"
+ },
+ "Exploration": {
+  "has": [],
+  "not": [
+   "plan"
+  ],
+  "rule": "found reading saved decks and staples, 2026-12-16; B3"
+ },
+ "Azusa, Lost but Seeking": {
+  "has": [],
+  "not": [
+   "plan"
+  ],
+  "rule": "found reading saved decks and staples, 2026-12-16; B3"
+ },
+ "Tithe Taker": {
+  "has": [
+   "protection"
+  ],
+  "not": [
+   "mass"
+  ],
+  "rule": "found reading saved decks and staples, 2026-12-16; B5"
+ },
+ "Deflecting Swat": {
+  "has": [
+   "protection"
+  ],
+  "not": [],
+  "rule": "found reading saved decks and staples, 2026-12-16; B6 red redirects"
+ },
+ "Faith's Reward": {
+  "has": [
+   "recursion",
+   "protection"
+  ],
+  "not": [],
+  "rule": "found reading saved decks and staples, 2026-12-16; B6 layer 4"
+ },
+ "Second Sunrise": {
+  "has": [
+   "recursion",
+   "protection"
+  ],
+  "not": [],
+  "rule": "found reading saved decks and staples, 2026-12-16; B6 layer 4"
+ },
+ "Brought Back": {
+  "has": [
+   "recursion",
+   "protection"
+  ],
+  "not": [],
+  "rule": "found reading saved decks and staples, 2026-12-16; B6 layer 4"
+ },
+ "Kaya's Ghostform": {
+  "has": [
+   "recursion",
+   "protection"
+  ],
+  "not": [],
+  "rule": "found reading saved decks and staples, 2026-12-16; B6 layer 4"
+ },
+ "Finale of Devastation": {
+  "has": [
+   "tutor"
+  ],
+  "not": [],
+  "rule": "found reading saved decks and staples, 2026-12-16; B7"
+ },
+ "Goblin Bombardment": {
+  "has": [
+   "targeted",
+   "closer"
+  ],
+  "not": [
+   "targeted_artench"
+  ],
+  "rule": "found reading saved decks and staples, 2026-12-16; B5"
+ },
+ "Morbid Opportunist": {
+  "has": [
+   "ca_engine"
+  ],
+  "not": [
+   "ca_independent"
+  ],
+  "rule": "found reading saved decks and staples, 2026-12-16; B4"
+ },
+ "Dark Confidant": {
+  "has": [
+   "ca_independent"
+  ],
+  "not": [
+   "tutor"
+  ],
+  "rule": "found reading saved decks and staples, 2026-12-16; B4"
+ },
+ "Land Tax": {
+  "has": [
+   "ca_independent"
+  ],
+  "not": [
+   "tutor"
+  ],
+  "rule": "found reading saved decks and staples, 2026-12-16; B4"
+ },
+ "Gravecrawler": {
+  "has": [
+   "bucket:bodies"
+  ],
+  "not": [],
+  "rule": "found reading saved decks and staples, 2026-12-16; module 4",
+  "module": "aristocrats"
+ },
+ "Cultivate": {
+  "has": [
+   "ramp_scaling"
+  ],
+  "not": [
+   "ca_*"
+  ],
+  "rule": "found reading saved decks and staples, 2026-12-16; B3"
+ },
+ "Kodama's Reach": {
+  "has": [
+   "ramp_scaling"
+  ],
+  "not": [
+   "ca_*"
+  ],
+  "rule": "found reading saved decks and staples, 2026-12-16; B3"
+ }
+}
