@@ -1,0 +1,263 @@
+"""Measure a tagged deck against its target sheet: one Metric per checklist line, each listing the cards behind it."""
+import collections
+import dataclasses
+import re
+
+from . import primer
+from .tags import effective_mv
+
+COLORS = {"W": "white", "U": "blue", "B": "black", "R": "red", "G": "green"}
+BASICS = {"plains": "W", "island": "U", "swamp": "B", "mountain": "R", "forest": "G"}
+COST_WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six or more"}
+CA = ("ca_engine", "ca_independent", "ca_rebuild")
+JOBS = [("land", "land", ("land",)), ("ramp", "ramp", ("ramp_early", "ramp_scaling")), ("cards", "card advantage", CA),
+        ("targeted", "removal", ("targeted",)), ("mass", "table-wide effect", ("mass",)), ("plan", "plan", ("plan",))]
+
+
+@dataclasses.dataclass
+class Metric:
+    """status: ON, LOW, HIGH, VIOLATION or NOT MEASURED. depends_on: cards the player should confirm, because the
+    status would change without them. by_mv: the counted spells at each cost, 1 to 6 (free ones under 1, 6 = six up)."""
+    key: str
+    label: str
+    group: str
+    value: float
+    target: primer.Target
+    status: str
+    cards: list = dataclasses.field(default_factory=list)
+    depends_on: list = dataclasses.field(default_factory=list)
+    odds: str = None
+    note: str = ""
+    by_mv: dict = dataclasses.field(default_factory=dict)
+
+
+@dataclasses.dataclass
+class _Item:
+    name: str
+    qty: int
+    card: dict
+    mv: float
+    tags: dict
+
+    def has(self, *keys):
+        return next((self.tags[k] for k in keys if k in self.tags), None)
+
+    @property
+    def spell(self):
+        """Counted on the curve: everything but a card that's only a land. A spell-land is both."""
+        return "Land" not in self.card["type_line"].split("//")[0]
+
+
+def _items(deck, tagged):
+    return [_Item(e.card["name"], e.qty, e.card, e.card.get("cmc") or 0, tagged.get(e.card["name"], {}))
+            for e in deck.entries]
+
+
+def _total(items):
+    return sum(i.qty for i in items)
+
+
+def _average(items):
+    spells = [i for i in items if i.spell]
+    return round(sum(i.mv * i.qty for i in spells) / _total(spells), 2) if spells else 0
+
+
+def stats(deck, tagged):
+    """(average mana value of the spells, cheap draw and ramp): what the land target depends on."""
+    items = _items(deck, tagged)
+    return _average(items), _total([i for i in items if i.has("cheap_draw_ramp")])
+
+
+def status(value, t):
+    if t.lo is not None and value < t.lo:
+        return "LOW"
+    return "HIGH" if t.hi is not None and value > t.hi else "ON"
+
+
+def _spread(items, ramp=False):
+    out = dict.fromkeys(range(1, 7), 0)
+    for i in items:
+        if i.spell:
+            out[int(min(6, max(1, effective_mv(i.card) if ramp else i.mv)))] += i.qty
+    return out
+
+
+# --------------------------------------------------------------------------------------------------- color sources
+def _fetches(card, colors):
+    """Colors a land can go and get: any for "a basic land", else the named types."""
+    m = re.search(r"search your library for ([^.]*)", card.get("oracle_text") or "", re.I)
+    if not m or "opponent" in (card.get("oracle_text") or "").lower():
+        return set()
+    named = {c for w, c in BASICS.items() if w in m.group(1).lower()}
+    return named or (set(colors) if "basic land" in m.group(1).lower() else set())
+
+
+def _need(cost, color):
+    """(pips, sources wanted) of one color to cast this cost on time, from the primer's table."""
+    symbols = re.findall(r"\{([^}]+)\}", cost or "")
+    pips = min(4, sum(s == color for s in symbols))
+    if not pips:
+        return 0, 0
+    rest = sum(int(s) if s.isdigit() else 0 if s == "X" else 1 for s in symbols) - sum(s == color for s in symbols)
+    table = primer.load()["color_sources"]
+    for r in range(max(0, rest), -1, -1):
+        row = table.get((str(r) if r else "") + "C" * pips)
+        if row:
+            return pips, row["sources"]
+    return pips, 0
+
+
+def _color_sources(items, deck, target):
+    identity = [c for c in "WUBRG" if any(c in k["color_identity"] for k in deck.commanders)]
+    have = collections.Counter()
+    cards = []
+    for i in items:
+        if not i.has("land", "ramp_early", "ramp_scaling"):
+            continue
+        makes = set(i.card.get("produced_mana") or []) & set(identity)
+        if i.has("land"):
+            makes |= _fetches(i.card, identity) & set(identity)
+        for c in makes:
+            have[c] += i.qty
+        if makes:
+            cards.append((i.name, "makes " + ", ".join(COLORS[c] for c in "WUBRG" if c in makes)))
+    front = lambda c: (c.get("mana_cost") or "").split("//")[0]
+    rows = [(have[c] - n, c, n) for k in deck.commanders for c in identity for p, n in [_need(front(k), c)] if p]
+    if not rows:
+        return None, dataclasses.replace(target, lo=None, hi=None), cards, "Your commander needs no colors."
+    _, worst, need = min(rows)
+    notes = ["%s %d of %d" % (COLORS[c], have[c], n) for _, c, n in sorted(rows, key=lambda r: r[1])]
+    short = sorted({(have[c] - n, i.name) for i in items if i.spell for c in identity
+                    for p, n in [_need(front(i.card), c)] if p and have[c] < n})
+    note = "For your commander: %s." % ", ".join(dict.fromkeys(notes))
+    if short:
+        note += " Hardest to cast on time: %s." % ", ".join(dict.fromkeys(n for _, n in short[:4]))
+    return have[worst], dataclasses.replace(target, lo=need, hi=None), cards, note
+
+
+# ------------------------------------------------------------------------------------------------------- the sheet
+def _compute(deck, tagged, targets, dials):
+    """{key: (value, target, cards, note, counted items)}"""
+    items = _items(deck, tagged)
+    spells = [i for i in items if i.spell]
+    out = {}
+
+    def put(key, value, cards=(), note="", counted=(), target=None):
+        if key in targets:
+            out[key] = (value, target or targets[key], list(cards), note, list(counted))
+
+    def count(key, *keys, where=lambda i: True):
+        got = [i for i in items if i.has(*keys) and where(i)]
+        put(key, _total(got), [(i.name, i.has(*keys).why) for i in got], counted=got)
+        return got
+
+    def share(key, base, where, why):
+        got = [i for i in base if where(i)]
+        put(key, round(100 * _total(got) / _total(base)) if base else 0, [(i.name, why) for i in got], counted=got)
+
+    lands = [i for i in items if i.has("land")]
+    put("lands", round(sum(i.qty * i.has("land").weight for i in lands), 2),
+        [(i.name if i.qty == 1 else "%d %s" % (i.qty, i.name), i.has("land").why) for i in lands], counted=lands)
+    both = [i for i in lands if i.spell]
+    t = targets["real_lands_for_mdfcs"]
+    enough = _total(both) <= primer.load()["skeleton"]["mdfc"]["more_than"]
+    put("real_lands_for_mdfcs", _total(lands), [(i.name, i.has("land").why) for i in both],
+        "You run %d spell-lands." % _total(both), target=dataclasses.replace(t, lo=None) if enough else t)
+    count("taplands", "tapland")
+    colors = len({c for k in deck.commanders for c in k["color_identity"]})
+    limits = primer.load()["skeleton"]["colorless_lands"]
+    cap = None if colors < 2 else limits["two_colors"] if colors == 2 else limits["three_colors"]
+    got = [i for i in items if i.has("colorless_land")]
+    put("colorless_lands", _total(got), [(i.name, i.has("colorless_land").why) for i in got],
+        target=dataclasses.replace(targets["colorless_lands"], hi=cap))
+    value, target, cards, note = _color_sources(items, deck, targets["color_sources"])
+    put("color_sources", value, cards, note, target=target)
+
+    count("ramp", "ramp_early", "ramp_scaling")
+    for k in ("ramp_early", "ramp_scaling", "ramp_explosive", *CA, "mass", "plan", "recursion", "proactive",
+              "targeted_artench", "targeted_land", "targeted_graveyard", "targeted_catchall"):
+        count(k, k)
+    count("card_advantage", *CA)
+    count("ca_cheap", *CA, where=lambda i: i.mv <= 3)
+    count("ca_big", *CA, where=lambda i: i.mv >= 4)
+    removal = count("targeted", "targeted")
+    share("targeted_instant", removal, lambda i: i.has("targeted_instant"), "instant speed")
+    share("targeted_cheap", removal, lambda i: i.mv <= 2, "two mana or less")
+    count("resets", "reset")
+    count("creature_wipes", "creature_wipe")
+    count("resets_cheap", "reset", where=lambda i: i.mv <= 4)
+    shields = count("protection", "protection")
+    share("protection_cheap", shields, lambda i: i.mv <= primer.load()["skeleton"]["protection_cheap"]["max_mv"],
+          "three mana or less")
+    count("mana_sinks", "mana_sink")
+    count("finishers", "finisher")
+    count("closers", "closer", "finisher")
+    count("closers_team", "closer_team")
+    count("tutors", "tutor")
+    value, target, cards, note, counted = out["plan"]
+    leaders = [(c["name"], "your commander") for c in deck.commanders[:1]]
+    out["plan"] = (value + len(leaders), target, leaders + cards, note, counted)
+
+    setup = []
+    if dials.module:
+        for name, b in primer.load_module(dials.module)["buckets"].items():
+            got = count("bucket:" + name, "bucket:" + name)
+            setup += [i for i in got if b["part"] == "setup" and i not in setup]
+    share("setup_cheap", setup, lambda i: i.mv <= 3, "three mana or less")
+
+    jobs = {i.name: [word for _, word, keys in JOBS if i.has(*keys)] for i in items}
+    put("two_job", max(0, sum(i.qty * len(jobs[i.name]) for i in items) - _total(items)),
+        [(i.name, " and ".join(jobs[i.name])) for i in items if len(jobs[i.name]) > 1])
+
+    put("avg_mv", _average(items))
+    share("share_0_2", spells, lambda i: i.mv <= 2, "two mana or less")
+    at = collections.Counter()
+    for i in spells:
+        at[int(min(6, i.mv))] += i.qty
+    cost = lambda *mvs: [i for i in spells if int(min(6, i.mv)) in mvs]
+    for k, mvs in (("mv_3_4", (3, 4)), ("cap_4", (4,)), ("cap_5", (5,)), ("cap_6", (6,))):
+        put(k, _total(cost(*mvs)), [(i.name, "%g mana" % i.mv) for i in cost(*mvs)], counted=cost(*mvs))
+    same = [i for i in spells if int(i.mv) == dials.commander_mv]
+    put("commander_mv_cap", _total(same), [(i.name, "%g mana, like your commander" % i.mv) for i in same], counted=same)
+    tallest = max((1, 3, 4, 5, 6), key=lambda m: at[m])
+    over = max(0, at[tallest] - at[2])
+    put("two_mv_peak", over, note="Two mana: %d cards. %s mana: %d." % (at[2], COST_WORDS[tallest].capitalize(),
+                                                                       at[tallest]))
+    ideal, gap = primer.curve(dials), primer.load()["skeleton"]["crowded"]["over"]
+    full = [m for m in ideal if at[m] - ideal[m] >= gap and m != min(6, dials.commander_mv)]
+    put("crowded", len(full), [(i.name, "%g mana" % i.mv) for i in cost(*full)],
+        "; ".join("%s mana: %d, ideal %d" % (COST_WORDS[m], at[m], ideal[m]) for m in full))
+    return out
+
+
+def _odds(key, n, dials):
+    b = "B%d" % dials.bracket
+    if key == "targeted":
+        turn = primer.load()["skeleton"]["answer_turn"][b]
+    elif key in ("ramp_early", "proactive"):
+        turn = 2
+    else:
+        return None
+    return "%.1f%% to hold one by turn %d" % (100 * primer.odds(min(int(n), 99), 7 + turn), turn)
+
+
+def measure(deck, tagged, targets, dials):
+    """Every checklist line, in order. Uncertain tags count; depends_on says when a status hangs on them."""
+    firm = {n: {k: t for k, t in ts.items() if t.confidence != "uncertain"} for n, ts in tagged.items()}
+    unsure = {n for n, ts in tagged.items() if len(firm[n]) < len(ts)}
+    every, sure = _compute(deck, tagged, targets, dials), _compute(deck, firm, targets, dials)
+    out = []
+    for key, target in targets.items():
+        if target.group == "unmeasured":
+            out.append(Metric(key, target.label, target.group, None, target, "NOT MEASURED",
+                              note="Needs real games or a person's judgment."))
+            continue
+        value, t, cards, note, counted = every[key]
+        now = "ON" if value is None else status(value, t)
+        before = sure[key]
+        then = "ON" if before[0] is None else status(before[0], before[1])
+        ask = [n for n, _ in cards if n in unsure] if then != now else []
+        out.append(Metric(key, t.label, t.group, value, t, now, cards, ask, _odds(key, value or 0, dials), note,
+                          _spread(counted, ramp=key.startswith("ramp")) if counted and key != "lands" else {}))
+    return out
+
