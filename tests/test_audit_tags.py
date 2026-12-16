@@ -62,6 +62,12 @@ class Tags(unittest.TestCase):
                           ("Kaya, Geist Hunter", "mass"), ("Exploration", "ramp_early")):
             self.assertEqual(tag(name)[key].confidence, "uncertain", name)
 
+    def test_land_denial_is_certain_only_when_the_text_says_so(self):
+        for name in ("Blood Moon", "Winter Orb", "Armageddon", "Ruination", "Jokulhaups", "Stasis", "Wildfire"):
+            self.assertEqual(tag(name)["land_denial"].confidence, "rule", name)
+        for name in ("Liliana, Dreadhorde General", "Whims of the Fates", "Gideon, Champion of Justice"):
+            self.assertEqual(tag(name)["land_denial"].confidence, "uncertain", name)
+
     def test_your_own_blink_is_not_removal(self):
         self.assertNotIn("targeted", tag("Cloudshift"))
 

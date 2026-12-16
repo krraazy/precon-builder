@@ -569,7 +569,9 @@ def _other(card, faces, tagger, got):
     if "extra-turn" in tagger or any(re.search(r"takes? (an|two|x) extra turns?", ln, re.I) for ln in face.lines):
         out["extra_turn"] = Tag("extra_turn", "takes an extra turn", "rule")
     if "mass-land-denial" in tagger or any(re.search(r"destroy all lands", ln, re.I) for ln in face.lines):
-        said = any(re.search(r"destroy all lands|lands? [^.]*(don't untap|skip)", ln, re.I) for ln in face.lines)
+        said = any(re.search(r"(destroy|exile|return) all [^.]*\blands\b|lands? [^.]*don't untap|nonbasic lands are|"
+                             r"can't untap more than|skip their untap|each player sacrifices [^.]*\blands\b", ln, re.I)
+                   and not re.match(r"[−-]\w+:", ln) for ln in face.lines)
         out["land_denial"] = Tag("land_denial", "keeps the table off its lands", "rule" if said else "uncertain")
     cycler = any(re.match(r"(basic )?(land|plains|island|swamp|mountain|forest)cycling \{[^}]\}$", ln, re.I)
                  for ln in face.lines)

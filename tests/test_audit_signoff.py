@@ -104,6 +104,9 @@ class HardLimits(unittest.TestCase):
         self.assertEqual(self.broken(d, tagged=two, bracket=4), set())
         denial = {"Phyrexian Arena": {"land_denial": Tag("land_denial", "x", "rule")}}
         self.assertEqual(self.broken(d, tagged=denial, bracket=4), {"land_denial"})
+        maybe = {"Phyrexian Arena": {"land_denial": Tag("land_denial", "x", "uncertain")}}
+        m = limits(d, tagged=maybe)["land_denial"]
+        self.assertEqual((m.status, m.depends_on), ("ON", ["Phyrexian Arena"]))
 
 
 TARGETS = primer.targets(primer.Dials(4, False, 3, module="aristocrats"), 3.0, 10)

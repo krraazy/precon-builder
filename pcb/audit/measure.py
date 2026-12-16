@@ -332,6 +332,11 @@ def hard_limits(deck, tagged, bracket, combos):
         out[-1].note = "Commander Spellbook didn't answer, so two-card combos weren't checked."
     for key, label, tag, free in (("extra_turns", "Extra-turn cards", "extra_turn", 1),
                                   ("land_denial", "Cards that deny everyone's lands", "land_denial", 0)):
-        have = [(n, tagged[n][tag].why) for n in cards if tag in tagged.get(n, {})]
+        have = [(n, tagged[n][tag].why) for n in cards if tag in tagged.get(n, {})
+                and tagged[n][tag].confidence != "uncertain"]
         put(key, label, len(have), None if rules[key][b] else free, have)
+        # A maybe isn't a broken rule: the player settles those cards.
+        maybe = [n for n in cards if tag in tagged.get(n, {}) and tagged[n][tag].confidence == "uncertain"]
+        if not rules[key][b] and len(have) + len(maybe) > free:
+            out[-1].depends_on = maybe
     return out

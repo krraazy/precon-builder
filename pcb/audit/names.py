@@ -89,7 +89,12 @@ def _index(cdb):
 def lookup(cdb, name):
     key = fold(name)
     sides = key.split(" // ")
-    return _index(cdb).get(key) or (_index(cdb).get(sides[0]) if len(set(sides)) == 1 < len(sides) else None)
+    card, front = _index(cdb).get(key), _index(cdb).get(sides[0])
+    if card or len(sides) < 2 or not front:
+        return card
+    # The same name on both sides (reversible printings), or a meld card written with what it becomes.
+    melds = re.search(r"\bmelds?\b", front.get("oracle_text") or "", re.I)
+    return front if len(set(sides)) == 1 or melds else None
 
 
 def suggest(cdb, name):

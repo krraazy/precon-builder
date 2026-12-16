@@ -116,6 +116,11 @@ class Names(unittest.TestCase):
     def test_the_same_name_on_both_sides(self):
         self.assertEqual(read(HEAD + "1 Sol Ring // Sol Ring").entries[0].card["name"], "Sol Ring")
 
+    def test_meld_cards_written_with_what_they_become(self):
+        d = read(HEAD + "1 Gisela, the Broken Blade // Brisela, Voice of Nightmares\n1 Sol Ring // Opt")
+        self.assertEqual([e.card["name"] for e in d.entries], ["Gisela, the Broken Blade"])
+        self.assertEqual(len(d.unresolved), 1)
+
     def test_split_lines_of_one_card_stay_counted(self):
         self.assertEqual(sum(e.qty for e in read(HEAD + "1 Sol Ring\n1 Sol Ring").entries), 2)
 
