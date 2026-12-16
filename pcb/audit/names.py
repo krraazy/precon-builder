@@ -82,6 +82,18 @@ def _clean(text):
     return SET_SUFFIX.sub("", EXTRAS.sub("", text).strip()).strip()
 
 
+def _listed_first(entries):
+    """This app's exports (and others) put the commander first, unmarked. Believe it only when the first card, or the
+    first two, can lead a deck and their colors cover every card in the list."""
+    for n in (1, 2):
+        lead = entries[:n]
+        colors = {c for e in lead for c in e.card["color_identity"]}
+        if len(lead) == n and all(e.qty == 1 and e.card["can_be_commander"] for e in lead) and \
+                all(set(e.card["color_identity"]) <= colors for e in entries):
+            return [e.card for e in lead]
+    return []
+
+
 def read(cdb, text, commanders=()):
     """Parse a pasted decklist (Moxfield, Archidekt, plain text). `commanders` names them when the list doesn't."""
     section, deck, wanted = "deck", Deck([], [], []), []
@@ -126,6 +138,9 @@ def read(cdb, text, commanders=()):
         deck.commanders = wanted
         ids = {c["oracle_id"] for c in wanted}
         deck.entries = [e for e in deck.entries if e.card["oracle_id"] not in ids]
+    if not deck.commanders:
+        deck.commanders = _listed_first(deck.entries)
+        deck.entries = deck.entries[len(deck.commanders):]
     if not deck.commanders:
         raise NoCommander("Which card is the commander? Put it under a line that says Commander, or name it.")
     return deck

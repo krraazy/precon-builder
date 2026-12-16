@@ -277,6 +277,57 @@ def design_cli(cdb, model, a):
         print("  Saved %s and %s" % (out, side))
 
 
+ROLES = {"1": "accelerator", "2": "payoff", "3": "core_engine"}
+
+
+def audit_cli(a):
+    """precon.py --audit FILE: the primer's checks on any decklist, as plain text."""
+    from pcb import audit
+    from pcb.audit import names, primer, report, tags
+    try:
+        if a.audit == "-":
+            text = sys.stdin.read()
+        else:
+            with open(a.audit, encoding="utf-8-sig") as f:
+                text = f.read()
+    except (OSError, UnicodeDecodeError):
+        sys.exit("I can't find or read %s." % a.audit)
+    cdb = builder.CardDB()
+    try:
+        known = tags.Overrides(tags.OVERRIDES_PATH)
+        for c in a.confirm:
+            card, _, rest = c.rpartition(":")
+            job, _, yes = rest.partition("=")
+            if not card or yes.lower() not in ("yes", "no"):
+                raise ValueError('--confirm looks like "Saw in Half:targeted=no".')
+            found = names.lookup(cdb, card)
+            if not found:
+                raise ValueError("I don't know a card called %r." % card)
+            known.set(found, job, yes.lower() == "yes")
+        overlap = {}
+        for o in a.overlap:
+            job, _, n = o.partition("=")
+            if not n.isdigit():
+                raise ValueError('--overlap looks like "card_advantage=1".')
+            overlap[job] = int(n)
+        role = a.role
+        usual = primer.load_module(a.module).get("dependence") if a.module else None
+        if not role and a.yes and not usual:
+            raise ValueError("Add --role: accelerator, payoff or core_engine.")
+        if not role and not a.yes:
+            print("Does the deck still win if the commander dies 2-3 times?\n"
+                  "  1. Yes, it only speeds the deck up.\n  2. I cast it last, to win.\n  3. No, the deck needs it in play.")
+            role = ROLES.get(ask("Pick 1, 2 or 3", {v: k for k, v in ROLES.items()}.get(usual, "1"), False))
+            if not role:
+                raise ValueError("Pick 1, 2 or 3.")
+        kept = {k: reason for k, _, reason in (x.partition("=") for x in a.accept)}
+        done = audit.run(cdb, text, a.bracket or 3, a.profile, role, a.module, a.ladder, overlap,
+                         [c for c in (a.commander, a.partner) if c], known, kept)
+    except ValueError as e:
+        sys.exit(str(e))
+    print(report.render(done))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("commander", nargs="?")
@@ -301,7 +352,26 @@ def main():
                     help="the playtest's target share of games on pace (default: WotC's p25 deck's)")
     ap.add_argument("--tune", type=int, choices=[3, 4],
                     help="Tuned mode: after the build, tune the deck to bracket 3 or 4 by ordered swaps")
+    ap.add_argument("--audit", metavar="FILE",
+                    help="Audit mode: check a decklist against the primer (- reads it from the terminal)")
+    ap.add_argument("--role", choices=["accelerator", "payoff", "core_engine"],
+                    help="Audit: the deck still wins without the commander (accelerator), casts it last to win (payoff), "
+                         "or needs it in play (core_engine)")
+    ap.add_argument("--module", help="Audit: the deck's archetype, e.g. aristocrats")
+    ap.add_argument("--profile", help="Audit: how the deck wins, P1 to P7 (primer A2; default P1)")
+    ap.add_argument("--ladder", choices=["A", "B"], default="A",
+                    help="Audit: B plays two-mana rocks with a cheap commander (primer A1)")
+    ap.add_argument("--overlap", action="append", default=[], metavar="JOB=N",
+                    help="Audit: a job the commander does every turn, e.g. card_advantage=1")
+    ap.add_argument("--confirm", action="append", default=[], metavar="CARD:JOB=yes|no",
+                    help="Audit: settle what a card counts as, for every deck from now on")
+    ap.add_argument("--accept", action="append", default=[], metavar="LINE=REASON",
+                    help="Audit: keep a finding on purpose, e.g. targeted=flavor")
     a = ap.parse_args()
+    if a.audit:
+        if a.design or a.tune or a.brief or a.brief_only:
+            ap.error("--audit checks a finished list; it doesn't run with --design, --brief or --tune")
+        return audit_cli(a)
     if a.design and a.tune:
         ap.error("--tune tunes a Precon build; it doesn't run with --design")
     auto = a.yes

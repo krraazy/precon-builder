@@ -191,6 +191,10 @@ class SignOff(unittest.TestCase):
         r = sign(metric("targeted", 8), metric("ramp", 8), accepted={"targeted": Accepted(8, "")})
         self.assertEqual(r.verdict, "NOT SIGNED OFF")
 
+    def test_too_many_cheap_cards_is_not_called_slow(self):
+        for m in (metric("share_0_2", 60), metric("crowded", 1, note="two mana: 23, ideal 18")):
+            self.assertNotIn("one spell a turn", sign(m).findings[0].failure_mode)
+
     def test_order(self):
         r = sign(metric("mass", 7), metric("lands", 36), metric("ramp_explosive", 5), metric("ramp", 8),
                  limit("game_changers", 4, 3), unresolved=["1 Foo"], accepted={"ramp": Accepted(8, "")})

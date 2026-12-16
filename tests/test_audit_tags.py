@@ -27,6 +27,8 @@ class Tags(unittest.TestCase):
                     self.assertEqual(hit, [], [got[h].why for h in hit])
                 if "one_of" in want:
                     self.assertEqual(sum(k in got for k in want["one_of"]), 1)
+                for k in want.get("sure", []):
+                    self.assertEqual(got[k].confidence, "rule", k)
                 if "land" in want:
                     self.assertEqual(got["land"].weight, want["land"])
 

@@ -216,6 +216,8 @@ def _net_cards(line):
         if re.search(r"whenever (you|an opponent|a player)\s*$", before):
             continue
         got += _count(m.group(1)) if m.group(1) else 2
+        if re.match(r" for each", line[m.end():], re.I):
+            got += 1
     m = IMPULSE.search(line)
     if m:
         got += _count(m.group(1))
@@ -385,7 +387,8 @@ def _disruption(card, faces, tagger):
     nonland = re.search(r"nonland permanent", text, re.I)
     if types & {"artifact", "enchantment", "permanent"} and not re.search(r"nonartifact", text):
         detail("targeted_artench", "answers artifacts or enchantments")
-    if re.search(r"target (nonbasic |basic )?lands?\b|, or land\b|target permanent", text, re.I) and not nonland:
+    if re.search(r"target (nonbasic |basic )?lands?\b|, or land\b|target permanent", text, re.I) and not nonland and not \
+            re.search(r"mana value \d+ or greater", text, re.I):
         detail("targeted_land", "answers a land")
     if re.search(r"from (a|a single|target player's|an opponent's) graveyard|graveyard", text, re.I) and \
             re.search(r"exile", text, re.I):
@@ -564,14 +567,20 @@ def tag(cdb, card, module=None, overrides=None):
     """{key: Tag} for one card. `module` adds the archetype's own jobs; `overrides` {key: bool} is the player's word."""
     faces, tagger = _faces(card), cdb.tags.get(card["oracle_id"], set())
     out = _land(card, faces)
-    out.update(_ramp(card, faces, tagger))
-    if not _is_land(faces[0]):
-        out.update(_cards(card, faces, tagger))
-    out.update(_disruption(card, faces, tagger))
-    out.update(_protection(card, faces))
-    if not _is_land(faces[0]):
-        for k, t in _closing(card, faces, "targeted" in out).items():
-            out.setdefault(k, t)
+    # Every half you can cast is read: adventures, split cards, spells on the back. A transformed side isn't cast.
+    castable = [[f] for f in faces if f is faces[0] or f.spell]
+    for half in castable:
+        got = _ramp(card, half, tagger)
+        if not _is_land(half[0]):
+            got.update(_cards(card, half, tagger))
+        got.update(_disruption(card, half, tagger))
+        got.update(_protection(card, half))
+        if not _is_land(half[0]):
+            for k, t in _closing(card, half, "targeted" in got).items():
+                got.setdefault(k, t)
+        for k, t in got.items():
+            if k not in out or out[k].confidence == "uncertain":
+                out[k] = t
     for k, t in _other(card, faces, tagger, out).items():
         out.setdefault(k, t)
     if module and module["key"] in BUCKETS and "Basic" not in (card.get("type_line") or ""):

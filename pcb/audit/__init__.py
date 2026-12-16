@@ -1,0 +1,50 @@
+"""Audit mode: check any decklist against the primer (docs/primer/). Code only, no AI.
+
+run() follows the primer's order: read the cards, tag them, set the targets, measure, sign off."""
+import dataclasses
+
+from .. import builder
+from . import measure, names, primer, signoff, tags
+
+
+@dataclasses.dataclass
+class Audit:
+    deck: names.Deck
+    dials: primer.Dials
+    tagged: dict
+    metrics: list
+    result: signoff.Result
+    primer_version: str
+
+    def metric(self, key):
+        return next(m for m in self.metrics if m.key == key)
+
+
+def run(cdb, text, bracket, profile=None, role=None, module=None, ladder="A", overlap=None, commanders=(),
+        overrides=None, accepted=None, find_combos=None):
+    """accepted: {metric key: signoff.Accepted, or a reason to keep it at today's number}. overrides: tags.Overrides.
+    Raises ValueError (names.NoCommander included) with a message fit for the player."""
+    mod = primer.load_module(module) if module else None
+    role = role or (mod or {}).get("dependence")
+    if not role:
+        raise ValueError("Does the deck still win if the commander dies 2-3 times? Say which role it plays.")
+    deck = names.read(cdb, text, commanders)
+    dials = primer.Dials(int(max(c["cmc"] or 0 for c in deck.commanders)),
+                         any("G" in c["color_identity"] for c in deck.commanders), bracket,
+                         profile or (mod or {}).get("profile", "P1"), role, module, ladder, dict(overlap or {}))
+    cards = {c["name"]: c for c in deck.commanders + [e.card for e in deck.entries]}
+    known = overrides or tags.Overrides()
+    tagged = {n: tags.tag(cdb, c, mod, known.get(c["oracle_id"])) for n, c in cards.items()}
+    targets = primer.targets(dials, *measure.stats(deck, tagged))
+    metrics = measure.measure(deck, tagged, targets, dials)
+    info = {"card": deck.commanders[0], "partner": deck.commanders[1] if len(deck.commanders) > 1 else None}
+    combos = (find_combos or builder.find_combos)(info, [{"name": e.card["name"], "card": e.card} for e in deck.entries])
+    metrics += measure.hard_limits(deck, tagged, bracket, combos)
+    kept = {}
+    by_key = {m.key: m for m in metrics}
+    for key, a in (accepted or {}).items():
+        if key not in by_key or by_key[key].value is None:
+            raise ValueError("There's nothing called %r to keep. Try one of: %s."
+                             % (key, ", ".join(m.key for m in metrics if m.status in ("LOW", "HIGH", "VIOLATION"))))
+        kept[key] = signoff.Accepted(by_key[key].value, a) if isinstance(a, str) else a
+    return Audit(deck, dials, tagged, metrics, signoff.sign_off(deck, metrics, dials, kept), primer.load()["version"])

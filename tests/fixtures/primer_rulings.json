@@ -950,5 +950,52 @@
    "ca_*"
   ],
   "rule": "found reading saved decks and staples, 2026-12-16; B3"
+ },
+ "Despark": {
+  "has": [
+   "targeted",
+   "targeted_artench"
+  ],
+  "not": [
+   "targeted_land"
+  ],
+  "rule": "found reading saved decks and staples, 2026-12-16; B5"
+ },
+ "Distant Melody": {
+  "has": [
+   "ca_engine"
+  ],
+  "not": [],
+  "rule": "found reading saved decks and staples, 2026-12-16; B4"
+ },
+ "Brazen Borrower": {
+  "has": [
+   "targeted",
+   "targeted_instant"
+  ],
+  "not": [],
+  "rule": "found reading saved decks and staples, 2026-12-16; B5, both halves count",
+  "sure": [
+   "targeted"
+  ]
+ },
+ "Fire // Ice": {
+  "has": [
+   "targeted",
+   "targeted_instant"
+  ],
+  "not": [],
+  "rule": "found reading saved decks and staples, 2026-12-16; B5, both halves count",
+  "sure": [
+   "targeted"
+  ]
+ },
+ "Bonecrusher Giant": {
+  "has": [
+   "targeted",
+   "targeted_instant"
+  ],
+  "not": [],
+  "rule": "found reading saved decks and staples, 2026-12-16; B5, both halves count"
  }
 }

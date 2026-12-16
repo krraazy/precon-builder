@@ -30,6 +30,32 @@ RISK_HIGH = {
 }
 
 
+RISK = {  # where the group's sentence would miss the point
+    "taplands": "You'll often play a turn behind.",
+    "colorless_lands": "You'll have lands but not the colors you need.",
+    "color_sources": "You'll hold your commander without the colors to cast it.",
+    "ca_cheap": "Your card draw will compete with everything else you want to cast.",
+    "targeted_instant": "You can only answer threats on your own turn.",
+    "targeted_cheap": "Answering a threat will cost you most of a turn.",
+    "targeted_artench": "An artifact or enchantment engine can run away with the game.",
+    "targeted_land": "You can't stop a land that's winning the game.",
+    "targeted_graveyard": "A graveyard deck gets to do whatever it wants.",
+    "resets_cheap": "You can't start the game over until late.",
+    "protection_cheap": "You can't protect your board and cast something in the same turn.",
+    "setup_cheap": "Your engine won't be in place before the first board wipes.",
+    "finishers": "You can build a great board and still not win.",
+    "closers": "You can build a great board and still not win.",
+    "closers_team": "One good blocker can hold off your whole board.",
+}
+
+
+RISK_TOO_MANY = {
+    "share_0_2": "Cheap cards run out of steam in a long game.",
+    "crowded": "Too many cards compete for the same turn.",
+    "creature_wipes": "You'll often be wiping your own board too.",
+}
+
+
 @dataclasses.dataclass
 class Accepted:
     """A finding the player keeps on purpose, at the value they saw."""
@@ -72,13 +98,25 @@ def _intentional(m, dials, deck):
 
 def _finding(m, dials, deck, kept):
     said = "%s: you have %s, aim for %s." % (m.label, _number(m), primer.aim(m.target))
+    if m.key in ("two_mv_peak", "crowded"):
+        said = "%s: %s" % ("Two mana isn't your tallest bar" if m.key == "two_mv_peak" else m.label, m.note)
+        said += "" if said.endswith(".") else "."
     modes = primer.load_module(dials.module)["failure_modes"] if dials.module else {}
     risk = (RISK_LOW if m.status == "LOW" else RISK_HIGH).get(m.group, "")
+    if m.key in RISK and (m.status == "LOW" or m.key in ("taplands", "colorless_lands")):
+        risk = RISK[m.key]
+    if m.status == "HIGH" and m.key in RISK_TOO_MANY:
+        risk = RISK_TOO_MANY[m.key]
     if m.status == "LOW" and m.key in modes:
         risk = modes[m.key]["text"]
     if m.status == "VIOLATION":
         kind = "violation"
-        said = "%s: %s, and the limit is %s." % (m.label, _number(m), "%g" % m.target.hi)
+        if m.key == "size":
+            said = "Your deck has %d cards. It needs exactly 100." % m.value
+        else:
+            said = "%s: %s." % (m.label, ", ".join(n for n, _ in m.cards) or _number(m))
+            if m.target.hi:
+                said += " That's %s, and the limit is %g." % (_number(m), m.target.hi)
         risk = "The deck isn't legal yet." if m.key in MUST_FIX else \
             "This breaks a Bracket %d rule. Cut it, or play in a higher bracket." % dials.bracket
     elif m.status == "HIGH":

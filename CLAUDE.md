@@ -467,6 +467,28 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   two between the runs because the two FORGE_VERSION 3 cards changed games they sit in. Context, not gates: games
   over by round 6 2.9%, median 10 rounds, KO causes combat +33 points over Playgroup, noncombat -22.
 
+## Audit mode, phase 1 (built 2026-12-16, spec docs/superpowers/specs/2026-12-16-audit-mode-design.md, section 6 wins)
+- `precon.py --audit FILE [--bracket 3] [--role accelerator|payoff|core_engine] [--module aristocrats]` checks any
+  decklist against the user's primer. **Code only: no AI, and nothing is fetched except the Commander Spellbook combo
+  check.** Precon and Design modes don't use any of it. The web page (phase 2) and learning loops (phase 3) aren't built.
+- The primer: `docs/primer/Core_Engine.md` (v3.1) is the human document, `data/primer/core.json` and
+  `data/primer/modules/*.json` the same numbers as data. Every number quotes its line (`src`) and
+  `tests/test_audit_primer.py` fails when the two drift: **change both together and bump the version.** The user
+  approves every primer patch; the AI only proposes. A patch to the deck builders must also pass the cold backtest.
+- `pcb/audit/`: `names.py` (exact names, reskins through `data/card_names.json` from `scripts/fetch_names.py`; never
+  guesses, an unread card blocks) -> `tags.py` (what each card counts as, with why and confidence; the primer's own
+  rulings plus every misread found since are `tests/fixtures/primer_rulings.json`: add a card there before fixing a
+  rule) -> `primer.targets` (dials to ranges, `curve`, `turn_plan`) -> `measure.py` (each line with its cards, mana
+  value spread and the cards it depends on; `hard_limits`) -> `signoff.py` -> `report.py`.
+- Verdict: any shortage, a power number over its bracket (burst ramp, tutors), a broken rule or an unread card blocks.
+  The player can keep anything but legality and unread cards (`--accept "targeted=flavor"`); it lapses when the number
+  gets worse. A cheap average mana value, few tutors and few two-job cards never block (`Target.low_blocks`).
+- Words the player sees are plain (fast / scaling / burst ramp, never "dial", "P1", "leak", LOW/HIGH): tests check it.
+- Game Changers, fast mana and the 2026-12-14 unbans come from `core.json`: precon.db's `game_changer` flags are from
+  October (53 of 59) and bracket 3's combo rule in `builder.banned_combo` is the old one. Precon mode still uses both.
+- Confirmed card calls: `data/user/card_tags.json` (gitignored), set with `--confirm "Saw in Half:targeted=no"`.
+- Not proven against the user's corrected four-player audits yet: the review and its four lists aren't in the repo.
+
 ## Next ideas (not built)
 - Measure fun as well as accuracy: how often we find WotC's low-EDHREC reprints; the user's own ratings (the
   feedback files). No AI scoring, judging or grading (the user's rule, 2026-10-15).

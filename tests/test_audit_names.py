@@ -63,6 +63,17 @@ class Names(unittest.TestCase):
         with self.assertRaises(names.NoCommander):
             read("1 Sol Ring")
 
+    def test_this_apps_own_export_lists_the_commander_first(self):
+        d = read("1 Teysa Karlov (RNA) 212\n1 Sol Ring\n12 Swamp")
+        self.assertEqual((d.commanders[0]["name"], len(d.entries)), ("Teysa Karlov", 2))
+        two = read("1 Thrasios, Triton Hero\n1 Tymna the Weaver\n1 Sol Ring\n1 Mortify")
+        self.assertEqual([c["name"] for c in two.commanders], ["Thrasios, Triton Hero", "Tymna the Weaver"])
+
+    def test_a_first_card_that_cannot_lead_the_list_is_not_assumed(self):
+        for text in ("1 Teysa Karlov\n1 Counterspell", "1 Blood Artist\n1 Teysa Karlov", "4 Teysa Karlov\n1 Swamp"):
+            with self.assertRaises(names.NoCommander):
+                read(text)
+
     def test_unreadable_commander_is_an_error(self):
         with self.assertRaises(names.NoCommander) as e:
             read("1 Sol Ring", commanders=["Teysa Karlof"])

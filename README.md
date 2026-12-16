@@ -18,6 +18,11 @@ A terminal version still exists:
 python3 precon.py "Rhys the Exiled" --theme elves --yes --out decks/rhys.txt
 ```
 
+To check a finished decklist against the deckbuilding primer (`docs/primer/`), paste it into a file and run:
+```bash
+python3 precon.py --audit mydeck.txt --bracket 3
+```
+
 The builder needs only the Python 3.9+ standard library. The optional Claude designer needs the `anthropic` SDK
 and an API key (see [Creativity and the Claude designer](#creativity-and-the-claude-designer)). The data comes from Scryfall, MTGJSON, EDHREC and
 Commander Spellbook.
