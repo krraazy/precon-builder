@@ -1,0 +1,1510 @@
+{
+ "version": "3.1",
+ "profiles": {
+  "avg_mv": {
+   "P1": [
+    2.8,
+    3.2
+   ],
+   "P2": [
+    null,
+    2.5
+   ],
+   "P3": [
+    3.3,
+    3.8
+   ],
+   "P4": [
+    2.4,
+    2.8
+   ],
+   "P5": [
+    2.8,
+    3.3
+   ],
+   "P6": [
+    2.6,
+    3.0
+   ],
+   "P7": [
+    null,
+    2.4
+   ],
+   "src": "| Avg MV, nonland | 2.8–3.2 (TCZ ≈3.0 [T2][M]) | ≤2.5 | 3.3–3.8 | 2.4–2.8 | 2.8–3.3 | 2.6–3.0 | ≤2.4 |"
+  },
+  "lands": {
+   "P1": 38,
+   "P2": 35,
+   "P3": 39,
+   "P4": 34,
+   "P5": 38,
+   "P6": 36.5,
+   "P7": 32,
+   "src": "| Lands, effective (Karsten's formula at that average [K2][M]) | 38 (formula 37.5) | ≈35 | ≈39, +1–3 for landfall | ≈34 | ≈38 | ≈36.5 | ≈32 |"
+  },
+  "ramp": {
+   "P1": [
+    10,
+    12
+   ],
+   "P2": [
+    6,
+    8
+   ],
+   "P3": [
+    12,
+    15
+   ],
+   "P4": [
+    8,
+    10
+   ],
+   "P5": [
+    10,
+    12
+   ],
+   "P6": [
+    8,
+    10
+   ],
+   "P7": [
+    10,
+    14
+   ],
+   "src": "| Ramp, normal | 10–12 | 6–8 | 12–15 | 8–10 | 10–12 | 8–10 | 10–14 |"
+  },
+  "ramp_early": {
+   "P1": [
+    8,
+    null
+   ],
+   "P2": [
+    5,
+    null
+   ],
+   "P3": [
+    8,
+    null
+   ],
+   "P4": [
+    6,
+    null
+   ],
+   "P5": [
+    7,
+    null
+   ],
+   "P6": [
+    7,
+    null
+   ],
+   "P7": [
+    10,
+    null
+   ],
+   "src": "| ↳ early, 1–2 MV (floor) | 8 | 5 | 8 | 6 | 7 | 7 | 10 |"
+  },
+  "ramp_scaling": {
+   "P1": [
+    2,
+    4
+   ],
+   "P2": [
+    0,
+    1
+   ],
+   "P3": [
+    4,
+    7
+   ],
+   "P4": [
+    1,
+    2
+   ],
+   "P5": [
+    2,
+    4
+   ],
+   "P6": [
+    1,
+    2
+   ],
+   "P7": [
+    0,
+    2
+   ],
+   "src": "| ↳ scaling, 3+ MV | 2–4 | 0–1 | 4–7 | 1–2 | 2–4 | 1–2 | 0–2 |"
+  },
+  "ramp_explosive": {
+   "P1": [
+    3,
+    4
+   ],
+   "P2": [
+    1,
+    2
+   ],
+   "P3": [
+    4,
+    6
+   ],
+   "P4": [
+    3,
+    4
+   ],
+   "P5": [
+    2,
+    3
+   ],
+   "P6": [
+    1,
+    2
+   ],
+   "P7": [
+    4,
+    6
+   ],
+   "src": "| Explosive ramp, in the Plan | 3–4 [T1] | 1–2 | 4–6 | 3–4 | 2–3 | 1–2 | 4–6 |"
+  },
+  "card_advantage": {
+   "P1": [
+    12,
+    null
+   ],
+   "P2": [
+    12,
+    null
+   ],
+   "P3": [
+    12,
+    15
+   ],
+   "P4": [
+    15,
+    null
+   ],
+   "P5": [
+    12,
+    15
+   ],
+   "P6": [
+    12,
+    null
+   ],
+   "P7": [
+    12,
+    null
+   ],
+   "src": "| Card advantage | 12+; 12–15+ for weak or multi-piece engines | 12 | 12–15 | 15+ | 12–15 | 12 | 12, plus tutors |"
+  },
+  "ca_engine": {
+   "P1": [
+    5,
+    6
+   ],
+   "P2": [
+    6,
+    8
+   ],
+   "P3": [
+    4,
+    5
+   ],
+   "P4": [
+    6,
+    8
+   ],
+   "P5": [
+    3,
+    4
+   ],
+   "P6": [
+    4,
+    5
+   ],
+   "P7": [
+    4,
+    6
+   ],
+   "src": "| ↳ engine / board-independent / rebuild | 5–6 / 3–4 / 2–3 | 6–8 / 3–4 / 0–1 | 4–5 / 4–5 / 2–3 | 6–8 / 4–5 / 1–2 | 3–4 / 5–7 / 2–3 | 4–5 / 4–5 / 2–3 | 4–6 / 5–7 / 1–2 |"
+  },
+  "ca_independent": {
+   "P1": [
+    3,
+    4
+   ],
+   "P2": [
+    3,
+    4
+   ],
+   "P3": [
+    4,
+    5
+   ],
+   "P4": [
+    4,
+    5
+   ],
+   "P5": [
+    5,
+    7
+   ],
+   "P6": [
+    4,
+    5
+   ],
+   "P7": [
+    5,
+    7
+   ],
+   "src": "| ↳ engine / board-independent / rebuild | 5–6 / 3–4 / 2–3 | 6–8 / 3–4 / 0–1 | 4–5 / 4–5 / 2–3 | 6–8 / 4–5 / 1–2 | 3–4 / 5–7 / 2–3 | 4–5 / 4–5 / 2–3 | 4–6 / 5–7 / 1–2 |"
+  },
+  "ca_rebuild": {
+   "P1": [
+    2,
+    3
+   ],
+   "P2": [
+    0,
+    1
+   ],
+   "P3": [
+    2,
+    3
+   ],
+   "P4": [
+    1,
+    2
+   ],
+   "P5": [
+    2,
+    3
+   ],
+   "P6": [
+    2,
+    3
+   ],
+   "P7": [
+    1,
+    2
+   ],
+   "src": "| ↳ engine / board-independent / rebuild | 5–6 / 3–4 / 2–3 | 6–8 / 3–4 / 0–1 | 4–5 / 4–5 / 2–3 | 6–8 / 4–5 / 1–2 | 3–4 / 5–7 / 2–3 | 4–5 / 4–5 / 2–3 | 4–6 / 5–7 / 1–2 |"
+  },
+  "ca_cheap": {
+   "P1": {
+    "about": 8
+   },
+   "P2": {
+    "about": 10
+   },
+   "P3": {
+    "about": 7
+   },
+   "P4": {
+    "about": 10
+   },
+   "P5": {
+    "about": 8
+   },
+   "P6": {
+    "about": 9
+   },
+   "P7": {
+    "about": 10
+   },
+   "src": "| ↳ at ≤3 MV / at 4+ MV | ≈8 / ≈4 [T1][T3] | 10 / 2 | 7 / 5 | 10 / 3 | 8 / 5 | 9 / 3 | 10 / 2 |"
+  },
+  "ca_big": {
+   "P1": {
+    "about": 4
+   },
+   "P2": {
+    "about": 2
+   },
+   "P3": {
+    "about": 5
+   },
+   "P4": {
+    "about": 3
+   },
+   "P5": {
+    "about": 5
+   },
+   "P6": {
+    "about": 3
+   },
+   "P7": {
+    "about": 2
+   },
+   "src": "| ↳ at ≤3 MV / at 4+ MV | ≈8 / ≈4 [T1][T3] | 10 / 2 | 7 / 5 | 10 / 3 | 8 / 5 | 9 / 3 | 10 / 2 |"
+  },
+  "targeted": {
+   "P1": [
+    10,
+    12
+   ],
+   "P2": [
+    8,
+    10
+   ],
+   "P3": [
+    9,
+    11
+   ],
+   "P4": [
+    12,
+    15
+   ],
+   "P5": [
+    14,
+    18
+   ],
+   "P6": [
+    8,
+    10
+   ],
+   "P7": [
+    8,
+    10
+   ],
+   "src": "| Targeted disruption | 10–12 | 8–10 | 9–11 | 12–15 | 14–18 | 8–10 | 8–10 |"
+  },
+  "targeted_instant": {
+   "P1": [
+    60,
+    null
+   ],
+   "P2": [
+    60,
+    null
+   ],
+   "P3": [
+    60,
+    null
+   ],
+   "P4": [
+    80,
+    null
+   ],
+   "P5": [
+    80,
+    null
+   ],
+   "P6": [
+    60,
+    null
+   ],
+   "P7": [
+    80,
+    null
+   ],
+   "src": "| ↳ instant speed | ≥60–70% | ≥60% | ≥60% | ≥80% | ≥80% | ≥60% | ≥80% |"
+  },
+  "targeted_cheap": {
+   "P1": [
+    50,
+    null
+   ],
+   "P2": [
+    70,
+    null
+   ],
+   "P3": [
+    40,
+    null
+   ],
+   "P4": [
+    60,
+    null
+   ],
+   "P5": [
+    50,
+    null
+   ],
+   "P6": [
+    60,
+    null
+   ],
+   "P7": [
+    70,
+    null
+   ],
+   "src": "| ↳ at 1–2 MV | ≥50% | ≥70% | ≥40% | ≥60% | ≥50% | ≥60% | ≥70% |"
+  },
+  "targeted_catchall": {
+   "P1": [
+    null,
+    4
+   ],
+   "P2": [
+    null,
+    2
+   ],
+   "P3": [
+    null,
+    5
+   ],
+   "P4": [
+    null,
+    3
+   ],
+   "P5": [
+    null,
+    5
+   ],
+   "P6": [
+    null,
+    3
+   ],
+   "P7": [
+    null,
+    2
+   ],
+   "src": "| ↳ catch-alls at 3–4 MV, max | 3–4 | 2 | 5 | 3 | 5 | 3 | 2 |"
+  },
+  "targeted_artench": {
+   "P1": [
+    4,
+    null
+   ],
+   "P2": [
+    3,
+    null
+   ],
+   "P3": [
+    4,
+    null
+   ],
+   "P4": [
+    4,
+    null
+   ],
+   "P5": [
+    5,
+    null
+   ],
+   "P6": [
+    4,
+    null
+   ],
+   "P7": [
+    3,
+    null
+   ],
+   "src": "| ↳ artifact/enchantment answers, min | 4 | 3 | 4 | 4 | 5 | 4 | 3 |"
+  },
+  "mass": {
+   "P1": [
+    6,
+    6
+   ],
+   "P2": [
+    3,
+    4
+   ],
+   "P3": [
+    6,
+    6
+   ],
+   "P4": [
+    5,
+    5
+   ],
+   "P5": [
+    8,
+    10
+   ],
+   "P6": [
+    4,
+    5
+   ],
+   "P7": [
+    3,
+    5
+   ],
+   "src": "| Mass disruption | 6 | 3–4 | 6 | 5 | 8–10 | 4–5 | 3–5 |"
+  },
+  "resets": {
+   "P1": [
+    2,
+    4
+   ],
+   "P2": [
+    1,
+    2
+   ],
+   "P3": [
+    2,
+    4
+   ],
+   "P4": [
+    2,
+    3
+   ],
+   "P5": [
+    3,
+    5
+   ],
+   "P6": [
+    1,
+    2
+   ],
+   "P7": [
+    1,
+    2
+   ],
+   "src": "| ↳ real resets (of them at ≤4 MV) | 2–4 (1–2) | 1–2, one-sided (1) | 2–4 (1) | 2–3 (1–2) | 3–5 (2) | 1–2, one-sided or protected (1) | 1–2 (1) |"
+  },
+  "resets_cheap": {
+   "P1": [
+    1,
+    null
+   ],
+   "P2": [
+    1,
+    null
+   ],
+   "P3": [
+    1,
+    null
+   ],
+   "P4": [
+    1,
+    null
+   ],
+   "P5": [
+    2,
+    null
+   ],
+   "P6": [
+    1,
+    null
+   ],
+   "P7": [
+    1,
+    null
+   ],
+   "src": "| ↳ real resets (of them at ≤4 MV) | 2–4 (1–2) | 1–2, one-sided (1) | 2–4 (1) | 2–3 (1–2) | 3–5 (2) | 1–2, one-sided or protected (1) | 1–2 (1) |"
+  },
+  "plan": {
+   "P1": [
+    30,
+    null
+   ],
+   "P2": [
+    30,
+    null
+   ],
+   "P3": [
+    30,
+    null
+   ],
+   "P4": [
+    30,
+    null
+   ],
+   "P5": [
+    24,
+    null
+   ],
+   "P6": [
+    30,
+    null
+   ],
+   "P7": [
+    24,
+    null
+   ],
+   "src": "| Plan | 30 [T2] | 30 | 30 | 30 | 24 [T1][T3] | 30 | 24–30 |"
+  },
+  "protection_shift": {
+   "P1": 0,
+   "P2": -1,
+   "P3": 0,
+   "P4": 1,
+   "P5": 0,
+   "P6": 3,
+   "P7": 2,
+   "src": "| Protection shift, on the Dial A base | 0 | −1 | 0 | +1 | 0 | +3 | +2 |"
+  },
+  "closers": {
+   "P1": [
+    7,
+    8
+   ],
+   "P2": [
+    10,
+    12
+   ],
+   "P3": [
+    7,
+    8
+   ],
+   "P4": [
+    7,
+    8
+   ],
+   "P5": [
+    6,
+    8
+   ],
+   "P6": [
+    7,
+    8
+   ],
+   "P7": [
+    6,
+    8
+   ],
+   "src": "| Ways to close (Dial C shifts) | 7–8 | 10–12 | 7–8 | 7–8 | 6–8 | 7–8 | 6–8, tutors included |"
+  },
+  "closers_team": {
+   "P1": [
+    4,
+    null
+   ],
+   "P2": [
+    6,
+    null
+   ],
+   "P3": [
+    4,
+    null
+   ],
+   "P4": [
+    3,
+    null
+   ],
+   "P5": [
+    3,
+    null
+   ],
+   "P6": [
+    0,
+    null
+   ],
+   "P7": [
+    null,
+    null
+   ],
+   "src": "| ↳ team-wide, min | 4–5 | 6 | 4–5 | 3 | 3 | 0–2 (one big threat) | — |"
+  },
+  "share_0_2": {
+   "P1": [
+    43,
+    49
+   ],
+   "P2": [
+    55,
+    null
+   ],
+   "P3": [
+    35,
+    null
+   ],
+   "P4": [
+    55,
+    null
+   ],
+   "P5": [
+    45,
+    null
+   ],
+   "P6": [
+    50,
+    null
+   ],
+   "P7": [
+    60,
+    null
+   ],
+   "src": "| Share of nonland cards at 0–2 MV | 43–49% [T2][K1][M] | ≥55% | ≥35% | ≥55% | ≥45% | ≥50% | ≥60% |"
+  },
+  "mv_3_4": {
+   "P1": [
+    null,
+    30
+   ],
+   "P2": [
+    null,
+    20
+   ],
+   "P3": [
+    null,
+    30
+   ],
+   "P4": [
+    null,
+    22
+   ],
+   "P5": [
+    null,
+    30
+   ],
+   "P6": [
+    null,
+    24
+   ],
+   "P7": [
+    null,
+    16
+   ],
+   "src": "| Cards at 3–4 MV, max | 30 | 20 | 30 | 22 | 30 | 24 | 16 |"
+  },
+  "cap_4": {
+   "P1": [
+    null,
+    12
+   ],
+   "P2": [
+    null,
+    6
+   ],
+   "P3": [
+    null,
+    14
+   ],
+   "P4": [
+    null,
+    8
+   ],
+   "P5": [
+    null,
+    12
+   ],
+   "P6": [
+    null,
+    8
+   ],
+   "P7": [
+    null,
+    5
+   ],
+   "src": "| Cap at 4 / 5 / 6+ MV | 12 / 7 / 3–5 | 6 / 3 / 0–2 | 14 / 10 / 6–10 [K1] | 8 / 4 / 2–4 | 12 / 7 / 3–5 | 8 / 4 / 1–3 | 5 / 2 / 0–2 |"
+  },
+  "cap_5": {
+   "P1": [
+    null,
+    7
+   ],
+   "P2": [
+    null,
+    3
+   ],
+   "P3": [
+    null,
+    10
+   ],
+   "P4": [
+    null,
+    4
+   ],
+   "P5": [
+    null,
+    7
+   ],
+   "P6": [
+    null,
+    4
+   ],
+   "P7": [
+    null,
+    2
+   ],
+   "src": "| Cap at 4 / 5 / 6+ MV | 12 / 7 / 3–5 | 6 / 3 / 0–2 | 14 / 10 / 6–10 [K1] | 8 / 4 / 2–4 | 12 / 7 / 3–5 | 8 / 4 / 1–3 | 5 / 2 / 0–2 |"
+  },
+  "cap_6": {
+   "P1": [
+    null,
+    5
+   ],
+   "P2": [
+    null,
+    2
+   ],
+   "P3": [
+    null,
+    10
+   ],
+   "P4": [
+    null,
+    4
+   ],
+   "P5": [
+    null,
+    5
+   ],
+   "P6": [
+    null,
+    3
+   ],
+   "P7": [
+    null,
+    2
+   ],
+   "src": "| Cap at 4 / 5 / 6+ MV | 12 / 7 / 3–5 | 6 / 3 / 0–2 | 14 / 10 / 6–10 [K1] | 8 / 4 / 2–4 | 12 / 7 / 3–5 | 8 / 4 / 1–3 | 5 / 2 / 0–2 |"
+  },
+  "proactive": {
+   "P1": [
+    12,
+    null
+   ],
+   "P2": [
+    16,
+    null
+   ],
+   "P3": [
+    12,
+    null
+   ],
+   "P4": [
+    12,
+    null
+   ],
+   "P5": [
+    10,
+    null
+   ],
+   "P6": [
+    12,
+    null
+   ],
+   "P7": [
+    14,
+    null
+   ],
+   "src": "| Proactive 1–2 MV plays, min | 12–14 | 16 | 12–14 | 12–14 | 10–12 | 12–14 | 14–16 |"
+  }
+ },
+ "brackets": {
+  "setup_turns": {
+   "B1": 9,
+   "B2": 8,
+   "B3": 7,
+   "B4": 5,
+   "src": "| WotC: turns of setup before anyone loses [B4] | ≈9 | ≈8 | ≈7 | ≈5 |"
+  },
+  "win_turn": {
+   "B1": [
+    10,
+    null
+   ],
+   "B2": [
+    8,
+    10
+   ],
+   "B3": [
+    7,
+    8
+   ],
+   "B4": [
+    4,
+    6
+   ],
+   "src": "| Target win turn | 10+ (Krazy) | 8–10 (Krazy) | 7–8 (WD: Krazy set 6–8; WotC moved Clash to ≈7 on Dec 14) | 4–6 (Krazy) |"
+  },
+  "game_changers": {
+   "B1": 0,
+   "B2": 0,
+   "B3": 3,
+   "B4": 6,
+   "src": "| Game Changers [B4] | 0 (a thematic one by table agreement [B1]) | 0 | ≤3, none from Permanent Fast Mana | ≤6, ≤3 from Permanent Fast Mana |"
+  },
+  "fast_mana": {
+   "B1": 0,
+   "B2": 0,
+   "B3": 0,
+   "B4": 3,
+   "src": "| Game Changers [B4] | 0 (a thematic one by table agreement [B1]) | 0 | ≤3, none from Permanent Fast Mana | ≤6, ≤3 from Permanent Fast Mana |"
+  },
+  "two_card_combos": {
+   "B1": false,
+   "B2": false,
+   "B3": false,
+   "B4": true,
+   "src": "| Two-card combos [B4] | no | no | no (the old \"not before T6\" allowance is gone) | allowed |"
+  },
+  "extra_turns": {
+   "B1": false,
+   "B2": false,
+   "B3": false,
+   "B4": true,
+   "src": "| Extra turns [B4] | no intent to take multiple | no intent to take multiple | no intent to take multiple | allowed |"
+  },
+  "land_denial": {
+   "B1": false,
+   "B2": false,
+   "B3": false,
+   "B4": false,
+   "src": "| Mass land denial [B4] | no | no | no | no |"
+  },
+  "ramp_explosive": {
+   "B1": [
+    0,
+    1
+   ],
+   "B2": [
+    2,
+    2
+   ],
+   "B3": [
+    3,
+    4
+   ],
+   "B4": [
+    4,
+    6
+   ],
+   "src": "| **POWER: explosive ramp** (P1 base; add the profile's shift, never below 0) | 0–1 (h) | ≈2 [T1] | 3–4 [T1] | 4–6 (h) |"
+  },
+  "targeted_shift": {
+   "B1": -1,
+   "B2": -1,
+   "B3": 0,
+   "B4": 3,
+   "src": "| Targeted disruption, shift [M] | −1 | −1 | 0 | +3 |"
+  },
+  "targeted_instant": {
+   "B1": 50,
+   "B2": 60,
+   "B3": 60,
+   "B4": 75,
+   "src": "| ↳ instant speed, min (h) | 50% | 60% | 60–70% | 75% |"
+  },
+  "mass_shift": {
+   "B1": -2,
+   "B2": -1,
+   "B3": 0,
+   "B4": 1,
+   "src": "| Mass disruption, shift (h) | −2 | −1 | 0 | +1 |"
+  },
+  "protection_shift": {
+   "B1": -2,
+   "B2": -1,
+   "B3": 0,
+   "B4": 2,
+   "src": "| Protection, shift (h; never below 2) | −2 | −1 | 0 | +2 |"
+  },
+  "closers": {
+   "B1": [
+    5,
+    6
+   ],
+   "B2": [
+    6,
+    7
+   ],
+   "B3": [
+    7,
+    8
+   ],
+   "B4": [
+    9,
+    11
+   ],
+   "src": "| Ways to close [M] | 5–6 | 6–7 | 7–8 | 9–11 |"
+  },
+  "tutors": {
+   "B1": [
+    0,
+    1
+   ],
+   "B2": [
+    0,
+    2
+   ],
+   "B3": [
+    1,
+    3
+   ],
+   "B4": [
+    3,
+    6
+   ],
+   "src": "| Tutors, Game Changer tutors included (h) | 0–1 | 0–2 | 1–3 | 3–6 |"
+  },
+  "cap_6_shift": {
+   "B1": 2,
+   "B2": 1,
+   "B3": 0,
+   "B4": -1,
+   "src": "| Curve shift: 6+ cap / avg MV / 0–2 MV share (h) | +2 / +0.2 / −3 pts | +1 / +0.1 / −2 pts | 0 | −1 / −0.3 / +5 pts |"
+  },
+  "avg_mv_shift": {
+   "B1": 0.2,
+   "B2": 0.1,
+   "B3": 0,
+   "B4": -0.3,
+   "src": "| Curve shift: 6+ cap / avg MV / 0–2 MV share (h) | +2 / +0.2 / −3 pts | +1 / +0.1 / −2 pts | 0 | −1 / −0.3 / +5 pts |"
+  },
+  "share_0_2_shift": {
+   "B1": -3,
+   "B2": -2,
+   "B3": 0,
+   "B4": 5,
+   "src": "| Curve shift: 6+ cap / avg MV / 0–2 MV share (h) | +2 / +0.2 / −3 pts | +1 / +0.1 / −2 pts | 0 | −1 / −0.3 / +5 pts |"
+  }
+ },
+ "commander": {
+  "ladders": {
+   "low_green": {
+    "caps": {
+     "2": [
+      11,
+      13
+     ],
+     "3": [
+      9,
+      11
+     ]
+    },
+    "plan": {
+     "1": "Play a one-mana ramp card.",
+     "2": "Cast your commander a turn early."
+    },
+    "src": "| ≤3, green | **1 → 3** | 1-mana ramp T1, 3 mana T2, commander T2 [T5]. With 6–8 one-mana ramp pieces, you hold one in your first 8 cards 40–50% of the time [M], so treat T2 as the upside line, not the plan. 2-MV land ramp and dorks count as early ramp (WD); no 2-MV rocks (settled) | 2-cost: 2-drops 11–13. 3-cost: 3-drops 9–11 | 42 + 0 |"
+   },
+   "low_A": {
+    "caps": {},
+    "plan": {
+     "2": "Cast your commander on curve, on turn 2 or 3.",
+     "4": "From here, cast two spells a turn."
+    },
+    "src": "| ≤3, non-green, **Option A (default)** | **Double-Spell** | Commander on curve off lands (T2 or T3), then two spells a turn. Ramp is Sol Ring and other 1-mana ramp only; no 2-MV rocks (settled [K1][T5]). The ramp target drops to those cards, and lands come from Karsten's formula (≈38.5–39 with 6–8 cheap spells) [K2][M] | same | 42 + 0 |"
+   },
+   "low_B": {
+    "caps": {},
+    "plan": {
+     "3": "Cast your commander.",
+     "4": "Play a two-mana rock and a two-drop.",
+     "5": "Spend six mana."
+    },
+    "src": "| ≤3, non-green, **Option B (Krazy; overrides Karsten)** | **3 → 4 → 6** | Commander T3, then a 2-MV rock plus a 2-drop T4, 6 mana T5. Use it only with a reason Karsten's model can't see [K1]: three or more colors that need rock fixing, artifact synergy (the rocks are enablers), or a commander ability or sink that wants 6 mana by T5. Ramp 8–10; lands by formula | same | — |"
+   },
+   "four": {
+    "caps": {
+     "4": [
+      5,
+      7
+     ]
+    },
+    "plan": {
+     "2": "Play a two-mana ramp card.",
+     "3": "Cast your commander a turn early."
+    },
+    "src": "| 4 | **2 → 4** | 2-MV ramp T2, commander T3. Doing it reliably takes 14–15 two-mana ramp pieces, or about 10 plus a mulligan for one [T2] | 4-drops 5–7, then trim 5s [T2][T6] | 39 + 7 |"
+   },
+   "five": {
+    "caps": {
+     "5": [
+      2,
+      3
+     ]
+    },
+    "plan": {
+     "1": "Play a one-mana ramp card.",
+     "2": "Play a three-mana ramp card.",
+     "3": "Cast your commander two turns early."
+    },
+    "src": "| 5 | **1-3-5** or **3 → 5** | 1-mana source T1, 3-MV ramp T2, commander T3 [T5]; or 3-MV ramp T3, commander T4 [T6] | 5-drops 2–3 [T2] | 39 + 8 |"
+   },
+   "six": {
+    "caps": {
+     "6": [
+      2,
+      3
+     ]
+    },
+    "plan": {
+     "2": "Play a two-mana ramp card.",
+     "3": "Have four mana.",
+     "4": "Cast your commander two turns early."
+    },
+    "src": "| 6+ | **2-4-6** | 2-MV ramp T2, 4 mana T3, commander T4 [T5] | 6-drops weaker than the commander: 2–3 in all [T1][T5] | 38 + 9 |"
+   }
+  },
+  "low_B_ramp": {
+   "range": [
+    8,
+    10
+   ],
+   "src": "Ramp 8–10; lands by formula"
+  },
+  "low_A_lands": {
+   "lo": 38.5,
+   "src": "(≈38.5–39 with 6–8 cheap spells)"
+  },
+  "roles": {
+   "accelerator": {
+    "protection": [
+     4,
+     6
+    ],
+    "src": "| Accelerator | Speeds the deck up; the 99 still wins if it dies 2–3 times | 4–6 |"
+   },
+   "payoff": {
+    "protection": [
+     6,
+     10
+    ],
+    "src": "| Payoff / Finisher | Build first, cast it to close; needs strong early setup and draw that works without it | 6–10 (WD) |"
+   },
+   "core_engine": {
+    "protection": [
+     10,
+     12
+    ],
+    "src": "| Core Engine | The deck revolves around it staying in play | 10–12 (h), plus backup engines in the 99 |"
+   }
+  },
+  "overlap_floors": {
+   "card_advantage": 10,
+   "ramp": 8,
+   "targeted": 9,
+   "src": "card advantage ≥10, ramp ≥8, targeted disruption ≥9"
+  }
+ },
+ "floors": {
+  "lands": {
+   "P1": 36.5,
+   "P2": 34,
+   "P3": 37,
+   "P4": 34,
+   "P5": 36.5,
+   "P6": 36.5,
+   "P7": 32,
+   "src": "| Effective lands, P1 / P2 / P3 / P4 / P5 / P6 / P7 | 36.5 / 34 / 37 / 34 / 36.5 / 36.5 / 32 |"
+  },
+  "ramp_early": {
+   "P1": 8,
+   "P2": 5,
+   "P3": 8,
+   "P4": 6,
+   "P5": 7,
+   "P6": 7,
+   "P7": 10,
+   "src": "| Early ramp, P1 / P2 / P3 / P4 / P5 / P6 / P7 | 8 / 5 / 8 / 6 / 7 / 7 / 10 |"
+  },
+  "targeted_artench": {
+   "P1": 4,
+   "P2": 3,
+   "P3": 4,
+   "P4": 4,
+   "P5": 5,
+   "P6": 4,
+   "P7": 3,
+   "src": "| Artifact and enchantment answers, P1 / P2 / P3 / P4 / P5 / P6 / P7 | 4 / 3 / 4 / 4 / 5 / 4 / 3 |"
+  },
+  "resets": {
+   "P1": 2,
+   "P2": 1,
+   "P3": 2,
+   "P4": 2,
+   "P5": 3,
+   "P6": 1,
+   "P7": 1,
+   "src": "| Real resets, P1 / P2 / P3 / P4 / P5 / P6 / P7 | 2 / 1 / 2 / 2 / 3 / 1 / 1 |"
+  },
+  "targeted_graveyard": {
+   "all": 1,
+   "src": "| Graveyard hate / land destruction | 1 / 1 |"
+  },
+  "targeted_land": {
+   "all": 1,
+   "src": "| Graveyard hate / land destruction | 1 / 1 |"
+  },
+  "plan": {
+   "all": 24,
+   "src": "| Plan cards | 24 |"
+  },
+  "finishers": {
+   "all": 2,
+   "src": "| Finishers | 2 |"
+  },
+  "protection": {
+   "all": 2,
+   "src": "| Protection, at any bracket | 2 |"
+  }
+ },
+ "skeleton": {
+  "curve": {
+   "spells": {
+    "1": 9,
+    "2": 18,
+    "3": 15,
+    "4": 10,
+    "5": 5,
+    "6": 5
+   },
+   "src": "| TCZ template [T2] | 9 | 18 | 15 | 10 | 5 | 5 | With 38 lands; one host's real decks, outliers removed; totals 101 with the commander, so treat it as a shape |"
+  },
+  "crowded": {
+   "over": 3,
+   "src": "a cost running 3+ cards over its baseline gets thinned first"
+  },
+  "land_weights": {
+   "pay_life": 0.75,
+   "tapped": 0.4,
+   "src": "0.40 and 0.75 round those"
+  },
+  "lands_by_cheap": {
+   "steps": [
+    [
+     10,
+     38
+    ],
+    [
+     14,
+     37
+    ],
+    [
+     15,
+     36.5
+    ]
+   ],
+   "src": "38 lands with 10 cheap spells, 37 with 14, 36.5 with 15"
+  },
+  "formula": {
+   "base": 31.42,
+   "per_mv": 3.13,
+   "per_cheap": 0.28,
+   "src": "31.42 + 3.13 × average nonland MV − 0.28 × cheap draw/ramp spells"
+  },
+  "mdfc": {
+   "more_than": 2,
+   "src": "Run 2–4 as part of the land package (h); with more than two, add a real land"
+  },
+  "taplands": {
+   "max": 4,
+   "src": "Guaranteed taplands ≤4 (h)"
+  },
+  "colorless_lands": {
+   "two_colors": 4,
+   "three_colors": 2,
+   "src": "≤3–4 in two colors, ≤1–2 in three or more"
+  },
+  "creature_wipes": {
+   "range": [
+    2,
+    3
+   ],
+   "src": "only 2–3 creature wipes, ideally one-sided"
+  },
+  "graveyard": {
+   "range": [
+    1,
+    null
+   ],
+   "src": "1–2 graveyard hate, at least one instant-speed or in a land slot"
+  },
+  "land_destruction": {
+   "range": [
+    1,
+    null
+   ],
+   "src": "1–2 land destruction, preferably in land slots"
+  },
+  "finishers": {
+   "range": [
+    3,
+    4
+   ],
+   "src": "| ↳ Finishers / ways to close | 3–4 (floor 2) / 7–8, 4–5 of them team-wide | [T1][T3][T7] / (h); EDHREC asks for ≥7 [E1] |"
+  },
+  "mana_sinks": {
+   "range": [
+    3,
+    4
+   ],
+   "src": "| ↳ Mana sinks | 3–4 (h) | Repeatable ways to spend 10+ mana late. Commander tax is a built-in sink |"
+  },
+  "protection_cheap": {
+   "share": 70,
+   "max_mv": 3,
+   "src": "protection ≥70% at 0–3 MV, free or convoke (h)"
+  },
+  "setup_cheap": {
+   "share": 70,
+   "max_mv": 3,
+   "src": "fodder and other enablers ≥70% at 1–3 MV (h)"
+  },
+  "two_job": {
+   "deck": 100,
+   "src": "targets − 100, plus 1 if the commander isn't a plan card"
+  },
+  "answer_turn": {
+   "B1": 7,
+   "B2": 6,
+   "B3": 5,
+   "B4": 3,
+   "src": "B1 11 (by T7), B2 11 (by T6), B3 12 (by T5, matching TCZ's 12 [T2]), B4 15 (by T3)"
+  }
+ },
+ "color_sources": {
+  "C": {
+   "turn": 1,
+   "sources": 19,
+   "src": "| C (T1) | 19 | CC (T2) | 30 | CCC (T3) | 36 |"
+  },
+  "CC": {
+   "turn": 2,
+   "sources": 30,
+   "src": "| C (T1) | 19 | CC (T2) | 30 | CCC (T3) | 36 |"
+  },
+  "CCC": {
+   "turn": 3,
+   "sources": 36,
+   "src": "| C (T1) | 19 | CC (T2) | 30 | CCC (T3) | 36 |"
+  },
+  "1C": {
+   "turn": 2,
+   "sources": 19,
+   "src": "| 1C (T2) | 19 | 1CC (T3) | 28 | 1CCC (T4) | 33 |"
+  },
+  "1CC": {
+   "turn": 3,
+   "sources": 28,
+   "src": "| 1C (T2) | 19 | 1CC (T3) | 28 | 1CCC (T4) | 33 |"
+  },
+  "1CCC": {
+   "turn": 4,
+   "sources": 33,
+   "src": "| 1C (T2) | 19 | 1CC (T3) | 28 | 1CCC (T4) | 33 |"
+  },
+  "2C": {
+   "turn": 3,
+   "sources": 18,
+   "src": "| 2C (T3) | 18 | 2CC (T4) | 26 | 2CCC (T5) | 30 |"
+  },
+  "2CC": {
+   "turn": 4,
+   "sources": 26,
+   "src": "| 2C (T3) | 18 | 2CC (T4) | 26 | 2CCC (T5) | 30 |"
+  },
+  "2CCC": {
+   "turn": 5,
+   "sources": 30,
+   "src": "| 2C (T3) | 18 | 2CC (T4) | 26 | 2CCC (T5) | 30 |"
+  },
+  "3C": {
+   "turn": 4,
+   "sources": 16,
+   "src": "| 3C (T4) | 16 | 3CC (T5) | 23 | 3CCC (T6) | 28 |"
+  },
+  "3CC": {
+   "turn": 5,
+   "sources": 23,
+   "src": "| 3C (T4) | 16 | 3CC (T5) | 23 | 3CCC (T6) | 28 |"
+  },
+  "3CCC": {
+   "turn": 6,
+   "sources": 28,
+   "src": "| 3C (T4) | 16 | 3CC (T5) | 23 | 3CCC (T6) | 28 |"
+  },
+  "4C": {
+   "turn": 5,
+   "sources": 15,
+   "src": "| 4C (T5) | 15 | 4CC (T6) | 22 | CCCC (T4) | 39 |"
+  },
+  "4CC": {
+   "turn": 6,
+   "sources": 22,
+   "src": "| 4C (T5) | 15 | 4CC (T6) | 22 | CCCC (T4) | 39 |"
+  },
+  "CCCC": {
+   "turn": 4,
+   "sources": 39,
+   "src": "| 4C (T5) | 15 | 4CC (T6) | 22 | CCCC (T4) | 39 |"
+  },
+  "5C": {
+   "turn": 6,
+   "sources": 14,
+   "src": "| 5C (T6) | 14 | 5CC (T7) | 20 | 1CCCC (T5) | 36 |"
+  },
+  "5CC": {
+   "turn": 7,
+   "sources": 20,
+   "src": "| 5C (T6) | 14 | 5CC (T7) | 20 | 1CCCC (T5) | 36 |"
+  },
+  "1CCCC": {
+   "turn": 5,
+   "sources": 36,
+   "src": "| 5C (T6) | 14 | 5CC (T7) | 20 | 1CCCC (T5) | 36 |"
+  }
+ },
+ "game_changers": {
+  "fast_mana": [
+   "Ancient Tomb",
+   "Chrome Mox",
+   "Gaea's Cradle",
+   "Gemstone Caverns",
+   "Grim Monolith",
+   "Lion's Eye Diamond",
+   "Mana Vault",
+   "Mishra's Workshop",
+   "Mox Amber",
+   "Mox Diamond",
+   "Mox Opal",
+   "Serra's Sanctum"
+  ],
+  "disruption": [
+   "Aura Shards",
+   "Braids, Cabal Minion",
+   "Cyclonic Rift",
+   "Drannith Magistrate",
+   "Farewell",
+   "Fierce Guardianship",
+   "Force of Will",
+   "Glacial Chasm",
+   "Grand Arbiter Augustin IV",
+   "Humility",
+   "Narset, Parter of Veils",
+   "Notion Thief",
+   "Opposition Agent",
+   "Orcish Bowmasters",
+   "Teferi's Protection",
+   "Tergrid, God of Fright",
+   "The Tabernacle at Pendrell Vale"
+  ],
+  "tutors": [
+   "Crop Rotation",
+   "Demonic Consultation",
+   "Demonic Tutor",
+   "Enlightened Tutor",
+   "Entomb",
+   "Gamble",
+   "Gifts Ungiven",
+   "Imperial Seal",
+   "Intuition",
+   "Mystical Tutor",
+   "Natural Order",
+   "Survival of the Fittest",
+   "Tainted Pact",
+   "Vampiric Tutor",
+   "Worldly Tutor"
+  ],
+  "resource": [
+   "Bolas's Citadel",
+   "Field of the Dead",
+   "Griselbrand",
+   "Jeska's Will",
+   "Mana Drain",
+   "Necropotence",
+   "Rhystic Study",
+   "Seedborn Muse",
+   "Smothering Tithe",
+   "Sylvan Primordial",
+   "The One Ring"
+  ],
+  "combo": [
+   "Ad Nauseam",
+   "Displacer Kitten",
+   "Thassa's Oracle",
+   "Underworld Breach"
+  ]
+ },
+ "legality_changes": {
+  "Griselbrand": true,
+  "Sylvan Primordial": true
+ }
+}

@@ -1,0 +1,129 @@
+{
+ "key": "aristocrats",
+ "name": "Aristocrats",
+ "profile": "P1",
+ "job": "enhancer",
+ "dependence": "accelerator",
+ "engine": "Creatures go into something that sacrifices them, and payoffs turn each death into damage, cards, or mana.",
+ "overrides": {
+  "ca_engine": {
+   "range": [
+    6,
+    7
+   ],
+   "src": "| Card advantage: engine / board-independent / rebuild | 5–6 / 3–4 / 2–3 | 6–7 / 3–4 / 2–3 | Death-trigger draw is the engine; rebuild recursion returns bodies (h) |"
+  },
+  "ca_independent": {
+   "range": [
+    3,
+    4
+   ],
+   "src": "| Card advantage: engine / board-independent / rebuild | 5–6 / 3–4 / 2–3 | 6–7 / 3–4 / 2–3 | Death-trigger draw is the engine; rebuild recursion returns bodies (h) |"
+  },
+  "ca_rebuild": {
+   "range": [
+    2,
+    3
+   ],
+   "src": "| Card advantage: engine / board-independent / rebuild | 5–6 / 3–4 / 2–3 | 6–7 / 3–4 / 2–3 | Death-trigger draw is the engine; rebuild recursion returns bodies (h) |"
+  },
+  "ramp_explosive": {
+   "range": [
+    3,
+    4
+   ],
+   "src": "| Explosive ramp | 3–4 | 3–4, outlets that make mana included | Ashnod's Altar and Pitiless Plunderer grow with deaths [S], so they're explosive (Core B3) |"
+  },
+  "mass": {
+   "range": [
+    6,
+    6
+   ],
+   "src": "| Mass disruption | 6 | 6, with at most 1 repeatable edict | Grave Pact makes each other player sacrifice whenever your creature dies [S]: mass, not a real reset (Core B5) |"
+  },
+  "closers": {
+   "range": [
+    7,
+    8
+   ],
+   "src": "| Ways to close | 7–8 | 7–8, drains included | Drain payoffs are non-combat reach (Core B7) |"
+  },
+  "setup_cheap": {
+   "range": [
+    75,
+    null
+   ],
+   "max_mv": 3,
+   "src": "| Fodder and outlets at 1–3 MV | ≥70% (Core B8) | ≥75% (h) | Bodies have to land before the T5–6 wipe window |"
+  }
+ },
+ "buckets": {
+  "bodies": {
+   "label": "Creatures to sacrifice",
+   "part": "setup",
+   "floor": 12,
+   "target": 15,
+   "src": "| Enabler A: bodies | 12 | 15 | Raise first once outlets reach 8 |"
+  },
+  "outlets": {
+   "label": "Ways to sacrifice them",
+   "part": "setup",
+   "floor": 8,
+   "target": 10,
+   "src": "| Enabler B: outlets | 8 | 10 | Outlets that sacrifice for free count fully (Viscera Seer, Ashnod's Altar [S]) |"
+  },
+  "payoffs": {
+   "label": "Payoffs for creatures dying",
+   "part": "payoff",
+   "floor": 6,
+   "target": 7,
+   "src": "| Payoffs | 6 | 7 | |"
+  },
+  "enhancers": {
+   "label": "Cards that multiply the engine",
+   "part": "enhancer",
+   "max": 2,
+   "src": "| Enhancers | — | ≤2 plus the commander | Doubling zero is zero |"
+  }
+ },
+ "traps": {
+  "Viscera Seer": {
+   "rule": "| Viscera Seer | Card advantage (scry) | Outlet (Enabler B); scry is selection, not card advantage | B4 |",
+   "src": "| Viscera Seer | Card advantage (scry) | Outlet (Enabler B); scry is selection, not card advantage | B4 |"
+  },
+  "Skullclamp": {
+   "rule": "| Skullclamp | A buff | Engine card advantage: each equipped creature's death draws two [S]; board-dependent | B4 |",
+   "src": "| Skullclamp | A buff | Engine card advantage: each equipped creature's death draws two [S]; board-dependent | B4 |"
+  },
+  "Pitiless Plunderer": {
+   "rule": "| Pitiless Plunderer, Ashnod's Altar | Normal ramp | Explosive ramp in the Plan: output grows with deaths | B3 |",
+   "src": "| Pitiless Plunderer, Ashnod's Altar | Normal ramp | Explosive ramp in the Plan: output grows with deaths | B3 |"
+  },
+  "Ashnod's Altar": {
+   "rule": "| Pitiless Plunderer, Ashnod's Altar | Normal ramp | Explosive ramp in the Plan: output grows with deaths | B3 |",
+   "src": "| Pitiless Plunderer, Ashnod's Altar | Normal ramp | Explosive ramp in the Plan: output grows with deaths | B3 |"
+  },
+  "Grave Pact": {
+   "rule": "| Grave Pact | Removal | Mass disruption, not a real reset | B5 |",
+   "src": "| Grave Pact | Removal | Mass disruption, not a real reset | B5 |"
+  },
+  "Blood Artist": {
+   "rule": "| Blood Artist | Targeted disruption (it targets a player) | Payoff and way to close (drain reach) | B7 |",
+   "src": "| Blood Artist | Targeted disruption (it targets a player) | Payoff and way to close (drain reach) | B7 |"
+  }
+ },
+ "failure_modes": {
+  "bucket:outlets": {
+   "intentional": null,
+   "text": "Without enough ways to sacrifice creatures, the engine rarely comes together in time.",
+   "src": "| Outlets below 8 | Never: it's the smallest bucket | The engine assembles in fewer than the 31% of games by T6 that 12/8/6 gives [M]; Stress Test 1 |"
+  },
+  "protection": {
+   "intentional": {
+    "colors": "B"
+   },
+   "text": "A wipe that exiles or bounces your board ends the game. Lean on rebuilding and on card advantage that works on its own.",
+   "src": "| No protection against exile or bounce | The colors don't allow it (mono-black) | Farewell or Cyclonic Rift ends the game; lean on layer 4 and board-independent draw (Core B6) |"
+  }
+ }
+}
