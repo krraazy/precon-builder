@@ -43,6 +43,8 @@ def run(cdb, text, bracket, profile=None, role=None, module=None, ladder="A", ov
     kept = {}
     by_key = {m.key: m for m in metrics}
     for key, a in (accepted or {}).items():
+        if key in signoff.MUST_FIX:
+            raise ValueError("%s: that has to be fixed, so it can't be kept." % by_key[key].label)
         if key not in by_key or by_key[key].value is None:
             raise ValueError("There's nothing called %r to keep. Try one of: %s."
                              % (key, ", ".join(m.key for m in metrics if m.status in ("LOW", "HIGH", "VIOLATION"))))

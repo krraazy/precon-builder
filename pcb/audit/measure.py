@@ -3,7 +3,7 @@ import collections
 import dataclasses
 import re
 
-from . import primer
+from . import names, primer
 from .tags import effective_mv
 
 COLORS = {"W": "white", "U": "blue", "B": "black", "R": "red", "G": "green"}
@@ -48,8 +48,18 @@ class _Item:
         return "Land" not in self.card["type_line"].split("//")[0]
 
 
+def card_mv(card):
+    """What a card costs to play. Split cards and Rooms are listed at both halves added up; you pay for one."""
+    types, costs = card["type_line"].split("//"), (card.get("mana_cost") or "").split("//")
+    if len(types) == 2 == len(costs) and all(re.search(r"Instant|Sorcery|Room", t) for t in types) and \
+            "Adventure" not in card["type_line"]:
+        return min(sum(int(s) if s.isdigit() else 0 if s == "X" else 1 for s in re.findall(r"\{([^}]+)\}", c))
+                   for c in costs)
+    return card.get("cmc") or 0
+
+
 def _items(deck, tagged):
-    return [_Item(e.card["name"], e.qty, e.card, e.card.get("cmc") or 0, tagged.get(e.card["name"], {}))
+    return [_Item(e.card["name"], e.qty, e.card, card_mv(e.card), tagged.get(e.card["name"], {}))
             for e in deck.entries]
 
 
@@ -92,59 +102,59 @@ def _fetches(card, colors):
     return named or (set(colors) if "basic land" in m.group(1).lower() else set())
 
 
-def _need(cost, color):
-    """(pips, sources wanted) of one color to cast this cost on time, from the primer's table."""
-    symbols = re.findall(r"\{([^}]+)\}", cost or "")
-    pips = min(4, sum(s == color for s in symbols))
-    if not pips:
-        return 0, 0
-    rest = sum(int(s) if s.isdigit() else 0 if s == "X" else 1 for s in symbols) - sum(s == color for s in symbols)
-    table = primer.load()["color_sources"]
-    for r in range(max(0, rest), -1, -1):
-        row = table.get((str(r) if r else "") + "C" * pips)
-        if row:
-            return pips, row["sources"]
-    return pips, 0
+def _needs(cost):
+    """[(colors, sources wanted)] to cast this cost on time, from the primer's table. {W/B} takes either color."""
+    symbols = re.findall(r"\{([^}]+)\}", (cost or "").split("//")[0])
+    table, out = primer.load()["color_sources"], []
+    for s in dict.fromkeys(symbols):
+        colors = s.split("/")
+        if not all(c in COLORS for c in colors):
+            continue  # generic, or a color you can pay for with life or other mana
+        pips = min(4, symbols.count(s))
+        rest = sum(int(x) if x.isdigit() else 0 if x == "X" else 1 for x in symbols) - symbols.count(s)
+        rows = [table.get((str(r) if r else "") + "C" * pips) for r in range(max(0, rest), -1, -1)]
+        out.append((tuple(colors), next(r["sources"] for r in rows if r)))
+    return out
 
 
 def _color_sources(items, deck, target):
     identity = [c for c in "WUBRG" if any(c in k["color_identity"] for k in deck.commanders)]
-    have = collections.Counter()
-    cards = []
+    cards, made = [], []
     for i in items:
         if not i.has("land", "ramp_early", "ramp_scaling"):
             continue
         makes = set(i.card.get("produced_mana") or []) & set(identity)
         if i.has("land"):
             makes |= _fetches(i.card, identity) & set(identity)
-        for c in makes:
-            have[c] += i.qty
         if makes:
+            made.append((makes, i.qty))
             cards.append((i.name, "makes " + ", ".join(COLORS[c] for c in "WUBRG" if c in makes)))
-    front = lambda c: (c.get("mana_cost") or "").split("//")[0]
-    rows = [(have[c] - n, c, n) for k in deck.commanders for c in identity for p, n in [_need(front(k), c)] if p]
+    have = lambda colors: sum(q for makes, q in made if makes & set(colors))
+    said = lambda colors: " or ".join(COLORS[c] for c in colors)
+    rows = [(have(c) - n, c, n) for k in deck.commanders for c, n in _needs(k.get("mana_cost"))]
     if not rows:
         return None, dataclasses.replace(target, lo=None, hi=None), cards, "Your commander needs no colors."
     _, worst, need = min(rows)
-    notes = ["%s %d of %d" % (COLORS[c], have[c], n) for _, c, n in sorted(rows, key=lambda r: r[1])]
-    short = sorted({(have[c] - n, i.name) for i in items if i.spell for c in identity
-                    for p, n in [_need(front(i.card), c)] if p and have[c] < n})
+    notes = ["%s %d of %d" % (said(c), have(c), n) for _, c, n in sorted(rows, key=lambda r: r[1])]
+    short = sorted({(have(c) - n, i.name) for i in items if i.spell for c, n in _needs(i.card.get("mana_cost"))
+                    if have(c) < n})
     note = "For your commander: %s." % ", ".join(dict.fromkeys(notes))
     if short:
         note += " Hardest to cast on time: %s." % ", ".join(dict.fromkeys(n for _, n in short[:4]))
-    return have[worst], dataclasses.replace(target, lo=need, hi=None), cards, note
+    return have(worst), dataclasses.replace(target, lo=need, hi=None), cards, note
 
 
 # ------------------------------------------------------------------------------------------------------- the sheet
 def _compute(deck, tagged, targets, dials):
-    """{key: (value, target, cards, note, counted items)}"""
+    """{key: (value, target, cards, note, counted items, every card the number rests on)}"""
     items = _items(deck, tagged)
     spells = [i for i in items if i.spell]
     out = {}
 
-    def put(key, value, cards=(), note="", counted=(), target=None):
+    def put(key, value, cards=(), note="", counted=(), target=None, rests=()):
         if key in targets:
-            out[key] = (value, target or targets[key], list(cards), note, list(counted))
+            out[key] = (value, target or targets[key], list(cards), note, list(counted),
+                        {n for n, _ in cards} | {i.name for i in rests})
 
     def count(key, *keys, where=lambda i: True):
         got = [i for i in items if i.has(*keys) and where(i)]
@@ -153,7 +163,8 @@ def _compute(deck, tagged, targets, dials):
 
     def share(key, base, where, why):
         got = [i for i in base if where(i)]
-        put(key, round(100 * _total(got) / _total(base)) if base else 0, [(i.name, why) for i in got], counted=got)
+        put(key, round(100 * _total(got) / _total(base)) if base else 0, [(i.name, why) for i in got], counted=got,
+            rests=base)
 
     lands = [i for i in items if i.has("land")]
     put("lands", round(sum(i.qty * i.has("land").weight for i in lands), 2),
@@ -194,9 +205,9 @@ def _compute(deck, tagged, targets, dials):
     count("closers", "closer", "finisher")
     count("closers_team", "closer_team")
     count("tutors", "tutor")
-    value, target, cards, note, counted = out["plan"]
+    value, target, cards, note, counted, rests = out["plan"]
     leaders = [(c["name"], "your commander") for c in deck.commanders[:1]]
-    out["plan"] = (value + len(leaders), target, leaders + cards, note, counted)
+    out["plan"] = (value + len(leaders), target, leaders + cards, note, counted, rests)
 
     setup = []
     if dials.module:
@@ -217,8 +228,9 @@ def _compute(deck, tagged, targets, dials):
     cost = lambda *mvs: [i for i in spells if int(min(6, i.mv)) in mvs]
     for k, mvs in (("mv_3_4", (3, 4)), ("cap_4", (4,)), ("cap_5", (5,)), ("cap_6", (6,))):
         put(k, _total(cost(*mvs)), [(i.name, "%g mana" % i.mv) for i in cost(*mvs)], counted=cost(*mvs))
-    same = [i for i in spells if int(i.mv) == dials.commander_mv]
-    put("commander_mv_cap", _total(same), [(i.name, "%g mana, like your commander" % i.mv) for i in same], counted=same)
+    # Beside a commander of six or more, the limit covers everything from six mana up to its cost.
+    same = [i for i in spells if min(6, dials.commander_mv) <= i.mv <= dials.commander_mv]
+    put("commander_mv_cap", _total(same), [(i.name, "%g mana" % i.mv) for i in same], counted=same)
     tallest = max((1, 3, 4, 5, 6), key=lambda m: at[m])
     over = max(0, at[tallest] - at[2])
     put("two_mv_peak", over, note="Two mana: %d cards. %s mana: %d." % (at[2], COST_WORDS[tallest].capitalize(),
@@ -244,7 +256,6 @@ def _odds(key, n, dials):
 def measure(deck, tagged, targets, dials):
     """Every checklist line, in order. Uncertain tags count; depends_on says when a status hangs on them."""
     firm = {n: {k: t for k, t in ts.items() if t.confidence != "uncertain"} for n, ts in tagged.items()}
-    unsure = {n for n, ts in tagged.items() if len(firm[n]) < len(ts)}
     every, sure = _compute(deck, tagged, targets, dials), _compute(deck, firm, targets, dials)
     out = []
     for key, target in targets.items():
@@ -252,11 +263,11 @@ def measure(deck, tagged, targets, dials):
             out.append(Metric(key, target.label, target.group, None, target, "NOT MEASURED",
                               note="Needs real games or a person's judgment."))
             continue
-        value, t, cards, note, counted = every[key]
+        value, t, cards, note, counted, rests = every[key]
         now = "ON" if value is None else status(value, t)
         before = sure[key]
         then = "ON" if before[0] is None else status(before[0], before[1])
-        ask = [n for n, _ in cards if n in unsure] if then != now else []
+        ask = sorted(rests - before[5]) if then != now else []
         out.append(Metric(key, t.label, t.group, value, t, now, cards, ask, _odds(key, value or 0, dials), note,
                           _spread(counted, ramp=key.startswith("ramp")) if counted and key != "lands" else {}))
     return out
@@ -275,9 +286,6 @@ def _any_number(card):
     return {"seven": 7, "nine": 9}.get(m.group(1).lower(), 1) if m else 1
 
 
-PAIRS = re.compile(r"\bpartner\b|friends forever|choose a background|doctor's companion|Background|Time Lord Doctor", re.I)
-
-
 def hard_limits(deck, tagged, bracket, combos):
     """Deck legality and the bracket's restrictions. combos: builder.find_combos' answer, None when it had none."""
     core, b = primer.load(), "B%d" % bracket
@@ -289,10 +297,10 @@ def hard_limits(deck, tagged, bracket, combos):
         cards[e.card["name"]] = e.card
     out = []
 
-    def put(key, label, value, hi, names, note="", lo=None):
+    def put(key, label, value, hi, found, note="", lo=None):
         t = primer.Target(key, label, "limits", lo, hi)
         out.append(Metric(key, label, "limits", value, t, "ON" if status(value, t) == "ON" else "VIOLATION",
-                          names, note=note))
+                          found, note=note))
     put("size", "Cards in the deck", sum(qty.values()), 100, [], lo=100)
     extra = [(n, "%d copies" % q) for n, q in qty.items() if _any_number(cards[n]) and q > _any_number(cards[n])]
     put("singleton", "Cards with too many copies", len(extra), 0, extra)
@@ -301,24 +309,26 @@ def hard_limits(deck, tagged, bracket, combos):
     put("color_identity", "Cards outside your colors", len(off), 0, off)
     changes = core["legality_changes"]
     bad = [(n, "not legal in Commander") for n, c in cards.items() if not changes.get(n, c["legal_commander"])]
-    bad += [(c["name"], "can't be a commander") for c in deck.commanders if not c["can_be_commander"]]
-    if len(deck.commanders) > 1 and (len(deck.commanders) > 2 or not all(
-            PAIRS.search((c["oracle_text"] or "") + c["type_line"]) for c in deck.commanders)):
+    paired = len(deck.commanders) == 2 and names.can_pair(*deck.commanders)
+    if not paired:
+        bad += [(c["name"], "can't be a commander") for c in deck.commanders if not c["can_be_commander"]]
+    if len(deck.commanders) > 1 and not paired:
         bad.append((" and ".join(c["name"] for c in deck.commanders), "can't lead a deck together"))
     put("legality", "Cards that aren't legal", len(bad), 0, bad)
 
     kind = {n: k for k, ns in changers.items() for n in ns}
-    found = [(n, kind[n.split(" //")[0]]) for n in cards if n.split(" //")[0] in kind]
-    put("game_changers", "Game Changers", len(found), rules["game_changers"][b],
-        [(n, "on WotC's Game Changers list") for n, _ in found])
-    fast = [(n, "permanent fast mana") for n, k in found if k == "fast_mana"]
+    strong = [(n, kind[n.split(" //")[0]]) for n in cards if n.split(" //")[0] in kind]
+    put("game_changers", "Game Changers", len(strong), rules["game_changers"][b],
+        [(n, "on WotC's Game Changers list") for n, _ in strong])
+    fast = [(n, "permanent fast mana") for n, k in strong if k == "fast_mana"]
     put("fast_mana", "Fast mana Game Changers", len(fast), rules["fast_mana"][b], fast)
     allowed = rules["two_card_combos"][b]
-    pairs = [c for c in combos or [] if c.get("size") == 2 and c.get("infinite") and c.get("cards")]
+    pairs = [c for c in combos or [] if c.get("size") == 2 and c.get("infinite") and c.get("cards")
+             and not c.get("requires")]  # a pair that also needs "a creature with persist" takes three cards
     put("two_card_combos", "Two-card combos", len(pairs), None if allowed else 0,
         [(" + ".join(c["cards"]), "a two-card combo") for c in pairs])
-    if combos is None and not allowed:
-        out[-1].status, out[-1].value = "NOT MEASURED", None
+    if combos is None:
+        out[-1].status, out[-1].value = "ON" if allowed else "NOT MEASURED", None
         out[-1].note = "Commander Spellbook didn't answer, so two-card combos weren't checked."
     for key, label, tag, free in (("extra_turns", "Extra-turn cards", "extra_turn", 1),
                                   ("land_denial", "Cards that deny everyone's lands", "land_denial", 0)):

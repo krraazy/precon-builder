@@ -14,7 +14,7 @@ SAID_CURVE = {"avg_mv": {"LOW": "lower than the target", "HIGH": "higher than th
 ASK = {"targeted": "removal", "mass": "a table-wide effect", "reset": "a full reset", "protection": "protection",
        "closer": "a way to close the game", "finisher": "a card that wins the game", "ramp_early": "fast ramp",
        "ramp_scaling": "scaling ramp", "ramp_explosive": "burst ramp", "ca_engine": "card advantage",
-       "ca_independent": "card advantage", "ca_rebuild": "card advantage", "creature_wipe": "a creature wipe"}
+       "land_denial": "denying everyone's lands", "ca_independent": "card advantage", "ca_rebuild": "card advantage", "creature_wipe": "a creature wipe"}
 
 
 def wrap(text, indent=0, hang=0):
@@ -42,7 +42,7 @@ def _spread(m):
 
 def _metric(m, names):
     value = "none" if m.value is None else "%g%s" % (m.value, m.target.unit)
-    if m.status == "NOT MEASURED":
+    if m.status == "NOT MEASURED" or m.key == "two_card_combos" and m.value is None:
         return [wrap("%s: not checked. %s" % (m.label, m.note), 2, 2)]
     aim = primer.aim(m.target)
     said = SAID_CURVE.get(m.key, SAID)[m.status] if m.status in SAID_CURVE.get(m.key, SAID) else SAID[m.status]
@@ -101,6 +101,9 @@ def render(audit):
             decides = " This one changes a result." if n in a.result.provisional else ""
             out.append(wrap("%s: does it count as %s? Why I ask: %s.%s"
                             % (names.get(n, n), " or ".join(dict.fromkeys(j for j, _ in jobs)), jobs[0][1], decides), 2, 2))
+        card, t = next((c, t) for c, t in ask)
+        out.append(wrap('To settle one, add --confirm "%s:%s=no" (or =yes). I\'ll remember it for every deck.'
+                        % (card, t.key), 2, 2))
     out += ["", "Not measured (needs real games or your judgment)"]
     out += ["  " + m.label for m in a.metrics if m.group == "unmeasured"]
     return "\n".join(out) + "\n"

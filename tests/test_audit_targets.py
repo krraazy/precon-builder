@@ -46,7 +46,17 @@ class Targets(unittest.TestCase):
         self.assertEqual(span(sheet(bracket=2)["protection"]), (3, 5))
         self.assertEqual(span(sheet(bracket=1, profile="P2")["protection"]), (2, 3))  # 4-6, -2, -1, never below 2
         self.assertEqual(span(sheet(bracket=1)["resets"]), (2, 4))  # resets don't scale
-        self.assertEqual(span(sheet(bracket=2, profile="P3")["ramp_explosive"]), (3, 4))
+        self.assertEqual(span(sheet(bracket=2)["ramp_explosive"]), (1, 3))  # "about 2"
+        self.assertEqual(span(sheet(bracket=2, profile="P3")["ramp_explosive"]), (2, 5))
+        self.assertEqual(span(sheet(bracket=1)["avg_mv"]), (3.0, 3.4))
+        self.assertEqual(span(sheet(bracket=4)["share_0_2"]), (48, 54))
+        self.assertEqual([sheet(bracket=b)["cap_6"].hi for b in (1, 2, 3, 4)], [7, 6, 5, 4])
+        self.assertEqual([sheet(bracket=b)["mass"].lo for b in (1, 2, 3, 4)], [4, 5, 6, 7])
+
+    def test_instant_speed_takes_the_stricter_rule(self):
+        self.assertEqual([sheet(bracket=b)["targeted_instant"].lo for b in (1, 2, 3, 4)], [50, 60, 60, 75])
+        self.assertEqual([sheet(bracket=b, profile="P4")["targeted_instant"].lo for b in (1, 4)], [80, 80])
+        self.assertEqual(sheet(bracket=4, profile="P2")["targeted_instant"].lo, 75)
         self.assertEqual(span(sheet(bracket=4)["closers"]), (9, 11))
 
     def test_role_and_overlap(self):
@@ -55,8 +65,11 @@ class Targets(unittest.TestCase):
         self.assertEqual((s["card_advantage"].lo, span(s["protection"])), (10, (6, 8)))
 
     def test_cheap_nongreen_commander_skips_two_mana_rocks(self):
-        s = sheet(commander_mv=3)
+        s = sheet(commander_mv=3, cheap=8)
         self.assertEqual((s["ramp"].lo, s["ramp_early"].lo, s["lands"].lo), (None, None, 38.5))
+        self.assertIsNone(sheet(commander_mv=3, overlap={"ramp": 1})["ramp"].lo)
+        steps = [sheet(commander_mv=2, profile="P2", avg=2.4, cheap=c)["lands"].lo for c in (12, 13, 14, 15)]
+        self.assertEqual(steps, [35.5, 35, 35, 34.5])  # the land formula, no jump
         self.assertEqual(span(sheet(commander_mv=3, ladder="B")["ramp"]), (8, 10))
 
     def test_the_commander_cap_replaces_the_cap_at_its_cost(self):

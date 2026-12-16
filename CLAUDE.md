@@ -486,6 +486,10 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
 - Words the player sees are plain (fast / scaling / burst ramp, never "dial", "P1", "leak", LOW/HIGH): tests check it.
 - Game Changers, fast mana and the 2026-12-14 unbans come from `core.json`: precon.db's `game_changer` flags are from
   October (53 of 59) and bracket 3's combo rule in `builder.banned_combo` is the old one. Precon mode still uses both.
+- An independent review (2026-12-16) found misreads that were patterns, not single cards ("untap target" read as removal,
+  "Landfall — Whenever" unseen as repeating). After changing a tag rule, compare the 5,000 most-played cards with the
+  Tagger tags and read the disagreements. `builder.find_combos` now returns `requires`: a pair that needs a third card
+  isn't a two-card combo in the audit; Precon mode ignores the field.
 - Confirmed card calls: `data/user/card_tags.json` (gitignored), set with `--confirm "Saw in Half:targeted=no"`.
 - Not proven against the user's corrected four-player audits yet: the review and its four lists aren't in the repo.
 

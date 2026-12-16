@@ -134,7 +134,8 @@ def _check(d):
     for value, known, what in ((d.bracket, (1, 2, 3, 4), "bracket"), (d.profile, load()["profiles"]["ramp"], "profile"),
                                (d.role, load()["commander"]["roles"], "role"), (d.ladder, ("A", "B"), "ladder")):
         if value not in known or value == "src":
-            raise ValueError("Unknown %s: %r." % (what, value))
+            raise ValueError("There's no %s %r. Pick one of: %s."
+                             % (what, value, ", ".join(str(k) for k in known if k != "src")))
     for k in d.overlap:
         if k not in OVERLAP:
             raise ValueError("The commander can cover %s, not %r." % (", ".join(OVERLAP), k))
@@ -164,14 +165,12 @@ def _add(span, shift):
 
 
 def _lands(d, avg_mv, cheap):
-    sk, com = load()["skeleton"], load()["commander"]
+    sk = load()["skeleton"]
     base, floor = load()["profiles"]["lands"][d.profile], load()["floors"]["lands"][d.profile]
     steps = sk["lands_by_cheap"]["steps"]
     if d.commander_mv <= 3 and not d.green and d.ladder == "A":
-        base = com["low_A_lands"]["lo"]
-        if cheap >= steps[1][0]:
-            f = sk["formula"]
-            base = min(base, math.floor((f["base"] + f["per_mv"] * avg_mv - f["per_cheap"] * cheap) * 2) / 2)
+        f = sk["formula"]
+        base = math.floor((f["base"] + f["per_mv"] * avg_mv - f["per_cheap"] * cheap) * 2) / 2
     elif d.profile == "P1":
         base = [n for c, n in steps if cheap >= c or c == steps[0][0]][-1]
     elif cheap >= steps[-1][0]:
@@ -219,7 +218,7 @@ def targets(d, avg_mv, cheap):
     shift("share_0_2", br["share_0_2_shift"][b], "bracket %s" % b)
     shift("cap_6", br["cap_6_shift"][b], "bracket %s" % b)
     more = [x - y for x, y in zip(prof["ramp_explosive"][p], prof["ramp_explosive"]["P1"])]
-    span["ramp_explosive"] = [max(0, v) for v in _add(br["ramp_explosive"][b], more)]
+    span["ramp_explosive"] = [max(0, v) for v in _add(_span(br["ramp_explosive"][b]), more)]
     why["ramp_explosive"].append("bracket %s" % b)
     inst = br["targeted_instant"][b]
     span["targeted_instant"] = [inst if p == "P1" else max(inst, span["targeted_instant"][0]), None]
@@ -251,6 +250,8 @@ def targets(d, avg_mv, cheap):
     for k, n in d.overlap.items():
         floor = core["commander"]["overlap_floors"][k]
         span[k] = [None if v is None else max(floor, v - n) for v in span[k]]
+        if span[k] == [None, None]:
+            continue
         span["protection"] = _add(span["protection"], n)
         for x in (k, "protection"):
             why[x].append("your commander does this job every turn")
@@ -273,7 +274,7 @@ def targets(d, avg_mv, cheap):
     floor = {k: f.get(p, f.get("all")) for k, f in floors.items()}
     floor["lands"] = land_floor
     floor.update({"bucket:" + n: bk["floor"] for n, bk in (module or {"buckets": {}})["buckets"].items() if "floor" in bk})
-    floor.update({k: core["commander"]["overlap_floors"][k] for k in d.overlap})
+    floor.update({k: core["commander"]["overlap_floors"][k] for k in d.overlap if span[k] != [None, None]})
     if span["ramp_early"][0] is None:
         floor.pop("ramp_early")
     for k, f in floor.items():

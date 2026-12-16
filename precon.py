@@ -296,10 +296,10 @@ def audit_cli(a):
     try:
         known = tags.Overrides(tags.OVERRIDES_PATH)
         for c in a.confirm:
-            card, _, rest = c.rpartition(":")
-            job, _, yes = rest.partition("=")
-            if not card or yes.lower() not in ("yes", "no"):
+            m = re.match(r"(.+?):((?:bucket:)?\w+)=(yes|no)$", c.strip(), re.I)
+            if not m:
                 raise ValueError('--confirm looks like "Saw in Half:targeted=no".')
+            card, job, yes = m.groups()
             found = names.lookup(cdb, card)
             if not found:
                 raise ValueError("I don't know a card called %r." % card)
@@ -321,7 +321,7 @@ def audit_cli(a):
             if not role:
                 raise ValueError("Pick 1, 2 or 3.")
         kept = {k: reason for k, _, reason in (x.partition("=") for x in a.accept)}
-        done = audit.run(cdb, text, a.bracket or 3, a.profile, role, a.module, a.ladder, overlap,
+        done = audit.run(cdb, text, 3 if a.bracket is None else a.bracket, a.profile, role, a.module, a.ladder, overlap,
                          [c for c in (a.commander, a.partner) if c], known, kept)
     except ValueError as e:
         sys.exit(str(e))
@@ -358,9 +358,10 @@ def main():
                     help="Audit: the deck still wins without the commander (accelerator), casts it last to win (payoff), "
                          "or needs it in play (core_engine)")
     ap.add_argument("--module", help="Audit: the deck's archetype, e.g. aristocrats")
-    ap.add_argument("--profile", help="Audit: how the deck wins, P1 to P7 (primer A2; default P1)")
+    ap.add_argument("--profile", help="Audit: how the deck wins: P1 value over time (default), P2 fast attacks or burn, P3 big mana, P4 spells, "
+                         "P5 control, P6 one big attacker, P7 combo")
     ap.add_argument("--ladder", choices=["A", "B"], default="A",
-                    help="Audit: B plays two-mana rocks with a cheap commander (primer A1)")
+                    help="Audit: B plays two-mana rocks with a commander that costs three or less")
     ap.add_argument("--overlap", action="append", default=[], metavar="JOB=N",
                     help="Audit: a job the commander does every turn, e.g. card_advantage=1")
     ap.add_argument("--confirm", action="append", default=[], metavar="CARD:JOB=yes|no",

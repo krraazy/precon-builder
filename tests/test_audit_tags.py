@@ -29,6 +29,8 @@ class Tags(unittest.TestCase):
                     self.assertEqual(sum(k in got for k in want["one_of"]), 1)
                 for k in want.get("sure", []):
                     self.assertEqual(got[k].confidence, "rule", k)
+                if want.get("unsure"):
+                    self.assertIn("uncertain", {t.confidence for t in got.values()})
                 if "land" in want:
                     self.assertEqual(got["land"].weight, want["land"])
 
@@ -74,6 +76,19 @@ class Tags(unittest.TestCase):
             self.assertNotIn("targeted_instant", got)  # the details go with the job
             self.assertEqual(got["protection"].confidence, "confirmed")
             self.assertIn("plan", got)
+
+    def test_confirming_a_job_settles_its_details(self):
+        got = tag("Cyclonic Rift", overrides={"targeted": True})
+        self.assertEqual({got[k].confidence for k in got if k.startswith("targeted")}, {"confirmed"})
+
+    def test_archetype_jobs_can_be_settled_by_their_plain_name(self):
+        with tempfile.TemporaryDirectory() as d:
+            o = tags.Overrides(os.path.join(d, "t.json"))
+            c = helpers.card("Viscera Seer")
+            o.set(c, "outlets", False)
+            self.assertEqual(o.get(c["oracle_id"]), {"bucket:outlets": False})
+            with self.assertRaises(ValueError):
+                o.set(c, "bucket:nonsense", True)
 
     def test_override_rejects_unknown_jobs(self):
         with tempfile.TemporaryDirectory() as d:

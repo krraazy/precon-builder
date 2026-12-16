@@ -86,6 +86,16 @@ class Report(unittest.TestCase):
     def test_unreachable_combo_check_is_said(self):
         self.assertIn("two-card combos weren't checked", report.render(run(combos=None)))
 
+    def test_unchecked_combos_never_read_as_none(self):
+        self.assertIn("Two-card combos: not checked", report.render(run(combos=None, bracket=4)))
+
+    def test_combo_lookup_keeps_the_extra_requirement(self):
+        answer = {"results": {"included": [{"uses": [{"card": {"name": "A"}}, {"card": {"name": "B"}}], "produces": [],
+                                            "requires": [{"template": {"name": "Creature with Persist"}}]}]}}
+        with mock.patch.object(net, "post_json", return_value=answer):
+            got = builder.find_combos({"card": helpers.card("Teysa Karlov"), "partner": None}, [])
+        self.assertEqual(got[0]["requires"], ["Creature with Persist"])
+
     def test_combo_check_gets_the_commander_and_every_card(self):
         seen = {}
 
@@ -157,9 +167,18 @@ class Cli(unittest.TestCase):
 
     def test_bad_confirm_and_accept_are_one_line(self):
         for flag in (("--confirm", "Saw in Half"), ("--confirm", "Nope Nope:targeted=no"),
-                     ("--confirm", "Sol Ring:rampp=yes"), ("--accept", "nonsense=x")):
+                     ("--confirm", "Sol Ring:rampp=yes"), ("--accept", "nonsense=x"), ("--accept", "size=x"),
+                     ("--bracket", "0"), ("--profile", "aggro")):
             code, _, _ = self.cli("--role", "accelerator", *flag)
             self.assertIsInstance(code, str, flag)
+
+    def test_settling_an_archetype_job(self):
+        args = ("--role", "accelerator", "--module", "aristocrats")
+        self.assertIn("Ways to sacrifice them: 1,", self.cli(*args)[1])
+        self.assertIn("Ways to sacrifice them: 0,", self.cli(*args, "--confirm", "Viscera Seer:bucket:outlets=no")[1])
+
+    def test_the_report_says_how_to_settle_a_card(self):
+        self.assertIn('--confirm "Saw in Half:targeted=no"', self.cli("--role", "accelerator")[1])
 
     def test_accept(self):
         _, out, _ = self.cli("--role", "accelerator", "--accept", "targeted=I love these cards")

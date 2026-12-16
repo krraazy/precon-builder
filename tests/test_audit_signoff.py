@@ -55,6 +55,14 @@ class HardLimits(unittest.TestCase):
     def test_two_commanders_must_be_partners(self):
         self.assertEqual(self.broken(deck(commanders=("Teysa Karlov", "Karlov of the Ghost Council"))), {"legality"})
 
+    def test_pairs_that_may_lead_together(self):
+        for pair, legal in ((("Wilson, Refined Grizzly", "Raised by Giants"), True),
+                            (("Pir, Imaginative Rascal", "Toothy, Imaginary Friend"), True),
+                            (("Thrasios, Triton Hero", "Pir, Imaginative Rascal"), False),
+                            (("Wilson, Refined Grizzly", "Thrasios, Triton Hero"), False),
+                            (("Raised by Giants",), False)):
+            self.assertEqual("legality" not in self.broken(deck(commanders=pair, fill="Forest")), legal, pair)
+
     def test_game_changers(self):
         four = [("Demonic Tutor", 1), ("Vampiric Tutor", 1), ("Necropotence", 1), ("Smothering Tithe", 1)]
         self.assertEqual(self.broken(deck(four[:3])), set())
@@ -78,9 +86,14 @@ class HardLimits(unittest.TestCase):
         self.assertEqual(self.broken(deck(), combos=[combo("A", "B", infinite=False)]), set())
         self.assertEqual(self.broken(deck(), combos=[combo("A", "B")], bracket=4), set())
 
+    def test_a_pair_that_needs_a_third_card_is_not_a_two_card_combo(self):
+        c = dict(combo("Nim Deathmantle", "Ashnod's Altar"), requires=["Creature with Persist or Undying"])
+        self.assertEqual(self.broken(deck(), combos=[c]), set())
+
     def test_unchecked_combos_say_so(self):
         self.assertEqual(limits(deck(), combos=None)["two_card_combos"].status, "NOT MEASURED")
-        self.assertEqual(limits(deck(), combos=None, bracket=4)["two_card_combos"].status, "ON")
+        four = limits(deck(), combos=None, bracket=4)["two_card_combos"]
+        self.assertEqual((four.status, four.value), ("ON", None))
 
     def test_extra_turns_and_land_denial(self):
         d = deck([("Phyrexian Arena", 1), ("Night's Whisper", 1)])
@@ -179,6 +192,17 @@ class SignOff(unittest.TestCase):
         r = sign(limit("game_changers", 4, 3), accepted={"game_changers": Accepted(4, "table is fine")})
         self.assertEqual(r.verdict, "SIGNED OFF BY YOU")
         self.assertIn("Tell your table", r.findings[0].text)
+
+    def test_too_many_can_be_kept_too(self):
+        r = sign(metric("taplands", 6), accepted={"taplands": Accepted(6, "flavor")})
+        self.assertEqual((r.verdict, r.findings[0].kind), ("SIGNED OFF BY YOU", "accepted"))
+        self.assertIn("flavor", r.findings[0].text)
+
+    def test_an_unread_card_explains_a_short_deck(self):
+        r = sign(limit("size", 99, 100), unresolved=["1 Foo"])
+        self.assertEqual([f.kind for f in r.findings], ["unresolved"])
+        r = sign(limit("size", 98, 100), unresolved=["1 Foo"])
+        self.assertEqual([f.kind for f in r.findings], ["violation", "unresolved"])
 
     def test_legality_cannot_be_accepted(self):
         for key in ("size", "singleton", "color_identity", "legality"):

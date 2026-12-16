@@ -124,6 +124,43 @@ class Measure(unittest.TestCase):
         self.assertEqual((m["commander_mv_cap"].value, m["commander_mv_cap"].status), (8, "HIGH"))
         self.assertEqual(m["mv_3_4"].value, 26)
 
+    def test_hybrid_costs_take_either_color(self):
+        tagged = {"Forest": t("land"), "Plains": t("land")}
+        m = run([("Forest", 10), ("Plains", 10)], tagged, commander="Rhys the Redeemed")[0]["color_sources"]
+        self.assertEqual((m.value, m.target.lo, m.status), (20, 19, "ON"))
+        self.assertIn("green or white", m.note)
+        self.assertEqual(run([("Forest", 10)], tagged, commander="Rhys the Redeemed")[0]["color_sources"].status, "LOW")
+
+    def test_split_cards_cost_their_cheaper_half(self):
+        m = run([("Dusk // Dawn", 1), ("Fire // Ice", 1)], {"Dusk // Dawn": t("mass", "reset"),
+                                                           "Fire // Ice": t("targeted")})[0]
+        self.assertEqual((m["cap_6"].value, m["resets_cheap"].value, m["targeted_cheap"].value), (0, 1, 100))
+
+    def test_big_commanders_count_every_card_from_six_up_to_their_cost(self):
+        tagged = {n: t("plan") for n in ("Wurmcoil Engine", "Sun Titan", "Craterhoof Behemoth")}
+        m = run([(n, 1) for n in tagged], tagged, commander="Elesh Norn, Grand Cenobite")[0]["commander_mv_cap"]
+        self.assertEqual(m.value, 2)
+
+    def test_cost_limits_inside_categories(self):
+        three, four = "Phyrexian Arena", "Wrath of God"
+        m = run([(three, 1), (four, 1), ("Sol Ring", 1), ("Sun Titan", 1)],
+                {three: t("ca_engine", "reset", "bucket:bodies", "targeted"),
+                 four: t("ca_engine", "reset", "bucket:bodies", "targeted"),
+                 "Sun Titan": t("reset"), "Sol Ring": t("targeted")}, module="aristocrats")[0]
+        self.assertEqual((m["ca_cheap"].value, m["ca_big"].value), (1, 1))
+        self.assertEqual((m["resets"].value, m["resets_cheap"].value), (3, 2))
+        self.assertEqual((m["setup_cheap"].value, m["targeted_cheap"].value, m["share_0_2"].value), (50, 33, 25))
+
+    def test_winning_cards_are_ways_to_close_but_not_always_for_the_team(self):
+        m = run([("Sol Ring", 1), ("Skullclamp", 1)], {"Sol Ring": t("finisher"),
+                                                       "Skullclamp": t("closer", "closer_team")})[0]
+        self.assertEqual((m["closers"].value, m["closers_team"].value, m["finishers"].value), (2, 1, 1))
+
+    def test_one_settled_job_does_not_keep_a_card_in_question(self):
+        both = dict(t("targeted", sure="confirmed"), **t("closer", sure="uncertain"))
+        m = run([(s, 1) for s in SPELLS[:10]], dict({s: t("targeted") for s in SPELLS[1:10]}, **{SPELLS[0]: both}))[0]
+        self.assertEqual(m["targeted"].depends_on, [])
+
     def test_odds_for_targeted(self):
         self.assertEqual(targeted(12).odds, "80.8% to hold one by turn 5")
 

@@ -129,7 +129,7 @@ def _finding(m, dials, deck, kept):
         kind = "low" if m.target.low_blocks else "watch"
         if kind == "watch":
             risk = ""
-    if kind in BLOCKS and _still_accepted(m, kept):
+    if kind != "intentional" and _still_accepted(m, kept):
         said += " Kept on purpose%s." % (": " + kept.reason if kept.reason else "")
         if kind == "violation":
             said += " Tell your table before you play."
@@ -144,6 +144,8 @@ def sign_off(deck, metrics, dials, accepted=None):
         found.append(Finding("unresolved", None, "I couldn't read \"%s\".%s" % (u.line, hint),
                              "Every count is off until this card is known."))
     for m in metrics:
+        if m.key == "size" and deck.unresolved and m.value + sum(u.qty for u in deck.unresolved) == 100:
+            continue  # the missing cards are the ones I couldn't read
         if m.status in ("LOW", "HIGH", "VIOLATION"):
             found.append(_finding(m, dials, deck, accepted.get(m.key)))
         elif m.status == "NOT MEASURED" and m.group == "limits":

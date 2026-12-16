@@ -670,6 +670,7 @@ def find_combos(info, deck):
     for v in (res.get("results") or {}).get("included", []):
         produces = [p["feature"]["name"] for p in v.get("produces", [])]
         out.append({"cards": [u["card"]["name"] for u in v["uses"]], "produces": produces,
+                    "requires": [(r.get("template") or {}).get("name", "another card") for r in v.get("requires") or []],
                     "size": len(v["uses"]), "bracket_tag": v.get("bracketTag"), "salt": v.get("salt"),
                     "infinite": any("Infinite" in p or "Win the game" in p or "Lose the game" in p for p in produces)})
     return out

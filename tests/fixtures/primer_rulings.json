@@ -883,10 +883,12 @@
  },
  "Finale of Devastation": {
   "has": [
-   "tutor"
+   "mana_sink"
   ],
-  "not": [],
-  "rule": "found reading saved decks and staples, 2026-12-16; B7"
+  "not": [
+   "proactive"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B8"
  },
  "Goblin Bombardment": {
   "has": [
@@ -997,5 +999,1008 @@
   ],
   "not": [],
   "rule": "found reading saved decks and staples, 2026-12-16; B5, both halves count"
+ },
+ "Arbor Elf": {
+  "has": [],
+  "not": [
+   "targeted",
+   "targeted_land",
+   "targeted_artench"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B5"
+ },
+ "Voltaic Key": {
+  "has": [],
+  "not": [
+   "targeted",
+   "targeted_land",
+   "targeted_artench"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B5"
+ },
+ "Kiora's Follower": {
+  "has": [],
+  "not": [
+   "targeted",
+   "targeted_land",
+   "targeted_artench"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B5"
+ },
+ "Seeker of Skybreak": {
+  "has": [],
+  "not": [
+   "targeted",
+   "targeted_land",
+   "targeted_artench"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B5"
+ },
+ "Thousand-Year Elixir": {
+  "has": [],
+  "not": [
+   "targeted",
+   "targeted_land",
+   "targeted_artench"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B5"
+ },
+ "Deserted Temple": {
+  "has": [],
+  "not": [
+   "targeted",
+   "targeted_land",
+   "targeted_artench"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B5"
+ },
+ "Seize the Day": {
+  "has": [],
+  "not": [
+   "targeted",
+   "targeted_land",
+   "targeted_artench"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B5"
+ },
+ "Earthcraft": {
+  "has": [],
+  "not": [
+   "targeted",
+   "targeted_land",
+   "targeted_artench"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B5"
+ },
+ "Archmage Emeritus": {
+  "has": [
+   "ca_engine"
+  ],
+  "not": [],
+  "rule": "found by the independent review, 2026-12-16; B4"
+ },
+ "Tatyova, Benthic Druid": {
+  "has": [
+   "ca_engine"
+  ],
+  "not": [],
+  "rule": "found by the independent review, 2026-12-16; B4"
+ },
+ "Aesi, Tyrant of Gyre Strait": {
+  "has": [
+   "ca_engine"
+  ],
+  "not": [],
+  "rule": "found by the independent review, 2026-12-16; B4"
+ },
+ "Eidolon of Blossoms": {
+  "has": [
+   "ca_engine"
+  ],
+  "not": [],
+  "rule": "found by the independent review, 2026-12-16; B4"
+ },
+ "Setessan Champion": {
+  "has": [
+   "ca_engine"
+  ],
+  "not": [],
+  "rule": "found by the independent review, 2026-12-16; B4"
+ },
+ "Seer's Sundial": {
+  "has": [
+   "ca_engine"
+  ],
+  "not": [],
+  "rule": "found by the independent review, 2026-12-16; B4"
+ },
+ "Edric, Spymaster of Trest": {
+  "has": [
+   "ca_engine"
+  ],
+  "not": [],
+  "rule": "found by the independent review, 2026-12-16; B4"
+ },
+ "Lotus Cobra": {
+  "has": [
+   "ramp_explosive"
+  ],
+  "not": [
+   "ramp_early"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B3",
+  "sure": [
+   "ramp_explosive"
+  ]
+ },
+ "Tireless Provisioner": {
+  "has": [
+   "ramp_explosive"
+  ],
+  "not": [
+   "ramp_early"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B3",
+  "sure": [
+   "ramp_explosive"
+  ]
+ },
+ "Storm-Kiln Artist": {
+  "has": [
+   "ramp_explosive"
+  ],
+  "not": [
+   "ramp_early"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B3",
+  "sure": [
+   "ramp_explosive"
+  ]
+ },
+ "Clever Concealment": {
+  "has": [
+   "protection"
+  ],
+  "not": [],
+  "rule": "found by the independent review, 2026-12-16; B6"
+ },
+ "Guardian of Faith": {
+  "has": [
+   "protection"
+  ],
+  "not": [],
+  "rule": "found by the independent review, 2026-12-16; B6"
+ },
+ "Slip Out the Back": {
+  "has": [
+   "protection"
+  ],
+  "not": [],
+  "rule": "found by the independent review, 2026-12-16; B6"
+ },
+ "Wild Growth": {
+  "has": [
+   "ramp_early"
+  ],
+  "not": [
+   "ramp_explosive"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B3"
+ },
+ "Utopia Sprawl": {
+  "has": [
+   "ramp_early"
+  ],
+  "not": [
+   "ramp_explosive"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B3"
+ },
+ "Fertile Ground": {
+  "has": [
+   "ramp_early"
+  ],
+  "not": [
+   "ramp_explosive"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B3"
+ },
+ "Wolfwillow Haven": {
+  "has": [
+   "ramp_early"
+  ],
+  "not": [
+   "ramp_explosive"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B3"
+ },
+ "Overgrowth": {
+  "has": [
+   "ramp_scaling"
+  ],
+  "not": [
+   "ramp_explosive"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B3"
+ },
+ "Bane of Progress": {
+  "has": [
+   "mass"
+  ],
+  "not": [
+   "reset",
+   "creature_wipe"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B5"
+ },
+ "Dauntless Dismantler": {
+  "has": [
+   "mass"
+  ],
+  "not": [
+   "reset",
+   "creature_wipe"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B5"
+ },
+ "Council's Judgment": {
+  "has": [
+   "targeted"
+  ],
+  "not": [
+   "mass",
+   "reset",
+   "creature_wipe"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B5"
+ },
+ "Brainstorm": {
+  "has": [],
+  "not": [
+   "ca_*"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B4"
+ },
+ "Fact or Fiction": {
+  "has": [
+   "ca_independent"
+  ],
+  "not": [
+   "ca_engine",
+   "closer"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B4"
+ },
+ "Mind's Eye": {
+  "has": [
+   "ca_independent"
+  ],
+  "not": [
+   "ca_engine",
+   "closer"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B4"
+ },
+ "Black Market Connections": {
+  "has": [
+   "ca_independent"
+  ],
+  "not": [
+   "ca_engine",
+   "closer"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B4"
+ },
+ "Cloudblazer": {
+  "has": [
+   "ca_independent"
+  ],
+  "not": [
+   "ca_engine",
+   "closer"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B4"
+ },
+ "Uro, Titan of Nature's Wrath": {
+  "has": [
+   "ca_independent"
+  ],
+  "not": [
+   "ca_engine",
+   "closer"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B4"
+ },
+ "Archivist of Oghma": {
+  "has": [
+   "ca_independent"
+  ],
+  "not": [
+   "ca_engine",
+   "closer"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B4"
+ },
+ "The One Ring": {
+  "has": [
+   "ca_independent"
+  ],
+  "not": [
+   "ca_engine",
+   "closer"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B4"
+ },
+ "Sign in Blood": {
+  "has": [
+   "ca_independent"
+  ],
+  "not": [
+   "ca_engine",
+   "closer"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B4"
+ },
+ "Bloodgift Demon": {
+  "has": [
+   "ca_independent"
+  ],
+  "not": [
+   "ca_engine",
+   "closer"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B4"
+ },
+ "Tragic Slip": {
+  "has": [],
+  "not": [
+   "recursion",
+   "protection"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B6"
+ },
+ "Mahadi, Emporium Master": {
+  "has": [],
+  "not": [
+   "recursion",
+   "protection"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B6"
+ },
+ "Spymaster's Vault": {
+  "has": [],
+  "not": [
+   "recursion",
+   "protection"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B6"
+ },
+ "Barad-dûr": {
+  "has": [],
+  "not": [
+   "recursion",
+   "protection"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B6"
+ },
+ "Victimize": {
+  "has": [
+   "recursion",
+   "ca_rebuild"
+  ],
+  "not": [],
+  "rule": "found by the independent review, 2026-12-16; B4"
+ },
+ "Meren of Clan Nel Toth": {
+  "has": [
+   "recursion",
+   "ca_rebuild"
+  ],
+  "not": [],
+  "rule": "found by the independent review, 2026-12-16; B4"
+ },
+ "Animate Dead": {
+  "has": [
+   "recursion"
+  ],
+  "not": [
+   "ca_*"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B4"
+ },
+ "Black Sun's Zenith": {
+  "has": [
+   "mass",
+   "reset"
+  ],
+  "not": [
+   "targeted"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B5"
+ },
+ "Crippling Fear": {
+  "has": [
+   "mass",
+   "reset"
+  ],
+  "not": [
+   "targeted"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B5"
+ },
+ "Ugin, the Spirit Dragon": {
+  "has": [
+   "mass",
+   "reset"
+  ],
+  "not": [
+   "targeted"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B5"
+ },
+ "All Is Dust": {
+  "has": [
+   "mass",
+   "reset"
+  ],
+  "not": [
+   "targeted"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B5"
+ },
+ "Torpor Orb": {
+  "has": [
+   "mass"
+  ],
+  "not": [
+   "reset",
+   "targeted"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B5"
+ },
+ "Hushbringer": {
+  "has": [
+   "mass"
+  ],
+  "not": [
+   "reset",
+   "targeted"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B5"
+ },
+ "Trinisphere": {
+  "has": [
+   "mass"
+  ],
+  "not": [
+   "reset",
+   "targeted"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B5"
+ },
+ "Aven Mindcensor": {
+  "has": [
+   "mass"
+  ],
+  "not": [
+   "reset",
+   "targeted"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B5"
+ },
+ "Opposition Agent": {
+  "has": [
+   "mass"
+  ],
+  "not": [
+   "reset",
+   "targeted"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B5"
+ },
+ "Notion Thief": {
+  "has": [
+   "mass"
+  ],
+  "not": [
+   "reset",
+   "targeted"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B5"
+ },
+ "Stasis": {
+  "has": [
+   "mass"
+  ],
+  "not": [
+   "reset",
+   "targeted"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B5"
+ },
+ "Boseiju, Who Endures": {
+  "has": [
+   "land",
+   "targeted",
+   "targeted_land",
+   "targeted_artench"
+  ],
+  "not": [],
+  "rule": "found by the independent review, 2026-12-16; B5"
+ },
+ "Deathrite Shaman": {
+  "has": [
+   "targeted_graveyard"
+  ],
+  "not": [
+   "targeted_land"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B5"
+ },
+ "Sheoldred, the Apocalypse": {
+  "has": [
+   "closer",
+   "closer_team"
+  ],
+  "not": [],
+  "rule": "found by the independent review, 2026-12-16; B7"
+ },
+ "Kessig Wolf Run": {
+  "has": [
+   "land",
+   "mana_sink"
+  ],
+  "not": [],
+  "rule": "found by the independent review, 2026-12-16; B7 utility lands"
+ },
+ "Gavony Township": {
+  "has": [
+   "land",
+   "mana_sink"
+  ],
+  "not": [],
+  "rule": "found by the independent review, 2026-12-16; B7 utility lands"
+ },
+ "Castle Locthwain": {
+  "has": [
+   "land",
+   "mana_sink"
+  ],
+  "not": [],
+  "rule": "found by the independent review, 2026-12-16; B7 utility lands"
+ },
+ "War Room": {
+  "has": [
+   "land",
+   "mana_sink"
+  ],
+  "not": [],
+  "rule": "found by the independent review, 2026-12-16; B7 utility lands"
+ },
+ "Rogue's Passage": {
+  "has": [
+   "land",
+   "mana_sink"
+  ],
+  "not": [],
+  "rule": "found by the independent review, 2026-12-16; B7 utility lands"
+ },
+ "Exsanguinate": {
+  "has": [
+   "mana_sink"
+  ],
+  "not": [
+   "proactive"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B8"
+ },
+ "Green Sun's Zenith": {
+  "has": [
+   "mana_sink"
+  ],
+  "not": [
+   "proactive"
+  ],
+  "rule": "found by the independent review, 2026-12-16; B8"
+ },
+ "Flickerwisp": {
+  "has": [],
+  "not": [
+   "targeted"
+  ],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B5, the card comes back"
+ },
+ "Eldrazi Displacer": {
+  "has": [],
+  "not": [
+   "targeted"
+  ],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B5, the card comes back"
+ },
+ "Planar Incision": {
+  "has": [],
+  "not": [
+   "targeted"
+  ],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B5, the card comes back"
+ },
+ "Greater Good": {
+  "has": [
+   "ca_engine"
+  ],
+  "not": [],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B4"
+ },
+ "Up the Beanstalk": {
+  "has": [
+   "ca_engine"
+  ],
+  "not": [],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B4"
+ },
+ "Snake Umbra": {
+  "has": [
+   "ca_engine"
+  ],
+  "not": [],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B4"
+ },
+ "Hollowmurk Siege": {
+  "has": [
+   "ca_engine"
+  ],
+  "not": [],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B4"
+ },
+ "Mutilate": {
+  "has": [
+   "mass",
+   "reset"
+  ],
+  "not": [
+   "targeted"
+  ],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B5"
+ },
+ "Olivia's Wrath": {
+  "has": [
+   "mass",
+   "reset"
+  ],
+  "not": [
+   "targeted"
+  ],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B5"
+ },
+ "Swarmyard Massacre": {
+  "has": [
+   "mass",
+   "reset"
+  ],
+  "not": [
+   "targeted"
+  ],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B5"
+ },
+ "Chandra's Ignition": {
+  "has": [
+   "mass",
+   "reset"
+  ],
+  "not": [
+   "targeted"
+  ],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B5"
+ },
+ "The Battle of Bywater": {
+  "has": [
+   "mass",
+   "reset"
+  ],
+  "not": [
+   "targeted"
+  ],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B5"
+ },
+ "Promise of Loyalty": {
+  "has": [
+   "mass",
+   "reset"
+  ],
+  "not": [
+   "targeted"
+  ],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B5"
+ },
+ "Volcanic Vision": {
+  "has": [
+   "mass",
+   "reset"
+  ],
+  "not": [
+   "targeted"
+  ],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B5"
+ },
+ "Nuclear Fallout": {
+  "has": [
+   "mass",
+   "reset"
+  ],
+  "not": [
+   "targeted"
+  ],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B5"
+ },
+ "Scourge of Fleets": {
+  "has": [
+   "mass",
+   "reset"
+  ],
+  "not": [
+   "targeted"
+  ],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B5"
+ },
+ "Thundering Raiju": {
+  "has": [],
+  "not": [
+   "reset"
+  ],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B5"
+ },
+ "Crypt Incursion": {
+  "has": [],
+  "not": [
+   "reset"
+  ],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B5"
+ },
+ "Druid of Purification": {
+  "has": [],
+  "not": [
+   "reset"
+  ],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B5"
+ },
+ "Defile": {
+  "has": [
+   "targeted"
+  ],
+  "not": [],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B5"
+ },
+ "Siren Stormtamer": {
+  "has": [
+   "targeted"
+  ],
+  "not": [],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B5"
+ },
+ "Not of This World": {
+  "has": [
+   "targeted"
+  ],
+  "not": [],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B5"
+ },
+ "Spell Stutter": {
+  "has": [
+   "targeted"
+  ],
+  "not": [],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B5"
+ },
+ "Repulsive Mutation": {
+  "has": [
+   "targeted"
+  ],
+  "not": [],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B5"
+ },
+ "Ulvenwald Tracker": {
+  "has": [
+   "targeted"
+  ],
+  "not": [],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B5"
+ },
+ "Splendid Reclamation": {
+  "has": [
+   "ramp_scaling"
+  ],
+  "not": [],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B3"
+ },
+ "Lumra, Bellow of the Woods": {
+  "has": [
+   "ramp_scaling"
+  ],
+  "not": [],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B3"
+ },
+ "Thrasios, Triton Hero": {
+  "has": [
+   "ramp_scaling"
+  ],
+  "not": [],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B3"
+ },
+ "Crop Rotation": {
+  "has": [],
+  "not": [
+   "ramp_early",
+   "ramp_scaling",
+   "ramp_explosive"
+  ],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B3"
+ },
+ "Scapeshift": {
+  "has": [],
+  "not": [
+   "ramp_early",
+   "ramp_scaling",
+   "ramp_explosive"
+  ],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B3"
+ },
+ "Prophetic Prism": {
+  "has": [],
+  "not": [
+   "ramp_early",
+   "ramp_scaling",
+   "ramp_explosive"
+  ],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B3"
+ },
+ "Chromatic Star": {
+  "has": [],
+  "not": [
+   "ramp_early",
+   "ramp_scaling",
+   "ramp_explosive"
+  ],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B3"
+ },
+ "Academy Manufactor": {
+  "has": [],
+  "not": [
+   "ramp_early",
+   "ramp_scaling",
+   "ramp_explosive"
+  ],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B3"
+ },
+ "Xorn": {
+  "has": [],
+  "not": [
+   "ramp_early",
+   "ramp_scaling",
+   "ramp_explosive"
+  ],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B3"
+ },
+ "Survivors' Encampment": {
+  "has": [],
+  "not": [
+   "ramp_early",
+   "ramp_scaling",
+   "ramp_explosive"
+  ],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B3"
+ },
+ "Abundant Growth": {
+  "has": [],
+  "not": [
+   "ramp_early",
+   "ramp_scaling",
+   "ramp_explosive"
+  ],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B3"
+ },
+ "Phyrexian Tower": {
+  "has": [
+   "land",
+   "ramp_explosive"
+  ],
+  "not": [],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B3"
+ },
+ "Loran's Escape": {
+  "has": [
+   "protection"
+  ],
+  "not": [],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B6"
+ },
+ "Call the Spirit Dragons": {
+  "has": [
+   "protection"
+  ],
+  "not": [],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B6"
+ },
+ "Everybody Lives!": {
+  "has": [
+   "protection"
+  ],
+  "not": [],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B6"
+ },
+ "Force of Despair": {
+  "has": [],
+  "not": [],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B5, B4",
+  "unsure": true
+ },
+ "Howling Mine": {
+  "has": [],
+  "not": [],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B5, B4",
+  "unsure": true
+ },
+ "Arcane Lighthouse": {
+  "has": [],
+  "not": [
+   "mass"
+  ],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B5"
+ },
+ "Platinum Angel": {
+  "has": [],
+  "not": [
+   "mass"
+  ],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B5"
+ },
+ "Archetype of Imagination": {
+  "has": [],
+  "not": [
+   "mass"
+  ],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B5"
+ },
+ "Archfiend of Despair": {
+  "has": [],
+  "not": [
+   "mass"
+  ],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B5"
+ },
+ "Creeping Bloodsucker": {
+  "has": [
+   "closer",
+   "closer_team"
+  ],
+  "not": [
+   "finisher"
+  ],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B7"
+ },
+ "Kokusho, the Evening Star": {
+  "has": [
+   "closer",
+   "closer_team"
+  ],
+  "not": [],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B7"
+ },
+ "Opal Palace": {
+  "has": [
+   "land"
+  ],
+  "not": [
+   "ramp_explosive"
+  ],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B3"
+ },
+ "Study Hall": {
+  "has": [
+   "land"
+  ],
+  "not": [
+   "ramp_explosive"
+  ],
+  "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B3"
  }
 }

@@ -943,10 +943,9 @@
     0,
     1
    ],
-   "B2": [
-    2,
-    2
-   ],
+   "B2": {
+    "about": 2
+   },
    "B3": [
     3,
     4
@@ -1129,10 +1128,6 @@
     10
    ],
    "src": "Ramp 8–10; lands by formula"
-  },
-  "low_A_lands": {
-   "lo": 38.5,
-   "src": "(≈38.5–39 with 6–8 cheap spells)"
   },
   "roles": {
    "accelerator": {

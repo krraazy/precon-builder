@@ -83,6 +83,39 @@ class Names(unittest.TestCase):
         d = read("Commander\n1 Thrasios, Triton Hero\n1 Tymna the Weaver\n\nDeck\n1 Sol Ring")
         self.assertEqual(len(d.commanders), 2)
 
+    def test_misspelled_commander_is_never_replaced(self):
+        for text in ("Commander\n1 Teysa Karlof\n\nDeck\n1 Karlov of the Ghost Council\n1 Sol Ring",
+                     "1 Teysa Karlof *CMDR*\n1 Karlov of the Ghost Council"):
+            with self.assertRaises(names.NoCommander) as e:
+                read(text)
+            self.assertIn("Teysa Karlov", str(e.exception))
+
+    def test_other_spellings_of_the_extra_boards(self):
+        for h in ("Maybe Board (3)", "Side board", "Sideboard 3", "[Sideboard]", "SIDEBOARD:", "Companion"):
+            d = read(HEAD + "1 Sol Ring\n\n" + h + "\n1 Opt")
+            self.assertEqual([e.card["name"] for e in d.entries], ["Sol Ring"], h)
+            self.assertEqual(d.unresolved, [], h)
+
+    def test_plain_category_headings(self):
+        d = read(HEAD + "Ramp\n1 Sol Ring\nCard Draw\n1 Skullclamp\nMy Pet Cards\n1 Opt\n1 Ponder\n1 Duress")
+        self.assertEqual((len(d.entries), d.unresolved), (5, []))
+
+    def test_no_blank_line_after_the_commander(self):
+        d = read("Commander\n1 Teysa Karlov\n1 Sol Ring\n1 Karlov of the Ghost Council\n12 Swamp")
+        self.assertEqual(([c["name"] for c in d.commanders], len(d.entries)), (["Teysa Karlov"], 3))
+
+    def test_naming_one_commander_keeps_a_marked_partner(self):
+        d = read("Commander\n1 Thrasios, Triton Hero\n1 Tymna the Weaver\n\n1 Sol Ring",
+                 commanders=["Tymna the Weaver"])
+        self.assertEqual({c["name"] for c in d.commanders}, {"Thrasios, Triton Hero", "Tymna the Weaver"})
+
+    def test_background_listed_first_with_its_commander(self):
+        d = read("1 Wilson, Refined Grizzly\n1 Raised by Giants\n1 Sol Ring")
+        self.assertEqual(len(d.commanders), 2)
+
+    def test_the_same_name_on_both_sides(self):
+        self.assertEqual(read(HEAD + "1 Sol Ring // Sol Ring").entries[0].card["name"], "Sol Ring")
+
     def test_split_lines_of_one_card_stay_counted(self):
         self.assertEqual(sum(e.qty for e in read(HEAD + "1 Sol Ring\n1 Sol Ring").entries), 2)
 

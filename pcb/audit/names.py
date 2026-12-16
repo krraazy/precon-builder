@@ -17,11 +17,13 @@ SET_SUFFIX = re.compile(r"\s+\([A-Za-z0-9]{2,6}\)(\s+\S+)?$")
 EXTRAS = re.compile(r"\s*(\*[^*]*\*|\[[^\]]*\]|\^[^^]*\^)|\s+#.*$")
 COMMANDER_MARK = re.compile(r"\*CMDR\*|\[[^\]]*\bcommander\b[^\]]*\]|#!commander", re.I)
 OUTSIDE_MARK = re.compile(r"^SB:|\[[^\]]*\b(sideboard|maybeboard)\b[^\]]*\]", re.I)
-HEADING = re.compile(r"^(?:#+|//)?\s*([A-Za-z][A-Za-z &/'-]*?)\s*(?:\(\d+\)|:)?\s*$")
-OUTSIDE = {"sideboard", "maybeboard", "considering", "tokens", "acquireboard", "wishlist", "stickers", "attractions"}
-DECK = {"deck", "main", "mainboard", "main deck", "maindeck", "companion", "creatures", "creature", "lands", "land",
+OUTSIDE = {"sideboard", "maybeboard", "companion", "considering", "tokens", "acquireboard", "wishlist", "stickers", "attractions"}
+DECK = {"deck", "main", "mainboard", "main deck", "maindeck", "creatures", "creature", "lands", "land",
         "artifacts", "artifact", "enchantments", "enchantment", "instants", "instant", "sorceries", "sorcery",
-        "planeswalkers", "planeswalker", "battles", "battle", "spells", "about", "decklist"}
+        "planeswalkers", "planeswalker", "battles", "battle", "spells", "about", "decklist",
+        "ramp", "draw", "card draw", "card advantage", "removal", "interaction", "protection", "wipes", "board wipes",
+        "boardwipes", "recursion", "tutors", "tutor", "payoffs", "enablers", "engine", "synergy", "finishers",
+        "win conditions", "wincons", "combo", "counterspells", "utility", "other", "basics", "equipment", "auras"}
 
 
 @dataclasses.dataclass
@@ -49,6 +51,25 @@ class NoCommander(ValueError):
     pass
 
 
+def can_pair(a, b):
+    """May these two lead a deck together? Partner, Partner with, Friends forever, a Background, a Doctor's companion."""
+    def text(c):
+        return re.sub(r"\([^)]*\)", "", c.get("oracle_text") or "")
+
+    def one_way(x, y):
+        named = re.search(r"partner with ([^\n(]+)", text(x), re.I)
+        return bool(named) and named.group(1).strip().lower() == (y["front_name"] or y["name"]).lower() or \
+            "choose a background" in text(x).lower() and "Background" in y["type_line"] or \
+            "doctor's companion" in text(x).lower() and "Time Lord Doctor" in y["type_line"]
+    if one_way(a, b) or one_way(b, a):
+        return True
+    for kind in (r"^partner\s*$", r"^partner—.+$", r"^friends forever\s*$"):
+        m, n = (re.search(kind, text(c), re.I | re.M) for c in (a, b))
+        if m and n and m.group(0).strip().lower() == n.group(0).strip().lower():
+            return True
+    return False
+
+
 def fold(name):
     """Lower case, plain quotes, no accents, one spelling of the double-faced separator."""
     s = unicodedata.normalize("NFKD", name.replace("’", "'").replace("‘", "'"))
@@ -66,7 +87,9 @@ def _index(cdb):
 
 
 def lookup(cdb, name):
-    return _index(cdb).get(fold(name))
+    key = fold(name)
+    sides = key.split(" // ")
+    return _index(cdb).get(key) or (_index(cdb).get(sides[0]) if len(set(sides)) == 1 < len(sides) else None)
 
 
 def suggest(cdb, name):
@@ -78,6 +101,18 @@ def suggest(cdb, name):
     return out
 
 
+def _heading(line):
+    """The section a line without a card opens: commander, outside, deck, or None when it isn't a known heading."""
+    word = re.sub(r"[\[\]#:/]|\(?\d+\)?", " ", line).strip().lower()
+    if word in ("commander", "commanders"):
+        return "commander"
+    if word.replace(" ", "") in OUTSIDE:
+        return "outside"
+    if word in DECK or line.startswith(("#", "//")) or re.search(r"\(\d+\)\s*$", line):
+        return "deck"
+    return None
+
+
 def _clean(text):
     return SET_SUFFIX.sub("", EXTRAS.sub("", text).strip()).strip()
 
@@ -85,20 +120,29 @@ def _clean(text):
 def _listed_first(entries):
     """This app's exports (and others) put the commander first, unmarked. Believe it only when the first card, or the
     first two, can lead a deck and their colors cover every card in the list."""
-    for n in (1, 2):
+    for n in (2, 1):
         lead = entries[:n]
+        if n == 2 and not (len(lead) == 2 and can_pair(lead[0].card, lead[1].card)):
+            continue
         colors = {c for e in lead for c in e.card["color_identity"]}
-        if len(lead) == n and all(e.qty == 1 and e.card["can_be_commander"] for e in lead) and \
+        if len(lead) == n and all(e.qty == 1 and (n == 2 or e.card["can_be_commander"]) for e in lead) and \
                 all(set(e.card["color_identity"]) <= colors for e in entries):
             return [e.card for e in lead]
     return []
 
 
+def _unknown(cdb, name):
+    close = suggest(cdb, name)
+    return NoCommander("I don't know a card called %r.%s"
+                       % (name, " Did you mean %s?" % " or ".join(close) if close else ""))
+
+
 def read(cdb, text, commanders=()):
     """Parse a pasted decklist (Moxfield, Archidekt, plain text). `commanders` names them when the list doesn't."""
-    section, deck, wanted = "deck", Deck([], [], []), []
-    for raw in text.splitlines():
-        line = raw.strip().lstrip("-•").strip()
+    section, deck, wanted, misread = "deck", Deck([], [], []), [], []
+    lines = [ln.strip().lstrip("-•").strip() for ln in text.splitlines()]
+    numbered = 2 * sum(bool(QTY.match(ln)) for ln in lines) > sum(bool(ln) for ln in lines)
+    for line in lines:
         if not line:
             section = "deck" if section == "commander" else section
             continue
@@ -107,37 +151,42 @@ def read(cdb, text, commanders=()):
         name = rest if lookup(cdb, rest) else _clean(rest)
         card = lookup(cdb, name)
         if not m and not card:
-            h = HEADING.match(line)
-            word = h.group(1).lower() if h else ""
-            if word in ("commander", "commanders"):
-                section = "commander"
-            elif word in OUTSIDE:
-                section = "outside"
-            elif word in DECK or line.startswith(("#", "//")) or re.search(r"\(\d+\)\s*$", line):
-                section = "deck"
-            elif not re.match(r"total\b", line, re.I):
-                if section != "outside":
-                    deck.unresolved.append(Unresolved(line, qty, suggest(cdb, name)))
+            opens = _heading(line)
+            if opens:
+                section = opens
+            elif section == "commander":
+                misread.append(name)
+            elif not re.match(r"total\b", line, re.I) and section != "outside":
+                close = suggest(cdb, name)
+                if close or not numbered:  # in a numbered list, a line with no number and no near match is a heading
+                    deck.unresolved.append(Unresolved(line, qty, close))
+                else:
+                    section = "deck"
             continue
         if section == "outside" or OUTSIDE_MARK.search(line):
             continue
+        leads = section == "commander" or COMMANDER_MARK.search(line)
+        if leads and card and section == "commander" and deck.commanders and not can_pair(deck.commanders[0], card):
+            section, leads = "deck", False  # no blank line after the commander: the deck has started
         if not card:
-            deck.unresolved.append(Unresolved(line, qty, suggest(cdb, name)))
-        elif section == "commander" or COMMANDER_MARK.search(line):
+            misread.append(name) if leads and not deck.commanders else \
+                deck.unresolved.append(Unresolved(line, qty, suggest(cdb, name)))
+        elif leads:
             deck.commanders.append(card)
         else:
             deck.entries.append(Entry(card, qty, name))
     for name in commanders:
         card = lookup(cdb, name)
         if not card:
-            close = suggest(cdb, name)
-            raise NoCommander("I don't know a card called %r.%s"
-                              % (name, " Did you mean %s?" % " or ".join(close) if close else ""))
+            raise _unknown(cdb, name)
         wanted.append(card)
     if wanted:
-        deck.commanders = wanted
+        deck.commanders = wanted + [c for c in deck.commanders if len(wanted) == 1 and can_pair(wanted[0], c)][:1]
+        wanted = deck.commanders
         ids = {c["oracle_id"] for c in wanted}
         deck.entries = [e for e in deck.entries if e.card["oracle_id"] not in ids]
+    if misread and not deck.commanders:
+        raise _unknown(cdb, misread[0])
     if not deck.commanders:
         deck.commanders = _listed_first(deck.entries)
         deck.entries = deck.entries[len(deck.commanders):]
