@@ -182,7 +182,7 @@ Also test that resolving never calls `pcb.net` (patch `net.get_json` to raise).
 
 **Interfaces:**
 - Consumes: `primer.load`, `primer.load_module`
-- Produces: `primer.Dials(commander_mv: int, green: bool, bracket: int, profile: str = "P1", role: str = "accelerator", module: str | None = None, ladder: str = "A", overlap: dict = {})` (role: `accelerator|payoff|core_engine`; overlap e.g. `{"card_advantage": 1}`); `primer.Target(key, label, group, lo, hi, floor, power: bool, why: list[str])` (`None` = open end); `primer.targets(d: Dials, avg_mv: float, cheap: int) -> dict[str, Target]`; `primer.CHECKLIST: list[str]`; `primer.curve(d: Dials) -> dict[int, int]` (ideal spells at MV 1..6, 6 = 6+); `primer.turn_plan(d: Dials) -> list[tuple[str, str]]` (turn, plain sentence, from A1's ladder)
+- Produces: `primer.Dials(commander_mv: int, green: bool, bracket: int, profile: str = "P1", role: str = "accelerator", module: str | None = None, ladder: str = "A", overlap: dict = {})` (role: `accelerator|payoff|core_engine`; overlap e.g. `{"card_advantage": 1}`); `primer.Target(key, label, group, lo, hi, floor, power: bool, why: list[str], mv: str)` (`None` = open end; `mv` = the plain-words mana value target, "" when the primer has none); `primer.targets(d: Dials, avg_mv: float, cheap: int) -> dict[str, Target]`; `primer.CHECKLIST: list[str]`; `primer.curve(d: Dials) -> dict[int, int]` (ideal spells at MV 1..6, 6 = 6+); `primer.turn_plan(d: Dials) -> list[tuple[str, str]]` (turn, plain sentence, from A1's ladder)
 
 `CHECKLIST` keys, in report order, grouped:
 - lands: `lands`, `real_lands_for_mdfcs`, `taplands`, `colorless_lands`, `color_sources`
@@ -190,7 +190,7 @@ Also test that resolving never calls `pcb.net` (patch `net.get_json` to raise).
 - cards: `card_advantage`, `ca_engine`, `ca_independent`, `ca_rebuild`, `ca_cheap`, `ca_big`
 - targeted: `targeted`, `targeted_instant`, `targeted_cheap`, `targeted_artench`, `targeted_land`, `targeted_graveyard`, `targeted_catchall`
 - mass: `mass`, `resets`, `creature_wipes`, `resets_cheap`
-- plan: `plan`, `protection`, `protection_cheap`, `recursion`, `mana_sinks`, `finishers`, `closers`, `closers_team`, `two_job`, plus `bucket:<name>` per module bucket
+- plan: `plan`, `protection`, `protection_cheap`, `recursion`, `mana_sinks`, `finishers`, `closers`, `closers_team`, `two_job`, `setup_cheap` (share of the module's setup cards at 1-3 mana), plus `bucket:<name>` per module bucket
 - curve: `avg_mv`, `share_0_2`, `mv_3_4`, `cap_4`, `cap_5`, `cap_6`, `commander_mv_cap`, `two_mv_peak`, `crowded`, `proactive`
 - limits: `tutors`
 - unmeasured: `goldfish_t7`, `stress_1` … `stress_5`
@@ -252,6 +252,14 @@ class Targets(unittest.TestCase):
     def test_labels_are_plain(self):
         for t in sheet().values():
             self.assertNotRegex(t.label, r"(?i)\b(MV|CA|P[1-7]|B[1-4]|dial|explosive|leak)\b")
+
+    def test_mana_value_target_per_category(self):
+        s = sheet(module="aristocrats")
+        for k in ("ramp", "ramp_early", "ramp_scaling", "card_advantage", "targeted", "mass", "resets", "protection",
+                  "bucket:bodies", "bucket:outlets"):
+            self.assertTrue(s[k].mv, k)
+        self.assertEqual(s["finishers"].mv, "")
+        self.assertEqual(span(s["setup_cheap"]), (75, None))
 
     def test_why_names_each_dial(self):
         self.assertTrue(any("B4" in w for w in sheet(bracket=4)["targeted"].why))
@@ -341,7 +349,7 @@ Fill in the two elided bodies exactly as their comments say.
 
 **Interfaces:**
 - Consumes: `names.Deck`, `primer.Target`, `primer.CHECKLIST`, `primer.odds`, `tags.tag`
-- Produces: `measure.Metric(key, label, group, value, target: Target, status, cards: list[tuple[str, str]], depends_on: list[str], odds: str | None, note: str)`; `measure.stats(deck, tagged) -> tuple[float, int]` (average nonland MV, cheap draw/ramp count, for `primer.targets`); `measure.measure(deck, tagged: dict[str, dict[str, Tag]], targets) -> list[Metric]` (`tagged` is keyed by card name)
+- Produces: `measure.Metric(key, label, group, value, target: Target, status, cards: list[tuple[str, str]], depends_on: list[str], odds: str | None, note: str, by_mv: dict[int, int])` (`by_mv`: the counted nonland cards per cost 1..6, 0 counted in 1, 6 = 6+); `measure.stats(deck, tagged) -> tuple[float, int]` (average nonland MV, cheap draw/ramp count, for `primer.targets`); `measure.measure(deck, tagged: dict[str, dict[str, Tag]], targets) -> list[Metric]` (`tagged` is keyed by card name)
 
 - [ ] **Step 1: Write the failing tests.** Hand-built decks of real cards, with `tagged` given directly so this task doesn't depend on tagging rules:
 
@@ -356,6 +364,7 @@ class Measure(unittest.TestCase):
                                                                # 11 with 1 uncertain, lo 10 -> depends_on == []
     def test_percentages_use_their_own_base(self): ...         # targeted_instant = instant / targeted, not / deck
     def test_empty_category_is_low_not_a_crash(self): ...      # 0 targeted cards: share metrics read 0
+    def test_spread_per_category(self): ...                    # ramp at 1, 2, 2, 7 -> {1: 1, 2: 2, 3: 0, 4: 0, 5: 0, 6: 1}
     def test_unmeasured(self): ...                             # goldfish_t7, stress_1..5 -> "NOT MEASURED"
     def test_color_sources_judge_the_commander_only(self): ... # Teysa {2}{W}{B}: needs 16 W and 16 B; a WW two-drop
                                                                # short of 30 sources appears in note, status stays ON

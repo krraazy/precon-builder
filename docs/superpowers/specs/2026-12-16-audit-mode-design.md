@@ -200,3 +200,12 @@ The auditor's job is to keep the deck on track and say plainly what a choice cos
 5. Every category, opening to its subcategories: ramp (fast, scaling, burst), card advantage (from your engine, works on
    its own, rebuilds after a wipe), removal, board wipes, and the plan (protection, recursion, mana sinks, finishers).
 Every suggested swap shows what it does to the curve, so fixing one number never quietly breaks another.
+
+### 6.5 Mana value in every category (Krazy, 2026-12-16, third message)
+Each category and subcategory shows how its cards spread over the costs (1, 2, 3, 4, 5, 6+), next to the primer's
+mana value target for it, so the curve is checked inside each job and not only for the whole deck.
+- Primer targets: fast ramp at 1-2 and scaling ramp at 3+; card advantage about 8 at 3 or less and about 4 at 4+;
+  removal at least half at 1-2, with a limit on catch-alls at 3-4; 1-2 full resets at 4 or less; protection at least
+  70% at 3 or less; creatures and sacrifice outlets at least 75% at 1-3 (Aristocrats; 70% in Core).
+- Where the primer gives no mana value target (payoffs, finishers, mana sinks, recursion), the spread is shown and the
+  screen says there's no target. The app doesn't invent one; a primer patch can add it.
