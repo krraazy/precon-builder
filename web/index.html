@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Precon Builder</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Hanken+Grotesk:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="app.css">
   <link rel="stylesheet" href="audit.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='6' y='3' width='20' height='26' rx='3' fill='%23c9a45c'/><rect x='9' y='6' width='14' height='9' rx='1' fill='%231a1712'/></svg>">
@@ -183,6 +183,9 @@
     <section id="audit" hidden>
       <div id="auditStart"></div>
       <div id="auditPage" hidden></div>
+      <button type="button" id="auScrim" data-do="close" tabindex="-1" aria-label="Close"></button>
+      <aside id="auSheet" role="dialog" aria-modal="true" aria-label="Details" inert></aside>
+      <div id="auToast" role="status"></div>
     </section>
   </main>
 

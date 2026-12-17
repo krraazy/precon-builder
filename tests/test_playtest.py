@@ -5,6 +5,7 @@ import functools
 import statistics
 import time
 import unittest
+from unittest import mock
 
 from pcb import playtest, simcards, wotcdecks
 from tests import helpers
@@ -121,7 +122,7 @@ class Determinism(unittest.TestCase):
         self.assertNotEqual(playtest.play(list(lib), list(cmdrs), P, 1)["turns"],
                             playtest.play(list(lib), list(cmdrs), P, 2)["turns"])
 
-    def test_a_swap_keeps_games_identical_until_the_new_card_is_drawn(self):
+    def test_a_swap_keeps_games_identical_until_the_new_card_is_drawn_or_milled(self):
         lib, cmdrs = anowon()
         P = simcards.params()
         i = next(k for k, s in enumerate(lib) if s.name == "Murder")
@@ -129,11 +130,20 @@ class Determinism(unittest.TestCase):
         rager = helpers.card("Phyrexian Rager")  # a 3-drop creature for a 3-drop removal spell
         swapped[i] = simcards.compile_card(helpers.cdb(), rager, helpers.precon_state()["info"])
         same = differ = 0
+        milled, bury = set(), playtest._Seat._to_grave
+
+        def spy(seat, plan, origin):  # a milled card matters too: Syr Konrad drains for a creature, not for a Murder
+            if origin == "library":
+                milled.add(plan.name)
+            return bury(seat, plan, origin)
         for seed in range(120):
-            a, b = playtest.play(list(lib), list(cmdrs), P, seed), playtest.play(swapped, list(cmdrs), P, seed)
-            if "Murder" not in a["cards"]:
+            milled.clear()
+            with mock.patch.object(playtest._Seat, "_to_grave", spy):
+                a = playtest.play(list(lib), list(cmdrs), P, seed)
+            b = playtest.play(swapped, list(cmdrs), P, seed)
+            if "Murder" not in a["cards"] and "Murder" not in milled:
                 self.assertNotIn("Phyrexian Rager", b["cards"])
-                self.assertEqual(a, b, "seed %d: the swapped position was never drawn" % seed)
+                self.assertEqual(a, b, "seed %d: the swapped position was never drawn or milled" % seed)
                 same += 1
             elif a != b:
                 differ += 1

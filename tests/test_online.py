@@ -187,7 +187,7 @@ class Threads(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, mock.patch.object(net, "CACHE", d), \
                 mock.patch.object(net, "_throttle", lambda host: None), \
                 mock.patch.object(net.urllib.request, "urlopen", lambda *a, **k: Page(json.dumps(big).encode())):
-            url = "https://json.edhrec.com/pages/x.json"
+            url = "https://api.scryfall.com/pages/x.json"
             stop = threading.Event()
             seen = []
 
@@ -216,7 +216,7 @@ class Threads(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, mock.patch.object(net, "CACHE", d), \
                 mock.patch.object(net, "_throttle", lambda host: None), \
                 mock.patch.object(net.urllib.request, "urlopen", lambda *a, **k: Page(b'{"ok": true}')):
-            url = "https://json.edhrec.com/pages/y.json"
+            url = "https://api.scryfall.com/pages/y.json"
             net.write_atomic(net.cache_file(url), '{"ok": tr')
             self.assertEqual(net.get_json(url), {"ok": True})
             with open(net.cache_file(url), encoding="utf-8") as f:

@@ -267,7 +267,9 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   only when the user asks. Reviews live in `Store.reviews` (gitignored data/user) and survive revision deletes.
 
 ## Gate
-- `.venv/bin/python -m unittest discover -s tests -t .` (offline except the first EDHREC fetch, which is cached).
+- `.venv/bin/python -m unittest discover -s tests -t .` (EDHREC pages are frozen in
+  `tests/fixtures/edhrec_pages.json.gz`, see `tests/pins.py`: the live ones refresh every two weeks and used to move the
+  baseline decks. A test that needs a new page says how to freeze it).
   Designer tests use fake results: no key, no cost.
 
 ## Playtest (built 2026-10-20, spec docs/superpowers/specs/2026-10-19-playtest-design.md, plan docs/superpowers/plans/2026-10-19-playtest.md)
@@ -510,9 +512,19 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
 - Not proven against the user's corrected four-player audits yet: the review and its four lists aren't in the repo.
 
 ## Audit page, phase 2 (built 2026-12-16, plan docs/superpowers/plans/2026-12-16-audit-page.md, spec sections 6-7)
-- `web/audit.js` + `web/audit.css`, `#audit` in `index.html`, address `#audit/<id>`. `audit.js` draws one payload and
-  counts nothing. The main picture is the deck in piles by mana value; a category lights up its cards. Every category
-  and subcategory shows its mana value spread and the primer's target, or says there is none (never invent one).
+- Redesigned 2026-12-17 (the user picked it from a clickable prototype): white, black, mist, sea teal and one yellow.
+  **Yellow always means "look here" and nothing else.** Hanken Grotesk. The rest of the app keeps its dark look; the light
+  colors hang on `body:has(#audit:not([hidden]))`, which also recolors the shared dialogs and messages.
+- `web/audit.js` + `web/audit.css`, address `#audit/<id>` plus `/curve`, `/cards`, `/checks` (Back works between tabs).
+  `audit.js` draws one payload and counts nothing. Overview = the deck in piles by job, with one yellow sleeve per finding
+  to fix, so the headline's count is the number of sleeves. Curve = one block per card. Details open in a side panel
+  (`stack`: list, metric, card, settings, share, test, line), one swap idea at a time. Short names are `NAMES` in audit.js.
+  `app.css` loads on this page too: prefix every class with `au-` (bare `.bar` and `.curve` broke the first version).
+  Every category still says its mana value spread and target, or that there is none, under "Where they sit on your curve".
+- The payload's rows carry `gap` (how far off) and `why` (where the target comes from, in plain words); categories carry
+  `also` (numbers that only lived inside a mana value spread, so every finding has a row to open); `brackets` compares
+  brackets 1-4; `tests` are the primer's stress tests with the player's own answers (`POST /api/audit/test`, saved with the
+  audit, never change the verdict).
 - `pcb/audit/page.py` audit -> JSON in plain words · `fixes.py` swap ideas (`Bench`): each one is proved by auditing the
   deck it would make, so the page can't promise what the audit won't show; never off color, never a new broken rule ·
   `session.py` one saved deck and its changes · `store.py` `data/user/audits/<id>.json` (`owner` is "local" until there
@@ -546,10 +558,6 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   (`claude.call` only needs the SDK when no client is passed in), nothing is skipped.
 - `data/set_names.json` (committed, `scripts/fetch_sets.py`, one Scryfall request): the craft-lesson lint blocks set
   names without `data/arts.db`.
-- `tests/test_regression.py` is offline: `tests/fixtures/edhrec_pages.json` holds the EDHREC pages the three baseline
-  decks are built from, slimmed to what `edhrec._parse` reads. `scripts/record_baseline.py` re-records pages and
-  baseline together: run it only to move the baseline on purpose. Re-recorded 2026-12-17 (the October baseline had
-  drifted 2-6 cards a deck with EDHREC's numbers; builder and card DB were unchanged since it was recorded).
 - Not done, waiting on the user: per-user card answers (`tags.OVERRIDES_PATH` is one file for everyone), a
   `create_app()` factory instead of loading at import, splitting the big files, moving `precon.db` out of git, CI.
 

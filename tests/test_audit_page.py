@@ -23,6 +23,46 @@ class Payload(unittest.TestCase):
     def category(self, key):
         return next(c for c in self.page["categories"] if c["key"] == key)
 
+    def test_each_row_says_how_far_off_it_is_and_why(self):
+        metrics = {m.key: m for m in self.audit.metrics}
+        for r in rows(self.page):
+            m = metrics[r["key"]]
+            off = m.value is not None and m.status not in ("ON", "NOT MEASURED")
+            self.assertEqual(r["gap"] > 0, off, r["key"])
+        ramp = self.category("ramp")["subs"][0]
+        self.assertIn("Never below 8", ramp["why"])
+        self.assertFalse([w for r in rows(self.page) for w in r["why"] if "Primer" in w])
+
+    def test_every_finding_has_a_row_to_open(self):
+        shown = {r["key"] for r in rows(self.page)} | {r["key"] for c in self.page["categories"] for r in c["also"]} | \
+            {r["key"] for r in self.page["archetype"]["also"]}
+        self.assertEqual({f["key"] for f in self.page["findings"] if f["key"]} - shown, set())
+
+    def test_crowded_piles(self):
+        own = min(6, self.audit.dials.commander_mv)
+        status = {m.key: m for m in self.audit.metrics}
+        full = {p["mv"]: p["crowded"] for p in self.page["curve"]["piles"]}
+        self.assertEqual(full.pop(own), status["commander_mv_cap"].status == "HIGH")
+        self.assertEqual(sum(full.values()), status["crowded"].value)
+
+    def test_brackets_compare(self):
+        b = self.page["brackets"]
+        self.assertEqual([x["aim"] for x in b["game_changers"]], ["none", "none", "up to 3", "up to 6"])
+        self.assertEqual([x["aim"] for x in b["two_card_combos"]], ["none", "none", "none", "no target"])
+        mine = self.page["settings"]["bracket"] - 1
+        for r in self.page["rules"]:
+            if r["key"] in b:
+                self.assertEqual(b[r["key"]][mine]["aim"], r["aim"], r["key"])
+
+    def test_stress_tests_keep_the_answers(self):
+        self.assertEqual(sorted(t["title"] for t in self.page["tests"]), sorted(self.page["unmeasured"]))
+        known = {r["key"] for r in rows(self.page)}
+        self.assertTrue(all(set(t["numbers"]) <= known for t in self.page["tests"]))
+        p = page.payload(self.audit, {"stress_2": {"result": "fails", "note": "no recursion"}})
+        t = next(t for t in p["tests"] if t["key"] == "stress_2")
+        self.assertEqual((t["result"], t["note"]), ("fails", "no recursion"))
+        self.assertEqual(p["verdict"], self.page["verdict"])
+
     def test_it_is_json(self):
         json.dumps(self.page)
 

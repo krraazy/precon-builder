@@ -1015,7 +1015,7 @@ def api_audit_cards(q):
 def _audit_page(state, audit=None):
     audit = audit or session.check(audit_cards(), state)
     known = tags.Overrides(tags.OVERRIDES_PATH)
-    out = audit_page.payload(audit)
+    out = audit_page.payload(audit, state.get("tests"))
     for c in audit.deck.commanders + [e.card for e in audit.deck.entries]:
         out["cards"][c["name"]]["answers"] = known.get(c["oracle_id"])
     prefetch_images([c["image"] for c in out["cards"].values()] +
@@ -1131,6 +1131,10 @@ def _audit_pool(where, deck):
     return made
 
 
+def api_audit_test(body):
+    return _audit_change(body, lambda s: session.note_test(s, body.get("key"), body.get("result"), body.get("note")))
+
+
 def api_audit_ideas(body):
     """Swap ideas for a finding (key) or a card, or what one typed card (add) would do."""
     state = AUDITS.load(body.get("id"))
@@ -1174,7 +1178,7 @@ ROUTES_POST = {"/api/analyze": api_analyze, "/api/build": api_build, "/api/desig
                "/api/memory/confirm": api_memory_confirm, "/api/memory/restore": api_memory_restore,
                "/api/audit/start": api_audit_start, "/api/audit/open": api_audit_open, "/api/audit/swap": api_audit_swap,
                "/api/audit/undo": api_audit_undo, "/api/audit/line": api_audit_line, "/api/audit/keep": api_audit_keep,
-               "/api/audit/settings": api_audit_settings, "/api/audit/tag": api_audit_tag,
+               "/api/audit/settings": api_audit_settings, "/api/audit/tag": api_audit_tag, "/api/audit/test": api_audit_test,
                "/api/audit/ideas": api_audit_ideas, "/api/audit/report": api_audit_report,
                "/api/audit/delete": api_audit_delete}
 

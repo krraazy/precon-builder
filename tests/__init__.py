@@ -11,6 +11,12 @@ _REVIEW_DIR = _tempfile.TemporaryDirectory()
 _forgeread.REVIEW_PATH = _os.path.join(_REVIEW_DIR.name, "reader_review.jsonl")
 _atexit.register(_REVIEW_DIR.cleanup)
 
+# EDHREC's live pages change every two weeks; the tests read a frozen copy.
+from pcb import net as _net  # noqa: E402
+from tests import pins as _pins  # noqa: E402
+
+_net.get_json = _pins.get_json
+
 # Live cheat sheets (data/cache/cheatsheets/live) are promoted by the owner: the gate never reads the disk's.
 from pcb import cheatsheet as _cheatsheet  # noqa: E402
 
