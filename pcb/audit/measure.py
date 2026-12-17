@@ -307,8 +307,7 @@ def hard_limits(deck, tagged, bracket, combos):
     identity = {c for k in deck.commanders for c in k["color_identity"]}
     off = [(n, "outside your commander's colors") for n, c in cards.items() if set(c["color_identity"]) - identity]
     put("color_identity", "Cards outside your colors", len(off), 0, off)
-    changes = core["legality_changes"]
-    bad = [(n, "not legal in Commander") for n, c in cards.items() if not changes.get(n, c["legal_commander"])]
+    bad = [(n, "not legal in Commander") for n, c in cards.items() if not primer.legal(c)]
     paired = len(deck.commanders) == 2 and names.can_pair(*deck.commanders)
     if not paired:
         bad += [(c["name"], "can't be a commander") for c in deck.commanders if not c["can_be_commander"]]
@@ -317,6 +316,8 @@ def hard_limits(deck, tagged, bracket, combos):
     put("legality", "Cards that aren't legal", len(bad), 0, bad)
 
     kind = {n: k for k, ns in changers.items() for n in ns}
+    kind.update({n.split(" //")[0]: "new" for n, c in cards.items()  # named by WotC since the primer was written
+                 if c.get("live") and c["game_changer"] and n.split(" //")[0] not in kind})
     strong = [(n, kind[n.split(" //")[0]]) for n in cards if n.split(" //")[0] in kind]
     put("game_changers", "Game Changers", len(strong), rules["game_changers"][b],
         [(n, "on WotC's Game Changers list") for n, _ in strong])

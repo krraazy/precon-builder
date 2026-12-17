@@ -3,6 +3,7 @@ __pycache__/
 .env
 data/cache/
 data/raw/
+data/live/
 *.log
 .DS_Store
 data/user/

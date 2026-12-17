@@ -19,6 +19,14 @@ def load():
     return _read("core.json")
 
 
+def legal(card):
+    """Commander-legal today? Daily card data (pcb/cardfeed.py) says so itself; the shipped cards are older than the
+    primer's own note of what changed."""
+    if card.get("live"):
+        return bool(card["legal_commander"])
+    return bool(load()["legality_changes"].get(card["name"], card["legal_commander"]))
+
+
 def modules():
     return sorted(f[:-5] for f in os.listdir(os.path.join(DATA, "modules")) if f.endswith(".json"))
 

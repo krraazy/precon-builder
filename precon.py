@@ -282,7 +282,7 @@ ROLES = {"1": "accelerator", "2": "payoff", "3": "core_engine"}
 
 def audit_cli(a):
     """precon.py --audit FILE: the primer's checks on any decklist, as plain text."""
-    from pcb import audit
+    from pcb import audit, cardfeed
     from pcb.audit import names, primer, report, tags
     try:
         if a.audit == "-":
@@ -292,7 +292,7 @@ def audit_cli(a):
                 text = f.read()
     except (OSError, UnicodeDecodeError):
         sys.exit("I can't find or read %s." % a.audit)
-    cdb = builder.CardDB()
+    cdb = cardfeed.Feed().open()  # the daily copy when there is one
     try:
         known = tags.Overrides(tags.OVERRIDES_PATH)
         for c in a.confirm:

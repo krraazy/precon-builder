@@ -57,8 +57,7 @@ def colors(deck):
 
 
 def playable(card, deck):
-    legal = primer.load()["legality_changes"].get(card["name"], card["legal_commander"])
-    return bool(legal) and set(card["color_identity"]) <= colors(deck)
+    return primer.legal(card) and set(card["color_identity"]) <= colors(deck)
 
 
 def database_pool(cdb, deck, n=1500):

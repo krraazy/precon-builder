@@ -35,7 +35,7 @@ import uuid  # noqa: E402
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer  # noqa: E402
 from urllib.parse import parse_qs, urlparse  # noqa: E402
 
-from pcb import (art, builder, claude, creative, deckbrief, designer, designmode, discover, engine,  # noqa: E402
+from pcb import (art, builder, cardfeed, claude, creative, deckbrief, designer, designmode, discover, engine,  # noqa: E402
                  impact, net, packages, playtest, preferences, reopen, reslot, review, revise, revisions, roles,
                  rules, salt, simcards, taste, tune, web, wotcdecks)
 from pcb.audit import fixes, imports, names, page as audit_page, report, session, store, tags  # noqa: E402
@@ -55,6 +55,8 @@ TASTE = taste.Taste()  # data/user/taste.jsonl: swaps, votes and art picks, lear
 REVS = revisions.Store()  # data/user/builds + revisions: saved decks for the My decks menu
 PREFS = preferences.Memory()  # data/user/memory.json: deck reasons and craft lessons
 ARTS = art.ArtIndex()  # data/arts.db from scripts/fetch_arts.py; without it the art picker asks Scryfall live
+FEED = cardfeed.Feed()  # data/live: the audit's daily copy of the cards
+AUDIT_CDB = None  # that copy, loaded by main(); None = the shipped cards
 AUDITS = store.Store()  # data/user/audits: decks being audited
 AUDIT_POOLS = {}  # (commanders, bracket) -> (cards to suggest, flavor notes)
 BUILDS = collections.OrderedDict()  # build_id -> state needed for swaps (pool, skeleton, ...)
@@ -842,13 +844,19 @@ def api_memory_restore(body):
     return {"ok": True}
 
 
-def api_cards(q):
+def _card_names(q, cdb):
+    """Names to offer while the player types: the ones that start that way first."""
     q = (q or "").strip().lower()
     if len(q) < 3:
         return {"names": []}
-    starts = [n for n in CARD_NAMES if n.lower().startswith(q)]
-    contains = [n for n in CARD_NAMES if q in n.lower() and not n.lower().startswith(q)] if len(starts) < 12 else []
+    known = CARD_NAMES if cdb is CDB else sorted({c["name"] for c in cdb.by_id.values() if c["legal_commander"]})
+    starts = [n for n in known if n.lower().startswith(q)]
+    contains = [n for n in known if q in n.lower() and not n.lower().startswith(q)] if len(starts) < 12 else []
     return {"names": (starts + contains)[:12]}
+
+
+def api_cards(q):
+    return _card_names(q, CDB)
 
 
 # ------------------------------------------------------------------------------------------ comment revisions
@@ -977,8 +985,32 @@ def api_art(body):
 
 # ------------------------------------------------------------------------------------------ audit mode
 # Code only (pcb/audit). Every change answers with the whole page, worked out again from the cards.
+# It reads its own daily copy of the cards (pcb/cardfeed.py); the rest of the app keeps the cards it was tuned on.
+def audit_cards():
+    return AUDIT_CDB or CDB
+
+
+def load_fresh_cards():
+    """Switch the audit to the newest cards on disk. Runs at start and after every update."""
+    global AUDIT_CDB
+    fresh = FEED.open()
+    AUDIT_CDB = fresh if fresh.live else None
+    AUDIT_POOLS.clear()
+
+
+def card_data():
+    s = FEED.status()
+    live = audit_cards().live
+    return {"from": (s["cards_from"] or "")[:10] if live else cardfeed.SHIPPED, "error": s["error"],
+            "differs": cardfeed.differs(audit_cards().by_id.values()) if live else None}
+
+
+def api_audit_cards(q):
+    return _card_names(q, audit_cards())
+
+
 def _audit_page(state, audit=None):
-    audit = audit or session.check(CDB, state)
+    audit = audit or session.check(audit_cards(), state)
     known = tags.Overrides(tags.OVERRIDES_PATH)
     out = audit_page.payload(audit)
     for c in audit.deck.commanders + [e.card for e in audit.deck.entries]:
@@ -986,11 +1018,11 @@ def _audit_page(state, audit=None):
     prefetch_images([c["image"] for c in out["cards"].values()] +
                     [(c["image"] or "").replace("/normal/", "/art_crop/") for c in out["cards"].values()])
     return dict(out, id=state["id"], name=state["name"], can_undo=bool(state["history"]), updated=state["updated"],
-                changes=[h["change"] for h in state["history"]], decklist=session.decklist(CDB, state))
+                card_data=card_data(), changes=[h["change"] for h in state["history"]], decklist=session.decklist(audit_cards(), state))
 
 
 def _audit_combos(state):
-    d = session.deck(CDB, state)
+    d = session.deck(audit_cards(), state)
     info = {"card": d.commanders[0], "partner": d.commanders[1] if len(d.commanders) > 1 else None}
     state["combos"] = builder.find_combos(info, [{"name": e.card["name"], "card": e.card} for e in d.entries])
 
@@ -1004,7 +1036,7 @@ def _audit_change(body, fn, combos=False):
         fn(state)
         if combos:
             _audit_combos(state)
-        audit = session.check(CDB, state)
+        audit = session.check(audit_cards(), state)
         AUDITS.save(state)
     return _audit_page(state, audit)
 
@@ -1012,9 +1044,9 @@ def _audit_change(body, fn, combos=False):
 def api_audit_start(body):
     chosen = session.settings(body)
     name, text = imports.read(body.get("text"))
-    state = session.start(CDB, text, (body.get("commander") or "").strip() or None, chosen, name)
+    state = session.start(audit_cards(), text, (body.get("commander") or "").strip() or None, chosen, name)
     _audit_combos(state)
-    audit = session.check(CDB, state)
+    audit = session.check(audit_cards(), state)
     return _audit_page(AUDITS.new(state), audit)
 
 
@@ -1025,7 +1057,7 @@ def api_audit_open(body):
 def api_audits():
     out = []
     for s in AUDITS.list():
-        lead = [CDB.by_id.get(i) for i in s["commanders"]]
+        lead = [audit_cards().by_id.get(i) for i in s["commanders"]]
         if all(lead):
             out.append({"id": s["id"], "name": s["name"], "commander": " and ".join(c["name"] for c in lead),
                         "image": lead[0].get("image"), "bracket": s["settings"]["bracket"], "updated": s["updated"],
@@ -1039,7 +1071,7 @@ def api_audit_delete(body):
 
 
 def api_audit_swap(body):
-    return _audit_change(body, lambda s: session.change(CDB, s, body.get("cut"), body.get("add")), combos=True)
+    return _audit_change(body, lambda s: session.change(audit_cards(), s, body.get("cut"), body.get("add")), combos=True)
 
 
 def api_audit_undo(body):
@@ -1047,7 +1079,7 @@ def api_audit_undo(body):
 
 
 def api_audit_line(body):
-    return _audit_change(body, lambda s: session.settle_line(CDB, s, body.get("line"), body.get("name")), combos=True)
+    return _audit_change(body, lambda s: session.settle_line(audit_cards(), s, body.get("line"), body.get("name")), combos=True)
 
 
 def api_audit_settings(body):
@@ -1060,14 +1092,14 @@ def api_audit_keep(body):
     def fn(state):
         state["accepted"].pop(key, None)
         if body.get("keep", True):
-            kept = session.check(CDB, state, {key: reason}).kept[key]
+            kept = session.check(audit_cards(), state, {key: reason}).kept[key]
             state["accepted"][key] = {"value": kept.value, "reason": kept.reason}
     return _audit_change(body, fn)
 
 
 def api_audit_tag(body):
     """The player's answer about one card: yes, no, or take the answer back. Kept for every deck."""
-    card = names.lookup(CDB, body.get("card") or "")
+    card = names.lookup(audit_cards(), body.get("card") or "")
     if not card:
         raise ValueError("I don't know that card.")
     with AUDITS.lock("card answers"):
@@ -1078,19 +1110,19 @@ def api_audit_tag(body):
 def api_audit_ideas(body):
     """Swap ideas for a finding (key) or a card, or what one typed card (add) would do."""
     state = AUDITS.load(body.get("id"))
-    audit = session.check(CDB, state)
+    audit = session.check(audit_cards(), state)
     d = audit.deck
     where = (tuple(state["commanders"]), state["settings"]["bracket"])
     if where not in AUDIT_POOLS:
         if len(AUDIT_POOLS) > 20:
             AUDIT_POOLS.clear()
-        AUDIT_POOLS[where] = (fixes.commander_pool(CDB, MODEL, d, where[1]), fixes.flavor_notes(CDB, d))
+        AUDIT_POOLS[where] = (fixes.commander_pool(audit_cards(), MODEL, d, where[1]), fixes.flavor_notes(audit_cards(), d))
     pool, flavor = AUDIT_POOLS[where]
-    bench = fixes.Bench(CDB, audit, pool, state["combos"], tags.Overrides(tags.OVERRIDES_PATH), flavor)
+    bench = fixes.Bench(audit_cards(), audit, pool, state["combos"], tags.Overrides(tags.OVERRIDES_PATH), flavor)
     if body.get("add"):
-        card = names.lookup(CDB, body["add"])
+        card = names.lookup(audit_cards(), body["add"])
         if not card:
-            close = names.suggest(CDB, body["add"])
+            close = names.suggest(audit_cards(), body["add"])
             raise ValueError("I don't know a card called %s.%s"
                              % (body["add"], " Did you mean %s?" % " or ".join(close) if close else ""))
         ideas = [bench.change(body.get("card"), card)]
@@ -1101,13 +1133,13 @@ def api_audit_ideas(body):
             raise ValueError("That number isn't part of this audit.")
         ideas = bench.for_finding(body["key"])
     for i in ideas:
-        i["add_card"] = card_summary(CDB.by_name[i["add"].lower()]) if i["add"] else None
+        i["add_card"] = card_summary(audit_cards().by_name[i["add"].lower()]) if i["add"] else None
     prefetch_images([i["add_card"]["image"] for i in ideas if i["add_card"]])
     return {"ideas": ideas}
 
 
 def api_audit_report(body):
-    return {"text": report.render(session.check(CDB, AUDITS.load(body.get("id"))))}
+    return {"text": report.render(session.check(audit_cards(), AUDITS.load(body.get("id"))))}
 
 
 ROUTES_POST = {"/api/analyze": api_analyze, "/api/build": api_build, "/api/design": api_design,
@@ -1155,6 +1187,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, api_status())
         if url.path == "/api/revisions":
             return self._send(200, api_revisions())
+        if url.path == "/api/audit/cards":
+            return self._send(200, api_audit_cards(parse_qs(url.query).get("q", [""])[0]))
         if url.path == "/api/audits":
             return self._send(200, api_audits())
         if url.path == "/api/memory":
@@ -1214,6 +1248,8 @@ def main():
                              "http://localhost:%d\nStop that copy (Ctrl-C in its terminal) or run another one "
                              "with: python3 app.py --port %d" % (a.port, a.port, a.port + 1))
         raise
+    load_fresh_cards()
+    FEED.watch(load_fresh_cards)
     print("Precon Builder running at http://%s:%d" % ("localhost" if a.host == "127.0.0.1" else a.host, a.port))
     try:
         srv.serve_forever()

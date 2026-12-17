@@ -12,10 +12,24 @@ def _freeze(deck):
             "unread": [{"line": u.line, "qty": u.qty, "close": u.suggestions} for u in deck.unresolved]}
 
 
+def _present(cdb, state):
+    """Cards can leave the database or change id when it updates: find them by name, or ask the player again."""
+    cards, unread = [], list(state["unread"])
+    for c in state["cards"]:
+        card = cdb.by_id.get(c["id"]) or names.lookup(cdb, c["written"])
+        if card:
+            cards.append(names.Entry(card, c["qty"], c["written"]))
+        else:
+            unread.append({"line": "%d %s" % (c["qty"], c["written"]), "qty": c["qty"], "close": names.suggest(cdb, c["written"])})
+    return cards, unread
+
+
 def deck(cdb, state):
-    return names.Deck([cdb.by_id[i] for i in state["commanders"]],
-                      [names.Entry(cdb.by_id[c["id"]], c["qty"], c["written"]) for c in state["cards"]],
-                      [names.Unresolved(u["line"], u["qty"], u["close"]) for u in state["unread"]])
+    lead = [cdb.by_id.get(i) for i in state["commanders"]]
+    if not all(lead):
+        raise ValueError("This deck's commander isn't in the card data any more. Paste the list again.")
+    cards, unread = _present(cdb, state)
+    return names.Deck(lead, cards, [names.Unresolved(u["line"], u["qty"], u["close"]) for u in unread])
 
 
 def settings(body):
@@ -88,6 +102,7 @@ def undo(state):
 
 def settle_line(cdb, state, line, name):
     """An unread line becomes the card the player meant, or goes away."""
+    state.update(_freeze(deck(cdb, state)))  # cards the data lost are unread lines now
     unread = next((u for u in state["unread"] if u["line"] == line), None)
     if not unread:
         raise ValueError("That line is already settled.")

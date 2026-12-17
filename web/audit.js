@@ -212,7 +212,7 @@
     input.addEventListener("input", () => {
       clearTimeout(timer);
       timer = setTimeout(async () => {
-        const { names } = await api("/api/cards?q=" + encodeURIComponent(input.value)).catch(() => ({ names: [] }));
+        const { names } = await api("/api/audit/cards?q=" + encodeURIComponent(input.value)).catch(() => ({ names: [] }));
         list.innerHTML = names.map((n) => `<option value="${esc(n)}">`).join("");
       }, 150);
     });
@@ -254,8 +254,18 @@
       <section class="au-sec"><h3>Deck rules</h3><div class="au-rows">${A.rules.map(rowHtml).join("")}</div></section>
       <section class="au-sec"><h3>Not measured</h3><p class="au-about">These need real games, or your judgment:</p>
         <ul class="au-plain">${A.unmeasured.map((u) => `<li>${esc(u)}</li>`).join("")}</ul>
-        <p class="au-about">Checked against primer version ${esc(A.primer)}.</p></section>`;
+        ${cardDataHtml()}</section>`;
     wire();
+  }
+  // How fresh the card data is, and where it disagrees with the primer's own lists.
+  function cardDataHtml() {
+    const d = A.card_data, x = d.differs || {};
+    const day = new Date(d.from + "T12:00:00").toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+    const said = [["new_game_changers", "are Game Changers now but aren't on the primer's list"], ["dropped_game_changers", "are on the primer's Game Changers list, but Scryfall doesn't list them"],
+      ["legality", "have a different legality than the primer says"]].filter(([k]) => (x[k] || []).length);
+    return `<p class="au-about">Checked against primer version ${esc(A.primer)}, with card data from ${esc(day)}. New cards arrive by themselves every day.</p>
+      ${d.error ? `<p class="au-about">The last card update didn't work: ${esc(d.error)}</p>` : ""}
+      ${said.map(([k, t]) => `<p class="au-about">The primer may need a patch: ${esc(x[k].join(", "))} ${t}.</p>`).join("")}`;
   }
   const undoLabel = () => {
     const c = A.changes[A.changes.length - 1];

@@ -1,4 +1,5 @@
 """Audit mode through the web API: start, swap, undo, keep, answer, save. Offline; temp user data."""
+import copy
 import os
 import tempfile
 import threading
@@ -7,6 +8,7 @@ from unittest import mock
 
 os.environ.setdefault("PCB_NO_VENV", "1")
 import app  # noqa: E402
+from pcb import cardfeed  # noqa: E402
 from pcb.audit import fixes, imports, store, tags  # noqa: E402
 from tests import helpers  # noqa: E402
 from tests.test_audit_fixes import POOL, TEYSA, pool  # noqa: E402
@@ -189,6 +191,58 @@ class Saved(Case):
     def test_report(self):
         p = self.start()
         self.assertIn("Mana curve", app.api_audit_report({"id": p["id"]})["text"])
+
+
+class FreshCards(Case):
+    """The audit reads the daily copy; Precon and Design modes keep the cards they were tuned on."""
+
+    def setUp(self):
+        super().setUp()
+        self.feed = cardfeed.Feed(os.path.join(self.dir, "live"))
+        for p in (mock.patch.object(app, "FEED", self.feed), mock.patch.object(app, "AUDIT_CDB", None)):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def fresh(self):
+        cdb = copy.copy(app.CDB)
+        new = dict(app.CDB.by_name["mind stone"], name="Brand New Rock", front_name="Brand New Rock", oracle_id="new", live=True)
+        cdb.by_id, cdb.by_name, cdb.live = dict(app.CDB.by_id, new=new), dict(app.CDB.by_name, **{"brand new rock": new}), True
+        return cdb
+
+    def test_a_new_card_works_in_the_audit_only(self):
+        p = self.start(FULL.replace("1 Mind Stone", "1 Brand New Rock"))
+        self.assertEqual([f["line"] for f in p["findings"] if f["kind"] == "unresolved"], ["1 Brand New Rock"])
+        with mock.patch.object(self.feed, "open", self.fresh):
+            app.load_fresh_cards()
+        q = self.start(FULL.replace("1 Mind Stone", "1 Brand New Rock"))
+        self.assertEqual(self.count(q, "Brand New Rock"), 1)
+        self.assertNotIn("brand new rock", app.CDB.by_name)
+        self.assertIn("Brand New Rock", app.api_audit_cards("brand new")["names"])
+
+    def test_new_cards_drop_old_ideas(self):
+        app.AUDIT_POOLS["x"] = 1
+        with mock.patch.object(self.feed, "open", self.fresh):
+            app.load_fresh_cards()
+        self.assertEqual(app.AUDIT_POOLS, {})
+
+    def test_the_page_says_how_old_the_cards_are(self):
+        self.assertEqual(self.start()["card_data"]["from"], cardfeed.SHIPPED)
+        self.feed._say(cards_from="2026-12-16T10:00:00+00:00", error="Scryfall isn't answering right now.")
+        self.assertEqual(self.start()["card_data"]["from"], cardfeed.SHIPPED)  # still reading the shipped cards
+        with mock.patch.object(self.feed, "open", self.fresh):
+            app.load_fresh_cards()
+        d = self.start()["card_data"]
+        self.assertEqual((d["from"], d["error"]), ("2026-12-16", "Scryfall isn't answering right now."))
+
+    def test_a_card_that_left_can_still_be_settled(self):
+        p = self.start()
+        s = app.AUDITS.load(p["id"])
+        s["cards"][0].update(id="gone", written="Gone Card")
+        app.AUDITS.save(s)
+        q = app.api_audit_open({"id": p["id"]})
+        line = next(f["line"] for f in q["findings"] if f["kind"] == "unresolved")
+        r = app.api_audit_line({"id": p["id"], "line": line, "name": "Sol Ring"})
+        self.assertFalse([f for f in r["findings"] if f["kind"] == "unresolved"])
 
 
 class Imports(unittest.TestCase):

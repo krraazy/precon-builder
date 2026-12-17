@@ -57,6 +57,7 @@ def load_model():
 
 class CardDB:
     """In-memory view of the card DB (35k rows, loads in ~1s)."""
+    live = False  # True for the audit's daily copy (pcb/cardfeed.py)
 
     def __init__(self, con=None):
         con = con or db.connect()
