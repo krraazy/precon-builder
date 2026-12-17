@@ -1,4 +1,5 @@
 """Audit mode through the web API: start, swap, undo, keep, answer, save. Offline; temp user data."""
+import collections
 import copy
 import os
 import tempfile
@@ -26,7 +27,7 @@ class Case(unittest.TestCase):
                   mock.patch.object(app.builder, "find_combos", self.combos),
                   mock.patch.object(app, "AUDITS", store.Store(os.path.join(tmp.name, "audits"))),
                   mock.patch.object(tags, "OVERRIDES_PATH", os.path.join(tmp.name, "card_tags.json")),
-                  mock.patch.object(app, "AUDIT_POOLS", {}),
+                  mock.patch.object(app, "AUDIT_POOLS", collections.OrderedDict()),
                   mock.patch.object(fixes, "commander_pool", lambda *a: pool(*POOL)),
                   mock.patch.object(fixes, "flavor_notes", lambda *a: lambda card: "")):
             p.start()

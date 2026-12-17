@@ -58,7 +58,10 @@ ARTS = art.ArtIndex()  # data/arts.db from scripts/fetch_arts.py; without it the
 FEED = cardfeed.Feed()  # data/live: the audit's daily copy of the cards
 AUDIT_CDB = None  # that copy, loaded by main(); None = the shipped cards
 AUDITS = store.Store()  # data/user/audits: decks being audited
-AUDIT_POOLS = {}  # (commanders, bracket) -> (cards to suggest, flavor notes)
+AUDIT_POOLS = collections.OrderedDict()  # (commanders, bracket) -> (cards to suggest, flavor notes), newest last
+AUDIT_POOLS_LOCK = threading.Lock()
+MAX_AUDIT_POOLS = 20
+MAX_BODY = 2 * 1024 * 1024  # bytes of one POST body; a pasted decklist is a few KB
 BUILDS = collections.OrderedDict()  # build_id -> state needed for swaps (pool, skeleton, ...)
 BUILDS_LOCK = threading.Lock()
 MAX_BUILDS = 30
@@ -1111,17 +1114,30 @@ def api_audit_tag(body):
     return _audit_change(body, lambda s: None)
 
 
+def _audit_pool(where, deck):
+    """The cards to suggest for these commanders at this bracket: built once, the 20 most recent kept. Two requests
+    for a new commander may both build it (the lock is never held while building); the result is the same."""
+    with AUDIT_POOLS_LOCK:
+        hit = AUDIT_POOLS.get(where)
+        if hit:
+            AUDIT_POOLS.move_to_end(where)
+            return hit
+    made = (fixes.commander_pool(audit_cards(), MODEL, deck, where[1]), fixes.flavor_notes(audit_cards(), deck))
+    with AUDIT_POOLS_LOCK:
+        AUDIT_POOLS[where] = made
+        AUDIT_POOLS.move_to_end(where)
+        while len(AUDIT_POOLS) > MAX_AUDIT_POOLS:
+            AUDIT_POOLS.popitem(last=False)
+    return made
+
+
 def api_audit_ideas(body):
     """Swap ideas for a finding (key) or a card, or what one typed card (add) would do."""
     state = AUDITS.load(body.get("id"))
     audit = session.check(audit_cards(), state)
     d = audit.deck
     where = (tuple(state["commanders"]), state["settings"]["bracket"])
-    if where not in AUDIT_POOLS:
-        if len(AUDIT_POOLS) > 20:
-            AUDIT_POOLS.clear()
-        AUDIT_POOLS[where] = (fixes.commander_pool(audit_cards(), MODEL, d, where[1]), fixes.flavor_notes(audit_cards(), d))
-    pool, flavor = AUDIT_POOLS[where]
+    pool, flavor = _audit_pool(where, d)
     bench = fixes.Bench(audit_cards(), audit, pool, state["combos"], tags.Overrides(tags.OVERRIDES_PATH), flavor,
                         find_combos=lambda info, deck: builder.find_combos(info, deck, retries=1))
     if body.get("add"):
@@ -1163,7 +1179,17 @@ ROUTES_POST = {"/api/analyze": api_analyze, "/api/build": api_build, "/api/desig
                "/api/audit/delete": api_audit_delete}
 
 
+def inside(root, path):
+    """True when path is root or under it. A prefix test would let web_backup/ pass for web/."""
+    try:
+        return os.path.commonpath([root, path]) == root
+    except ValueError:  # another drive on Windows
+        return False
+
+
 class Handler(BaseHTTPRequestHandler):
+    timeout = 60  # seconds a client may sit silent on the socket before its thread is freed
+
     def log_message(self, fmt, *args):
         if "/api/" in str(args[0] if args else ""):  # error logs pass an HTTPStatus here, not the request line
             print("  " + fmt % args)
@@ -1221,17 +1247,46 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, data, "image/jpeg", cache="public, max-age=604800, immutable")
         path = "index.html" if url.path in ("/", "") else url.path.lstrip("/")
         full = os.path.normpath(os.path.join(WEB, path))
-        if not full.startswith(WEB) or not os.path.isfile(full):
+        if not inside(WEB, full) or not os.path.isfile(full):
             return self._send(404, {"error": "not found"})
         with open(full, "rb") as f:
             self._send(200, f.read(), MIME.get(os.path.splitext(full)[1], "application/octet-stream"))
 
+    def _body(self):
+        """The POST body as JSON, or None after answering 400 / 413 (the connection is closed: the rest of an
+        oversized or unmeasured body is never read)."""
+        raw = self.headers.get("Content-Length")
+        try:
+            size = int(raw) if raw not in (None, "") else 0
+        except ValueError:
+            size = -1
+        if size < 0 or self.headers.get("Transfer-Encoding"):
+            self.close_connection = True
+            self._send(400, {"error": "The request needs a valid Content-Length."})
+            return None
+        if size > MAX_BODY:
+            self.close_connection = True
+            self._send(413, {"error": "That's too much to send at once (the limit is %d MB)." % (MAX_BODY >> 20)})
+            return None
+        try:
+            body = json.loads(self.rfile.read(size) or b"{}")
+        except ValueError:  # bad JSON or bad UTF-8
+            self._send(400, {"error": "The request isn't valid JSON."})
+            return None
+        if not isinstance(body, dict):
+            self._send(400, {"error": "The request must be a JSON object."})
+            return None
+        return body
+
     def do_POST(self):
         fn = ROUTES_POST.get(urlparse(self.path).path)
         if not fn:
+            self.close_connection = True  # the body is left unread
             return self._send(404, {"error": "not found"})
+        body = self._body()
+        if body is None:
+            return
         try:
-            body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
             self._send(200, fn(body))
         except ValueError as e:
             self._send(400, {"error": str(e)})

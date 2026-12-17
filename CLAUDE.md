@@ -533,6 +533,26 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   the page says when they disagree with the primer's lists. The primer is still only patched on the user's word.
 - `data/card_names.json` (reskin names) isn't refreshed daily: a new reskin shows as unread, never miscounted.
 
+## Before going online (built 2026-12-17, from a pasted code review; tests/test_online.py)
+- `app.Handler`: a POST body over `MAX_BODY` (2 MB) gets 413, a bad `Content-Length` (negative, not a number,
+  chunked) 400, a body that isn't a JSON object 400, each without reading it; `timeout = 60` frees a silent socket.
+  Static files go through `app.inside()` (commonpath, so `web_backup/` isn't `web/`).
+- `net.cached_image`: https and `cards.scryfall.io` only (no port, no user@), redirects never followed, at most
+  `IMG_MAX` (8 MB), must answer `image/*`. `net.write_atomic` (temp file + rename) writes the JSON cache and images; a
+  damaged cache file is fetched again. `net._throttle` books slots under a lock.
+- `app._audit_pool`: the 20 most recent pools under `AUDIT_POOLS_LOCK` (the lock is never held while a pool is built).
+  `Store.delete` takes the deck's lock and then forgets it.
+- `pyproject.toml`: no dependencies; `pip install -e ".[design]"` adds the SDK. Without it every test still runs
+  (`claude.call` only needs the SDK when no client is passed in), nothing is skipped.
+- `data/set_names.json` (committed, `scripts/fetch_sets.py`, one Scryfall request): the craft-lesson lint blocks set
+  names without `data/arts.db`.
+- `tests/test_regression.py` is offline: `tests/fixtures/edhrec_pages.json` holds the EDHREC pages the three baseline
+  decks are built from, slimmed to what `edhrec._parse` reads. `scripts/record_baseline.py` re-records pages and
+  baseline together: run it only to move the baseline on purpose. Re-recorded 2026-12-17 (the October baseline had
+  drifted 2-6 cards a deck with EDHREC's numbers; builder and card DB were unchanged since it was recorded).
+- Not done, waiting on the user: per-user card answers (`tags.OVERRIDES_PATH` is one file for everyone), a
+  `create_app()` factory instead of loading at import, splitting the big files, moving `precon.db` out of git, CI.
+
 ## Next ideas (not built)
 - Measure fun as well as accuracy: how often we find WotC's low-EDHREC reprints; the user's own ratings (the
   feedback files). No AI scoring, judging or grading (the user's rule, 2026-10-15).

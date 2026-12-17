@@ -171,7 +171,12 @@ def call(system, schema, content, cache_dir, client=None, refusal_hint="", cutof
         _save(path, cache_dir, out)
         out["cached"] = False
         return out
-    import anthropic
+    try:
+        import anthropic
+    except ImportError:  # a caller's own client still works; there are no SDK error types to translate then
+        if client is None:
+            raise ClaudeError("The anthropic SDK isn't installed: pip install anthropic (or pip install -e '.[design]').")
+        anthropic = _NoSdk
     client = client or anthropic.Anthropic(max_retries=2)
     t0 = time.time()
     try:
@@ -210,6 +215,11 @@ def call(system, schema, content, cache_dir, client=None, refusal_hint="", cutof
     _save(path, cache_dir, out)
     out["cached"] = False
     return out
+
+
+class _NoSdk:
+    """Stands in for the anthropic module's error types when the SDK isn't installed: none can be raised."""
+    AuthenticationError = PermissionDeniedError = RateLimitError = APIStatusError = APIConnectionError = ()
 
 
 def parse_result(content):

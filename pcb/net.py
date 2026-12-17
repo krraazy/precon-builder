@@ -21,16 +21,51 @@ IMG_HOST = "cards.scryfall.io"
 
 HEADERS = {"User-Agent": "PreconBuilder/0.1 (personal project)", "Accept": "application/json"}
 
-_last_hit = {}
+IMG_MAX = 8 * 1024 * 1024  # bytes; Scryfall's largest card image (png) is about 2 MB
+
+_next_slot = {}  # host -> the earliest time its next request may start
+_slot_lock = threading.Lock()
 _MIN_GAP = {"api.scryfall.com": 0.12, "json.edhrec.com": 0.5, "mtgjson.com": 0.1}
 
 
 def _throttle(host):
+    """Space requests to one host by its gap, across threads: each caller books the next free slot under the lock
+    and sleeps outside it."""
     gap = _MIN_GAP.get(host, 0.2)
-    wait = _last_hit.get(host, 0) + gap - time.time()
-    if wait > 0:
-        time.sleep(wait)
-    _last_hit[host] = time.time()
+    with _slot_lock:
+        now = time.time()
+        start = max(now, _next_slot.get(host, 0))
+        _next_slot[host] = start + gap
+    if start > now:
+        time.sleep(start - now)
+
+
+def write_atomic(path, data):
+    """Write bytes or text to path so a reader never sees half a file (temp file beside it, then rename)."""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = "%s.%d.%d.tmp" % (path, os.getpid(), threading.get_ident())
+    try:
+        if isinstance(data, bytes):
+            with open(tmp, "wb") as f:
+                f.write(data)
+        else:
+            with open(tmp, "w", encoding="utf-8") as f:
+                f.write(data)
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        raise
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None  # the 3xx then surfaces as an HTTPError
+
+
+_IMG_OPENER = urllib.request.build_opener(_NoRedirect)
 
 
 def cache_file(url):
@@ -53,8 +88,11 @@ def get_json(url, params=None, cache_days=7, retries=3):
         url = url + "?" + urllib.parse.urlencode(params)
     path = cache_file(url)
     if cache_days and os.path.exists(path) and time.time() - os.path.getmtime(path) < cache_days * 86400:
-        with open(path, encoding="utf-8") as f:
-            return json.load(f)
+        try:
+            with open(path, encoding="utf-8") as f:
+                return json.load(f)
+        except ValueError:
+            pass  # a damaged cache file (an older version could leave one half-written): fetch it again
     host = urllib.parse.urlparse(url).netloc
     for attempt in range(retries):
         _throttle(host)
@@ -76,9 +114,7 @@ def get_json(url, params=None, cache_days=7, retries=3):
     else:
         raise RuntimeError("failed to fetch " + url)
     if cache_days:
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(data, f)
+        write_atomic(path, json.dumps(data))
     return data
 
 
@@ -110,18 +146,24 @@ def post_json(url, payload, retries=3):
 
 def cached_image(url):
     """Bytes of a Scryfall card image, cached on disk (the CDN can take seconds per card when cold)."""
-    if urllib.parse.urlparse(url).netloc != IMG_HOST:
-        raise ValueError("images are only proxied from " + IMG_HOST)
+    try:
+        u = urllib.parse.urlparse(url)
+        ok = u.scheme == "https" and u.netloc == IMG_HOST  # netloc: no port, no user@ form
+    except ValueError:
+        ok = False
+    if not ok:
+        raise ValueError("images are only proxied from https://" + IMG_HOST)
     path = os.path.join(IMG_CACHE, hashlib.sha1(url.encode()).hexdigest() + ".jpg")
     if os.path.exists(path):
         with open(path, "rb") as f:
             return f.read()
     req = urllib.request.Request(url, headers={"User-Agent": HEADERS["User-Agent"]})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        data = r.read()
-    os.makedirs(IMG_CACHE, exist_ok=True)
-    tmp = path + ".%d.tmp" % threading.get_ident()
-    with open(tmp, "wb") as f:
-        f.write(data)
-    os.replace(tmp, path)
+    with _IMG_OPENER.open(req, timeout=30) as r:  # redirects aren't followed: only IMG_HOST is ever asked
+        data = r.read(IMG_MAX + 1)
+        kind = r.headers.get_content_type()
+    if len(data) > IMG_MAX:
+        raise ValueError("that image is too large")
+    if not kind.startswith("image/"):
+        raise ValueError("that isn't an image")
+    write_atomic(path, data)
     return data
