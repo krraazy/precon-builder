@@ -6,9 +6,10 @@ import sqlite3
 import tempfile
 import time
 import unittest
+import urllib.error
 from unittest import mock
 
-from pcb import builder, cardfeed, db
+from pcb import builder, cardfeed, db, net
 from pcb.audit import measure, names, primer, session
 from tests import helpers
 
@@ -18,6 +19,10 @@ def scry(n, name=None, **k):
                  "type_line": "Artifact", "oracle_text": "Draw a card.", "colors": [], "color_identity": [], "keywords": [],
                  "legalities": {"commander": "legal"}, "prices": {"usd": "1.50"}, "set": "tst", "game_changer": False,
                  "image_uris": {"normal": "https://cards.scryfall.io/x.jpg"}, "released_at": "2026-01-01"}, **k)
+
+
+def tag(slug, ids, children=()):
+    return {"id": "t-" + slug, "slug": slug, "child_ids": ["t-" + c for c in children], "taggings": [{"oracle_id": i} for i in ids]}
 
 
 class Case(unittest.TestCase):
@@ -34,7 +39,7 @@ class Case(unittest.TestCase):
         self.before = self.read(self.base)
         self.feed = cardfeed.Feed(self.root, self.base)
         self.bulk = [scry(i) for i in range(50)] + [scry(99, "Sol Ring")]
-        self.stamp, self.tag_pages, self.downloads = "2026-12-16T10:00:00+00:00", {"ramp": ["id-2"]}, 0
+        self.stamp, self.tags, self.downloads = "2026-12-16T10:00:00+00:00", [tag("ramp", ["id-2"], ["land-ramp"]), tag("land-ramp", ["id-3"])], 0
         for p in (mock.patch.object(cardfeed.net, "get_json", self.get), mock.patch.object(cardfeed.net, "download", self.download)):
             p.start()
             self.addCleanup(p.stop)
@@ -44,21 +49,21 @@ class Case(unittest.TestCase):
             return f.read()
 
     def get(self, url, params=None, cache_days=7, retries=3):
-        self.assertEqual(cache_days, 0)
-        if "bulk-data" in url:
-            if isinstance(self.stamp, Exception):
-                raise self.stamp
-            return {"updated_at": self.stamp, "jsonl_download_uri": "https://data.scryfall.io/oracle.jsonl.gz"}
-        tag = params["q"].split()[0][5:]
-        if isinstance(self.tag_pages, Exception):
-            raise self.tag_pages
-        ids = self.tag_pages.get(tag)
-        return {"data": [{"oracle_id": i} for i in ids], "has_more": False} if ids else None
+        self.assertEqual((url, cache_days), (cardfeed.BULK, 0))
+        if isinstance(self.stamp, Exception):
+            raise self.stamp
+        return {"data": [{"type": k, "updated_at": self.stamp, "jsonl_download_uri": "https://data.scryfall.io/%s.jsonl.gz" % k}
+                         for k in ("oracle_cards", "oracle_tags")]}
 
     def download(self, url, dest):
         self.downloads += 1
+        if "oracle_tags" in url and isinstance(self.tags, Exception):
+            raise self.tags
         with gzip.open(dest, "wt", encoding="utf-8") as f:
-            f.write("\n".join(json.dumps(c) for c in self.bulk))
+            f.write("\n".join(json.dumps(c) for c in (self.tags if "oracle_tags" in url else self.bulk)))
+
+    def tags_now(self):
+        return dict(builder.CardDB(db.connect(self.feed.path)).tags)
 
     def card(self, name):
         return builder.CardDB(db.connect(self.feed.path)).by_name.get(name.lower())
@@ -85,11 +90,28 @@ class Update(Case):
     def test_nothing_new_downloads_nothing(self):
         self.feed.update()
         self.assertEqual(self.feed.update()["state"], "current")
-        self.assertEqual(self.downloads, 1)
+        self.assertEqual(self.downloads, 2)
 
     def test_the_download_is_cleaned_up(self):
         self.feed.update()
         self.assertEqual(sorted(os.listdir(self.root)), ["cards.db", "status.json"])
+
+
+    def test_a_tag_holds_the_cards_of_the_tags_under_it(self):
+        self.feed.update()
+        got = self.tags_now()
+        self.assertEqual((got["id-2"], got["id-3"]), ({"ramp"}, {"ramp", "land-ramp"}))
+        self.assertNotIn("id-1", got)
+
+    def test_a_tags_old_name_still_finds_it(self):
+        self.tags = [dict(tag("flicker", ["id-7"]), aliases=["blink"])]
+        self.feed.update()
+        self.assertEqual(self.tags_now()["id-7"], {"blink"})
+
+    def test_a_renamed_tag_keeps_its_old_cards(self):
+        self.tags = [tag("removal", ["id-5"])]
+        self.feed.update()
+        self.assertEqual((self.tags_now()["id-1"], self.tags_now()["id-5"]), ({"ramp"}, {"removal"}))
 
 
 class Trouble(Case):
@@ -121,11 +143,11 @@ class Trouble(Case):
         self.assertFalse(os.path.exists(self.feed.path))
 
     def test_tags_failing_keeps_the_old_tags_and_the_new_cards(self):
-        self.tag_pages = RuntimeError("down")
+        self.tags = RuntimeError("down")
         self.bulk.append(scry(60, "Brand New Card"))
         self.assertEqual(self.feed.update()["state"], "updated")
         self.assertEqual(builder.CardDB(db.connect(self.feed.path)).tags["id-1"], {"ramp"})
-        self.assertIsNone(self.feed.status()["tags_at"])
+        self.assertIsNone(self.feed.status()["tags_from"])
 
     def test_a_damaged_status_file_starts_over(self):
         self.feed.update()
@@ -152,16 +174,6 @@ class Schedule(Case):
         self.assertFalse(self.feed.due(time.time() + 60))
         self.assertTrue(self.feed.due(time.time() + 2 * 3600))
 
-    def test_tags_refresh_weekly(self):
-        self.feed.update()
-        first = self.feed.status()["tags_at"]
-        self.tag_pages, self.stamp = {"ramp": ["id-3"]}, "2026-12-17T10:00:00+00:00"
-        self.feed.update()
-        self.assertEqual(self.feed.status()["tags_at"], first)
-        self.stamp = "2026-12-25T10:00:00+00:00"
-        self.feed.update(now=time.time() + 8 * 86400)
-        self.assertEqual(builder.CardDB(db.connect(self.feed.path)).tags["id-3"], {"ramp"})
-
     def test_open_falls_back_to_the_shipped_cards(self):
         self.assertFalse(self.feed.open().live)
         self.feed.update()
@@ -169,6 +181,19 @@ class Schedule(Case):
         with open(self.feed.path, "wb") as f:
             f.write(b"not a database")
         self.assertFalse(self.feed.open().live)
+
+
+class Limits(unittest.TestCase):
+    def test_scryfalls_slow_down_is_obeyed(self):
+        calls = []
+
+        def refuse(req, timeout=0):
+            calls.append(1)
+            raise urllib.error.HTTPError(req.full_url, 429, "Too Many Requests", {}, None)
+        with mock.patch.object(net.urllib.request, "urlopen", refuse), mock.patch.object(net.time, "sleep"):
+            with self.assertRaisesRegex(RuntimeError, "slow down"):
+                net.get_json("https://api.scryfall.com/cards/named", cache_days=0)
+        self.assertEqual(len(calls), 1)
 
 
 class InTheAudit(unittest.TestCase):

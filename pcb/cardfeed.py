@@ -2,7 +2,7 @@
 
 scripts/fetch_cards.py builds data/precon.db, the cards Precon mode, Design mode and the playtest are tuned and tested
 on; nothing here ever writes to it. Feed keeps a second database, data/live/cards.db (gitignored), for the audit: new
-cards, new wordings, prices and legality every day, the community tags every week. A download that fails or looks wrong
+cards, new wordings, prices, legality and community tags every day. A download that fails or looks wrong
 changes nothing: yesterday's copy stays, and the status says why.
 
 python3 -m pcb.cardfeed     update now and print what changed
@@ -17,15 +17,15 @@ import time
 
 from . import builder, db, net
 
-BULK = "https://api.scryfall.com/bulk-data/oracle-cards"
-SEARCH = "https://api.scryfall.com/cards/search"
+BULK = "https://api.scryfall.com/bulk-data"
 INSERT = "INSERT OR REPLACE INTO cards VALUES (%s)" % ",".join("?" * 24)
 DAY = 86400
 RETRY = 3600  # after a failure
+KEEP_TAG = 0.8  # the same for one community tag: they get renamed
 KEEP = 0.98  # a file with fewer cards than this share of the last one isn't believed
 SHIPPED = "2026-10-13"  # when data/precon.db was built
 
-# Tags we pull from Scryfall Tagger. Keys are our names, values are otag slugs.
+# Tags we pull from Scryfall Tagger. Keys are our names, values are the slugs in its oracle-tags file.
 TAGS = {
     "ramp": "ramp",
     "mana-rock": "mana-rock",
@@ -35,8 +35,8 @@ TAGS = {
     "card-advantage": "card-advantage",
     "removal": "removal",
     "spot-removal": "spot-removal",
-    "creature-removal": "creature-removal",
-    "board-wipe": "board-wipe",
+    "creature-removal": "removal-creature",
+    "board-wipe": "sweeper",
     "counterspell": "counterspell",
     "tutor": "tutor",
     "extra-turn": "extra-turn",
@@ -51,9 +51,9 @@ TAGS = {
     "anthem": "anthem",
     "burn": "burn",
     "mill": "mill",
-    "graveyard-hate": "graveyard-hate",
-    "artifact-removal": "artifact-removal",
-    "enchantment-removal": "enchantment-removal",
+    "graveyard-hate": "hate-graveyard",
+    "artifact-removal": "removal-artifact",
+    "enchantment-removal": "removal-enchantment",
     "repeatable-draw": "repeatable-draw",
     "cantrip": "cantrip",
     "wheel": "wheel",
@@ -65,7 +65,7 @@ TAGS = {
     "landfall": "landfall",
     "untapper": "untapper",
     "cost-reducer": "cost-reducer",
-    "extra-combat": "extra-combat",
+    "extra-combat": "extra-combat-phase",
 }
 
 
@@ -113,27 +113,42 @@ def row(c):
     )
 
 
-def read_bulk(path):
-    """Rows for every real card in an oracle-cards file (gzipped JSON lines, or the older single JSON list)."""
+def lines(path):
+    """The objects in a Scryfall bulk file: gzipped JSON lines, or the older single JSON list."""
     if path.endswith(".jsonl.gz"):
         with gzip.open(path, "rt", encoding="utf-8") as f:
-            cards = [json.loads(line) for line in f if line.strip()]
-    else:
-        with open(path, encoding="utf-8") as f:
-            cards = json.load(f)
-    return [row(c) for c in cards
+            return [json.loads(line) for line in f if line.strip()]
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def read_cards(path):
+    """Rows for every real card in an oracle-cards file."""
+    return [row(c) for c in lines(path)
             if c.get("layout") not in ("token", "double_faced_token", "emblem", "art_series", "vanguard", "scheme", "planar")
             and c.get("set_type") not in ("memorabilia", "token")]
 
 
-def tagged(slug, cache_days=0):
-    """Oracle ids of the Commander cards Scryfall's community tagged `slug`."""
-    out = []
-    page = net.get_json(SEARCH, {"q": "otag:%s legal:commander" % slug, "unique": "cards"}, cache_days=cache_days)
-    while page:
-        out += [c.get("oracle_id") or front_face(c).get("oracle_id") for c in page["data"]]
-        page = net.get_json(page["next_page"], cache_days=cache_days) if page.get("has_more") else None
+def read_tags(path):
+    """{our tag: oracle ids} from an oracle-tags file. A tag holds its own cards and those of every tag under it."""
+    tags = {t["id"]: t for t in lines(path)}
+    slugs, out = {a.lower().replace(" ", "-"): i for i, t in tags.items() for a in t.get("aliases") or []}, {}
+    slugs.update((t["slug"], i) for i, t in tags.items())  # a tag that was renamed keeps its old name as an alias
+    for ours, slug in TAGS.items():
+        seen, todo = set(), [slugs[slug]] if slug in slugs else []
+        while todo:
+            i = todo.pop()
+            if i in tags and i not in seen:
+                seen.add(i)
+                todo += tags[i].get("child_ids") or []
+        out[ours] = {x["oracle_id"] for i in seen for x in tags[i].get("taggings") or []}
     return out
+
+
+def files():
+    """{"oracle_cards": (updated_at, address), "oracle_tags": ...}: today's files, from one request."""
+    got = (net.get_json(BULK, cache_days=0) or {}).get("data") or []
+    return {f["type"]: (f["updated_at"], f.get("jsonl_download_uri") or f["download_uri"]) for f in got}
 
 
 # ------------------------------------------------------------------------------------------------ the fresh copy
@@ -156,8 +171,8 @@ class Feed:
         self.lock = threading.Lock()
 
     def status(self):
-        """{cards_from, checked, failed, error, tags_at, new, changed}; empty values before the first update."""
-        out = {"cards_from": None, "checked": 0, "failed": 0, "error": None, "tags_at": None, "new": [], "changed": 0}
+        """{cards_from, tags_from, checked, failed, error, new, changed}; empty values before the first update."""
+        out = {"cards_from": None, "checked": 0, "failed": 0, "error": None, "tags_from": None, "new": [], "changed": 0}
         try:
             with open(self._status, encoding="utf-8") as f:
                 got = json.load(f)
@@ -176,7 +191,7 @@ class Feed:
         now, s = now or time.time(), self.status()
         if s["failed"] > s["checked"]:
             return now - s["failed"] >= RETRY
-        return now - s["checked"] >= DAY
+        return now - s["checked"] >= DAY or not s["cards_from"]
 
     def open(self):
         """The freshest cards there are: this copy, or the ones the app came with."""
@@ -212,27 +227,65 @@ class Feed:
                 return {"state": "failed", "error": said}
             if state == "updated" and on_change:
                 on_change()
-            s = self.status()
-            if s["tags_at"] is None or now - s["tags_at"] >= 7 * DAY:
-                try:
-                    self._tags(now)
-                    if on_change:
-                        on_change()
-                except Exception as e:  # the cards are in; the tags are tried again tomorrow
-                    print("  card updates: tags not refreshed (%s)" % str(e)[:200])
             return {"state": state}
         finally:
             self.lock.release()
 
-    def _swap(self, fill):
-        """Write a complete new copy beside the old one, then switch in one step."""
+    def _fetch(self, address, read):
         os.makedirs(self.root, exist_ok=True)
-        tmp = self.path + ".new"
+        dest = os.path.join(self.root, "download-%d-%s" % (os.getpid(), os.path.basename(address)))
         try:
-            shutil.copyfile(self.path if fill == self._put_tags else self.base, tmp)
+            net.download(address, dest)
+            return read(dest)
+        finally:
+            if os.path.exists(dest):
+                os.remove(dest)
+
+    def _cards(self, now):
+        have, s = files(), self.status()
+        if "oracle_cards" not in have:
+            raise RuntimeError("no card file listed")
+        stamp, address = have["oracle_cards"]
+        if stamp == s["cards_from"] and have.get("oracle_tags", (s["tags_from"],))[0] == s["tags_from"] \
+                and os.path.exists(self.path):
+            self._say(checked=now, error=None)
+            return "current"
+        rows = [r for r in self._fetch(address, read_cards) if r[0]]
+        old = self._rows(self.path) or self._rows(self.base)
+        self._believe(rows, old)
+        tags, tags_from = {}, s["tags_from"]
+        try:
+            tags = self._fetch(have["oracle_tags"][1], read_tags)
+            tags_from = have["oracle_tags"][0]
+        except Exception as e:  # yesterday's tags will do
+            print("  card updates: tags not refreshed (%s: %s)" % (type(e).__name__, str(e)[:200]))
+        self._write(rows, tags)
+        new = sorted(r[1] for r in rows if r[0] not in old)
+        changed = sum(r[0] in old and (r[1], r[6], r[13]) != old[r[0]] for r in rows)
+        self._say(cards_from=stamp, tags_from=tags_from, checked=now, error=None, new=new, changed=changed)
+        return "updated"
+
+    def _write(self, rows, tags):
+        """A complete new copy beside the old one, then switch in one step. WotC's precons come from the shipped file."""
+        tmp = "%s.%d.new" % (self.path, os.getpid())  # the app and a script may both be updating
+        try:
+            shutil.copyfile(self.base, tmp)
             con = db.connect(tmp)
             try:
-                fill(con)
+                old = {}
+                for source in (self.path, self.base):
+                    if not old and os.path.exists(source):
+                        old = self._tags_in(source)
+                con.execute("DELETE FROM cards")
+                con.executemany(INSERT, rows)
+                con.execute("DELETE FROM card_tags")
+                for tag in set(old) | set(tags):
+                    had, got = old.get(tag, set()), tags.get(tag, set())
+                    if len(got) < KEEP_TAG * len(had):
+                        if tags:
+                            print("  card updates: kept the old %s tag (%d cards, was %d)" % (tag, len(got), len(had)))
+                        got = had
+                    con.executemany("INSERT OR IGNORE INTO card_tags VALUES (?, ?)", [(i, tag) for i in got])
                 con.commit()
             finally:
                 con.close()
@@ -241,31 +294,19 @@ class Feed:
             if os.path.exists(tmp):
                 os.remove(tmp)
 
-    def _cards(self, now):
-        meta = net.get_json(BULK, cache_days=0)
-        stamp = (meta or {}).get("updated_at")
-        uri = (meta or {}).get("jsonl_download_uri") or (meta or {}).get("download_uri")
-        if not stamp or not uri:
-            raise RuntimeError("no card file listed")
-        if stamp == self.status()["cards_from"] and os.path.exists(self.path):
-            self._say(checked=now, error=None)
-            return "current"
-        os.makedirs(self.root, exist_ok=True)
-        dest = os.path.join(self.root, "download-" + os.path.basename(uri))
+    @staticmethod
+    def _tags_in(path):
+        out = {}
         try:
-            net.download(uri, dest)
-            rows = read_bulk(dest)
-        finally:
-            if os.path.exists(dest):
-                os.remove(dest)
-        old = self._rows(self.path) or self._rows(self.base)
-        self._believe(rows, old)
-        self._new = rows
-        self._swap(self._put_cards)
-        new = sorted(r[1] for r in rows if r[0] not in old)
-        changed = sum(r[0] in old and (r[1], r[6], r[13]) != old[r[0]] for r in rows)
-        self._say(cards_from=stamp, checked=now, error=None, new=new[:200], changed=changed)
-        return "updated"
+            con = sqlite3.connect(path)
+            try:
+                for i, tag in con.execute("SELECT oracle_id, tag FROM card_tags"):
+                    out.setdefault(tag, set()).add(i)
+            finally:
+                con.close()
+        except sqlite3.Error:
+            return {}
+        return out
 
     @staticmethod
     def _rows(path):
@@ -288,30 +329,6 @@ class Feed:
         legal, before = sum(r[13] for r in whole), sum(v[2] for v in old.values())
         if len(whole) < KEEP * max(len(rows), len(old)) or legal < KEEP * before or not any(r[1] == "Sol Ring" for r in whole):
             raise ValueError("Scryfall's newest card file looks incomplete, so I kept the last good one.")
-
-    def _put_cards(self, con):
-        con.execute("DELETE FROM cards")
-        con.executemany(INSERT, [r for r in self._new if r[0]])
-        if os.path.exists(self.path) and self.status()["tags_at"]:  # this week's tags, not the shipped ones
-            con.commit()
-            con.execute("ATTACH ? AS live", (self.path,))
-            con.execute("DELETE FROM card_tags")
-            con.execute("INSERT OR IGNORE INTO card_tags SELECT oracle_id, tag FROM live.card_tags")
-
-    def _tags(self, now):
-        got = [(i, ours) for ours, slug in TAGS.items() for i in tagged(slug) if i]
-        con = sqlite3.connect(self.path)
-        had = con.execute("SELECT count(*) FROM card_tags").fetchone()[0]
-        con.close()
-        if len(got) < 0.9 * had:
-            raise ValueError("only %d tags, there were %d" % (len(got), had))
-        self._got = got
-        self._swap(self._put_tags)
-        self._say(tags_at=now)
-
-    def _put_tags(self, con):
-        con.execute("DELETE FROM card_tags")
-        con.executemany("INSERT OR IGNORE INTO card_tags VALUES (?, ?)", self._got)
 
     def watch(self, on_change):
         """Keep the copy fresh for as long as the app runs, in the background."""

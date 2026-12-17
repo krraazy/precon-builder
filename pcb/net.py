@@ -65,6 +65,8 @@ def get_json(url, params=None, cache_days=7, retries=3):
         except urllib.error.HTTPError as e:
             if e.code in (403, 404):
                 return None
+            if e.code == 429 and host == "api.scryfall.com":  # it blocks apps that keep asking
+                raise RuntimeError("Scryfall asked this app to slow down. Try again in a minute.")
             if e.code == 429 or e.code >= 500:
                 time.sleep(2 ** attempt * 2)
                 continue
@@ -83,7 +85,7 @@ def get_json(url, params=None, cache_days=7, retries=3):
 def download(url, dest):
     _throttle(urllib.parse.urlparse(url).netloc)
     req = urllib.request.Request(url, headers=HEADERS)
-    with urllib.request.urlopen(req, timeout=600) as r, open(dest, "wb") as f:
+    with urllib.request.urlopen(req, timeout=60) as r, open(dest, "wb") as f:
         while True:
             chunk = r.read(1 << 20)
             if not chunk:
