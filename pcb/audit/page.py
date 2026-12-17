@@ -153,7 +153,7 @@ def payload(audit):
     module = primer.load_module(audit.dials.module) if audit.dials.module else None
     confirm = []
     for name, c in cards.items():
-        ask = [j for j in c["jobs"] if not j["sure"] and j["key"] in ASK]
+        ask = [dict(j, ask=ASK[j["key"]]) for j in c["jobs"] if not j["sure"] and j["key"] in ASK]
         if ask:
             confirm.append({"name": name, "decides": name in audit.result.provisional, "jobs": ask})
     d = audit.dials

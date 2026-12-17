@@ -120,3 +120,9 @@ class Check(unittest.TestCase):
         a = run()
         b = audit.check(helpers.cdb(), a.deck, a.dials, combos=[])
         self.assertEqual([(m.key, m.value, m.status) for m in a.metrics], [(m.key, m.value, m.status) for m in b.metrics])
+
+
+class Confirm(unittest.TestCase):
+    def test_the_question_reads_as_a_sentence(self):
+        c = next(c for c in page.payload(run())["confirm"] if c["name"] == "Saw in Half")
+        self.assertEqual([j["ask"] for j in c["jobs"]], ["removal"])

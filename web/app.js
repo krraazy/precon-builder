@@ -88,6 +88,11 @@ function toast(msg, err) {
 }
 
 function goto(step) {
+  $("#audit").hidden = true;
+  $("#stepper").hidden = false;
+  $("#navBuild").classList.add("on");
+  $("#navAudit").classList.remove("on");
+  if (location.hash.startsWith("#audit")) history.pushState(null, "", location.pathname);
   [1, 2, 3].forEach((n) => ($("#step" + n).hidden = n !== step));
   document.querySelectorAll("#stepper li").forEach((li) => {
     const n = +li.dataset.step;
@@ -922,6 +927,7 @@ function renderStep3() {
       ${b.bracket < 4 ? `<button class="ghost" id="tune" title="Tuned mode: ordered swaps toward a stronger bracket">Tune to bracket ${b.bracket < 3 ? 3 : 4}…</button>` : ""}
       <button class="ghost" id="playtestBtn" title="Simulated games against WotC precons, then flavor-first swaps for the holes found">Playtest…</button>
       <input id="playtestTarget" type="number" min="1" max="100" step="1" placeholder="target %" title="Target share of games on pace (blank: as good as 3 in 4 WotC precons)">
+      <button class="ghost" id="auditThis" title="Check this deck against the primer">Audit this deck</button>
       <button class="ghost" id="back2">← Theme &amp; power</button>
       <button class="ghost" id="dl">Download .txt</button>
       <button class="primary" id="copy">Copy decklist</button>
@@ -956,6 +962,7 @@ function renderStep3() {
   };
   $("#cmdrArt").onclick = () => openArt(info.commander.deck_name);
   $("#back2").onclick = () => goto(2);
+  $("#auditThis").onclick = () => auditDeck(b.decklist, Math.min(4, b.bracket));
   $("#copy").onclick = async () => {
     try { await navigator.clipboard.writeText(b.decklist); toast("Decklist copied: paste it into Moxfield or Archidekt"); }
     catch { toast("Couldn't access the clipboard; use Download instead", true); }
@@ -1409,5 +1416,7 @@ $("#autoPlaytest").onchange = () => {
   state.autoPlaytest = $("#autoPlaytest").checked;
   try { localStorage.setItem("autoPlaytest", state.autoPlaytest ? "1" : "0"); } catch { /* private mode: not remembered */ }
 };
-goto(1);
-$("#search").focus();
+if (!location.hash.startsWith("#audit")) {
+  goto(1);
+  $("#search").focus();
+}
