@@ -15,6 +15,7 @@ class Audit:
     metrics: list
     result: signoff.Result
     primer_version: str
+    kept: dict = dataclasses.field(default_factory=dict)
 
     def metric(self, key):
         return next(m for m in self.metrics if m.key == key)
@@ -32,14 +33,21 @@ def run(cdb, text, bracket, profile=None, role=None, module=None, ladder="A", ov
     dials = primer.Dials(int(max(c["cmc"] or 0 for c in deck.commanders)),
                          any("G" in c["color_identity"] for c in deck.commanders), bracket,
                          profile or (mod or {}).get("profile", "P1"), role, module, ladder, dict(overlap or {}))
-    cards = {c["name"]: c for c in deck.commanders + [e.card for e in deck.entries]}
-    known = overrides or tags.Overrides()
-    tagged = {n: tags.tag(cdb, c, mod, known.get(c["oracle_id"])) for n, c in cards.items()}
-    targets = primer.targets(dials, *measure.stats(deck, tagged))
-    metrics = measure.measure(deck, tagged, targets, dials)
     info = {"card": deck.commanders[0], "partner": deck.commanders[1] if len(deck.commanders) > 1 else None}
     combos = (find_combos or builder.find_combos)(info, [{"name": e.card["name"], "card": e.card} for e in deck.entries])
-    metrics += measure.hard_limits(deck, tagged, bracket, combos)
+    return check(cdb, deck, dials, overrides, accepted, combos)
+
+
+def check(cdb, deck, dials, overrides=None, accepted=None, combos=None, tagged=None):
+    """The audit of a deck that's already read. combos: builder.find_combos' answer. tagged: {name: tags} to reuse."""
+    mod = primer.load_module(dials.module) if dials.module else None
+    known, tagged = overrides or tags.Overrides(), {} if tagged is None else tagged
+    for c in deck.commanders + [e.card for e in deck.entries]:
+        if c["name"] not in tagged:
+            tagged[c["name"]] = tags.tag(cdb, c, mod, known.get(c["oracle_id"]))
+    targets = primer.targets(dials, *measure.stats(deck, tagged))
+    metrics = measure.measure(deck, tagged, targets, dials)
+    metrics += measure.hard_limits(deck, tagged, dials.bracket, combos)
     kept = {}
     by_key = {m.key: m for m in metrics}
     for key, a in (accepted or {}).items():
@@ -49,4 +57,5 @@ def run(cdb, text, bracket, profile=None, role=None, module=None, ladder="A", ov
             raise ValueError("There's nothing called %r to keep. Try one of: %s."
                              % (key, ", ".join(m.key for m in metrics if m.status in ("LOW", "HIGH", "VIOLATION"))))
         kept[key] = signoff.Accepted(by_key[key].value, a) if isinstance(a, str) else a
-    return Audit(deck, dials, tagged, metrics, signoff.sign_off(deck, metrics, dials, kept), primer.load()["version"])
+    return Audit(deck, dials, tagged, metrics, signoff.sign_off(deck, metrics, dials, kept), primer.load()["version"],
+                 kept)
