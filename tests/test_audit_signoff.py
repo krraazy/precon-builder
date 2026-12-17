@@ -152,8 +152,16 @@ class SignOff(unittest.TestCase):
         r = sign(metric("targeted", 14))
         self.assertEqual((r.verdict, r.findings[0].kind), ("SIGNED OFF WITH WATCH ITEMS", "watch"))
 
-    def test_a_cheap_curve_is_a_watch_item(self):
-        self.assertEqual(sign(metric("avg_mv", 2.5)).verdict, "SIGNED OFF WITH WATCH ITEMS")
+    def test_a_cheap_curve_blocks_like_any_shortage(self):
+        r = sign(metric("avg_mv", 2.5))
+        self.assertEqual((r.verdict, r.findings[0].kind), ("NOT SIGNED OFF", "low"))
+        self.assertIn("late in the game", r.findings[0].failure_mode)
+        self.assertEqual(sign(metric("two_job", 3)).verdict, "NOT SIGNED OFF")
+        self.assertEqual(sign(metric("tutors", 0)).verdict, "NOT SIGNED OFF")
+
+    def test_too_many_tutors_is_a_watch_item_not_an_up_shift(self):
+        r = sign(metric("tutors", 5))
+        self.assertEqual((r.verdict, r.findings[0].kind), ("SIGNED OFF WITH WATCH ITEMS", "watch"))
 
     def test_unresolved_blocks(self):
         r = sign(metric("targeted", 11), unresolved=["1 Viscera Sear"])

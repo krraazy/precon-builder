@@ -188,6 +188,10 @@ def _compute(deck, tagged, targets, dials):
     for k in ("ramp_early", "ramp_scaling", "ramp_explosive", *CA, "mass", "plan", "recursion", "proactive",
               "targeted_artench", "targeted_land", "targeted_graveyard", "targeted_catchall"):
         count(k, k)
+    # A mana rock at two mana: an artifact that makes mana itself. Land ramp on an artifact isn't a rock.
+    rocks = [i for i in items if i.has("ramp_early", "ramp_scaling") and "Artifact" in i.card["type_line"].split("//")[0]
+             and effective_mv(i.card) == 2 and not i.has("ramp_early", "ramp_scaling").why.startswith("puts extra lands")]
+    put("two_mana_rocks", _total(rocks), [(i.name, i.has("ramp_early", "ramp_scaling").why) for i in rocks], counted=rocks)
     count("card_advantage", *CA)
     count("ca_cheap", *CA, where=lambda i: i.mv <= 3)
     count("ca_big", *CA, where=lambda i: i.mv >= 4)
@@ -197,7 +201,9 @@ def _compute(deck, tagged, targets, dials):
     count("resets", "reset")
     count("creature_wipes", "creature_wipe")
     count("resets_cheap", "reset", where=lambda i: i.mv <= 4)
-    shields = count("protection", "protection")
+    # Recursion shares protection's slots (primer B1, B6). The share at three mana or less is the shields' own.
+    count("protection", "protection", "recursion")
+    shields = [i for i in items if i.has("protection")]
     share("protection_cheap", shields, lambda i: i.mv <= primer.load()["skeleton"]["protection_cheap"]["max_mv"],
           "three mana or less")
     count("mana_sinks", "mana_sink")

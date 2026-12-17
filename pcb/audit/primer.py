@@ -84,6 +84,7 @@ LINES = [  # key, group, label
     ("ramp", "ramp", "Ramp"),
     ("ramp_early", "ramp", "Fast ramp"),
     ("ramp_scaling", "ramp", "Scaling ramp"),
+    ("two_mana_rocks", "ramp", "Two-mana rocks"),
     ("ramp_explosive", "ramp", "Burst ramp"),
     ("card_advantage", "cards", "Card advantage"),
     ("ca_engine", "cards", "Card advantage from your engine"),
@@ -103,7 +104,7 @@ LINES = [  # key, group, label
     ("creature_wipes", "mass", "Creature wipes"),
     ("resets_cheap", "mass", "Full resets at four mana or less"),
     ("plan", "plan", "Cards for the plan"),
-    ("protection", "plan", "Protection"),
+    ("protection", "plan", "Protection and recursion"),
     ("protection_cheap", "plan", "Protection at three mana or less"),
     ("recursion", "plan", "Recursion"),
     ("mana_sinks", "plan", "Uses for extra mana"),
@@ -131,8 +132,12 @@ LINES = [  # key, group, label
 ]
 CHECKLIST = [k for k, _, _ in LINES]
 PERCENT = {"targeted_instant", "targeted_cheap", "protection_cheap", "share_0_2", "setup_cheap"}
-POWER = {"ramp_explosive", "tutors"}
-LOW_IS_FINE = {"avg_mv", "tutors", "two_job"}
+# Too many makes the deck stronger than its bracket (A3's POWER row). Tutors have a range per bracket, but WotC doesn't
+# limit them (primer, Bracket notes), so too many is something to watch, not a deck playing above its bracket.
+POWER = {"ramp_explosive"}
+LOW_IS_FINE = set()  # primer A5 (v3.1): any shortage holds up the sign-off until it's fixed, explained or kept
+MAX_OVERLAP = 2  # A1: the commander counts as 1 card of a category, 2 if it does the job twice a turn cycle
+LOWEST_LAND_FLOOR = "the lowest floor any other profile has"
 OVERLAP = ("card_advantage", "ramp", "targeted")
 
 
@@ -144,9 +149,11 @@ def _check(d):
         if value not in known or value == "src":
             raise ValueError("There's no %s %r. Pick one of: %s."
                              % (what, value, ", ".join(str(k) for k in known if k != "src")))
-    for k in d.overlap:
+    for k, n in d.overlap.items():
         if k not in OVERLAP:
             raise ValueError("The commander can cover %s, not %r." % (", ".join(OVERLAP), k))
+        if not 1 <= n <= MAX_OVERLAP:
+            raise ValueError("A commander counts as 1 card of a job, or 2 if it does it twice a turn. Not %r." % n)
 
 
 def _ladder(d):
@@ -172,17 +179,34 @@ def _add(span, shift):
     return [None if v is None else round(v + s, 2) for v, s in zip(span, shift if isinstance(shift, list) else [shift] * 2)]
 
 
+def _formula(avg_mv, cheap):
+    """Karsten's land count for this curve, rounded down to the half land (primer B2)."""
+    f = load()["skeleton"]["formula"]
+    return math.floor((f["base"] + f["per_mv"] * avg_mv - f["per_cheap"] * cheap) * 2) / 2
+
+
+def _land_floor(d):
+    """The profile's floor. P7's 32 is for Bracket 4 only; the primer gives no P7 floor below it, so the lowest
+    floor of the other profiles stands in."""
+    floors = load()["floors"]["lands"]
+    if d.profile == "P7" and d.bracket < 4:
+        return min(v for k, v in floors.items() if k not in ("P7", "src"))
+    return floors[d.profile]
+
+
 def _lands(d, avg_mv, cheap):
     sk = load()["skeleton"]
-    base, floor = load()["profiles"]["lands"][d.profile], load()["floors"]["lands"][d.profile]
-    steps = sk["lands_by_cheap"]["steps"]
+    base, floor = load()["profiles"]["lands"][d.profile], _land_floor(d)
+    steps, f = sk["lands_by_cheap"]["steps"], sk["formula"]
     if d.commander_mv <= 3 and not d.green and d.ladder == "A":
-        f = sk["formula"]
-        base = math.floor((f["base"] + f["per_mv"] * avg_mv - f["per_cheap"] * cheap) * 2) / 2
+        base = _formula(avg_mv, cheap)
     elif d.profile == "P1":
-        base = [n for c, n in steps if cheap >= c or c == steps[0][0]][-1]
-    elif cheap >= steps[-1][0]:
-        base = min(base, floor)
+        # The steps are written for an average of 3.0: a heavier curve needs more cheap spells for the same cut.
+        worth = cheap - (avg_mv - 3.0) * f["per_mv"] / f["per_cheap"]
+        base = [n for c, n in steps if worth >= c or c == steps[0][0]][-1]
+    else:
+        # The profile's number is the formula at its usual curve; this deck's own curve can only lower it.
+        base = min(base, _formula(avg_mv, cheap))
     return max(base, floor), floor
 
 
@@ -216,6 +240,9 @@ def targets(d, avg_mv, cheap):
     span["mana_sinks"] = sk["mana_sinks"]["range"]
     span["protection_cheap"] = [sk["protection_cheap"]["share"], None]
     span["crowded"] = span["two_mv_peak"] = [None, 0]
+    if d.commander_mv <= 3 and (d.green or d.ladder == "A"):
+        span["two_mana_rocks"] = [None, 0]
+        why["two_mana_rocks"].append("beside a commander that costs three or less, ramp is one-mana ramp and lands")
 
     # bracket
     base3 = br["closers"]["B3"]
@@ -257,10 +284,13 @@ def targets(d, avg_mv, cheap):
         span["share_0_2"] = [None, None]
     for k, n in d.overlap.items():
         floor = core["commander"]["overlap_floors"][k]
+        before = span[k]
         span[k] = [None if v is None else max(floor, v - n) for v in span[k]]
         if span[k] == [None, None]:
             continue
-        span["protection"] = _add(span["protection"], n)
+        # Only the slots that were really cut move to protection: the floor can stop the cut short.
+        moved = min(b - a for b, a in zip(before, span[k]) if b is not None)
+        span["protection"] = _add(span["protection"], moved)
         for x in (k, "protection"):
             why[x].append("your commander does this job every turn")
 
@@ -281,6 +311,8 @@ def targets(d, avg_mv, cheap):
     # floors
     floor = {k: f.get(p, f.get("all")) for k, f in floors.items()}
     floor["lands"] = land_floor
+    if p == "P7" and d.bracket < 4:
+        why["lands"].append("the 32-land floor is for Bracket 4 only, so %s applies" % LOWEST_LAND_FLOOR)
     floor.update({"bucket:" + n: bk["floor"] for n, bk in (module or {"buckets": {}})["buckets"].items() if "floor" in bk})
     floor.update({k: core["commander"]["overlap_floors"][k] for k in d.overlap if span[k] != [None, None]})
     if span["ramp_early"][0] is None:

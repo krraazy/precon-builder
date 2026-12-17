@@ -62,6 +62,24 @@ class Tags(unittest.TestCase):
                           ("Kaya, Geist Hunter", "mass"), ("Exploration", "ramp_early")):
             self.assertEqual(tag(name)[key].confidence, "uncertain", name)
 
+    def test_what_each_kind_of_deck_counts_twice(self):
+        # Primer A4. Only the named profile gets the second job.
+        keys = lambda name, profile: set(tags.tag(helpers.cdb(), helpers.card(name), profile=profile))
+        self.assertIn("closer", keys("Lightning Bolt", "P2"))  # burn that can hit a player
+        self.assertNotIn("closer", keys("Lightning Bolt", "P1"))
+        self.assertNotIn("closer", keys("Swords to Plowshares", "P2"))
+        self.assertIn("plan", keys("Cultivate", "P3"))  # land ramp is a landfall enabler
+        self.assertNotIn("plan", keys("Cultivate", "P1"))
+        self.assertNotIn("plan", keys("Sol Ring", "P3"))
+        self.assertIn("proactive", keys("Brainstorm", "P4"))  # a cantrip is a play, never card advantage
+        self.assertEqual({k for k in keys("Brainstorm", "P4") if k.startswith("ca_")}, set())
+        self.assertNotIn("proactive", keys("Brainstorm", "P1"))
+        self.assertIn("protection", keys("Propaganda", "P5"))  # pillowfort protects your life total
+        self.assertNotIn("protection", keys("Propaganda", "P1"))
+        self.assertNotIn("protection", keys("Collector Ouphe", "P5"))
+        self.assertIn("closer", keys("Enlightened Tutor", "P7"))  # a tutor finds the combo
+        self.assertNotIn("closer", keys("Enlightened Tutor", "P1"))
+
     def test_land_denial_is_certain_only_when_the_text_says_so(self):
         for name in ("Blood Moon", "Winter Orb", "Armageddon", "Ruination", "Jokulhaups", "Stasis", "Wildfire"):
             self.assertEqual(tag(name)["land_denial"].confidence, "rule", name)

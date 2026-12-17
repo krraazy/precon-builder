@@ -161,6 +161,25 @@ class Measure(unittest.TestCase):
         m = run([(s, 1) for s in SPELLS[:10]], dict({s: t("targeted") for s in SPELLS[1:10]}, **{SPELLS[0]: both}))[0]
         self.assertEqual(m["targeted"].depends_on, [])
 
+    def test_recursion_shares_protections_slots(self):
+        # Primer B1 "Protection & recursion", B6 "recursion shares these slots". The cheap share is the shields' own.
+        m = run([("Swiftfoot Boots", 1), ("Eternal Witness", 1), ("Sun Titan", 1), ("Sol Ring", 1)],
+                {"Swiftfoot Boots": t("protection", "plan"), "Eternal Witness": t("recursion", "plan"),
+                 "Sun Titan": t("ca_rebuild", "recursion", "plan"), "Sol Ring": t("ramp_early")})[0]
+        self.assertEqual((m["protection"].value, m["recursion"].value, m["protection_cheap"].value), (3, 2, 100))
+        self.assertEqual(m["protection"].label, "Protection and recursion")
+
+    def test_two_mana_rocks(self):
+        # A rock is an artifact that makes mana at two; a dork, land ramp and Sol Ring aren't.
+        rock = lambda why: {"ramp_early": Tag("ramp_early", why, "rule")}
+        tagged = {"Arcane Signet": rock("makes mana at 2 mana"), "Mind Stone": rock("makes mana at 2 mana"),
+                  "Wayfarer's Bauble": rock("puts extra lands into play at 2 mana"),
+                  "Sol Ring": rock("makes mana at 1 mana"), "Priest of Forgotten Gods": rock("makes mana at 2 mana")}
+        cards = [(n, 1) for n in tagged]
+        cheap = run(cards, tagged, commander="Tymna the Weaver")[0]["two_mana_rocks"]
+        self.assertEqual((cheap.value, cheap.status, [n for n, _ in cheap.cards]), (2, "HIGH", ["Arcane Signet", "Mind Stone"]))
+        self.assertEqual(run(cards, tagged)[0]["two_mana_rocks"].status, "ON")  # Teysa costs four
+
     def test_odds_for_targeted(self):
         self.assertEqual(targeted(12).odds, "80.8% to hold one by turn 5")
 
