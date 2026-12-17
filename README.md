@@ -23,6 +23,10 @@ To check a finished decklist against the deckbuilding primer (`docs/primer/`), p
 python3 precon.py --audit mydeck.txt --bracket 3
 ```
 
+In the web app, press **Audit a deck**: paste a list, choose a file, or give an Archidekt link. You get the verdict, your
+mana curve against the ideal, every category with its mana value target, and swaps that show what each one changes. Decks
+you audit are saved on this Mac in `data/user/audits/`.
+
 The builder needs only the Python 3.9+ standard library. The optional Claude designer needs the `anthropic` SDK
 and an API key (see [Creativity and the Claude designer](#creativity-and-the-claude-designer)). The data comes from Scryfall, MTGJSON, EDHREC and
 Commander Spellbook.

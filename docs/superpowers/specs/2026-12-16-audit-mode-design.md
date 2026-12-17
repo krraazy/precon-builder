@@ -216,5 +216,11 @@ mana value target for it, so the curve is checked inside each job and not only f
   so they can move into a profile without a rewrite.
 - **Uploads.** Archidekt, Moxfield or plain text: paste, or upload the exported file. Links: Archidekt if its public
   data allows it; Moxfield only with its permission, never by working around its blocks.
-- **Cards stay current.** The card database updates by itself. Open question: Precon mode and the playtest are tuned
-  and tested against October's cards, so new card data must reach the audit without silently moving those.
+- **Cards stay current.** Proposed design, not built: once a day, in the background, the app downloads Scryfall's
+  card file (free, updated daily) into its own copy, `data/live/cards.db` (gitignored), checks it (at least as many
+  cards as before, every column filled), then switches the audit to it without a restart. Once a week it also refreshes
+  the community tags. If the download fails, yesterday's copy stays and the page says how old it is. Precon mode, Design
+  mode and the playtest stay on October's `precon.db`, because their numbers were tuned and tested against it; moving
+  them means re-running the cold backtest and the playtest calibration, so that stays a decision Krazy makes.
+- Found while checking (2026-12-16): Moxfield has no public API and other developers report its links are blocked without
+  its written approval, so Moxfield decks come in as exported text or CSV. Archidekt's public decks open by link.

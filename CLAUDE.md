@@ -470,7 +470,7 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
 ## Audit mode, phase 1 (built 2026-12-16, spec docs/superpowers/specs/2026-12-16-audit-mode-design.md, section 6 wins)
 - `precon.py --audit FILE [--bracket 3] [--role accelerator|payoff|core_engine] [--module aristocrats]` checks any
   decklist against the user's primer. **Code only: no AI, and nothing is fetched except the Commander Spellbook combo
-  check.** Precon and Design modes don't use any of it. The web page (phase 2) and learning loops (phase 3) aren't built.
+  check.** Precon and Design modes don't use any of it. The web page is the next section; learning loops (phase 3) aren't built.
 - The primer: `docs/primer/Core_Engine.md` (v3.1) is the human document, `data/primer/core.json` and
   `data/primer/modules/*.json` the same numbers as data. Every number quotes its line (`src`) and
   `tests/test_audit_primer.py` fails when the two drift: **change both together and bump the version.** The user
@@ -492,6 +492,18 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   isn't a two-card combo in the audit; Precon mode ignores the field.
 - Confirmed card calls: `data/user/card_tags.json` (gitignored), set with `--confirm "Saw in Half:targeted=no"`.
 - Not proven against the user's corrected four-player audits yet: the review and its four lists aren't in the repo.
+
+## Audit page, phase 2 (built 2026-12-16, plan docs/superpowers/plans/2026-12-16-audit-page.md, spec sections 6-7)
+- `web/audit.js` + `web/audit.css`, `#audit` in `index.html`, address `#audit/<id>`. `audit.js` draws one payload and
+  counts nothing. The main picture is the deck in piles by mana value; a category lights up its cards. Every category
+  and subcategory shows its mana value spread and the primer's target, or says there is none (never invent one).
+- `pcb/audit/page.py` audit -> JSON in plain words · `fixes.py` swap ideas (`Bench`): each one is proved by auditing the
+  deck it would make, so the page can't promise what the audit won't show; never off color, never a new broken rule ·
+  `session.py` one saved deck and its changes · `store.py` `data/user/audits/<id>.json` (`owner` is "local" until there
+  are accounts) · `imports.py` pasted text, CSV exports, Archidekt links (Moxfield links are refused on purpose).
+- `audit.run` = read the list + `audit.check(cdb, deck, dials, ...)`; changes go through `check` with the saved cards.
+- Every change runs Spellbook again and saves at once; undo keeps 50 steps. Kept findings lapse when the number worsens.
+- Not built, waiting on the user: accounts by email, daily card updates (design in spec section 7).
 
 ## Next ideas (not built)
 - Measure fun as well as accuracy: how often we find WotC's low-EDHREC reprints; the user's own ratings (the
