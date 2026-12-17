@@ -480,9 +480,25 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   rulings plus every misread found since are `tests/fixtures/primer_rulings.json`: add a card there before fixing a
   rule) -> `primer.targets` (dials to ranges, `curve`, `turn_plan`) -> `measure.py` (each line with its cards, mana
   value spread and the cards it depends on; `hard_limits`) -> `signoff.py` -> `report.py`.
-- Verdict: any shortage, a power number over its bracket (burst ramp, tutors), a broken rule or an unread card blocks.
-  The player can keep anything but legality and unread cards (`--accept "targeted=flavor"`); it lapses when the number
-  gets worse. A cheap average mana value, few tutors and few two-job cards never block (`Target.low_blocks`).
+- Verdict: any shortage, a power number over its bracket (burst ramp only: A3's POWER row), a broken rule or an unread
+  card blocks. The player can keep anything but legality and unread cards (`--accept "targeted=flavor"`); it lapses
+  when the number gets worse. Since 2026-12-17 every shortage blocks, as v3.1 says (`primer.LOW_IS_FINE` is empty: a
+  cheap average, few tutors and few two-job cards block too), and too many tutors is a watch item, not an up-shift
+  (the primer's bracket notes say tutors aren't limited). Both were the AI's reading of the primer: the user can overrule.
+- Core check, 2026-12-17 (every primer rule against the code; the report is a Claude Doc in the project, not in the
+  repo). Fixed then: protection is counted with recursion (B1, B6; the share at three mana or less stays the shields'
+  own); "Two-mana rocks" is a line with a limit of none beside a commander of three or less, green or Option A (A1);
+  phasing out a target counts as removal and protection, both to confirm (B5: March of Swirling Mist); wipes limited
+  by mana value or toughness go to confirm as resets; the P1 land steps (38 / 37 / 36.5) are for an average of 3.0 and
+  shift with the deck's own average by Karsten's formula, the other profiles follow the formula down to their floor;
+  P7's 32-land floor is Bracket 4 only (below it the lowest other floor, 34, stands in: the primer gives none); the
+  Role Overlap Rule moves only the slots it really cut and takes 1 or 2; `tags.tag(profile=)` applies A4's
+  double-dips (P2 burn at any target is a way to close, P3 land ramp is a plan card, P4 cantrips are early plays,
+  P5 pillowfort and tax pieces protect, P7 tutors close).
+- Still not built from the primer: the stress tests and the goldfish (listed, never run, can't change the verdict), the
+  straddle rule, the engine in your own hands share, blind spots and protection layers, the hit-rate and mana value
+  gates, effective mana value beyond ramp activations, the 115 -> 100 cutting workflow, the mulligan guide, the
+  three-act plan, odds for buckets and lands.
 - Words the player sees are plain (fast / scaling / burst ramp, never "dial", "P1", "leak", LOW/HIGH): tests check it.
 - Game Changers, fast mana and the 2026-12-14 unbans come from `core.json`: precon.db's `game_changer` flags are from
   October (53 of 59) and bracket 3's combo rule in `builder.banned_combo` is the old one. Precon mode still uses both.

@@ -82,11 +82,42 @@ class Targets(unittest.TestCase):
         self.assertEqual((s["bucket:bodies"].lo, s["bucket:bodies"].floor), (15, 12))
         self.assertEqual(span(s["bucket:enhancers"]), (None, 2))
 
-    def test_only_explosive_ramp_and_tutors_are_power(self):
-        self.assertEqual({k for k, t in sheet().items() if t.power}, {"ramp_explosive", "tutors"})
+    def test_only_explosive_ramp_is_power(self):
+        # A3 labels explosive ramp POWER; the bracket notes say tutors aren't limited by bracket.
+        self.assertEqual({k for k, t in sheet().items() if t.power}, {"ramp_explosive"})
 
-    def test_a_cheap_curve_or_few_tutors_is_not_a_shortage(self):
-        self.assertEqual({k for k, t in sheet().items() if not t.low_blocks}, {"avg_mv", "tutors", "two_job"})
+    def test_every_shortage_blocks(self):
+        # A5 (v3.1): any LOW leak blocks. A cheap curve, few tutors and few two-job cards are no exception.
+        self.assertEqual({k for k, t in sheet().items() if not t.low_blocks}, set())
+
+    def test_two_mana_rocks_beside_a_cheap_commander(self):
+        # A1: commander of three or less, green or Option A: no 2-MV rocks. Option B and bigger commanders may.
+        self.assertEqual(span(sheet(commander_mv=3)["two_mana_rocks"]), (None, 0))
+        self.assertEqual(span(sheet(commander_mv=2, green=True)["two_mana_rocks"]), (None, 0))
+        self.assertEqual(span(sheet(commander_mv=3, ladder="B")["two_mana_rocks"]), (None, None))
+        self.assertEqual(span(sheet(commander_mv=4)["two_mana_rocks"]), (None, None))
+
+    def test_land_cut_is_for_an_average_of_three(self):
+        # B2: 37 with 14 cheap spells and 36.5 with 15 "at average MV 3.0"; at 2.8 about 13 are enough.
+        self.assertEqual([sheet(avg=3.4, cheap=c)["lands"].lo for c in (15, 20)], [38, 36.5])
+        self.assertEqual(sheet(avg=2.8, cheap=13)["lands"].lo, 36.5)
+
+    def test_other_profiles_follow_the_formula_down_to_their_floor(self):
+        self.assertEqual(sheet(profile="P3", avg=3.5, cheap=8)["lands"].lo, 39)
+        self.assertEqual(sheet(profile="P3", avg=3.5, cheap=15)["lands"].lo, 38)
+        self.assertEqual(sheet(profile="P3", avg=3.3, cheap=30)["lands"].lo, 37)
+
+    def test_turbo_combo_keeps_32_lands_for_bracket_four(self):
+        # A2: "32, B4 only". Below it the lowest floor of the other profiles (34) stands in.
+        low, high = sheet(profile="P7", bracket=3, avg=2.3, cheap=20), sheet(profile="P7", bracket=4, avg=2.3, cheap=20)
+        self.assertEqual((low["lands"].lo, low["lands"].floor, high["lands"].lo, high["lands"].floor), (34, 34, 32, 32))
+        self.assertIn("Bracket 4 only", " ".join(low["lands"].why))
+
+    def test_overlap_moves_only_the_slots_it_cut(self):
+        # A1: card advantage 12, floor 10. A commander worth 2 cuts 2; targeted 10 has floor 9, so only 1 moves.
+        self.assertEqual(span(sheet(overlap={"targeted": 2})["protection"]), (5, 7))
+        with self.assertRaises(ValueError):
+            sheet(overlap={"card_advantage": 3})
 
     def test_curve_follows_the_commander(self):
         self.assertEqual(primer.curve(dials(commander_mv=4)), {1: 9, 2: 18, 3: 15, 4: 7, 5: 5, 6: 5})

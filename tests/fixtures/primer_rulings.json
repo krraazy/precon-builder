@@ -2002,5 +2002,28 @@
    "ramp_explosive"
   ],
   "rule": "found comparing 5,000 cards with Scryfall's community tags, 2026-12-16; B3"
+ },
+ "March of Swirling Mist": {
+  "has": [
+   "targeted",
+   "targeted_instant",
+   "protection"
+  ],
+  "not": [
+   "mass"
+  ],
+  "rule": "B5",
+  "unsure": true
+ },
+ "Culling Ritual": {
+  "has": [
+   "mass",
+   "reset"
+  ],
+  "not": [
+   "targeted"
+  ],
+  "rule": "B5",
+  "unsure": true
  }
 }

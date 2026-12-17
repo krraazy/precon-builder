@@ -137,7 +137,7 @@ class ForFinding(unittest.TestCase):
 
     def test_what_changes_is_spelled_out(self):
         i = bench().for_finding("protection")[0]
-        e = next(e for e in i["effects"] if e["label"] == "Protection")
+        e = next(e for e in i["effects"] if e["label"] == "Protection and recursion")
         self.assertLess(float(e["before"]), float(e["after"]))
         self.assertEqual(e["change"], "better")
         self.assertIn("mana", i["curve"])

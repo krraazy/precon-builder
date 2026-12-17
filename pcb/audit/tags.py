@@ -387,7 +387,7 @@ def _disruption(card, faces, tagger):
                                                                     r"the rest|all other", x, re.I)
                  and not re.search(r"chosen this way", x, re.I)]
         if wipes:
-            small = all(re.search(r"-1/-1|\b1 damage|power \d or (less|greater)|attacking|blocking|\btapped creatures|entered this turn", x) for x in wipes)
+            small = all(re.search(r"-1/-1|\b1 damage|(power|toughness|mana value) \w+ or (less|greater)|attacking|blocking|\btapped creatures|entered this turn", x) for x in wipes)
             conf = "uncertain" if small else sure
             out["reset"] = Tag("reset", "clears creatures off opponents' boards", conf)
             if not all(re.search(r"^return|\breturn (all|each)", x, re.I) for x in wipes):
@@ -403,7 +403,8 @@ def _disruption(card, faces, tagger):
         hits = [ln for ln in hits if "your graveyard" not in ln]
     hits = [ln for ln in hits if not re.search(r"exile [^.]*target .*return (it|that card|them|those cards) to the "
                                                r"battlefield", ln, re.I)]
-    phasing = [ln for ln in face.lines if re.search(r"target creature phases? out", ln, re.I)]
+    phasing = [ln for ln in face.lines if re.search(r"\btarget [^.]*\bphases? out", ln, re.I)
+               and not re.search(r"target [^.]*you control[^.]*phases? out", ln, re.I)]
     sure, why = "rule", "answers one of their cards"
     if not hits and phasing:
         hits, sure, why = phasing, "uncertain", "can phase out one of their creatures, or save one of yours"
@@ -470,6 +471,8 @@ def _protection(card, faces):
             out["protection"] = Tag("protection", "counters what would hurt you", "rule")
         elif re.search(r"target creature\. (it|that creature) phases out|you control phases? out", ln, re.I):
             out["protection"] = Tag("protection", "phases your side out of the way", "rule")
+        elif re.search(r"\btarget [^.]*\bphases? out", ln, re.I):
+            out["protection"] = Tag("protection", "can phase one of your creatures out of the way", "uncertain")
         elif PROTECT.search(ln) and re.search(r"\b(gains?|have|has|phases?)\b[^.]*" + SHIELD, ln, re.I) and not \
                 re.search(r"(opponents?|don't) control[^.]*(lose|have)", ln, re.I):
             own = re.search(r"you control|equipped|enchanted|^you ", ln, re.I)
@@ -506,7 +509,7 @@ REACH = re.compile(r"(creatures you control|equipped creature|enchanted creature
 SCALING = re.compile(r"equal to|that much|for each|\bx\b|half|double", re.I)
 
 
-def _closing(card, faces, removal):
+def _closing(card, faces, removal, profile=None):
     out, face = {}, faces[0]
 
     def close(why, team, finish=None, sure="rule"):
@@ -532,7 +535,10 @@ def _closing(card, faces, removal):
         elif HURTS.search(ln) and not re.search(r"target player draws", ln, re.I):
             spot = re.search(r"any target|target creature", ln, re.I)
             if spot and removal and not _repeats(ln):
-                continue  # a burn spell is removal; the primer counts it twice only for a burn deck
+                # A burn spell is removal. A burn deck (P2) counts it again when it can go to a player (primer A4).
+                if profile == "P2" and re.search(r"any target", ln, re.I):
+                    close("burn that can also hit a player", False)
+                continue
             team = bool(re.search(r"each (opponent|player)|an opponent [^.]*, (they|that player)", ln, re.I))
             finish = None
             if SCALING.search(re.sub(r"you gain [^.]*(this way|that much life)", "", ln, flags=re.I)):
@@ -544,7 +550,7 @@ def _closing(card, faces, removal):
     return out
 
 
-def _other(card, faces, tagger, got):
+def _other(card, faces, tagger, got, profile=None):
     out, face, land = {}, faces[0], _is_land(faces[0])
     core = primer.load()
     for ln in face.lines:
@@ -582,7 +588,8 @@ def _other(card, faces, tagger, got):
         out["cheap_draw_ramp"] = Tag("cheap_draw_ramp", "one mana turns it into a land", "rule")
     elif not land and mv <= 2 and ("ramp_early" in got or draws):
         out["cheap_draw_ramp"] = Tag("cheap_draw_ramp", "cheap draw or ramp, so you need fewer lands", "rule")
-    if not land and 1 <= mv <= 2 and "{X}" not in (card.get("mana_cost") or "") and "Instant" not in face.type and not {"targeted", "mass"} & set(got):
+    if not land and 1 <= mv <= 2 and "{X}" not in (card.get("mana_cost") or "") and not {"targeted", "mass"} & set(got) and \
+            ("Instant" not in face.type or profile == "P4" and draws):  # a spell deck's cantrip is a play (A4)
         out["proactive"] = Tag("proactive", "something to do on turn one or two", "rule")
     return out
 
@@ -623,8 +630,22 @@ def _aristocrats(card, faces):
 BUCKETS = {"aristocrats": _aristocrats}
 
 
-def tag(cdb, card, module=None, overrides=None):
-    """{key: Tag} for one card. `module` adds the archetype's own jobs; `overrides` {key: bool} is the player's word."""
+def _double_dips(face, got, profile):
+    """What one kind of deck counts twice (primer A4). The other profiles' pairs hold for every deck and are already
+    tagged: counterspells protect, rituals and burst ramp are plan cards, evasion closes, shields protect."""
+    out = {}
+    ramp = got.get("ramp_early") or got.get("ramp_scaling")
+    if profile == "P3" and ramp and re.match(r"(puts extra lands|lets you play extra lands)", ramp.why):
+        out["landfall"] = Tag("landfall", "land ramp that also sets off your landfall", ramp.confidence)
+    if profile == "P5" and "protection" not in got and any(
+            kind == "tax" and re.search(r"can't attack|more to (cast|activate)", hit, re.I) for kind, _, _, hit in _mass(face)):
+        out["protection"] = Tag("protection", "slows what's aimed at you, so it protects your life total", "rule")
+    return out
+
+
+def tag(cdb, card, module=None, overrides=None, profile=None):
+    """{key: Tag} for one card. `module` adds the archetype's own jobs; `overrides` {key: bool} is the player's word.
+    `profile` (P1-P7) adds what that kind of deck counts twice (primer A4)."""
     faces, tagger = _faces(card), cdb.tags.get(card["oracle_id"], set())
     out = _land(card, faces)
     # Every half you can cast is read: adventures, split cards, spells on the back. A transformed side isn't cast.
@@ -636,15 +657,19 @@ def tag(cdb, card, module=None, overrides=None):
         got.update(_disruption(card, half, tagger))
         got.update(_protection(card, half))
         if not _is_land(half[0]):
-            for k, t in _closing(card, half, "targeted" in got).items():
+            for k, t in _closing(card, half, "targeted" in got, profile).items():
                 got.setdefault(k, t)
+        got.update(_double_dips(half[0], got, profile))
         for k, t in got.items():
             if k not in out or out[k].confidence == "uncertain":
                 out[k] = t
-    for k, t in _other(card, faces, tagger, out).items():
+    for k, t in _other(card, faces, tagger, out, profile).items():
         out.setdefault(k, t)
+    if profile == "P7" and "tutor" in out:
+        out.setdefault("closer", Tag("closer", "can go find a combo piece", "rule"))
     if module and module["key"] in BUCKETS and "Basic" not in (card.get("type_line") or ""):
         out.update(BUCKETS[module["key"]](card, faces))
+    landfall = out.pop("landfall", None)
     for k, yes in (overrides or {}).items():
         if yes:
             for detail in [x for x in out if x.startswith(k + "_")]:
@@ -658,7 +683,9 @@ def tag(cdb, card, module=None, overrides=None):
                 out.pop("creature_wipe", None)
     if "plan" not in (overrides or {}):
         side = [k for k in out if k in PLAN_SIDE or k.startswith("bucket:")]
-        if side:
+        if not side and landfall:
+            out["plan"] = Tag("plan", landfall.why, landfall.confidence)
+        elif side:
             out["plan"] = Tag("plan", out[side[0]].why, out[side[0]].confidence)
         elif not _is_land(faces[0]) and not NOT_PLAN & set(out):
             out["plan"] = Tag("plan", "a card for your theme, not upkeep", "rule")

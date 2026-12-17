@@ -44,7 +44,7 @@ def check(cdb, deck, dials, overrides=None, accepted=None, combos=None, tagged=N
     known, tagged = overrides or tags.Overrides(), {} if tagged is None else tagged
     for c in deck.commanders + [e.card for e in deck.entries]:
         if c["name"] not in tagged:
-            tagged[c["name"]] = tags.tag(cdb, c, mod, known.get(c["oracle_id"]))
+            tagged[c["name"]] = tags.tag(cdb, c, mod, known.get(c["oracle_id"]), dials.profile)
     targets = primer.targets(dials, *measure.stats(deck, tagged))
     metrics = measure.measure(deck, tagged, targets, dials)
     metrics += measure.hard_limits(deck, tagged, dials.bracket, combos)

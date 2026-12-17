@@ -122,7 +122,8 @@ class Bench:
     def _tags(self, card):
         if card["name"] not in self.tagged:
             module = primer.load_module(self.audit.dials.module) if self.audit.dials.module else None
-            self.tagged[card["name"]] = tags.tag(self.cdb, card, module, self.overrides.get(card["oracle_id"]))
+            self.tagged[card["name"]] = tags.tag(self.cdb, card, module, self.overrides.get(card["oracle_id"]),
+                                                  self.audit.dials.profile)
         return self.tagged[card["name"]]
 
     def _audit(self, cut, add):

@@ -32,6 +32,9 @@ RISK_HIGH = {
 
 RISK = {  # where the group's sentence would miss the point
     "taplands": "You'll often play a turn behind.",
+    "avg_mv": "A curve this cheap can run out of things to do late in the game.",
+    "tutors": "You'll find your key cards less often than the table expects.",
+    "two_job": "Without cards that do two jobs, everything the deck needs won't fit in 100 cards.",
     "colorless_lands": "You'll have lands but not the colors you need.",
     "color_sources": "You'll hold your commander without the colors to cast it.",
     "ca_cheap": "Your card draw will compete with everything else you want to cast.",
@@ -50,6 +53,8 @@ RISK = {  # where the group's sentence would miss the point
 
 
 RISK_TOO_MANY = {
+    "two_mana_rocks": "Beside a commander this cheap, a two-mana rock is slower than another land or a one-mana play.",
+    "tutors": "The deck may find its best cards more often than the table expects.",
     "share_0_2": "Cheap cards run out of steam in a long game.",
     "crowded": "Too many cards compete for the same turn.",
     "creature_wipes": "You'll often be wiping your own board too.",

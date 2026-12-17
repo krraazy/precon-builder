@@ -8,7 +8,7 @@ from .report import ASK, NO_MV_TARGET, SAID, SAID_CURVE
 NO_TARGET = "No mana value target in the primer."
 CATEGORIES = [  # key, title, what it's for, the main number, its subcategories in order
     ("ramp", "Ramp", "Gets your commander and your big turns out early.", "ramp",
-     ["ramp_early", "ramp_scaling", "ramp_explosive"]),
+     ["ramp_early", "ramp_scaling", "two_mana_rocks", "ramp_explosive"]),
     ("cards", "Card advantage", "Keeps your hand full after the first few turns.", "card_advantage",
      ["ca_engine", "ca_independent", "ca_rebuild"]),
     ("targeted", "Removal", "Answers the one card that would beat you.", "targeted",
