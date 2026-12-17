@@ -209,3 +209,12 @@ mana value target for it, so the curve is checked inside each job and not only f
   70% at 3 or less; creatures and sacrifice outlets at least 75% at 1-3 (Aristocrats; 70% in Core).
 - Where the primer gives no mana value target (payoffs, finishers, mana sinks, recursion), the spread is shown and the
   screen says there's no target. The app doesn't invent one; a primer patch can add it.
+
+## 7. Additions (Krazy, 2026-12-16, fourth message)
+- **Accounts.** Each user has a profile tied to an email, and their decks live inside it. Sign-in needs hosting and a
+  login service (phase 4), so it waits for Krazy's decision. Until then saved audits carry an `owner` (always "local")
+  so they can move into a profile without a rewrite.
+- **Uploads.** Archidekt, Moxfield or plain text: paste, or upload the exported file. Links: Archidekt if its public
+  data allows it; Moxfield only with its permission, never by working around its blocks.
+- **Cards stay current.** The card database updates by itself. Open question: Precon mode and the playtest are tuned
+  and tested against October's cards, so new card data must reach the audit without silently moving those.
