@@ -503,7 +503,19 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   are accounts) · `imports.py` pasted text, CSV exports, Archidekt links (Moxfield links are refused on purpose).
 - `audit.run` = read the list + `audit.check(cdb, deck, dials, ...)`; changes go through `check` with the saved cards.
 - Every change runs Spellbook again and saves at once; undo keeps 50 steps. Kept findings lapse when the number worsens.
-- Not built, waiting on the user: accounts by email, daily card updates (design in spec section 7).
+- Swap ideas ask Spellbook once about every card on the list, so a "Nothing else gets worse" idea never completes a
+  banned two-card combo; with no answer the page says it wasn't checked.
+- Not built, waiting on the user: accounts by email (spec section 7).
+
+## Card data stays current (built 2026-12-16, `pcb/cardfeed.py`, spec section 7)
+- `data/live/cards.db` (gitignored): the audit's own copy, updated daily in the background while the app runs, from
+  Scryfall's `oracle_cards` and `oracle_tags` bulk files (one listing request plus two downloads; never page through
+  searches, Scryfall blocks apps that do). A failed or short file changes nothing. `python3 -m pcb.cardfeed` runs it now.
+- **Only the audit reads it** (`app.audit_cards()`, `precon.py --audit`). Precon, Design and the playtest keep
+  `data/precon.db` (October), which their numbers were tuned on; moving them needs the cold backtest and a recalibration.
+- Live cards carry `card["live"]`: their own legality and Game Changer flag count (`primer.legal`, `hard_limits`), and
+  the page says when they disagree with the primer's lists. The primer is still only patched on the user's word.
+- `data/card_names.json` (reskin names) isn't refreshed daily: a new reskin shows as unread, never miscounted.
 
 ## Next ideas (not built)
 - Measure fun as well as accuracy: how often we find WotC's low-EDHREC reprints; the user's own ratings (the

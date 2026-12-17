@@ -25,7 +25,7 @@ python3 precon.py --audit mydeck.txt --bracket 3
 
 In the web app, press **Audit a deck**: paste a list, choose a file, or give an Archidekt link. You get the verdict, your
 mana curve against the ideal, every category with its mana value target, and swaps that show what each one changes. Decks
-you audit are saved on this Mac in `data/user/audits/`.
+you audit are saved on this Mac in `data/user/audits/`. The audit downloads Scryfall's new card data by itself once a day.
 
 The builder needs only the Python 3.9+ standard library. The optional Claude designer needs the `anthropic` SDK
 and an API key (see [Creativity and the Claude designer](#creativity-and-the-claude-designer)). The data comes from Scryfall, MTGJSON, EDHREC and
@@ -259,7 +259,7 @@ Reports (in `reports/`):
 
 ## Refreshing data
 ```bash
-python3 scripts/fetch_cards.py        # Scryfall bulk + tagger roles (~20 min for tags first time)
+python3 scripts/fetch_cards.py        # Scryfall bulk + tagger roles (two downloads)
 python3 scripts/fetch_precons.py      # MTGJSON precon lists
 python3 scripts/analyze_precons.py    # rebuild the template
 python3 scripts/backtest.py --cold    # check accuracy
