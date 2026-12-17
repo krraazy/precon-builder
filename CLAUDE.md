@@ -267,7 +267,9 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   only when the user asks. Reviews live in `Store.reviews` (gitignored data/user) and survive revision deletes.
 
 ## Gate
-- `.venv/bin/python -m unittest discover -s tests -t .` (offline except the first EDHREC fetch, which is cached).
+- `.venv/bin/python -m unittest discover -s tests -t .` (EDHREC pages are frozen in
+  `tests/fixtures/edhrec_pages.json.gz`, see `tests/pins.py`: the live ones refresh every two weeks and used to move the
+  baseline decks. A test that needs a new page says how to freeze it).
   Designer tests use fake results: no key, no cost.
 
 ## Playtest (built 2026-10-20, spec docs/superpowers/specs/2026-10-19-playtest-design.md, plan docs/superpowers/plans/2026-10-19-playtest.md)
