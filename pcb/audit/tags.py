@@ -668,10 +668,10 @@ def tag(cdb, card, module=None, overrides=None):
 class Overrides:
     """What the player confirmed about a card, kept for every deck: {oracle id: {"name", "tags": {key: bool}}}."""
 
-    def __init__(self, path=OVERRIDES_PATH):
-        self.path, self.data = path, {}
-        if os.path.exists(path):
-            with open(path, encoding="utf-8") as f:
+    def __init__(self, path=None):
+        self.path, self.data = path or OVERRIDES_PATH, {}
+        if os.path.exists(self.path):
+            with open(self.path, encoding="utf-8") as f:
                 self.data = json.load(f)
 
     def get(self, oracle_id):
@@ -683,7 +683,11 @@ class Overrides:
         if key not in KEYS | jobs:
             raise ValueError("I don't know a job called %r. Try one of: %s."
                              % (key, ", ".join(sorted(KEYS) + sorted(j[7:] for j in jobs))))
-        self.data.setdefault(card["oracle_id"], {"name": card["name"], "tags": {}})["tags"][key] = bool(value)
+        mine = self.data.setdefault(card["oracle_id"], {"name": card["name"], "tags": {}})["tags"]
+        if value is None:  # take the answer back
+            mine.pop(key, None)
+        else:
+            mine[key] = bool(value)
         os.makedirs(os.path.dirname(self.path), exist_ok=True)
         with open(self.path + ".tmp", "w", encoding="utf-8") as f:
             json.dump(self.data, f, indent=1, ensure_ascii=False)

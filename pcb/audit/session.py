@@ -1,0 +1,109 @@
+"""One saved audit and what the player does to it. State is plain JSON (pcb/audit/store.py); the audit itself is always
+worked out again from the cards."""
+from .. import audit as audits
+from . import fixes, names, primer, signoff, tags
+
+KEEP_UNDO = 50
+
+
+def _freeze(deck):
+    return {"commanders": [c["oracle_id"] for c in deck.commanders],
+            "cards": [{"id": e.card["oracle_id"], "qty": e.qty, "written": e.written} for e in deck.entries],
+            "unread": [{"line": u.line, "qty": u.qty, "close": u.suggestions} for u in deck.unresolved]}
+
+
+def deck(cdb, state):
+    return names.Deck([cdb.by_id[i] for i in state["commanders"]],
+                      [names.Entry(cdb.by_id[c["id"]], c["qty"], c["written"]) for c in state["cards"]],
+                      [names.Unresolved(u["line"], u["qty"], u["close"]) for u in state["unread"]])
+
+
+def settings(body):
+    """The player's answers, checked. Raises ValueError with a message fit for the page."""
+    try:
+        bracket = int(body.get("bracket") or 0)
+    except (TypeError, ValueError):
+        bracket = 0
+    if bracket not in (1, 2, 3, 4):
+        raise ValueError("Pick a bracket from 1 to 4. Bracket 5 has no limits to audit.")
+    module = body.get("module") or None
+    mod = primer.load_module(module) if module else {}
+    role = body.get("role") or mod.get("dependence")
+    if not role:
+        raise ValueError("Does the deck still win if the commander dies two or three times? Pick an answer.")
+    overlap = body.get("overlap") if isinstance(body.get("overlap"), dict) else {}
+    out = {"bracket": bracket, "module": module, "role": role, "profile": body.get("profile") or mod.get("profile", "P1"),
+           "ladder": body.get("ladder") or "A", "overlap": {k: int(bool(v)) for k, v in overlap.items() if v}}
+    primer._check(primer.Dials(4, False, bracket, out["profile"], role, module, out["ladder"], out["overlap"]))
+    return out
+
+
+def start(cdb, text, commander, chosen, name=None):
+    got = names.read(cdb, text, [commander] if commander else ())
+    if not got.entries and not got.unresolved:
+        raise ValueError("I only found a commander. Paste the whole decklist.")
+    return dict(_freeze(got), name=name or " and ".join(c["name"] for c in got.commanders), settings=chosen,
+                accepted={}, history=[], combos=None)
+
+
+def dials(state, d):
+    s = state["settings"]
+    return primer.Dials(int(max(c["cmc"] or 0 for c in d.commanders)), any("G" in c["color_identity"] for c in d.commanders),
+                        s["bracket"], s["profile"], s["role"], s["module"], s["ladder"], dict(s["overlap"]))
+
+
+def check(cdb, state, accepted=None):
+    d = deck(cdb, state)
+    kept = {k: signoff.Accepted(a["value"], a.get("reason") or "") for k, a in state["accepted"].items()}
+    return audits.check(cdb, d, dials(state, d), tags.Overrides(tags.OVERRIDES_PATH), dict(kept, **(accepted or {})),
+                        state["combos"])
+
+
+def change(cdb, state, cut, add):
+    """Swap, add or cut one card, remembering the deck before it. `add` is a name the player clicked or typed."""
+    if not cut and not add:
+        raise ValueError("Pick a card to change.")
+    card = None
+    if add:
+        card = names.lookup(cdb, add)
+        if not card:
+            close = names.suggest(cdb, add)
+            raise ValueError("I don't know a card called %s.%s" % (add, " Did you mean %s?" % " or ".join(close) if close else ""))
+    old = deck(cdb, state)
+    new = fixes.apply(old, cut or None, card)
+    _remember(state, {"cut": cut or None, "add": card["name"] if card else None})
+    state.update(_freeze(new))
+
+
+def _remember(state, what):
+    state["history"] = (state["history"] + [dict({k: state[k] for k in ("commanders", "cards", "unread")}, change=what)])[-KEEP_UNDO:]
+
+
+def undo(state):
+    if not state["history"]:
+        raise ValueError("Nothing to undo.")
+    last = state["history"].pop()
+    state.update({k: last[k] for k in ("commanders", "cards", "unread")})
+
+
+def settle_line(cdb, state, line, name):
+    """An unread line becomes the card the player meant, or goes away."""
+    unread = next((u for u in state["unread"] if u["line"] == line), None)
+    if not unread:
+        raise ValueError("That line is already settled.")
+    d = deck(cdb, state)
+    card = names.lookup(cdb, name) if name else None
+    if name and not card:
+        close = names.suggest(cdb, name)
+        raise ValueError("I don't know a card called %s.%s" % (name, " Did you mean %s?" % " or ".join(close) if close else ""))
+    _remember(state, {"cut": None, "add": card["name"] if card else None})
+    d.unresolved = [u for u in d.unresolved if u.line != line]
+    for _ in range(unread["qty"] if card else 0):
+        d = fixes.apply(d, None, card)
+    state.update(_freeze(d))
+
+
+def decklist(cdb, state):
+    d = deck(cdb, state)
+    return "\n".join(["Commander"] + ["1 " + c["name"] for c in d.commanders] + ["", "Deck"] +
+                     ["%d %s" % (e.qty, e.card["name"]) for e in d.entries])

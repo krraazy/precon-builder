@@ -51,11 +51,14 @@ def check(cdb, deck, dials, overrides=None, accepted=None, combos=None, tagged=N
     kept = {}
     by_key = {m.key: m for m in metrics}
     for key, a in (accepted or {}).items():
+        if not isinstance(a, str):  # saved earlier; a line this audit no longer has is simply not there
+            kept.update({key: a} if key in by_key else {})
+            continue
         if key in signoff.MUST_FIX:
             raise ValueError("%s: that has to be fixed, so it can't be kept." % by_key[key].label)
         if key not in by_key or by_key[key].value is None:
             raise ValueError("There's nothing called %r to keep. Try one of: %s."
                              % (key, ", ".join(m.key for m in metrics if m.status in ("LOW", "HIGH", "VIOLATION"))))
-        kept[key] = signoff.Accepted(by_key[key].value, a) if isinstance(a, str) else a
+        kept[key] = signoff.Accepted(by_key[key].value, a)
     return Audit(deck, dials, tagged, metrics, signoff.sign_off(deck, metrics, dials, kept), primer.load()["version"],
                  kept)

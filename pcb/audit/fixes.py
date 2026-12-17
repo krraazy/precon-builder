@@ -123,14 +123,14 @@ class Bench:
         combos = None if self.combos is None else [c for c in self.combos if set(c["cards"]) <= left]
         return audits.check(self.cdb, deck, self.audit.dials, self.overrides, combos=combos, tagged=self.tagged)
 
-    def _idea(self, cut, add, key=None):
+    def _idea(self, cut, add, key=None, rules=True):
         """The change with everything it does, or None when it doesn't help `key`."""
         after = self._audit(cut, add)
         now = gaps(after.metrics)
         if key and now.get(key, 0) >= self.base.get(key, 0) - 1e-9:
             return None
         worse = [k for k in now if now[k] > self.base.get(k, 0) + 1e-9]
-        if any(m.key in worse and m.status == "VIOLATION" for m in after.metrics if m.key != "size"):
+        if rules and any(m.key in worse and m.status == "VIOLATION" for m in after.metrics if m.key != "size"):
             return None  # never offer a card that breaks a rule
         better = [k for k in self.base if now.get(k, 0) < self.base[k] - 1e-9]
         effects, old = [], {m.key: m for m in self.audit.metrics}
@@ -284,6 +284,10 @@ class Bench:
         if size < 100:
             return self._pick([i for i in (self._idea(None, c, "size") for c in self._helpful(self._adds())[0][:20]) if i], n)
         return self._pick([i for i in (self._idea(c, None, "size") for c in self._cuts()[:20]) if i], n)
+
+    def change(self, cut, add):
+        """What one change the player typed would do, rules and all."""
+        return self._idea(cut, add, rules=False)
 
     def for_card(self, name, key=None, n=8):
         """Replacements for one card the player picked."""
