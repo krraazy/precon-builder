@@ -1,7 +1,7 @@
 """One saved audit and what the player does to it. State is plain JSON (pcb/audit/store.py); the audit itself is always
 worked out again from the cards."""
 from .. import audit as audits
-from . import fixes, names, primer, signoff, tags
+from . import fixes, names, page, primer, signoff, tags
 
 KEEP_UNDO = 50
 
@@ -116,6 +116,17 @@ def settle_line(cdb, state, line, name):
     for _ in range(unread["qty"] if card else 0):
         d = fixes.apply(d, None, card)
     state.update(_freeze(d))
+
+
+def note_test(state, key, result, note):
+    """How one of the primer's stress tests went. It never changes the verdict."""
+    if key not in {k for k, _, _ in page.TESTS}:
+        raise ValueError("That test isn't part of this audit.")
+    if result not in (None, "holds", "fails"):
+        raise ValueError("Pick whether it holds up or falls apart.")
+    tests = dict(state.get("tests") or {})
+    tests[key] = {"result": result, "note": str(note or "")[:500]}
+    state["tests"] = tests
 
 
 def decklist(cdb, state):

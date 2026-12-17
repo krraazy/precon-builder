@@ -71,6 +71,18 @@ class Start(Case):
         self.assertEqual(next(r for r in p["rules"] if r["key"] == "two_card_combos")["value"], "not checked")
 
 
+class Tests(Case):
+    def test_an_answer_is_saved_and_checked(self):
+        p = self.start()
+        app.api_audit_test({"id": p["id"], "key": "stress_1", "result": "holds", "note": "<b>" * 400})
+        t = next(t for t in app.api_audit_open({"id": p["id"]})["tests"] if t["key"] == "stress_1")
+        self.assertEqual((t["result"], len(t["note"])), ("holds", 500))
+        self.assertFalse(app.api_audit_open({"id": p["id"]})["can_undo"])
+        for bad in ({"key": "nope"}, {"key": "stress_1", "result": "maybe"}):
+            with self.assertRaises(ValueError):
+                app.api_audit_test(dict(bad, id=p["id"]))
+
+
 class Change(Case):
     def test_swap_and_undo(self):
         p = self.start()

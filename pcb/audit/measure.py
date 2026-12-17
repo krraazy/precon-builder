@@ -292,10 +292,17 @@ def _any_number(card):
     return {"seven": 7, "nine": 9}.get(m.group(1).lower(), 1) if m else 1
 
 
+def allowed(bracket):
+    """The most a bracket allows of each restricted kind of card, {key: count}; None = no limit."""
+    rules, b = primer.load()["brackets"], "B%d" % bracket
+    return {"game_changers": rules["game_changers"][b], "fast_mana": rules["fast_mana"][b],
+            "two_card_combos": None if rules["two_card_combos"][b] else 0, "extra_turns": None if rules["extra_turns"][b] else 1,
+            "land_denial": None if rules["land_denial"][b] else 0}
+
+
 def hard_limits(deck, tagged, bracket, combos):
     """Deck legality and the bracket's restrictions. combos: builder.find_combos' answer, None when it had none."""
-    core, b = primer.load(), "B%d" % bracket
-    rules, changers = core["brackets"], core["game_changers"]
+    most, changers = allowed(bracket), primer.load()["game_changers"]
     qty = collections.Counter(c["name"] for c in deck.commanders)
     cards = {c["name"]: c for c in deck.commanders}
     for e in deck.entries:
@@ -325,25 +332,24 @@ def hard_limits(deck, tagged, bracket, combos):
     kind.update({n.split(" //")[0]: "new" for n, c in cards.items()  # named by WotC since the primer was written
                  if c.get("live") and c["game_changer"] and n.split(" //")[0] not in kind})
     strong = [(n, kind[n.split(" //")[0]]) for n in cards if n.split(" //")[0] in kind]
-    put("game_changers", "Game Changers", len(strong), rules["game_changers"][b],
+    put("game_changers", "Game Changers", len(strong), most["game_changers"],
         [(n, "on WotC's Game Changers list") for n, _ in strong])
     fast = [(n, "permanent fast mana") for n, k in strong if k == "fast_mana"]
-    put("fast_mana", "Fast mana Game Changers", len(fast), rules["fast_mana"][b], fast)
-    allowed = rules["two_card_combos"][b]
+    put("fast_mana", "Fast mana Game Changers", len(fast), most["fast_mana"], fast)
     pairs = [c for c in combos or [] if c.get("size") == 2 and c.get("infinite") and c.get("cards")
              and not c.get("requires")]  # a pair that also needs "a creature with persist" takes three cards
-    put("two_card_combos", "Two-card combos", len(pairs), None if allowed else 0,
+    put("two_card_combos", "Two-card combos", len(pairs), most["two_card_combos"],
         [(" + ".join(c["cards"]), "a two-card combo") for c in pairs])
     if combos is None:
-        out[-1].status, out[-1].value = "ON" if allowed else "NOT MEASURED", None
+        out[-1].status, out[-1].value = "ON" if most["two_card_combos"] is None else "NOT MEASURED", None
         out[-1].note = "Commander Spellbook didn't answer, so two-card combos weren't checked."
-    for key, label, tag, free in (("extra_turns", "Extra-turn cards", "extra_turn", 1),
-                                  ("land_denial", "Cards that deny everyone's lands", "land_denial", 0)):
+    for key, label, tag in (("extra_turns", "Extra-turn cards", "extra_turn"),
+                            ("land_denial", "Cards that deny everyone's lands", "land_denial")):
         have = [(n, tagged[n][tag].why) for n in cards if tag in tagged.get(n, {})
                 and tagged[n][tag].confidence != "uncertain"]
-        put(key, label, len(have), None if rules[key][b] else free, have)
+        put(key, label, len(have), most[key], have)
         # A maybe isn't a broken rule: the player settles those cards.
         maybe = [n for n in cards if tag in tagged.get(n, {}) and tagged[n][tag].confidence == "uncertain"]
-        if not rules[key][b] and len(have) + len(maybe) > free:
+        if most[key] is not None and len(have) + len(maybe) > most[key]:
             out[-1].depends_on = maybe
     return out
