@@ -212,7 +212,8 @@ mana value target for it, so the curve is checked inside each job and not only f
 
 ## 7. Additions (Krazy, 2026-12-16, fourth message)
 - **Accounts.** Each user has a profile tied to an email, and their decks live inside it. Sign-in needs hosting and a
-  login service (phase 4), so it waits for Krazy's decision. Until then saved audits carry an `owner` (always "local")
+  login service (phase 4), so it waits for Krazy's decision: options, costs and rules are in
+  `docs/2026-12-16-online-accounts-options.md`. Wizards' policy forbids requiring an email sign-up, so accounts stay optional. Until then saved audits carry an `owner` (always "local")
   so they can move into a profile without a rewrite.
 - **Uploads.** Archidekt, Moxfield or plain text: paste, or upload the exported file. Links: Archidekt if its public
   data allows it; Moxfield only with its permission, never by working around its blocks.
