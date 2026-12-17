@@ -19,11 +19,16 @@
   const SIGN = { ok: "✓", bad: "↓", warn: "↑", none: "" };
 
   let A = null;            // the audit on screen
+  let asked = 0;           // the newest question for swap ideas
+  let returnTo = null;     // what to focus when a dialog closes
   let busy = false;        // one change at a time
   let light = null;        // the category lit up in the piles
   let open = null;         // which categories and rows are open, kept through every re-audit
   let fresh = new Set();   // cards that just came in
-  let draft = { text: "", commander: "", settings: { bracket: 3, role: "", module: "", profile: "", ladder: "A", overlap: {} } };
+  const blank = (bracket = 3) => ({ text: "", commander: "", settings: { bracket, role: "", module: "", profile: "", ladder: "A", overlap: {} } });
+  let draft = blank();     // the start page's answers; every new deck starts from blank ones
+  // Where the player is. An answer that comes back after they've moved on must not pull them back.
+  const here = () => ($("#audit").hidden ? "elsewhere" : location.hash);
 
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + "s"}`;
   const mark = (row) => {
@@ -51,6 +56,7 @@
 
   // ---------------------------------------------------------------------------------------------- moving around
   function show(page) {
+    if (!$("#audit").hidden && page === "start" || $("#audit").hidden) closeDialog();
     [1, 2, 3].forEach((n) => ($("#step" + n).hidden = true));
     $("#audit").hidden = false;
     $("#stepper").hidden = true;
@@ -74,21 +80,34 @@
     render();
     if (isNew) scrollTo(0, 0);
   }
+  const closeDialog = () => { asked++; $("#modal").hidden = true; };
   async function openAudit(id) {
+    const from = here();
     showLoading(["Opening your audit"]);
-    try { take(await api("/api/audit/open", { id }), true); } catch (e) { toStart(); toast(e.message, true); } finally { hideLoading(); }
+    try {
+      const data = await api("/api/audit/open", { id });
+      if (here() === from) take(data, true);
+    } catch (e) {
+      if (here() !== from) return;
+      if (location.hash !== "#audit") history.replaceState(null, "", "#audit");  // so Back doesn't return to a deleted deck
+      toStart();
+      toast(e.message, true);
+    } finally { hideLoading(); }
   }
   function route() {
+    closeDialog();
     const m = location.hash.match(/^#audit(?:\/([0-9a-f]{12}))?$/);
-    if (!m) { if (!$("#audit").hidden) goto(state.build ? 3 : 1); return; }
+    if (!m) { if (!$("#audit").hidden) goto(lastStep()); return; }
     if (!m[1]) toStart(); else if (!A || A.id !== m[1]) openAudit(m[1]); else { show("page"); render(); }
   }
   window.addEventListener("popstate", route);
   $("#navAudit").onclick = () => (A && $("#audit").hidden ? take(A) : toStart());
-  $("#navBuild").onclick = () => goto(state.build ? 3 : 1);
+  // Back to the step they were on
+  const lastStep = () => +(document.querySelector("#stepper li.active") || { dataset: { step: 1 } }).dataset.step;
+  $("#navBuild").onclick = () => goto(lastStep());
   // "Audit this deck" on a deck this app built
   window.auditDeck = (text, bracket) => {
-    draft = { text, commander: "", settings: Object.assign({}, draft.settings, { bracket }) };
+    draft = Object.assign(blank(bracket), { text });
     toStart();
     toast("Answer the questions, then audit");
   };
@@ -98,12 +117,18 @@
     if (busy) return false;
     busy = true;
     document.body.classList.add("au-busy");
-    const before = new Set(Object.keys(A.cards));
+    const before = new Set(Object.keys(A.cards)), from = here(), id = A.id;
     try {
-      const data = await api(path, Object.assign({ id: A.id }, body));
+      const data = await api(path, Object.assign({ id }, body));
+      if (A && A.id === id) A = data;
+      if (here() !== from) return true;  // saved, but they've gone somewhere else
       fresh = new Set(Object.keys(data.cards).filter((n) => !before.has(n)));
-      $("#modal").hidden = true;
+      returnTo = null;
+      closeDialog();
       take(data);
+      const head = $("#auditPage h2");  // the page was drawn again: keep keyboard users on it, where the result is
+      head.tabIndex = -1;
+      head.focus({ preventScroll: true });
       if (said) toast(said);
       return true;
     } catch (e) { toast(e.message, true); return false; } finally { busy = false; document.body.classList.remove("au-busy"); }
@@ -178,10 +203,13 @@
       e.preventDefault();
       draft = { text: text.value, commander: $("#auCommander").value, settings: answers(form) };
       $("#auError").hidden = true;
+      const from = here();
       showLoading(["Reading every card", "Counting each category", "Checking for two-card combos"]);
       try {
-        take(await api("/api/audit/start", Object.assign({ text: draft.text, commander: draft.commander }, draft.settings)), true);
+        const data = await api("/api/audit/start", Object.assign({ text: draft.text, commander: draft.commander }, draft.settings));
+        if (here() === from) take(data, true);
       } catch (err) {
+        if (here() !== from || !$("#auError")) return;
         $("#auError").textContent = err.message;
         $("#auError").hidden = false;
         if (/commander/i.test(err.message) && !/dies two/.test(err.message)) { $("#auLead").hidden = false; $("#auCommander").focus(); }
@@ -326,10 +354,11 @@
     </section>`;
   }
   const zoneBars = (row) => row.zones.length ? `<div class="au-zonebars">${row.zones.map((z) => `
-    <div class="${MARK[z.status]}" style="grid-column:${z.from}/${z.to + 1}"><b>${esc(z.have)}</b> aim for ${esc(z.aim)}</div>`).join("")}</div>` : "";
+    <div class="${MARK[z.status]}" style="grid-column:${z.from}/${z.to + 1}"><b>${esc(z.have)}</b> ${aimFor(z)}</div>`).join("")}</div>` : "";
   const rowByKey = (k) => [...A.categories.flatMap((c) => [c.main, ...c.subs]), ...(A.archetype ? A.archetype.parts : []), ...A.curve.notes, ...A.rules].find((r) => r.key === k);
 
   // ---------------------------------------------------------------------------------------------- rows
+  const aimFor = (x) => x.aim === "no target" ? "no target for this deck" : `aim for ${esc(x.aim)}`;
   const aimText = (r) => r.aim === "no target" ? "" : `, aim for ${esc(r.aim)}`;
   function spread(r) {
     if (!r.by_mv.length) return "";
@@ -341,7 +370,7 @@
     }).join("")}</span>`;
   }
   const mvText = (r) => r.mv_target ? `<p class="au-mv"><b>Mana value target</b> ${esc(r.mv_target)}</p>` : "";
-  const zoneText = (r) => r.zones.length ? `<ul class="au-zones">${r.zones.map((z) => `<li><span>${esc(z.span)}</span> ${esc(z.have)}, aim for ${esc(z.aim)} ${mark(z)}</li>`).join("")}</ul>` : "";
+  const zoneText = (r) => r.zones.length ? `<ul class="au-zones">${r.zones.map((z) => `<li><span>${esc(z.span)}</span> ${esc(z.have)}, ${aimFor(z)} ${mark(z)}</li>`).join("")}</ul>` : "";
   function inside(r) {
     return `${zoneText(r)}
       ${r.odds ? `<p>${esc(r.odds.charAt(0).toUpperCase() + r.odds.slice(1))}.</p>` : ""}${r.note ? `<p>${esc(r.note)}</p>` : ""}
@@ -357,7 +386,7 @@
   function category(c) {
     return `<details class="au-cat" data-open="${c.key}" ${open.has(c.key) ? "open" : ""}>
       <summary><span class="au-label"><b>${esc(c.title)}</b><small>${esc(c.about)}</small></span>
-        <span class="au-num"><b>${esc(c.main.value)}</b><small>aim for ${esc(c.main.aim)}</small></span>${mark(c.main)}${spread(c.main)}</summary>
+        <span class="au-num"><b>${esc(c.main.value)}</b><small>${aimFor(c.main)}</small></span>${mark(c.main)}${spread(c.main)}</summary>
       <div class="au-rows"><div class="au-sum">${mvText(c.main)}${zoneText(c.main)}${c.main.odds ? `<p>${esc(c.main.odds.charAt(0).toUpperCase() + c.main.odds.slice(1))}.</p>` : ""}${c.main.note ? `<p>${esc(c.main.note)}</p>` : ""}</div>
         ${c.subs.map(rowHtml).join("")}
         <details class="au-row" data-open="all:${c.key}" ${open.has("all:" + c.key) ? "open" : ""}><summary><span class="au-label">Every card here</span><span class="au-num"><small>${plural(c.main.cards.length, "card")}</small></span></summary>
@@ -398,7 +427,7 @@
       all(".au-cat", (d) => (d.open = to));
     };
     $("#auUndo").onclick = () => change("/api/audit/undo", {}, "Undone");
-    $("#auNew").onclick = () => { draft.text = ""; draft.commander = ""; toStart(); };
+    $("#auNew").onclick = () => { draft = blank(); toStart(); };
     $("#auSettings").onclick = openSettings;
     if ($("#auToConfirm")) $("#auToConfirm").onclick = () => $("#auConfirm").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     $("#auCopy").onclick = async () => {
@@ -419,7 +448,6 @@
   }
 
   // ---------------------------------------------------------------------------------------------- dialogs
-  let returnTo = null;
   function dialog(html) {
     if ($("#modal").hidden) returnTo = document.activeElement;
     $("#preview").hidden = true;
@@ -436,20 +464,19 @@
     const shown = i.effects.filter((e) => e.change !== "same"), rest = i.effects.filter((e) => e.change === "same");
     const line = (e) => `<li class="${e.change}"><span>${esc(e.label)}</span> ${esc(e.before)} → ${esc(e.after)}${e.change === "worse" ? ` <em>aim for ${esc(e.aim)}</em>` : ""}</li>`;
     return `<li class="au-idea ${i.clean ? "" : "cost"}"><div class="au-pics">${pic(i.cut, A.cards[i.cut], "Cut")}${pic(i.add, i.add_card, "Add")}</div>
-      <div class="au-does"><p>${i.clean ? "Nothing else gets worse." : "This has a cost."} ${esc(i.curve)}</p>
+      <div class="au-does"><p>${i.clean ? (i.combos_checked ? "Nothing else gets worse." : "No count gets worse, but I couldn't check it for two-card combos.") : "This has a cost."} ${esc(i.curve)}</p>
         <ul>${shown.map(line).join("")}${rest.slice(0, shown.length ? 2 : 4).map(line).join("")}</ul>
         ${i.flavor ? `<p class="au-flavor">${esc(i.flavor.charAt(0).toUpperCase() + i.flavor.slice(1))}.</p>` : ""}
         <button type="button" class="primary small" data-idea="${n}">${i.cut && i.add ? "Swap" : i.add ? "Add it" : "Cut it"}</button>
         ${i.price ? `<small>about $${(+i.price).toFixed(2)}</small>` : ""}</div></li>`;
   }
   // Loads ideas into `box`. A newer question, or a closed dialog, drops an old answer.
-  let asked = 0;
   async function loadIdeas(box, body, none) {
     const mine = ++asked;
     box.innerHTML = `<p class="au-wait">Trying changes on your deck…</p>`;
     try {
-      const { ideas } = await api("/api/audit/ideas", Object.assign({ id: A.id }, body));
-      if (mine !== asked || !box.isConnected) return;
+      const id = A.id, { ideas } = await api("/api/audit/ideas", Object.assign({ id }, body));
+      if (mine !== asked || A.id !== id || !box.isConnected) return;
       box.innerHTML = ideas.length ? `<ul class="au-ideas">${ideas.map(ideaHtml).join("")}</ul>` : `<p>${esc(none)}</p>`;
       box.querySelectorAll("[data-idea]").forEach((b) => (b.onclick = () => {
         const i = ideas[+b.dataset.idea];
@@ -483,7 +510,7 @@
         ${c.jobs.length ? `<ul class="au-jobs">${c.jobs.map((j) => `<li><div><b>${esc(j.label)}</b><small>${esc(j.why)}${j.sure ? "" : ". I'm not sure about this one"}</small></div>
           ${j.key in said ? `<button type="button" class="linkish" data-ans="${esc(j.key)}" data-v="">Take back</button>` : `<button type="button" class="linkish" data-ans="${esc(j.key)}" data-v="no">It doesn't</button>`}</li>`).join("")}</ul>` : `<p>Nothing the audit tracks.</p>`}
         ${Object.entries(said).filter(([, v]) => !v).map(([k]) => `<p class="au-no">You said it isn't ${esc((A.job_names[k] || k).toLowerCase())}. <button type="button" class="linkish" data-ans="${esc(k)}" data-v="">Take back</button></p>`).join("")}
-        <label class="au-field">It also counts as<select id="auAlso"><option value="">Choose a job</option>${Object.entries(A.job_names).filter(([k]) => !has.has(k)).map(([k, t]) => `<option value="${esc(k)}">${esc(t)}</option>`).join("")}</select></label>
+        <label class="au-field">It also counts as<select id="auAlso"><option value="">Choose a job</option>${A.jobs_here.filter((k) => !has.has(k)).map((k) => [k, A.job_names[k]]).map(([k, t]) => `<option value="${esc(k)}">${esc(t)}</option>`).join("")}</select></label>
       </div></div>
       ${leads ? `<p>This is your commander, so it stays.</p>` : `<h4>Replace it</h4>
         <form id="auOwn" class="au-own"><input list="auOwnNames" autocomplete="off" aria-label="A card of your own" placeholder="Type any card to see what it would change"><datalist id="auOwnNames"></datalist>
@@ -501,7 +528,7 @@
 
   function openSettings() {
     dialog(`<h3>About this deck</h3><form id="auSet" class="au-questions">${questions(A.settings)}<button class="primary" type="submit">Audit again</button></form>`);
-    $("#auSet").onsubmit = (e) => { e.preventDefault(); open = null; change("/api/audit/settings", answers(e.target)); };
+    $("#auSet").onsubmit = (e) => { e.preventDefault(); change("/api/audit/settings", answers(e.target)); };
   }
 
   if (location.hash.startsWith("#audit")) route();

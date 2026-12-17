@@ -112,7 +112,7 @@ def settle_line(cdb, state, line, name):
         close = names.suggest(cdb, name)
         raise ValueError("I don't know a card called %s.%s" % (name, " Did you mean %s?" % " or ".join(close) if close else ""))
     _remember(state, {"cut": None, "add": card["name"] if card else None})
-    d.unresolved = [u for u in d.unresolved if u.line != line]
+    d.unresolved.remove(next(u for u in d.unresolved if u.line == line))
     for _ in range(unread["qty"] if card else 0):
         d = fixes.apply(d, None, card)
     state.update(_freeze(d))

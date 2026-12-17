@@ -4,7 +4,7 @@ import re
 import unittest
 
 from pcb import audit
-from pcb.audit import page, primer
+from pcb.audit import page, primer, report
 from tests import helpers
 from tests.test_audit_cli import LIST, run
 
@@ -80,7 +80,7 @@ class Payload(unittest.TestCase):
                 [walk(x, k) for k, x in v.items()]
             elif isinstance(v, list):
                 [walk(x, key) for x in v]
-            elif isinstance(v, str) and key not in ("key", "kind", "status", "state", "image", "role", "profile", "ladder", "module"):
+            elif isinstance(v, str) and key not in ("key", "kind", "status", "state", "image", "role", "profile", "ladder", "module", "jobs_here"):
                 text.append(v)
         walk({k: v for k, v in self.page.items() if k != "settings"})
         found = re.findall(r"\b(LOW|HIGH|ON|MV|WD|P1|B3|dial|leak|tagger|confidence|up_shift|accelerator|bucket)\b", "\n".join(text))
@@ -120,6 +120,14 @@ class Check(unittest.TestCase):
         a = run()
         b = audit.check(helpers.cdb(), a.deck, a.dials, combos=[])
         self.assertEqual([(m.key, m.value, m.status) for m in a.metrics], [(m.key, m.value, m.status) for m in b.metrics])
+
+
+class Curve(unittest.TestCase):
+    def test_the_download_and_the_page_agree_on_split_cards(self):
+        a = run(LIST + "1 Wear // Tear\n1 Fire // Ice\n")
+        have = [p["have"] for p in page.payload(a)["curve"]["piles"]]
+        text = report.render(a)
+        self.assertEqual([int(n) for n in re.findall(r"(\d+)   ideal", text)], have)
 
 
 class Confirm(unittest.TestCase):

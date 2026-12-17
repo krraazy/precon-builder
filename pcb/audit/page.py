@@ -60,7 +60,8 @@ def _zones(key, metrics):
             continue
         aim = primer.aim(m.target)
         out.append({"key": by, "from": lo, "to": hi, "span": "%d to %d mana" % (lo, hi) if hi < 6 else "%d mana or more" % lo,
-                    "have": _number(m), "aim": aim, "status": m.status if aim != "no target" else "NONE", "said": _said(m),
+                    "have": _number(m), "aim": aim, "status": m.status if aim != "no target" else "NONE",
+                    "said": _said(m) if aim != "no target" else "",
                     "label": m.label})
     return out
 
@@ -85,9 +86,11 @@ def _row(m, metrics):
 
 
 def _cards(audit):
-    labels = dict(JOBS)
-    if audit.dials.module:
-        labels.update({"bucket:" + k: b["label"] for k, b in primer.load_module(audit.dials.module)["buckets"].items()})
+    labels, named = dict(JOBS), dict(JOBS)  # named: every archetype's jobs too, for answers given in another deck
+    for mod in primer.modules():
+        jobs = {"bucket:" + k: b["label"] for k, b in primer.load_module(mod)["buckets"].items()}
+        named.update(jobs)
+        labels.update(jobs if mod == audit.dials.module else {})
     from .measure import card_mv
     out = {}
     for c, qty, written in [(c, 1, c["name"]) for c in audit.deck.commanders] + \
@@ -101,7 +104,7 @@ def _cards(audit):
             "written": written if fold(written) not in own and "/" not in written else "",
             "jobs": [{"key": k, "label": labels[k], "why": t.why, "sure": t.confidence != "uncertain"}
                      for k, t in audit.tagged[c["name"]].items() if k in labels]}
-    return out, labels
+    return out, labels, named
 
 
 def _curve(audit, metrics):
@@ -148,7 +151,7 @@ def _verdict(result, findings):
 def payload(audit):
     metrics = {m.key: m for m in audit.metrics}
     row = lambda k: _row(metrics[k], metrics)
-    cards, labels = _cards(audit)
+    cards, labels, named = _cards(audit)
     findings = [_finding(f, audit, audit.kept) for f in audit.result.findings]
     module = primer.load_module(audit.dials.module) if audit.dials.module else None
     confirm = []
@@ -167,7 +170,7 @@ def payload(audit):
                        for k, title, about, main, subs in CATEGORIES],
         "rules": [_row(m, metrics) for m in audit.metrics if m.group == "limits"],
         "unmeasured": [m.label for m in audit.metrics if m.group == "unmeasured"],
-        "confirm": sorted(confirm, key=lambda c: not c["decides"]), "cards": cards, "job_names": labels,
+        "confirm": sorted(confirm, key=lambda c: not c["decides"]), "cards": cards, "job_names": named, "jobs_here": sorted(labels),
         "primer": audit.primer_version,
         "settings": {"bracket": d.bracket, "role": d.role, "module": d.module, "profile": d.profile, "ladder": d.ladder,
                      "overlap": d.overlap}}

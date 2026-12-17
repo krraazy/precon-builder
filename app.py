@@ -1024,7 +1024,7 @@ def _audit_page(state, audit=None):
 def _audit_combos(state):
     d = session.deck(audit_cards(), state)
     info = {"card": d.commanders[0], "partner": d.commanders[1] if len(d.commanders) > 1 else None}
-    state["combos"] = builder.find_combos(info, [{"name": e.card["name"], "card": e.card} for e in d.entries])
+    state["combos"] = builder.find_combos(info, [{"name": e.card["name"], "card": e.card} for e in d.entries], retries=1)
 
 
 def _audit_change(body, fn, combos=False):
@@ -1051,7 +1051,10 @@ def api_audit_start(body):
 
 
 def api_audit_open(body):
-    return _audit_page(AUDITS.load(body.get("id")))
+    state = AUDITS.load(body.get("id"))
+    if state["combos"] is None:  # Spellbook didn't answer last time
+        return _audit_change(body, lambda s: None, combos=True)
+    return _audit_page(state)
 
 
 def api_audits():
@@ -1102,6 +1105,7 @@ def api_audit_tag(body):
     card = names.lookup(audit_cards(), body.get("card") or "")
     if not card:
         raise ValueError("I don't know that card.")
+    AUDITS.load(body.get("id"))  # an answer from a page whose audit is gone isn't saved
     with AUDITS.lock("card answers"):
         tags.Overrides(tags.OVERRIDES_PATH).set(card, body.get("key"), body.get("value"))
     return _audit_change(body, lambda s: None)
@@ -1118,7 +1122,8 @@ def api_audit_ideas(body):
             AUDIT_POOLS.clear()
         AUDIT_POOLS[where] = (fixes.commander_pool(audit_cards(), MODEL, d, where[1]), fixes.flavor_notes(audit_cards(), d))
     pool, flavor = AUDIT_POOLS[where]
-    bench = fixes.Bench(audit_cards(), audit, pool, state["combos"], tags.Overrides(tags.OVERRIDES_PATH), flavor)
+    bench = fixes.Bench(audit_cards(), audit, pool, state["combos"], tags.Overrides(tags.OVERRIDES_PATH), flavor,
+                        find_combos=lambda info, deck: builder.find_combos(info, deck, retries=1))
     if body.get("add"):
         card = names.lookup(audit_cards(), body["add"])
         if not card:

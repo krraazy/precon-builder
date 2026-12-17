@@ -3,6 +3,7 @@ with its cards and mana values."""
 import textwrap
 
 from . import primer
+from .measure import card_mv
 
 GROUPS = [("lands", "Lands"), ("ramp", "Ramp"), ("cards", "Card advantage"), ("targeted", "Removal"),
           ("mass", "Table-wide effects"), ("plan", "The plan"), ("curve", "Curve details"), ("limits", "Deck rules")]
@@ -82,7 +83,7 @@ def render(audit):
     ideal, have = primer.curve(a.dials), dict.fromkeys(range(1, 7), 0)
     for e in a.deck.entries:
         if "Land" not in e.card["type_line"].split("//")[0]:
-            have[int(min(6, max(1, e.card["cmc"] or 0)))] += e.qty
+            have[int(min(6, max(1, card_mv(e.card))))] += e.qty
     out += ["Mana curve (your deck beside the ideal for a %d-mana commander)" % a.dials.commander_mv]
     for mv in ideal:
         out.append("  %-2s %-24s %2d   ideal %2d" % ("6+" if mv == 6 else mv, "#" * min(24, have[mv]), have[mv], ideal[mv]))

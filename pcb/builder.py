@@ -660,11 +660,11 @@ COMBO_RULE = {1: "banned", 2: "banned", 3: "only slow ones (not Commander Spellb
               5: "allowed"}
 
 
-def find_combos(info, deck):
+def find_combos(info, deck, retries=3):
     """Complete combos in the deck, via Commander Spellbook. Returns [{cards, produces, size}]."""
     payload = {"commanders": [{"card": c["name"]} for c in [info["card"], info["partner"]] if c],
                "main": [{"card": e["name"]} for e in deck if "Basic" not in (e["card"].get("type_line") or "")]}
-    res = net.post_json(SPELLBOOK, payload)
+    res = net.post_json(SPELLBOOK, payload, retries=retries)
     if not res:
         return None
     out = []

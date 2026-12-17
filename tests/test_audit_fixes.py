@@ -165,6 +165,54 @@ class ForFinding(unittest.TestCase):
         self.assertEqual([i for i in b.for_finding("protection") if i["add"] not in ("Swamp", "Plains", None)], [])
 
 
+class NewCombos(unittest.TestCase):
+    """An idea that completes a banned two-card combo is never offered, and never called harmless (review, 2026-12-16)."""
+
+    def pair(self, *cards):
+        return {"cards": list(cards), "size": 2, "infinite": True, "produces": [], "requires": [], "bracket_tag": None}
+
+    def asked(self, b, found):
+        seen = []
+
+        def find(info, deck):
+            names = {e["name"] for e in deck}
+            seen.append(names)
+            return None if found is None else [c for c in found if set(c["cards"]) <= names | {"Teysa Karlov"}]
+        b.find_combos = find
+        return seen
+
+    def test_dropped(self):
+        b = bench()
+        first = b.for_finding("protection")[0]["add"]
+        seen = self.asked(b, [self.pair(first, "Viscera Seer")])
+        ideas = b.for_finding("protection")
+        self.assertTrue(ideas)
+        self.assertNotIn(first, [i["add"] for i in ideas])
+        self.assertEqual(len(seen), 1)  # one question for the whole list
+
+    def test_a_typed_card_says_so(self):
+        b = bench()
+        self.asked(b, [self.pair("Grave Pact", "Viscera Seer"), self.pair("Selfless Spirit", "Viscera Seer")])
+        i = b.change("Mind Stone", helpers.card("Selfless Spirit"))
+        self.assertFalse(i["clean"])
+        self.assertIn(("two_card_combos", "worse"), [(e["key"], e["change"]) for e in i["effects"]])
+
+    def test_unchecked_is_marked(self):
+        b = bench()
+        self.asked(b, None)
+        self.assertTrue(all(i["combos_checked"] is False for i in b.for_finding("protection")))
+
+
+class WrongSize(unittest.TestCase):
+    def test_a_short_deck_is_filled_not_swapped(self):
+        self.assertEqual({i["cut"] for i in bench(size=97).for_finding("protection")}, {None})
+
+    def test_a_long_deck_is_trimmed(self):
+        ideas = bench(size=103, bracket=2).for_finding("ramp_explosive")
+        self.assertTrue(ideas)
+        self.assertEqual({i["add"] for i in ideas}, {None})
+
+
 class ForCard(unittest.TestCase):
     def test_replacements_for_one_card(self):
         ideas = bench().for_card("Mind Stone")
@@ -182,4 +230,5 @@ class Pool(unittest.TestCase):
         a = run()
         got = fixes.database_pool(helpers.cdb(), a.deck)
         self.assertGreater(len(got), 200)
+        self.assertTrue(all(c["price_usd"] is not None and c["price_usd"] <= 25 for c in got))
         self.assertTrue(all(set(c["color_identity"]) <= set("WB") and c["legal_commander"] for c in got))

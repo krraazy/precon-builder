@@ -13,6 +13,7 @@ TRIES = 260  # audited decks per question: about a second
 # Jobs that say a replacement does the same work; the finer ones only break ties.
 MAIN_JOBS = {"land", "ramp_early", "ramp_scaling", "ramp_explosive", "ca_engine", "ca_independent", "ca_rebuild",
              "targeted", "mass", "protection", "recursion", "finisher", "closer"}
+UNSAID = {"two_mv_peak": "Cards your two-mana pile is short of the tallest", "crowded": "Costs with too many cards"}
 SHOWN = {"lands", "ramp", "cards", "targeted", "mass", "plan", "limits", "curve"}
 
 
@@ -60,10 +61,15 @@ def playable(card, deck):
     return primer.legal(card) and set(card["color_identity"]) <= colors(deck)
 
 
+def affordable(card):
+    """No price often means rare and dear, so a card without one isn't suggested."""
+    return card["price_usd"] is not None and card["price_usd"] <= MAX_PRICE
+
+
 def database_pool(cdb, deck, n=1500):
     """The most played cards in the deck's colors, from the card database alone."""
     got = [c for c in cdb.by_id.values() if playable(c, deck) and "Basic" not in (c["type_line"] or "")
-           and (c["price_usd"] or 0) <= MAX_PRICE and (c["edhrec_rank"] or 99999) < 9000]
+           and affordable(c) and (c["edhrec_rank"] or 99999) < 9000]
     return sorted(got, key=lambda c: c["edhrec_rank"])[:n]
 
 
@@ -73,7 +79,8 @@ def commander_pool(cdb, model, deck, bracket):
     lead, partner = deck.commanders[0]["name"], deck.commanders[1]["name"] if len(deck.commanders) > 1 else None
     try:
         info = builder.analyze_commander(cdb, lead, partner)
-        first = [e["card"] for e in builder.candidate_pool(cdb, model, info, None, bracket, MAX_PRICE)]
+        first = [e["card"] for e in builder.candidate_pool(cdb, model, info, None, bracket, MAX_PRICE)
+                 if affordable(e["card"])]
     except Exception as e:  # no page, no network: ideas still work
         print("  audit: no commander page for %s (%s)" % (lead, e))
         first = []
@@ -100,11 +107,14 @@ def flavor_notes(cdb, deck):
 class Bench:
     """Tries changes on one audited deck. pool: cards in order of preference. flavor(card) -> why it belongs, or ""."""
 
-    def __init__(self, cdb, audit, pool, combos=None, overrides=None, flavor=None, tagged=None):
+    def __init__(self, cdb, audit, pool, combos=None, overrides=None, flavor=None, tagged=None,
+                 find_combos=None):
         self.cdb, self.audit, self.pool, self.combos = cdb, audit, pool, combos
         self.overrides, self.flavor = overrides or tags.Overrides(), flavor or (lambda card: "")
         self.tagged = dict(audit.tagged) if tagged is None else dict(tagged, **audit.tagged)
+        self.find_combos = find_combos  # builder.find_combos, or None to trust `combos`
         self.base, self.tries, self.order = gaps(audit.metrics), 0, {}
+        self.cards = {}  # every card tried
         self.rank = {c["name"]: i for i, c in reversed(list(enumerate(pool)))}
         self.have = {c["name"] for c in audit.deck.commanders} | {e.card["name"] for e in audit.deck.entries}
 
@@ -124,6 +134,8 @@ class Bench:
 
     def _idea(self, cut, add, key=None, rules=True):
         """The change with everything it does, or None when it doesn't help `key`."""
+        if add:
+            self.cards[add["name"]] = add
         after = self._audit(cut, add)
         now = gaps(after.metrics)
         if key and now.get(key, 0) >= self.base.get(key, 0) - 1e-9:
@@ -135,11 +147,12 @@ class Bench:
         effects, old = [], {m.key: m for m in self.audit.metrics}
         for m in after.metrics:
             o = old.get(m.key)
-            if not o or m.group not in SHOWN or m.value is None or o.value is None or m.key in ("two_mv_peak", "crowded"):
+            if not o or m.group not in SHOWN or m.value is None or o.value is None or \
+                    m.key in UNSAID and m.key not in worse:
                 continue
             if m.value != o.value or m.key in worse or m.key in better:
                 change = "worse" if m.key in worse else "better" if m.key in better else "same"
-                effects.append({"key": m.key, "label": m.label, "before": "%g%s" % (o.value, o.target.unit),
+                effects.append({"key": m.key, "label": UNSAID.get(m.key, m.label), "before": "%g%s" % (o.value, o.target.unit),
                                 "after": "%g%s" % (m.value, m.target.unit), "change": change,
                                 "said": SAID_CURVE.get(m.key, SAID).get(m.status, SAID[m.status]),
                                 "aim": primer.aim(m.target)})
@@ -147,7 +160,24 @@ class Bench:
         effects.sort(key=lambda e: (e["key"] != key, order[e["change"]]))
         return {"cut": cut, "add": add["name"] if add else None, "effects": effects,
                 "curve": self._curve_note(cut, add), "clean": not worse, "helps": len(better),
-                "flavor": self.flavor(add) if add else "", "price": add.get("price_usd") if add else None}
+                "flavor": self.flavor(add) if add else "", "price": add.get("price_usd") if add else None,
+                "combos_checked": self.combos is not None}
+
+    def _checked(self, ideas, key=None, rules=True):
+        """The ideas again, after asking Commander Spellbook once what all their new cards combine with. The ones that
+        complete a banned combo are gone; without an answer they're marked as not checked."""
+        adds = {i["add"]: self.cards[i["add"]] for i in ideas if i["add"]}
+        if not self.find_combos or not adds:
+            return ideas
+        lead = self.audit.deck.commanders
+        deck = [e.card for e in self.audit.deck.entries] + [c for n, c in adds.items() if n not in self.have]
+        found = self.find_combos({"card": lead[0], "partner": lead[1] if len(lead) > 1 else None},
+                                 [{"name": c["name"], "card": c} for c in deck])
+        if found is None:
+            return [dict(i, combos_checked=False) for i in ideas]
+        self.combos = found
+        again = [self._idea(i["cut"], adds.get(i["add"]), key, rules) for i in ideas]
+        return [i for i in again if i]
 
     def _card(self, name):
         for c in self.audit.deck.commanders:
@@ -228,17 +258,23 @@ class Bench:
         return sorted(adds, key=lambda c: self.order[c["name"]]), member
 
     def for_finding(self, key, n=6):
+        """Ideas for one number, best first. More than n are tried so the combo check can drop some."""
+        return self._checked(self._for_finding(key, n + 4), key)[:n]
+
+    def _for_finding(self, key, n):
         metric = self.audit.metric(key)
         if metric.value is None:
             return []
         self.tries = 0
         if key == "size":
             return self._resize(metric.value, n)
-        low = metric.status == "LOW"
+        low, size = metric.status == "LOW", self.audit.metric("size").value
         adds, member = self._helpful(self._adds(), {key})
         ideas = []
         if low:
             wanted = [c for c in adds if c["name"] in member.get(key, ())]
+            if size < 100:  # room for a card: nothing has to leave
+                return self._pick([i for i in (self._idea(None, c, key) for c in wanted[:24]) if i], n)
             cuts = [c for c in self._cuts() if c not in {x for x, _ in metric.cards}] if wanted else []
             for add in wanted[:24]:
                 best = None
@@ -253,6 +289,8 @@ class Bench:
                 if self.tries > TRIES or sum(i["clean"] for i in ideas) >= 2 * n:
                     break
             return self._pick(ideas, n)
+        if size > 100:  # a card too many: nothing has to come in
+            return self._pick([i for i in (self._idea(c, None, key) for c in self._behind(metric)[:24]) if i], n)
         for cut in self._behind(metric)[:12]:
             card, best = self._card(cut), []
             near = sorted(adds, key=lambda c: -self._alike(card, c))
@@ -286,7 +324,7 @@ class Bench:
 
     def change(self, cut, add):
         """What one change the player typed would do, rules and all."""
-        return self._idea(cut, add, rules=False)
+        return self._checked([self._idea(cut, add, rules=False)], rules=False)[0]
 
     def for_card(self, name, key=None, n=8):
         """Replacements for one card the player picked."""
@@ -298,4 +336,4 @@ class Bench:
         ideas = [i for i in ideas if i]
         alike = {c["name"]: i for i, c in enumerate(near)}
         ideas.sort(key=lambda i: (not i["clean"], alike[i["add"]]))
-        return ideas[:n]
+        return self._checked(ideas[:n + 4], key)[:n]

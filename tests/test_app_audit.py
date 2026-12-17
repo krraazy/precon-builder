@@ -127,6 +127,19 @@ class Change(Case):
         self.assertFalse([f for f in q["findings"] if f["kind"] == "unresolved"])
 
 
+    def test_two_identical_unread_lines_settle_one_at_a_time(self):
+        p = self.start(FULL + "1 Viscera Sear\n1 Viscera Sear\n")
+        q = app.api_audit_line({"id": p["id"], "line": "1 Viscera Sear", "name": "Selfless Spirit"})
+        self.assertEqual(len([f for f in q["findings"] if f["kind"] == "unresolved"]), 1)
+
+    def test_combos_are_checked_again_when_spellbook_comes_back(self):
+        self.combos.return_value = None
+        p = self.start()
+        self.combos.return_value = []
+        q = app.api_audit_open({"id": p["id"]})
+        self.assertEqual(next(r for r in q["rules"] if r["key"] == "two_card_combos")["value"], "0")
+
+
 class Keep(Case):
     def finding(self, p, key):
         return next(f for f in p["findings"] if f["key"] == key)
@@ -165,6 +178,20 @@ class Answers(Case):
         self.assertEqual(q["cards"]["Saw in Half"]["answers"], {"targeted": False})
         q = app.api_audit_tag({"id": p["id"], "card": "Saw in Half", "key": "targeted", "value": None})
         self.assertIn("targeted", [j["key"] for j in q["cards"]["Saw in Half"]["jobs"]])
+
+
+    def test_an_answer_from_a_deleted_audit_isnt_saved(self):
+        p = self.start()
+        app.api_audit_delete({"id": p["id"]})
+        with self.assertRaises(ValueError):
+            app.api_audit_tag({"id": p["id"], "card": "Saw in Half", "key": "targeted", "value": False})
+        self.assertFalse(os.path.exists(tags.OVERRIDES_PATH))
+
+    def test_answers_about_another_archetype_have_names(self):
+        p = self.start()
+        app.api_audit_tag({"id": p["id"], "card": "Blood Artist", "key": "bucket:payoffs", "value": False})
+        q = self.start(module=None)
+        self.assertEqual(q["job_names"]["bucket:payoffs"], "Payoffs for creatures dying")
 
 
 class Saved(Case):
