@@ -556,6 +556,16 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   Both send `/api/swap {reslot: true}`: the new card is counted by its own job, and may come from outside the pool.
   Suggested cuts never touch pets, picks or Design mode's concept cards (`_protected`). Still warned, never blocked.
 
+## New frontend (started 2026-12-18, rules in DESIGN.md)
+- `frontend/`: Vite + React + TypeScript, Tailwind 4, shadcn/ui (Radix base, Nova preset), beside the Python app,
+  which keeps serving `/api` and `/img` (Vite proxies both to port 8000). `web/` is untouched until each screen is
+  replaced. Run: `cd frontend && npm install && npm run dev`. How it was set up: `docs/frontend/setup.md`.
+- The user's phases: 1 rules and setup (done), 2 the empty shell (built, waiting for approval), 3 one static screen
+  at a time with mock data, asking which screen first, 4 polish. **Stop for approval after each; never style and wire
+  data in the same step.**
+- The look (the user's corrections, 2026-12-18): monochrome Slash-style dark surfaces, Inter only, no accent color
+  (the old yellow "look here" rule doesn't apply here), muted status tints only, no pills, every click target 40px+.
+
 ## Card data stays current (built 2026-12-16, `pcb/cardfeed.py`, spec section 7)
 - `data/live/cards.db` (gitignored): the audit's own copy, updated daily in the background while the app runs, from
   Scryfall's `oracle_cards` and `oracle_tags` bulk files (one listing request plus two downloads; never page through

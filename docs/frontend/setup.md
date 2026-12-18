@@ -1,4 +1,7 @@
-# Frontend setup (Phase 1)
+# Frontend setup
+
+**The app now exists in `frontend/`: to run it you only need `cd frontend && npm install && npm run dev`.** The
+steps below are the record of how it was created.
 
 Stack: Vite + React + TypeScript in `frontend/`, next to the Python app, which keeps serving `/api` and `/img` on
 port 8000. Rules: `/DESIGN.md`. Run everything from the repo root. Needs Node 20.19+ or 22.12+.
@@ -68,7 +71,7 @@ This also installs `lucide-react`, `recharts` (the version shadcn's charts suppo
 ## 4. Tables and fonts
 
 ```bash
-npm install @tanstack/react-table@^8 @fontsource-variable/inter @fontsource/instrument-serif
+npm install @tanstack/react-table@^8 @fontsource-variable/inter
 npm uninstall @fontsource-variable/geist
 ```
 
@@ -77,21 +80,15 @@ TanStack Table is pinned to version 8 on purpose: npm's latest is 9.3, and shadc
 
 ## 5. The theme
 
-Copy `docs/frontend/globals.css` over `frontend/src/index.css` (it replaces the colors `shadcn init` wrote).
+The theme is `frontend/src/index.css` (it replaced the colors `shadcn init` wrote). Tailwind 4 has no
+`tailwind.config.js`: the theme is the `@theme inline` block in that CSS file.
 
-Two stock components need a one-line edit to meet `/DESIGN.md` (done in Phase 2, with the shell):
-- `badge.tsx`: `rounded-4xl` becomes `rounded-md` (stock badges are pills, ours are 6px).
-- `card.tsx`: `ring-1 ring-foreground/10` becomes `border` (the 8% hairline instead of a 10% ring).
-
-Tailwind 4 has no `tailwind.config.js`: the theme is the `@theme inline` block in that CSS file.
-
-In `frontend/index.html`, start in dark mode and name the app:
-
-```html
-<html lang="en" class="dark">
-...
-<title>One Shot</title>
-```
+Stock components edited to meet `/DESIGN.md`, to redo if one is ever re-added from shadcn:
+- `badge.tsx`: `rounded-4xl` became `rounded-md` (no pills).
+- `card.tsx`: `ring-1 ring-foreground/10` became `border` (the 8% hairline).
+- `button.tsx`: default height 40px, `lg` 44px, icon buttons 40px.
+- `input.tsx`, `input-group.tsx`: 40px high.
+- `sidebar.tsx`: rows 40px with 12px side padding, collapsed width 56px.
 
 ## 6. Run it
 

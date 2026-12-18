@@ -2,8 +2,10 @@
 
 The look is modeled on Slash.com: near-black surfaces, hairline borders, tight geometry, numbers that line up.
 These rules cover the React frontend in `frontend/`. The old page in `web/` keeps its own CSS until each screen is
-replaced. The values live in `frontend/src/index.css` (source: `docs/frontend/globals.css`): **change this file and
-the CSS together.**
+replaced. The values live in `frontend/src/index.css`: **change this file and the CSS together.**
+
+Revised 2026-12-18 on the user's review of the first theme check: no pills, no serif inside the app, no yellow
+accent, 40px click targets.
 
 ## Stack (not negotiable)
 
@@ -14,7 +16,7 @@ the CSS together.**
 | Tables | TanStack Table in the shadcn DataTable pattern | Every table, even a short one. |
 | Charts | Recharts through shadcn Charts | Colors from `--chart-1` to `--chart-5` only. |
 | Icons | Lucide React | Always `strokeWidth={1.5}`. Sizes 16px (inline, buttons, nav) or 20px (headers). |
-| Fonts | Inter (UI and body), Instrument Serif (display only) | Self-hosted through Fontsource, no font CDN. |
+| Fonts | Inter for everything in the app | Self-hosted through Fontsource, no font CDN. Display serifs are for marketing pages only, never the app. |
 
 ## Surfaces
 
@@ -35,26 +37,45 @@ Dark is the default. Light is the clean alternative behind the toggle. Depth com
 `--muted`, `--accent` and `--secondary` (shadcn's names) all equal `--elevated`, so stock components land on the
 three-step ladder without edits.
 
-## Color with meaning
+## Color: monochrome, with muted status tints
 
-The interface is neutral. Color is only ever a signal:
+The app is monochrome: the three dark surfaces, crisp white primary text, muted gray secondary text, hairline
+borders. There is **no accent color**. The primary button is white on black (black on white in light mode).
 
-| Token | Value | Means |
-|---|---|---|
-| `--look` | `#FFC21A` (text on it: `#09090B`) | **"Look here" and nothing else**: a number outside its range, a rule warning, a finding to open. Carried over from the current app. Never decoration, never a brand color, never a hover. |
-| `--destructive` | `#F87171` dark, `#DC2626` light | Errors, deleting, an illegal card |
-| `--positive` | `#4ADE80` dark, `#15803D` light | A check that passed. Use sparingly: passing is the quiet state. |
+Color appears only as a status indicator, and only in muted, low-saturation tints:
 
-Charts are grayscale (`--chart-1` to `--chart-4`) with `--chart-5` = the yellow for the one series or bar that needs
-attention.
+| Status | Text / icon | Tint behind it | Dark | Light |
+|---|---|---|---|---|
+| Pass | `text-pass` | `bg-pass-surface` | `#86B89A` on 12% of itself | `#3F7A57` on 10% |
+| Warning | `text-warn` | `bg-warn-surface` | `#C9B27C` on 12% | `#8A6D1F` on 10% |
+| Fail | `text-fail` (= `--destructive`) | `bg-fail-surface` | `#D08C8C` on 12% | `#A64545` on 10% |
+
+- A status is a small dot or icon plus a word, or a tinted rectangular badge. Never a bright filled chip.
+- Never use a status color for decoration, navigation, selection, links or a brand moment.
+- Passing is the quiet state: show it plainly, or not at all.
+- Charts are grayscale (`--chart-1` to `--chart-5`). A bar that needs attention takes a status tint, nothing brighter.
 
 ## Geometry
 
 - **10px** (`rounded-xl` or `rounded-lg`, both map to `--radius: 0.625rem`): cards, panels, dialogs, sheets, table wrappers.
-- **6px** (`rounded-md`): buttons, badges, inputs, selects, menu items, nav items.
+- **6px** (`rounded-md`, and `rounded-lg`, which is mapped to 6px because shadcn's controls use it): buttons, badges,
+  inputs, selects, tabs, menu items, nav rows.
 - **4px** (`rounded-sm`): checkboxes, tiny chips inside a row.
-- Nothing else. No `rounded-full` except avatars and status dots.
+- Nothing else. **No pills:** `rounded-full` is for avatars and 8px status dots only, never for badges, nav,
+  filters, tabs or anything clickable.
 - Borders are 1px. No 2px borders, no outlines as decoration (focus rings are the exception).
+
+## Click targets
+
+Every interactive thing gets a generous, deliberate target.
+
+- **40px high at least** (`h-10`): buttons, nav rows, view tabs, inputs, the search bar, selects, menu rows.
+  44px (`h-11`) for the main action of a form.
+- Rectangular, 6px corners, with a visible hover fill (`bg-elevated`). No bare text links as navigation.
+- A filter or a toggle is a 40px rectangular button or tab, not a small chip.
+- The stock shadcn sizes are already changed to this (`button.tsx`, `input.tsx`, `input-group.tsx`, `sidebar.tsx`).
+  `size="sm"` and `size="xs"` exist only for controls inside a dense table row.
+- Badges are labels, not buttons: 6px corners, never clickable.
 
 ## Spacing and density
 
@@ -65,30 +86,39 @@ attention.
 | Page padding | 24px (`p-6`), 16px under 768px |
 | Gap between cards | 16px (`gap-4`) |
 | Card padding | 20px (`p-5`); 16px for dense cards |
-| Header bar height | 48px (`h-12`) |
-| Sidebar | 256px open, 48px collapsed to icons |
+| Header | Title row 64px (`h-16`), then the view tabs row (40px tabs) |
+| Sidebar | 256px open, 56px collapsed to icons; rows 40px with 4px between |
 | Table row | 40px (`h-10`), cell padding `px-3` |
-| Controls | 32px high (`h-8`) by default, 36px for the primary action in a form |
+
+## The shell
+
+- **Sidebar** (shadcn Sidebar, collapses to icons): brand, then one full-width primary button (Audit a Deck), then
+  the four sections (Decks, Deck Audit, Card Search & Recs, Game Logs), and Settings plus the dark/light toggle at
+  the bottom. Keep the nav to these four: a new feature becomes a view tab inside a section first.
+- **Header**: the page or deck title on the left, one search bar (`Search cards or decks...`, `⌘K`) and a secondary
+  Import button on the right, and under the title a single layer of rectangular view tabs. Never a second tab row.
+- Sections and their tabs are listed in `frontend/src/components/nav.ts`.
 
 ## Type
 
-Base size is 14px. Weights 400, 500 and 600 only.
+Inter only. Base size is 14px. Weights 400, 500 and 600 only.
 
-| Role | Font | Size / line | Weight | Notes |
-|---|---|---|---|---|
-| Display (page hero, empty states, big verdicts) | Instrument Serif | 36 / 40 or 30 / 36 | 400 | Tracking `-0.01em`. Never under 24px, never in tables, buttons or nav. |
-| Page title | Inter | 20 / 28 | 600 | Tracking `-0.01em` |
-| Section and card title | Inter | 14 / 20 | 500 | |
-| Body, table cells, controls | Inter | 14 / 20 | 400 | |
-| Labels, column heads, captions | Inter | 12 / 16 | 500 | `text-muted-foreground`. Sentence case, no all-caps tracking tricks. |
-| KPI value | Inter | 24 / 32 or 30 / 36 | 600 | Tracking `-0.02em` |
+| Role | Size / line | Weight | Notes |
+|---|---|---|---|
+| Page or deck title | 18 / 28 | 600 | Tracking `-0.015em` |
+| Big verdicts, empty states | 24 / 32 or 30 / 36 | 600 | Tracking `-0.02em`. Still Inter. |
+| Section and card title | 14 / 20 | 500 | |
+| Body, nav, tabs, table cells, controls | 14 / 20 | 400 (500 when active) | |
+| Labels, column heads, captions | 12 / 16 | 500 | `text-muted-foreground`. Sentence case, no all-caps tracking tricks. |
+| KPI value | 24 / 32 or 30 / 36 | 600 | Tracking `-0.02em` |
 
 **Numbers:** `tabular-nums` is set on `body`, so every count, mana value, percentage, price and table column lines
 up without opting in. Never turn it off. Number columns are right-aligned; units and signs sit in muted text.
 
 ## Icons and motion
 
-- Lucide only, `strokeWidth={1.5}`, color inherited from text. No filled icons, no emoji as icons.
+- Lucide only, `strokeWidth={1.5}` (also set once in `index.css` for every `.lucide` icon, so shadcn's own icons
+  match), color inherited from text. No filled icons, no emoji as icons.
 - Motion is 150ms for hover and press, 200ms for sheets and dialogs, ease-out. No bounce, no glow, no shimmer
   except the Skeleton loader.
 
@@ -101,14 +131,16 @@ up without opting in. Never turn it off. Number columns are right-aligned; units
 4. **No styling and data wiring in the same step.** A screen is built static with realistic mock data first, reviewed,
    and only then connected to `/api`. Mock data lives in `frontend/src/mocks/`, never inline in a component.
 5. **No color outside the tokens.** No hex values or `bg-zinc-*` style palette classes in components.
-6. **No yellow that doesn't mean "look here".**
+6. **No accent color.** No yellow, no brand hue, no neon. Status tints only, and only muted.
+7. **No pills and no small targets.** Nothing clickable under 40px high, nothing clickable with `rounded-full`.
+8. **No serif inside the app.**
 
 ## Layout of the code
 
 ```
 frontend/src/
   components/ui/     shadcn components, edited only to meet this file
-  components/        the shell and shared pieces (data-table, kpi, page-header)
+  components/        the shell (app-sidebar, app-header, nav, theme-provider) and shared pieces
   screens/           one folder per screen
   mocks/             hardcoded data for static-first screens
   lib/               utils, later the /api client
@@ -122,4 +154,5 @@ frontend/src/
 - Radii are only 10, 6 or 4.
 - Digits line up in every column and KPI row.
 - No shadow in dark, no gradient, at most one primary button per view.
-- Yellow appears only where the player should look.
+- Monochrome apart from muted status tints.
+- Every button, tab, nav row and field is at least 40px high and rectangular.
