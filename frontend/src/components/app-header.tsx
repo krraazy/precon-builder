@@ -8,7 +8,7 @@ import { SidebarTrigger } from "@/components/ui/sidebar"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 /** Title, search and Import on the first row; one layer of rectangular view tabs on the second. */
-export function AppHeader({ section }: { section: Section }) {
+export function AppHeader({ section, tab, onTab }: { section: Section; tab: string; onTab: (tab: string) => void }) {
   return (
     <header className="sticky top-0 z-10 border-b bg-background">
       <div className="flex h-16 items-center gap-3 px-4 md:px-6">
@@ -30,7 +30,7 @@ export function AppHeader({ section }: { section: Section }) {
           </Button>
         </div>
       </div>
-      <Tabs key={section.id} defaultValue={section.tabs[0]} className="px-4 pb-2 md:px-6">
+      <Tabs value={tab} onValueChange={onTab} className="px-4 pb-2 md:px-6">
         <TabsList className="h-10 w-full justify-start gap-1 overflow-x-auto rounded-none bg-transparent p-0 group-data-horizontal/tabs:h-10">
           {section.tabs.map((tab) => (
             <TabsTrigger

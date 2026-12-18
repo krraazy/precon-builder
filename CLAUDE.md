@@ -560,8 +560,9 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
 - `frontend/`: Vite + React + TypeScript, Tailwind 4, shadcn/ui (Radix base, Nova preset), beside the Python app,
   which keeps serving `/api` and `/img` (Vite proxies both to port 8000). `web/` is untouched until each screen is
   replaced. Run: `cd frontend && npm install && npm run dev`. How it was set up: `docs/frontend/setup.md`.
-- The user's phases: 1 rules and setup (done), 2 the empty shell (built, waiting for approval), 3 one static screen
-  at a time with mock data, asking which screen first, 4 polish. **Stop for approval after each; never style and wire
+- The user's phases: 1 rules and setup (done), 2 the empty shell (done), 3 one static screen
+  at a time with mock data (the user's order: deck builder, then audit; the deck builder is built in
+  `frontend/src/screens/deck-builder/` from `src/mocks/deck.ts`, a real Anowon build, and waits for approval), 4 polish. **Stop for approval after each; never style and wire
   data in the same step.**
 - The look (the user's corrections, 2026-12-18): monochrome Slash-style dark surfaces, Inter only, no accent color
   (the old yellow "look here" rule doesn't apply here), muted status tints only, no pills, every click target 40px+.

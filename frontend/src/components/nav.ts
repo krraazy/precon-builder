@@ -7,17 +7,16 @@ export type Section = {
   /** What the header shows while this section is open. Placeholder text until the screens exist. */
   title: string
   tabs: string[]
+  /** The tab that is open first, when it isn't the first one. */
+  start?: string
 }
 
+export const DECK_TABS = ["Overview", "Decklist", "Curve & Stats", "Cuts & Swaps", "Combos"]
+
 export const SECTIONS: Section[] = [
-  { id: "decks", label: "Decks", icon: Layers, title: "Decks", tabs: ["All decks", "Starred", "Imported"] },
-  {
-    id: "audit",
-    label: "Deck Audit",
-    icon: ClipboardCheck,
-    title: "Anowon, the Ruin Thief",
-    tabs: ["Overview", "Decklist", "Curve & Stats", "Cuts & Swaps", "Combos"],
-  },
+  // An open deck. The deck list page comes later; for now Decks opens the sample deck.
+  { id: "decks", label: "Decks", icon: Layers, title: "Anowon, the Ruin Thief", tabs: DECK_TABS, start: "Decklist" },
+  { id: "audit", label: "Deck Audit", icon: ClipboardCheck, title: "Deck Audit", tabs: ["Overview", "Curve", "Cards", "Checks"] },
   { id: "cards", label: "Card Search & Recs", icon: Compass, title: "Card Search & Recs", tabs: ["Search", "Recommendations"] },
   { id: "games", label: "Game Logs", icon: History, title: "Game Logs", tabs: ["All games", "By deck", "By pod"] },
 ]
