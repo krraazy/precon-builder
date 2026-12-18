@@ -1,7 +1,8 @@
 "use strict";
 // Audit mode. The server does all the counting (pcb/audit); this draws one payload and sends clicks back.
-// The main picture is the deck itself: your cards in piles by job, with a yellow sleeve for every gap. Yellow always
-// means "look here". Details slide in from the side, one question at a time.
+// The overview says what's off in one sentence, then walks through every category: its number, where that sits
+// against the target, where its cards sit on the curve, and the cards themselves. Yellow always means "look here".
+// A fix opens in place; other details slide in from the side, one question at a time.
 (() => {
   const ROLES = [
     ["accelerator", "Yes", "The commander speeds things up. The deck still wins without it."],
@@ -37,6 +38,8 @@
   const FILTERS = { ramp: ["ramp_early", "ramp_scaling", "ramp_explosive"], draw: ["ca_engine", "ca_independent", "ca_rebuild"], removal: ["targeted"], mass: ["mass"], plan: ["plan"] };
   const FIRST = ["card_advantage", "mass", "ramp", "targeted", "plan", "lands"];  // the biggest gaps come up first
   const LEGAL = ["size", "singleton", "color_identity", "legality"];
+  const SHOWS = [["text", "Text"], ["compact", "Text compact"], ["grid", "Image grid"], ["stacks", "Image stacks"]];
+  const LIMIT = 12;        // cards shown in a category before "Show the other N"
   const COUNT = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
 
   let A = null;            // the audit on screen
@@ -48,6 +51,12 @@
   let ideas = null;        // { body, list, at, error } for the panel on top
   let parked = [];         // ideas of the panels underneath, so Back returns to the one you were looking at
   let view = {};           // filters and what's unfolded, for this deck
+  let showAs = "text";     // how every category shows its cards
+  let more = {};           // categories showing all their cards
+  let seen = new Set();    // categories already scrolled into view, so they don't animate twice
+  let inline = null;       // the fix open in place: { key, list, at, error }
+  let io = null;
+  try { const v = localStorage.getItem("auShow"); if (SHOWS.some(([k]) => k === v)) showAs = v; } catch { /* not remembered */ }
   const fresh = () => ({ curve: "", cards: "", q: "", notes: false, bracket: 0, roles: false, effects: false, keep: false });
   const blank = (bracket = 3) => ({ text: "", commander: "", settings: { bracket, role: "", module: "", profile: "", ladder: "A", overlap: {} } });
   let draft = blank();     // the start page's answers; every new deck starts from blank ones
@@ -66,12 +75,13 @@
   const unit = (r) => /%$/.test(r.value) ? "%" : "";
   const word = (text, fix) => `<span class="au-said">${fix ? `<mark>${esc(text)}</mark>` : esc(text)}</span>`;
   const finding = (key) => A.findings.find((f) => f.key === key);
-  function state(r) {  // the one word or two next to a number, and whether it needs the player
+  const state = (r) => word(...saidOf(r));
+  function saidOf(r) {  // the one word or two next to a number, and whether it needs the player
     const f = finding(r.key), fix = !!f && f.group === "fix";
     const said = f && f.group === "kept" ? "Kept" : r.status === "NOT MEASURED" ? "Not checked" : r.status === "VIOLATION" ? (r.key === "size" ? `${r.gap} off` : "Over")
       : r.key === "two_mv_peak" ? (r.status === "ON" ? "Good" : "Not yet") : r.status === "LOW" ? `${r.gap}${unit(r)} short` : r.status === "HIGH" ? `${r.gap}${unit(r)} extra`
       : r.aim === "no target" ? "" : "Good";
-    return word(said, fix);
+    return [said, fix];
   }
 
   // ---------------------------------------------------------------------------------------------- the numbers
@@ -115,6 +125,7 @@
     $("#navBuild").classList.remove("on");
     $("#navAudit").classList.add("on");
     $("#auditStart").hidden = which !== "start";
+    if (which !== "page") $("#auTop").innerHTML = "";
     page.hidden = which !== "page";
   }
   function toStart() {
@@ -125,7 +136,7 @@
   }
   function take(data, isNew) {
     A = data;
-    if (isNew) { view = fresh(); stack = []; }
+    if (isNew) { view = fresh(); stack = []; more = {}; seen = new Set(); inline = null; }
     if (location.hash !== at()) history.pushState(null, "", at());
     show("page");
     render();
@@ -174,11 +185,14 @@
       const data = await api(path, Object.assign({ id }, body));
       if (!A || A.id !== id) return true;  // saved, but another deck is open now
       A = data;
+      const fixing = inline && inline.key;
+      inline = null;
       if (here() !== from) return true;    // saved, but they've gone somewhere else
       ideas = null;
       parked = parked.map(() => null);
       Object.assign(view, { keep: false, effects: false });
       stack = stack.filter((s) => s.t !== "line" && (s.t !== "card" || s.card || A.cards[s.v]) && (s.t !== "metric" || rowOf(s.v)));
+      if (fixing && fixes().some((f) => f.key === fixing && f.can_fix)) loadInline(fixing);  // still short: the next idea
       render();
       if (said) say(said, undo);
       return true;
@@ -206,7 +220,6 @@
   async function renderStart() {
     const s = draft.settings;
     $("#auditStart").innerHTML = `
-      <header class="au-top"><div><b>Audit</b></div><nav></nav><div class="end"><button type="button" class="au-link" data-do="build">Build a deck</button></div></header>
       <div class="au-start">
         <h1>Audit a deck</h1>
         <p class="au-lead">Bring any Commander deck. You'll see what it has, what it's missing, and what every fix would change.</p>
@@ -291,61 +304,147 @@
 
   // ---------------------------------------------------------------------------------------------- the page
   function render() {
-    const nav = (cls) => `<nav class="${cls}" aria-label="Parts of the audit">${TABS.map(([k, t]) => `<button type="button" data-do="tab" data-v="${k}" ${tab === k ? 'aria-current="page"' : ""}>${t}</button>`).join("")}</nav>`;
-    page.innerHTML = `
-      <header class="au-top"><div><button type="button" class="au-link" data-do="start" aria-label="All decks">${CHEVRON}Decks</button>
-          <button type="button" class="who" data-do="card" data-v="${esc(A.commanders[0])}">${esc(A.commanders.join(" and "))}</button></div>
-        ${nav("au-tabs")}
-        <div class="end"><button type="button" class="au-link" data-do="share">Share</button><button type="button" class="au-link" data-do="settings">Settings</button></div></header>
-      <div class="au-body" data-tab="${tab}">${{ overview, curve, cards, checks }[tab]()}</div>${nav("au-tabbar")}`;
+    const tabs = `<nav class="au-tabs" aria-label="Parts of the audit">${TABS.map(([k, t]) => `<button type="button" data-do="tab" data-v="${k}" ${tab === k ? 'aria-current="page"' : ""}>${t}</button>`).join("")}
+      <span class="end"><button type="button" data-do="share">Share</button><button type="button" data-do="settings">Settings</button></span></nav>`;
+    page.innerHTML = `${tab === "overview" ? hero() : ""}${tabs}<div class="au-body" data-tab="${tab}">${{ overview, curve, cards, checks }[tab]()}</div>`;
+    $("#auTop").innerHTML = `${A.can_undo ? `<button type="button" class="top-btn line" data-do="undo">Undo last change</button>` : ""}<button type="button" class="top-btn" data-do="copy">Export list</button>`;
     renderSheet();
+    watch();
   }
   const heading = (h, lead) => `<div class="au-title"><h1>${esc(h)}</h1><p class="au-lead">${esc(lead)}</p></div>`;
 
+  // Categories animate in once, the first time they scroll into view. Nothing is hidden before that.
+  function watch() {
+    if (io) io.disconnect();
+    const els = [...page.querySelectorAll(".au-cat:not(.seen)")];
+    if (!els.length) return;
+    const show = (el, lively) => {
+      seen.add(el.dataset.cat);
+      if (lively) el.querySelectorAll(".au-item").forEach((x, i) => (x.style.animationDelay = Math.min(i * 28, 420) + "ms"));
+      el.classList.add("seen");
+      if (lively) el.classList.add("reveal");
+    };
+    if (typeof IntersectionObserver === "undefined") return els.forEach((el) => show(el, false));
+    io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); show(e.target, true); } }), { rootMargin: "0px 0px -12% 0px" });
+    els.forEach((el) => io.observe(el));
+  }
+
   // ---------------------------------------------------------------------------------------------- overview
-  function gap(f) {  // one yellow sleeve
+  function gap(f) {  // a yellow button for a finding that belongs to no category
     const r = f.key && rowOf(f.key);
     let n = "!", t = f.text;
     if (f.kind === "unresolved") { n = "?"; t = `I couldn't read “${f.line}”`; }
-    else if (r && f.kind !== "violation") {
-      const what = NEEDS[f.key] || low(name(r)), less = r.status === "HIGH";
-      [n, t] = unit(r) ? [less ? "−" : "+", `${name(r)}: ${r.value}, aim for ${r.aim}`] : f.key === "avg_mv" ? [less ? "−" : "+", `${name(r)}: ${r.value}, aim for ${r.aim}`] : [String(r.gap), `${less ? "less" : "more"} ${what}`];
+    else if (r && f.kind !== "violation") [n, t] = ["", flagText(f)];
+    return `<button type="button" class="au-gap" data-do="${f.kind === "unresolved" ? "line" : "metric"}" data-v="${esc(f.kind === "unresolved" ? f.line : f.key)}">${n ? `<b>${esc(n)}</b>` : ""}<span>${esc(t)}</span></button>`;
+  }
+  function flagText(f) {  // what's off, in a few words
+    const r = rowOf(f.key);
+    if (!r || f.kind === "violation") return f.text;
+    const what = NEEDS[f.key] || low(name(r));
+    if (unit(r) || f.key === "avg_mv" || r.status === "NOT MEASURED" || !r.gap) return `${name(r)}: ${r.value}, aim for ${r.aim}`;
+    return r.status === "HIGH" ? `${cap(what)}: ${r.gap} over` : `Room for ${r.gap} more ${what}`;
+  }
+  function hero() {
+    const n = fixes().length, s = A.settings, gs = groups(), bad = new Set(fixes().map((f) => f.key));
+    const good = gs.filter((g) => !g.rows.some((r) => bad.has(r.key))).length, allShort = fixes().every((f) => f.kind === "low"), many = COUNT[n] || n;
+    const plan = A.archetype ? A.archetype.name : PLANS.find(([k]) => k === s.profile)[1];
+    const mark = allShort ? `${many} ${n === 1 ? "gap" : "gaps"} to fill` : `${many} ${n === 1 ? "thing" : "things"} to fix`;
+    const rest = good ? `, and ${low(COUNT[good] || String(good))} ${good === 1 ? "category that is already where it should be" : "categories that are already where they should be"}` : "";
+    return `<section class="au-hero"><p class="pre">Audit for <button type="button" class="au-link" data-do="settings">bracket ${s.bracket}, ${esc(low(plan))}</button>, ${plural(total(Object.keys(A.cards)), "card")}, checked against your primer</p>
+      <h1>${esc(A.commanders.join(" and "))}</h1>
+      <p class="say">${n ? `${n < 3 ? "Close. " : ""}<button type="button" data-do="next">${esc(mark)}</button> before this plays like a bracket ${s.bracket} deck${esc(rest)}.` : esc(A.verdict.headline)}</p></section>`;
+  }
+
+  function band(r) {  // where a number sits against its target, in percent of the bar
+    const v = parseFloat(r.value), nums = (r.aim.match(/[\d.]+/g) || []).map(Number);
+    if (!nums.length || isNaN(v)) return null;
+    const lo = /^up to/.test(r.aim) ? 0 : nums[0], hi = /or more/.test(r.aim) ? null : nums[nums.length - 1];
+    const max = Math.max(v, lo, hi || 0) * 1.2 || 1;
+    return { left: (lo / max) * 100, width: (((hi == null ? max : hi) - lo) / max) * 100, at: (v / max) * 100 };
+  }
+  function verdict(g) {
+    const m = g.main, f = finding(m.key), [said] = saidOf(m);
+    if (f && f.group === "kept") return `Kept on purpose${f.reason ? `: “${f.reason}”` : ""}. ${g.about}`;
+    if (f && f.risk) return `${said ? cap(said) + ". " : ""}${f.risk}`;
+    return `${said && said !== "Good" ? cap(said) + ". " : m.aim === "no target" ? "" : "In range. "}${g.about}`;
+  }
+  function flag(f) {
+    const open = !!inline && inline.key === f.key;
+    return `<div class="au-flag"><div class="top"><strong>${esc(flagText(f))}</strong>
+      ${f.can_fix ? `<button type="button" class="au-btn" data-do="fix" data-v="${esc(f.key)}" aria-expanded="${open}">${open ? "Hide the fix" : "See a fix"}</button>`
+        : `<button type="button" class="au-btn" data-do="metric" data-v="${esc(f.key)}">See why</button>`}</div>
+      ${open ? `<div class="au-fix">${fixHtml(f)}</div>` : ""}</div>`;
+  }
+  async function loadInline(key) {
+    const id = A.id, mine = (inline = { key, at: 0 });
+    let got;
+    try { got = { list: (await api("/api/audit/ideas", { id, key })).ideas }; } catch (e) { got = { error: e.message }; }
+    if (inline !== mine || !A || A.id !== id) return;
+    Object.assign(inline, got);
+    if (root.hidden || tab !== "overview") return;
+    const b = document.activeElement;
+    if (b && page.contains(b) && b.dataset.do) redraw(b); else render();
+  }
+  function fixHtml(f) {
+    const keepBtn = f.can_keep ? `<button type="button" class="au-btn under" data-do="fixkeep" data-v="${esc(f.key)}">Keep it as it is</button>` : "";
+    if (!inline.list && !inline.error) return `<p class="au-wait">Trying changes on your deck…</p>`;
+    if (inline.error) return `<p class="au-error">${esc(inline.error)}</p>`;
+    if (!inline.list.length) return `<p>I couldn't find one change that helps. Open any card to try your own.</p><div class="au-acts">${keepBtn}</div>`;
+    const i = inline.list[inline.at], label = (e) => NAMES[e.key] || e.label;
+    const link = (n) => `<button type="button" class="au-link" data-do="${A.cards[n] ? "card" : "peek"}" data-v="${esc(n)}">${esc(n)}</button>`;
+    const fx = i.effects.filter((e) => e.change !== "same").filter((e, k) => k < 3 || e.change === "worse")
+      .map((e, k) => { const t = `${esc(k ? low(label(e)) : label(e))} ${esc(e.before)} to ${esc(e.after)}`; return e.change === "worse" ? `<mark>${t}</mark>` : t; });
+    return `<p class="title">${i.cut && i.add ? `Add ${link(i.add)}, cut ${link(i.cut)}` : i.add ? `Add ${link(i.add)}` : `Cut ${link(i.cut)}`}${i.price ? `, $${(+i.price).toFixed(2)}` : ""}</p>
+      <p>${fx.length ? cap(join(fx)) + ". " : ""}${i.clean ? (i.combos_checked ? "Nothing else gets worse." : "No count gets worse, but I couldn't check it for two-card combos.") : "Something else gets worse. It's marked in yellow."} ${esc(i.curve)}${i.flavor ? ` ${esc(cap(i.flavor))}.` : ""}</p>
+      <div class="au-acts"><button type="button" class="au-btn" data-do="fixswap">${i.cut && i.add ? "Make this swap" : i.add ? "Add it" : "Cut it"}</button>
+        ${inline.list.length > 1 ? `<button type="button" class="au-btn line" data-do="fixnext">Show another idea</button>` : ""}${keepBtn}</div>`;
+  }
+  function cardList(g, names, why) {
+    const m = g.main, c = (n) => A.cards[n], mv = (n) => (isLand(c(n)) ? "" : c(n).mv), nm = (n) => (c(n).qty > 1 ? `${n}, ${c(n).qty} copies` : n);
+    if (!names.length) return `<p>${m.value === "0" ? "No card in your deck does this yet." : "This number comes from the whole deck, not single cards."}</p>`;
+    const cut = showAs === "text" || showAs === "grid", shown = cut && !more[g.key] ? names.slice(0, LIMIT) : names, rest = names.length - shown.length;
+    let html;
+    if (showAs === "text") html = `<ul class="au-cards text">${shown.map((n) => `<li class="au-item"><button type="button" data-do="card" data-v="${esc(n)}">
+      <span class="cd mini" aria-hidden="true">${c(n).image ? `<img src="${esc(img(c(n).image, "small"))}" alt="" loading="lazy" decoding="async">` : ""}</span>
+      <span class="what"><b>${esc(nm(n))}</b><small>${esc(cap(why[n] || ""))}</small></span><span class="mv">${mv(n)}</span></button></li>`).join("")}</ul>`;
+    else if (showAs === "compact") html = `<ul class="au-cards compact">${shown.map((n) => `<li class="au-item"><button type="button" data-do="card" data-v="${esc(n)}"><span class="nm">${esc(nm(n))}</span><span class="mv">${mv(n)}</span></button></li>`).join("")}</ul>`;
+    else if (showAs === "grid") html = `<div class="au-grid">${shown.map((n) => cardBtn(n, "au-item")).join("")}</div>`;
+    else {
+      const by = new Map();
+      shown.forEach((n) => { const k = isLand(c(n)) ? "Lands" : c(n).mv >= 6 ? "Six or more mana" : `${c(n).mv} mana`; by.set(k, (by.get(k) || []).concat(n)); });
+      html = `<div class="au-stacks">${[...by].map(([k, list]) => `<div class="au-stackcol"><p>${k}</p>${list.map((n) => cardBtn(n, "au-item")).join("")}</div>`).join("")}</div>`;
     }
-    return `<button type="button" class="au-gap" data-do="${f.kind === "unresolved" ? "line" : "metric"}" data-v="${esc(f.kind === "unresolved" ? f.line : f.key)}"><b>${esc(n)}</b><span>${esc(t)}</span></button>`;
+    return html + (cut && (rest || more[g.key]) && names.length > LIMIT ? `<button type="button" class="au-link" data-do="more" data-v="${g.key}">${more[g.key] ? "Show fewer" : `Show the other ${rest}`}</button>` : "");
   }
-  function pile(g) {
-    const list = cardsIn(g.main).flatMap((c) => Array(g.key === "lands" ? A.cards[c.name].qty : 1).fill(c.name)), n = list.length;
-    const order = g.key === "lands" ? list : list.sort((a, b) => A.cards[a].mv - A.cards[b].mv || a.localeCompare(b));
-    const step = Math.min(27, 250 / Math.max(1, n - 1)), off = Math.round(Math.max(0, Math.min(12, 28 - step)));
-    const m = g.main, count = m.status === "LOW" ? `${m.value} of ${m.aim.match(/[\d.]+/)[0]}` : m.status === "HIGH" ? `${m.value}, a little high` : m.aim === "no target" ? m.value : `${m.value}, on target`;
-    const keys = new Set(g.rows.map((r) => r.key));
-    return `<div class="au-pile"><button type="button" class="top" data-do="list" data-v="${g.key}"><b>${esc(g.name)}</b><small>${esc(count)}</small></button>
-      <div class="gaps">${fixes().filter((f) => keys.has(f.key)).map(gap).join("")}</div>
-      ${n ? `<button type="button" class="stack" data-do="list" data-v="${g.key}" aria-label="See ${esc(low(g.name))}" style="--step:${step.toFixed(1)}px;--off:${off}px">${order.map((x) => face(A.cards[x])).join("")}</button>` : ""}</div>`;
-  }
-  function lead() {
-    const n = fixes().length;
-    if (!n) return A.verdict.headline;
-    const gs = groups(), bad = new Set(fixes().map((f) => f.key)), be = (a, many, one) => (a.length > 1 || a[0] === "lands" ? many : one);
-    const good = gs.filter((g) => !g.rows.some((r) => bad.has(r.key))).map((g) => low(g.name)), needs = gs.filter((g) => bad.has(g.main.key)).map((g) => low(g.name));
-    return [good.length ? `${cap(join(good))} ${be(good, "look", "looks")} good.` : "", needs.length ? `${cap(join(needs))} ${be(needs, "need", "needs")} the most work.` : ""].filter(Boolean).join(" ") || "Every category has a little to fix.";
+  function section(g, flags) {
+    const m = g.main, b = band(m), bad = flags.some((f) => f.key === m.key), list = cardsIn(m), why = Object.fromEntries(list.map((c) => [c.name, c.why]));
+    const names = [...new Set(list.map((c) => c.name))];
+    if (g.key !== "lands") names.sort((x, y) => A.cards[x].mv - A.cards[y].mv || x.localeCompare(y));
+    const top = Math.max(...m.by_mv, 1), zone = (i) => m.zones.some((z) => i + 1 >= z.from && i + 1 <= z.to);
+    return `<section class="au-cat${seen.has(g.key) ? " seen" : ""}" id="cat-${g.key}" data-cat="${g.key}">
+      <div class="au-side"><h2>${esc(g.name)}</h2>
+        <button type="button" class="au-count" data-do="metric" data-v="${esc(m.key)}" aria-label="${esc(g.name)}: ${esc(m.value)}. See the details">${esc(cap(m.value))}</button>
+        <p class="au-verdict">${esc(verdict(g))}</p>
+        ${b ? `<div class="au-band" aria-hidden="true"><i class="zone" style="left:${b.left.toFixed(1)}%;width:${b.width.toFixed(1)}%"></i><i class="au-mark${bad ? " look" : ""}" style="--at:${b.at.toFixed(1)}%"></i></div>
+          <p class="au-fineprint">Your primer asks for ${esc(m.aim)} for this deck.</p>` : m.aim === "no target" ? `<p class="au-fineprint">The primer sets no target for this one.</p>` : ""}
+        ${m.by_mv.length ? `<h3>Where they sit on your curve</h3>
+          <div class="au-mini" role="img" aria-label="${esc(m.by_mv.map((n, i) => `${n} at ${i === 5 ? "six or more" : i + 1}`).join(", "))}">${m.by_mv.map((n, i) => `<span class="${zone(i) ? "in-zone" : ""}"><i style="--h:${n ? Math.round((n / top) * 44) : 0}px"></i><small>${i === 5 ? "6+" : i + 1}</small></span>`).join("")}</div>
+          ${m.zones.map((z) => `<p class="au-fineprint">${esc(cap(z.span))}: ${esc(z.have)}, ${z.aim === "no target" ? "no target" : `aim for ${esc(z.aim)}`}</p>`).join("")}<p class="au-fineprint">${esc(m.mv_target)}</p>` : ""}
+        ${g.rows.length > 1 ? `<button type="button" class="au-link" data-do="list" data-v="${g.key}">All ${g.rows.length} numbers for ${esc(low(g.name))}</button>` : ""}</div>
+      <div class="au-main">${flags.map(flag).join("")}${cardList(g, names, why)}</div></section>`;
   }
   function overview() {
-    const fix = fixes(), gs = groups(), n = fix.length, s = A.settings;
-    const placed = new Set(gs.flatMap((g) => g.rows.map((r) => r.key))), loose = inOrder().filter((f) => !placed.has(f.key));
-    const allShort = fix.every((f) => f.kind === "low"), many = COUNT[n] || n;
-    const head = !n ? "Ready to play" : allShort ? `${many} ${n === 1 ? "gap" : "gaps"} to fill` : `${many} ${n === 1 ? "thing" : "things"} to fix`;
-    const plan = A.archetype ? A.archetype.name : PLANS.find(([k]) => k === s.profile)[1];
+    const gs = groups(), order = inOrder();
+    const placed = new Set(gs.flatMap((g) => g.rows.map((r) => r.key))), loose = order.filter((f) => !placed.has(f.key));
+    const mine = (g) => { const keys = new Set(g.rows.map((r) => r.key)); return order.filter((f) => f.key && keys.has(f.key)); };
     const ask = A.confirm.flatMap((c) => c.jobs.map((j) => ({ c, j }))), q = ask[0];
     const look = A.findings.filter((f) => f.group === "look").length, kept = A.findings.filter((f) => f.group === "kept").length;
     const crowded = A.curve.piles.some((p) => p.crowded), avg = A.curve.notes.find((r) => r.key === "avg_mv");
     const note = (h, p, act, k, v = "") => `<div><h2>${esc(h)}</h2><p>${esc(p)}</p><button type="button" class="au-link" data-do="${k}" data-v="${v}">${esc(act)}</button></div>`;
-    return `<section class="au-hero"><div><h1>${esc(head)}</h1><p class="au-lead">${esc(lead())}</p>
-          <div class="au-acts">${n ? `<button type="button" class="au-btn" data-do="next">${allShort ? "Start filling" : "Start fixing"}</button>` : ""}
-            <button type="button" class="au-link" data-do="settings">Bracket ${s.bracket}, ${esc(low(plan))}</button></div></div>
-        <div class="art">${A.commanders.map((c) => `<img src="${esc(artCrop(A.cards[c].image))}" alt="Art of ${esc(c)}">`).join("")}</div></section>
+    return `<nav class="au-cats" aria-label="Categories">${gs.map((g) => `<button type="button" class="${mine(g).length ? "look" : ""}" data-do="jump" data-v="${g.key}"><span>${esc(g.name)}</span><b>${esc(g.main.value)}</b></button>`).join("")}</nav>
       ${loose.length ? `<section class="au-loose" aria-label="Also to fix">${loose.map(gap).join("")}</section>` : ""}
-      <section class="au-piles" style="--n:${gs.length}" aria-label="Your deck in piles">${gs.map(pile).join("")}</section>
+      <div class="au-show"><span>Show cards as</span>${SHOWS.map(([k, t]) => `<button type="button" data-do="show" data-v="${k}" aria-pressed="${showAs === k}">${t}</button>`).join("")}</div>
+      ${gs.map((g) => section(g, mine(g))).join("")}
       <section class="au-notes">
         ${q ? `<div class="au-asking">${cardBtn(q.c.name)}<div><h2>Is ${esc(q.c.name)} ${esc(q.j.ask)}?</h2><p>${esc(cap(q.j.why))}, but I'm not sure. ${q.c.decides ? "Your answer changes a result." : "Your answer counts for every deck."}${ask.length > 1 ? ` ${ask.length - 1} more after this.` : ""}</p>
           <div class="au-acts"><button type="button" class="au-btn line" data-do="tag" data-card="${esc(q.c.name)}" data-v="${esc(q.j.key)}" data-is="yes">Yes</button>
@@ -638,6 +737,14 @@
     curve: (b) => { view.curve = b.dataset.v; redraw(b); }, bracket: (b) => { view.bracket = +b.dataset.v; redraw(b); }, filter: (b) => { view.cards = b.dataset.v; redraw(b); },
     another: () => { ideas.at = (ideas.at + 1) % ideas.list.length; view.effects = false; drawIdea(); }, effects: () => { view.effects = !view.effects; drawIdea(); }, swap,
     suggest: () => { loadIdeas({ card: top().v }); drawIdea(); }, cut: (b) => change("/api/audit/swap", { cut: b.dataset.v, add: null }, `${b.dataset.v} is out`, true),
+    jump: (b) => { const el = document.getElementById("cat-" + b.dataset.v); if (el) el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); },
+    show: (b) => { showAs = b.dataset.v; try { localStorage.setItem("auShow", showAs); } catch { /* not remembered */ } redraw(b); },
+    more: (b) => { more[b.dataset.v] = !more[b.dataset.v]; redraw(b); },
+    fix: (b) => { if (inline && inline.key === b.dataset.v) inline = null; else loadInline(b.dataset.v); redraw(b); },
+    fixnext: (b) => { inline.at = (inline.at + 1) % inline.list.length; redraw(b); },
+    fixswap: () => { const i = inline.list[inline.at]; change("/api/audit/swap", { cut: i.cut, add: i.add }, i.add ? `${i.add} is in` : `${i.cut} is out`, true); },
+    fixkeep: (b) => { push({ t: "metric", v: b.dataset.v }); view.keep = true; renderSheet(); },
+    peek: () => { const i = inline.list[inline.at]; push({ t: "card", v: i.add, card: i.add_card }); },
     keep: () => { view.keep = true; renderSheet(); }, reason: (b) => keep(b.dataset.v), unkeep: (b) => change("/api/audit/keep", { key: b.dataset.v, keep: false }),
     result: (b) => test(b.getAttribute("aria-pressed") === "true" ? null : b.dataset.v),
     settle: (b) => change("/api/audit/line", { line: top().v, name: b.dataset.v || null }, b.dataset.v ? `${b.dataset.v} is in` : "Line removed", true),
@@ -653,12 +760,16 @@
   const keep = (reason) => change("/api/audit/keep", { key: top().v, reason }, "Kept on purpose");
   function redraw(b) {  // the page is drawn again: keep keyboard users on the button they pressed
     render();
-    const same = page.querySelector(`[data-do="${b.dataset.do}"][data-v="${CSS.escape(b.dataset.v)}"]`);
+    const same = page.querySelector(`[data-do="${b.dataset.do}"]${b.dataset.v == null ? "" : `[data-v="${CSS.escape(b.dataset.v)}"]`}`);
     if (same) same.focus({ preventScroll: true });
   }
   root.addEventListener("click", (e) => {
     const b = e.target.closest("[data-do]");
     if (b && root.contains(b)) DO[b.dataset.do](b);
+  });
+  $("#auTop").addEventListener("click", (e) => {  // this page's buttons in the shared top bar
+    const b = e.target.closest("[data-do]");
+    if (b) DO[b.dataset.do](b);
   });
   root.addEventListener("submit", (e) => {
     const own = e.target.querySelector("input"), text = own ? own.value.trim() : "";

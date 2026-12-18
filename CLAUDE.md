@@ -513,11 +513,15 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
 
 ## Audit page, phase 2 (built 2026-12-16, plan docs/superpowers/plans/2026-12-16-audit-page.md, spec sections 6-7)
 - Redesigned 2026-12-17 (the user picked it from a clickable prototype): white, black, mist, sea teal and one yellow.
-  **Yellow always means "look here" and nothing else.** Hanken Grotesk. The rest of the app keeps its dark look; the light
-  colors hang on `body:has(#audit:not([hidden]))`, which also recolors the shared dialogs and messages.
+  **Yellow always means "look here" and nothing else.** Hanken Grotesk. The light colors hang on
+  `body:has(#audit:not([hidden]))`, which also recolors the shared top bar, dialogs and messages.
+- Overview redrawn 2026-12-18 from the user's design canvas (board C): one sentence with the count of fixes, a chip per
+  category, then every category in turn: its number, a bar with the target and a marker, "Where they sit on your curve",
+  and its cards as Text / Text compact / Image grid / Image stacks (`showAs`, kept in localStorage). A yellow banner per
+  finding opens a fix in place (`inline`, its own state: the side panel's `ideas` are reset whenever a panel opens).
+  Curve, Cards and Checks are still tabs, in a row under the verdict; Share and Settings sit at its end.
 - `web/audit.js` + `web/audit.css`, address `#audit/<id>` plus `/curve`, `/cards`, `/checks` (Back works between tabs).
-  `audit.js` draws one payload and counts nothing. Overview = the deck in piles by job, with one yellow sleeve per finding
-  to fix, so the headline's count is the number of sleeves. Curve = one block per card. Details open in a side panel
+  `audit.js` draws one payload and counts nothing. Details open in a side panel
   (`stack`: list, metric, card, settings, share, test, line), one swap idea at a time. Short names are `NAMES` in audit.js.
   `app.css` loads on this page too: prefix every class with `au-` (bare `.bar` and `.curve` broke the first version).
   Every category still says its mana value spread and target, or that there is none, under "Where they sit on your curve".
@@ -534,6 +538,18 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
 - Swap ideas ask Spellbook once about every card on the list, so a "Nothing else gets worse" idea never completes a
   banned two-card combo; with no answer the page says it wasn't checked.
 - Not built, waiting on the user: accounts by email (spec section 7).
+
+## One look for the web app (built 2026-12-18, from the user's design canvas, boards C and D)
+- The app is called One Shot in the top bar. One bar for both modes: Build, Audit, My decks (the drawer).
+  Build is dark navy with Instrument Sans and Instrument Serif; Audit is light (above). The old gold and Cinzel are gone:
+  `--gold` / `--gold2` in `app.css` are now the accent and the heading color. Yellow (`--look`) means "look here" here too.
+- Deck page (`renderStep3` in `web/app.js`, board D): name and actions, View (Text / Image grid / Image stacks) and
+  Group by (Job / Card type / Mana value), then three columns: the picked card with its swaps (`#pick`, replaces the
+  swap dialog; art, votes and the why-chips live there), the deck, and the numbers next to a Wizards precon.
+  `looks()` = comparison rows outside their range plus rule warnings; it drives the badge, yellow pile titles, yellow
+  rows and the panel's list. The Claude, Tuned and Playtest panels sit under the deck (CSS `order`), on top while busy.
+- Not built, they need server work: undoing a swap (a swap back would mark the old card as the player's pick),
+  "Find and add a card" (the top search finds a commander instead), and a swap list for an empty yellow slot.
 
 ## Card data stays current (built 2026-12-16, `pcb/cardfeed.py`, spec section 7)
 - `data/live/cards.db` (gitignored): the audit's own copy, updated daily in the background while the app runs, from

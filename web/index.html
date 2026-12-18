@@ -3,32 +3,34 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Precon Builder</title>
+  <title>One Shot</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Hanken+Grotesk:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="app.css">
   <link rel="stylesheet" href="audit.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='6' y='3' width='20' height='26' rx='3' fill='%23c9a45c'/><rect x='9' y='6' width='14' height='9' rx='1' fill='%231a1712'/></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='6' y='3' width='20' height='26' rx='3' fill='%2318202c'/><rect x='9' y='6' width='14' height='9' rx='1' fill='%236cc7e6'/></svg>">
 </head>
 <body>
   <header class="topbar">
-    <div class="brand" role="button" tabindex="0" id="home">
-      <span class="brand-mark"></span>
-      <div>
-        <h1>Precon Builder</h1>
-        <p>Build a Commander deck the way Wizards would ship it</p>
-      </div>
-    </div>
-    <nav class="modes-nav" aria-label="What do you want to do?">
-      <button type="button" id="navBuild" class="on">Build a deck</button>
-      <button type="button" id="navAudit">Audit a deck</button>
+    <button type="button" class="brand" id="home">One Shot</button>
+    <nav class="modes-nav" aria-label="Main">
+      <button type="button" id="navBuild" class="on">Build</button>
+      <button type="button" id="navAudit">Audit</button>
+      <button type="button" id="menuBtn">My decks</button>
     </nav>
     <ol class="stepper" id="stepper">
       <li data-step="1"><span>1</span>Commander</li>
       <li data-step="2"><span>2</span>Theme &amp; power</li>
-      <li data-step="3"><span>3</span>Your precon</li>
+      <li data-step="3"><span>3</span>Your deck</li>
     </ol>
-    <button class="ghost menu-btn" type="button" id="menuBtn">☰ My decks</button>
+    <div class="top-end">
+      <div class="search top-search" id="topSearchWrap">
+        <label class="sr" for="topSearch">Find a commander</label>
+        <input id="topSearch" type="text" placeholder="Find a commander" autocomplete="off" spellcheck="false">
+        <ul id="topResults" class="results" hidden></ul>
+      </div>
+      <div class="top-acts" id="auTop"></div>
+    </div>
   </header>
 
   <main id="app">
@@ -141,40 +143,42 @@
     <!-- STEP 3 -->
     <section class="step" id="step3" hidden>
       <div class="deck-head" id="deckHead"></div>
+      <div class="deck-tools" id="deckTools"></div>
       <div class="concept" id="concept" hidden></div>
       <div class="concept" id="tuned" hidden></div>
       <div class="concept playtest" id="playtest" hidden></div>
       <div class="revise panel" id="revise" hidden></div>
       <div class="deck-layout">
+        <aside class="pick" id="pick" aria-live="polite"></aside>
         <div class="decklist" id="decklist"></div>
         <aside class="sidebar">
-          <div class="panel" id="enginePanel">
-            <h3>The engine</h3>
-            <div id="engine"></div>
-          </div>
-          <div class="panel">
-            <h3 id="compare-title">Compared with real precons</h3>
-            <p class="hint" id="compare-hint">Medians of 75 WotC precons from 2023 on. ✓ means inside the typical range.</p>
-            <table class="compare" id="compare"></table>
-          </div>
-          <div class="panel">
-            <h3>Mana curve</h3>
+          <section>
+            <h2 id="compare-title">Next to a Wizards precon</h2>
+            <div class="compare" id="compare"></div>
+            <p class="hint" id="compare-hint"></p>
+          </section>
+          <section>
+            <h2>Mana curve</h2>
             <div class="curve" id="curve"></div>
-            <p class="hint">Bars are this deck; ticks are the typical precon curve.</p>
-          </div>
-          <div class="panel" id="checksPanel">
-            <h3>Rules check</h3>
+            <p class="hint">Bars are this deck. The line is the typical precon.</p>
+          </section>
+          <section id="enginePanel">
+            <h2>The engine</h2>
+            <div id="engine"></div>
+          </section>
+          <section id="checksPanel">
+            <h2>Rules check</h2>
             <div id="checks"></div>
-          </div>
-          <div class="panel">
-            <h3>Where WotC would print new cards</h3>
-            <p class="hint">A real precon replaces ~10 of the weakest theme slots with brand-new designs.</p>
+          </section>
+          <section>
+            <h2>Where Wizards would print new cards</h2>
+            <p class="hint">A real precon replaces about 10 of the weakest theme slots with brand-new designs.</p>
             <ol class="briefs" id="briefs"></ol>
-          </div>
-          <div class="panel">
-            <h3>How this skeleton was set</h3>
+          </section>
+          <section>
+            <h2>How this skeleton was set</h2>
             <ul class="notes" id="notes"></ul>
-          </div>
+          </section>
         </aside>
       </div>
     </section>

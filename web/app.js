@@ -41,10 +41,23 @@ const COMBO_TAGS = { E: "Exhibition", C: "Core", O: "Oddball", P: "Powerful", S:
 const CLAIM_LABELS = { "card-data": "on the card", "model-recall": "from memory, unverified", interpretation: "interpretation", player: "yours" };
 const DIR_NAMES = { A: "A · Proven engine", B: "B · Thematic", C: "C · Hybrid" };
 const EVIDENCE_LABELS = { quoted: "card text quoted", inferred: "inferred", thematic: "thematic" };
-const SECTIONS = [
-  ["ramp", "Ramp"], ["draw", "Card Draw"], ["removal", "Removal & Interaction"], ["wipe", "Board Wipes"],
-  ["protection", "Protection"], ["tutor", "Tutors"], ["synergy", "Theme & Synergy"], ["land", "Lands"],
-];
+// The deck page: piles by job, by card type or by mana value, shown as text or as pictures.
+const PILES = [["synergy", "Theme"], ["ramp", "Ramp"], ["draw", "Card draw"], ["removal", "Removal"], ["wipe", "Board wipes"],
+  ["protection", "Protection"], ["tutor", "Tutors"], ["land", "Lands"]];
+const TYPES = [["Creature", "Creatures"], ["Planeswalker", "Planeswalkers"], ["Battle", "Battles"], ["Instant", "Instants"], ["Sorcery", "Sorceries"],
+  ["Artifact", "Artifacts"], ["Enchantment", "Enchantments"], ["Other", "Other"], ["Land", "Lands"]];
+const MV_PILES = [["0", "No mana"], ["1", "One mana"], ["2", "Two mana"], ["3", "Three mana"], ["4", "Four mana"], ["5", "Five mana"], ["6", "Six mana"],
+  ["7", "Seven or more"], ["land", "Lands"]];
+const VIEWS = [["text", "Text"], ["grid", "Image grid"], ["stacks", "Image stacks"]];
+const GROUPINGS = [["job", "Job"], ["type", "Card type"], ["mv", "Mana value"]];
+const METRIC_SLOT = { Lands: "land", Ramp: "ramp", "Card draw": "draw", Removal: "removal", "Board wipes": "wipe" };  // comparison row -> pile
+const METRIC_WORDS = { Lands: ["land", "lands"], Creatures: ["creature", "creatures"], Ramp: ["ramp card", "ramp cards"], "Card draw": ["way to draw", "ways to draw"],
+  Removal: ["removal spell", "removal spells"], "Board wipes": ["board wipe", "board wipes"] };
+const ALT_HEAD = { synergy: "Cards that could take this slot", land: "Other lands that fit", ramp: "Other ramp that fits", draw: "Other card draw that fits",
+  removal: "Other removal that fits", wipe: "Other board wipes that fit", protection: "Other protection that fits", tutor: "Other tutors that fit" };
+const KIND = { proven: "Proven", engine: "Engine", spice: "Spice", design: "Design" };
+const TAG_WORD = { engine: "engine", spice: "spice", pick: "your pick" };
+const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
 const BRACKET_COLORS = { 1: "#6f8f6a", 2: "#c9a45c", 3: "#d98b4a", 4: "#c95a4a", 5: "#8c4ab0" };
 
 const state = { commander: null, partner: null, info: null, theme: null, bracket: 2, creativity: 2, maxPrice: 25, build: null, swapped: new Set(),
@@ -92,6 +105,7 @@ function goto(step) {
   $("#stepper").hidden = false;
   $("#navBuild").classList.add("on");
   $("#navAudit").classList.remove("on");
+  document.body.dataset.step = step;
   if (location.hash.startsWith("#audit")) history.pushState(null, "", location.pathname);
   [1, 2, 3].forEach((n) => ($("#step" + n).hidden = n !== step));
   document.querySelectorAll("#stepper li").forEach((li) => {
@@ -143,6 +157,14 @@ attachSearch($("#partnerSearch"), $("#partnerResults"), (name) => { $("#partnerS
 $("#partnerToggle").onclick = () => { $("#partnerWrap").hidden = !$("#partnerWrap").hidden; $("#partnerSearch").focus(); };
 document.querySelectorAll("[data-try]").forEach((b) => (b.onclick = () => { $("#search").value = b.dataset.try; state.commander = b.dataset.try; analyze(); }));
 $("#home").onclick = () => goto(1);
+attachSearch($("#topSearch"), $("#topResults"), async (name) => {  // a new commander from the deck page
+  $("#topResults").hidden = true;
+  if (hasUnsaved() && !(await ask("This deck has unsaved changes. Start a new deck anyway? (Save revision keeps them.)", "Start a new deck"))) return;
+  $("#topSearch").value = "";
+  $("#search").value = name;
+  state.commander = name;
+  analyze();
+});
 $("#back1").onclick = () => goto(1);
 
 // ------------------------------------------------------------------ step 2: commander + theme + bracket
@@ -225,7 +247,7 @@ function renderStep2() {
     $("#craftInUse").textContent = (used
       ? `Craft memory in use: ${used} lesson${used === 1 ? "" : "s"} you accepted.`
       : "No craft lessons in use.") +
-      (waiting ? ` ${waiting} suggested lesson${waiting === 1 ? "" : "s"} waiting for you in ☰ My decks → What I've learned.` : "");
+      (waiting ? ` ${waiting} suggested lesson${waiting === 1 ? "" : "s"} waiting for you in My decks → What I've learned.` : "");
   }).catch(() => {});
 }
 
@@ -761,7 +783,7 @@ async function startOver(comment) {
   const what = design ? "a full Design build: three Opus calls (four if a check fails and the deck is reopened), about 8–10 minutes on your Claude plan"
     : "a fresh build" + (state.useDesigner && state.designer.available ? " plus the Claude designer pass" : "");
   const keep = hasUnsaved() ? " Your unsaved changes will be lost: press Save revision first to keep them."
-    : " The current deck stays in ☰ My decks.";
+    : " The current deck stays in My decks.";
   if (!(await ask(`Start over? This runs ${what}.${comment ? " Your comment is added to the questionnaire's “want”." : ""}${keep}`, "Start over"))) return;
   restoreSettings(b);
   if (comment) state.brief.want = (state.brief.want ? state.brief.want + "; " : "") + comment;
@@ -899,146 +921,22 @@ function designChip(e) {
   return `<span class="mtrd${warn ? " bag" : ""}" title="${esc(tip)}">${Math.round(e.total)}${e.self_scored ? "*" : ""}${warn ? " ⚠" : ""}</span>`;
 }
 
-function renderStep3() {
-  const b = state.build, info = b.info, rep = b.report;
-  const total = 1 + (info.partner ? 1 : 0) + b.deck.reduce((a, e) => a + e.qty, 0);
-  const themeLabel = (info.themes.find((t) => t.slug === b.theme) || {}).label || b.theme || "No specific theme";
-  const get = (m) => (rep.comparison.find((r) => r.metric === m) || {}).value;
-  const nTag = (t) => b.deck.filter((e) => e.tag === t).length;
-  $("#deckHead").innerHTML = `
-    <img src="${esc(small(info.commander.image))}" alt="" id="cmdrArt" title="Change ${esc(info.commander.deck_name)}'s art" class="clickable">
-    <div>
-      <h2>${esc(info.names.join(" + "))}${b.revision ? `<span class="revname">${esc(b.revision.name)} · ${esc(SOURCE_LABEL[b.revision.source] || "")}${b.revision.unsaved ? " · unsaved changes" : ""}</span>` : `<span class="revname">Not saved</span>`}</h2>
-      <div class="meta">${ciPips(info.color_identity)} &nbsp; Theme: <b>${esc(themeLabel)}</b> &nbsp;·&nbsp; Bracket <b>${b.bracket} (${esc(b.bracket_name)})</b> &nbsp;·&nbsp; <b>${esc(b.creativity_name)}</b></div>
-      <div class="stats">
-        <span class="stat"><b>${total}</b> cards</span>
-        <span class="stat"><b>${get("Lands")}</b> lands</span>
-        <span class="stat"><b>${get("Creatures")}</b> creatures</span>
-        <span class="stat">avg MV <b>${get("Avg mana value")}</b></span>
-        <span class="stat"><b>${rep.game_changers.length}</b> Game Changers</span>
-        ${b.creativity ? `<span class="stat"><b class="t-engine">${nTag("engine")}</b> engine · <b class="t-spice">${nTag("spice")}</b> spice</span>` : ""}
-        <span class="stat"><b>${b.pool_size}</b> cards considered</span>
-      </div>
-    </div>
-    <div class="spacer"></div>
-    <div class="btns">
-      <button class="ghost" id="saveRev">${b.revision && !b.revision.unsaved ? "Saved ✓" : "Save revision"}</button>
-      <button class="ghost" id="rebuild">↻ Start over…</button>
-      ${b.bracket < 4 ? `<button class="ghost" id="tune" title="Tuned mode: ordered swaps toward a stronger bracket">Tune to bracket ${b.bracket < 3 ? 3 : 4}…</button>` : ""}
-      <button class="ghost" id="playtestBtn" title="Simulated games against WotC precons, then flavor-first swaps for the holes found">Playtest…</button>
-      <input id="playtestTarget" type="number" min="1" max="100" step="1" placeholder="target %" title="Target share of games on pace (blank: as good as 3 in 4 WotC precons)">
-      <button class="ghost" id="auditThis" title="Check this deck against the primer">Audit this deck</button>
-      <button class="ghost" id="back2">← Theme &amp; power</button>
-      <button class="ghost" id="dl">Download .txt</button>
-      <button class="primary" id="copy">Copy decklist</button>
-    </div>`;
-  $("#rebuild").onclick = () => startOver("");
-  $("#saveRev").onclick = async () => {
-    if (b.revision && !b.revision.unsaved) return toast("Already saved: make a change first");
-    try {
-      state.build = await api("/api/revisions/save", { build_id: b.build_id });
-      renderStep3();
-      toast("Saved as a revision: ☰ My decks");
-    } catch (e) { toast(e.message, true); }
-  };
-  if ($("#tune")) $("#tune").onclick = async () => {
-    const to = b.bracket < 3 ? 3 : 4;
-    if (!(await ask(`Tune this deck to bracket ${to}? It makes ordered swaps (mana, then card draw and interaction, then the engine, then Game Changers the bracket allows), fixes the counts to the bracket-${to} target, and saves it as a revision. Your pet cards and your own swaps stay.`, `Tune to ${to}`))) return;
-    showLoading([`Reading what bracket-${to} decks play with this commander`, "Swapping in stages: mana, draw and interaction, engine, Game Changers", `Fixing the counts to the bracket-${to} target`]);
-    try {
-      state.build = await api("/api/tune", { build_id: b.build_id, bracket: to });
-      renderStep3();
-      toast(`Tuned to bracket ${to}: ${state.build.tuned.swaps.length} swaps, saved as a revision`);
-    } catch (e) { toast(e.message, true); } finally { hideLoading(); }
-  };
-  renderTuned();
-  if (b.playtesting && !state.playtesting) { state.playtesting = true; pollPlaytest(b.build_id).then((res) => { state.build = res; state.playtesting = false; renderStep3(); }).catch((e) => { state.playtesting = false; renderPlaytest(); toast(e.message, true); }); }
-  renderPlaytest();
-  $("#playtestBtn").onclick = async () => {
-    const v = $("#playtestTarget").value.trim();
-    const target = v ? Math.min(100, Math.max(1, +v)) / 100 : null;
-    if (!(await ask(`Playtest this deck? A code model plays simulated games against WotC precons, looks for holes, and swaps flavor-first to fill them${target ? ` until ${Math.round(100 * target)}% of games are on pace` : " until it's as good as 3 in 4 WotC precons"}. Swaps are saved as a revision you can undo; your pet cards, picks and tuned cards stay.`, "Playtest"))) return;
-    runPlaytest(target);
-  };
-  $("#cmdrArt").onclick = () => openArt(info.commander.deck_name);
-  $("#back2").onclick = () => goto(2);
-  $("#auditThis").onclick = () => auditDeck(b.decklist, Math.min(4, b.bracket));
-  $("#copy").onclick = async () => {
-    try { await navigator.clipboard.writeText(b.decklist); toast("Decklist copied: paste it into Moxfield or Archidekt"); }
-    catch { toast("Couldn't access the clipboard; use Download instead", true); }
-  };
-  $("#dl").onclick = () => {
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([b.decklist + "\n"], { type: "text/plain" }));
-    a.download = info.names[0].toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-precon.txt";
-    a.click();
-  };
+// ------------------------------------------------------------------ step 3: the deck page
+// Name and actions on top, then three columns: the card you picked with its swaps, the deck (text, picture grid or
+// picture stacks), and the numbers next to a Wizards precon. Yellow always means "look here".
+const savedView = (key, options, fallback) => {
+  try { const v = localStorage.getItem(key); return options.some(([k]) => k === v) ? v : fallback; } catch { return fallback; }
+};
+state.view = savedView("deckView", VIEWS, "text");
+state.group = savedView("deckGroup", GROUPINGS, "job");
+state.sel = null;    // the picked card's name, or "look:…" for a yellow row
+state.alts = null;   // swaps for the picked card: { name, key, list | error | locked }
 
-  // deck list
-  const bySlot = {};
-  b.deck.forEach((e) => (bySlot[e.slot] = bySlot[e.slot] || []).push(e));
-  const cmdrRows = [info.commander, info.partner].filter(Boolean).map((c) => `
-    <div class="row" data-art-name="${esc(c.deck_name)}" data-img="${esc(img(c.image))}" title="Click to change art"><span class="qty">1</span><span class="name">${esc(c.name)}${artBits(c.deck_name, c.art)}</span>${mana(c.mana_cost)}</div>`).join("");
-  $("#decklist").innerHTML = `<div class="section"><h4>Commander</h4>${cmdrRows}</div>` + SECTIONS.filter(([k]) => bySlot[k]).map(([k, title]) => {
-    const rows = bySlot[k].sort((x, y) => x.mv - y.mv || x.name.localeCompare(y.name));
-    const n = rows.reduce((a, e) => a + e.qty, 0);
-    return `<div class="section"><h4>${title}<span>${n}</span></h4>${rows.map((e) => `
-      <div class="row ${e.tag} ${state.swapped.has(e.name) ? "swapped" : ""}" data-name="${esc(e.name)}" data-img="${esc(img(e.image))}" title="Click to swap">
-        <span class="qty">${e.qty}</span>
-        <span class="name">${esc(e.name)}${tagChip(e.tag)}${e.total != null ? designChip(e) : ""}${e.game_changer ? '<span class="gc">GC</span>' : ""}${artBits(e.name, e.art)}${["engine", "spice", "design"].includes(e.tag) ? voteButtons(e) : ""}</span>
-        ${mana(e.mana_cost)}
-        ${e.qty === 1 ? `<span class="why">${e.label && e.slot === "synergy" ? `<span class="lbl">${esc(e.label)}</span>` : ""}${esc(e.why)}${e.replaced && e.tag !== "proven" ? ` <i>(instead of ${esc(e.replaced)})</i>` : ""}${impactLines(e.impact)}</span>` : ""}
-      </div>${whyAsk(e)}`).join("")}</div>`;
-  }).join("");
-  $("#decklist").querySelectorAll(".row[data-name]").forEach((r) => (r.onclick = () => openSwap(r.dataset.name)));
-  $("#decklist").querySelectorAll(".row[data-art-name]").forEach((r) => (r.onclick = () => openArt(r.dataset.artName)));
-  $("#decklist").querySelectorAll(".artbtn").forEach((btn) => (btn.onclick = (ev) => { ev.stopPropagation(); openArt(btn.dataset.art); }));
-  $("#decklist").querySelectorAll(".vote").forEach((v) => (v.onclick = (ev) => { ev.stopPropagation(); vote(v.dataset.name, +v.dataset.v); }));
-  $("#decklist").querySelectorAll(".whyask").forEach((box) => {
-    const send = async (body) => {
-      const w = state.whyFor;
-      state.whyFor = null;
-      renderStep3();
-      if (!body) return;
-      try {
-        const r = await api("/api/why", { build_id: state.build.build_id, cut: w.cut, add: w.add, ...body });
-        toast(r.suggested.length ? `Suggested a lesson for all decks: “${r.suggested[0]}”. Accept it in What I've learned to use it.` : r.saved ? "Got it" : "Nothing saved");
-      } catch (err) { toast(err.message, true); }
-    };
-    box.querySelectorAll("[data-chip]").forEach((b) => (b.onclick = (ev) => {
-      ev.stopPropagation();
-      if (b.dataset.chip === "other") { const t = box.querySelector(".whytext"); t.hidden = false; t.focus(); return; }
-      send({ chip: b.dataset.chip });
-    }));
-    box.querySelector(".whytext").onkeydown = (ev) => { if (ev.key === "Enter" && ev.target.value.trim()) send({ text: ev.target.value.trim() }); };
-    box.querySelector(".skip").onclick = (ev) => { ev.stopPropagation(); send(null); };
-  });
-  bindPreview($("#decklist"));
-  preload(b.deck.map((e) => img(e.image)));
+const rangeText = ([lo, hi]) => (lo === hi ? `${lo}` : `${lo} to ${hi}`);
+const deckKey = () => state.build.deck.map((e) => e.name).join("|") + (state.designing || state.revising ? "|busy" : "");
 
-  renderConcept();
-  renderRevise();
-  // sidebar
-  renderEngine(b.engine, b.design && b.design.engine);
-  const prof = rep.profile;
-  $("#compare-title").textContent = prof ? "Compared with the tuned target" : "Compared with real precons";
-  $("#compare-hint").textContent = prof
-    ? `${prof.label}: lands, ramp, draw, removal, wipes and avg mana value use its target (${prof.source}); creatures use WotC's precons. ✓ means inside the range.`
-    : "Medians of 75 WotC precons from 2023 on. ✓ means inside the typical range.";
-  $("#compare").innerHTML = `<tr><th>Metric</th><th>This deck</th><th>${prof ? "Target" : "Precon"}</th><th></th></tr>` + rep.comparison.map((r) => `
-    <tr><td>${esc(r.metric)}</td><td>${r.value}</td><td title="${r.tuned ? "tuned target" : "typical range"} ${r.precon_range[0]}–${r.precon_range[1]}">${r.tuned ? `${r.precon_range[0]}–${r.precon_range[1]}` : r.precon_median}</td>
-    <td class="flag ${r.flag}">${r.flag === "ok" ? "✓" : r.flag === "low" ? "↓ low" : "↑ high"}</td></tr>`).join("");
-
-  const max = Math.max(...rep.curve.map((c) => Math.max(c.count, c.target)), 1);
-  $("#curve").innerHTML = rep.curve.map((c) => `
-    <div class="bar" title="MV ${c.mv}${c.mv === 7 ? "+" : ""}: ${c.count} cards (precon ≈ ${c.target})">
-      <span class="n">${c.count}</span>
-      <div class="fill" style="height:${(c.count / max) * 85}%"></div>
-      <div class="tick" style="bottom:calc(${(c.target / max) * 85}% + 18px)"></div>
-      <span class="lbl">${c.mv}${c.mv === 7 ? "+" : ""}</span>
-    </div>`).join("");
-
-  const checks = [];
+function ruleChecks() {
+  const b = state.build, rep = b.report, total = deckTotal(), checks = [];
   checks.push(total === 100 ? ["ok", "Exactly 100 cards, singleton, inside color identity"] : ["warn", `${total} cards`]);
   rep.issues.forEach((i) => checks.push(["warn", i]));
   checks.push(["ok", `${rep.game_changers.length} Game Changers (bracket ${b.bracket} allows ${b.bracket <= 2 ? 0 : b.bracket === 3 ? 3 : "any"})`]);
@@ -1058,8 +956,295 @@ function renderStep3() {
   if (b.review && b.review.review) checks.push(["info", `Review file: ${b.review.review} · your notes go in ${b.review.feedback}`]);
   ((rep.rules || {}).warnings || []).filter((w) => !said.includes(w.rule)).forEach((w) => checks.push(["warn", w.detail]));
   ((rep.rules || {}).fixed || []).forEach((f) => checks.push(["info", `Fixed by rule (${f.detail}): ${f.cut || ""}${f.cut && f.add ? " → " : ""}${f.add || ""}`]));
-  $("#checks").innerHTML = checks.map(([k, t]) => `<div class="check ${k}">${esc(t)}</div>`).join("");
+  return checks;
+}
 
+const deckTotal = () => 1 + (state.build.info.partner ? 1 : 0) + state.build.deck.reduce((a, e) => a + e.qty, 0);
+
+// Everything yellow on the page: numbers outside the range they're compared with, and rule warnings.
+function looks() {
+  const rep = state.build.report, prof = rep.profile, out = [];
+  rep.comparison.filter((r) => r.flag !== "ok").forEach((r) => {
+    const [lo, hi] = r.precon_range, w = METRIC_WORDS[r.metric], low = r.flag === "low";
+    const n = w ? Math.max(1, Math.ceil(low ? lo - r.value : r.value - hi)) : 0, many = (k) => w[k === 1 ? 0 : 1];
+    const title = !w ? `${r.metric} is ${low ? "low" : "high"}` : low ? `Room for ${n === 1 ? "one" : n} more ${many(n)}` : `${COUNT_WORDS[n] || n} ${many(n)} over the range`;
+    const who = prof && r.tuned ? `The tuned target is ${rangeText(r.precon_range)}` : `Wizards ships ${rangeText(r.precon_range)} in a precon`;
+    out.push({ id: "look:" + r.metric, title, label: title, pile: METRIC_SLOT[r.metric], slot: low ? METRIC_SLOT[r.metric] : null,
+      why: `${w ? `The deck has ${r.value} ${many(r.value)}` : `This deck's ${r.metric.toLowerCase()} is ${r.value}`}. ${who}.`,
+      how: (["Ramp", "Card draw", "Removal", "Board wipes"].includes(r.metric) ? "Cards are counted by the main thing they do, so a pile can show a different number. " : "") +
+        (w ? (low ? "To make room, pick a card you would give up and look through its swaps." : "To trim, pick one and look through its swaps.") : "") });
+  });
+  ruleChecks().filter(([k]) => k === "warn").forEach(([, text], i) => out.push({ id: "look:rule:" + i, title: "Rules check", label: text, why: text, how: "" }));
+  return out;
+}
+
+function renderStep3() {
+  const b = state.build;
+  if (state.selFor !== b.build_id) { state.selFor = b.build_id; state.sel = null; state.alts = null; }
+  if (state.sel && !state.sel.startsWith("look:") && !b.deck.some((e) => e.name === state.sel)) state.sel = null;
+  renderHead();
+  renderTools();
+  renderTuned();
+  if (b.playtesting && !state.playtesting) { state.playtesting = true; pollPlaytest(b.build_id).then((res) => { state.build = res; state.playtesting = false; renderStep3(); }).catch((e) => { state.playtesting = false; renderPlaytest(); toast(e.message, true); }); }
+  renderPlaytest();
+  renderDeck();
+  renderPick();
+  if (state.sel && !state.sel.startsWith("look:") && (!state.alts || state.alts.name !== state.sel || state.alts.key !== deckKey())) loadAlts(state.sel);
+  renderConcept();
+  renderRevise();
+  renderSide();
+}
+
+function renderHead() {
+  const b = state.build, info = b.info, rep = b.report, n = looks().length;
+  const themeLabel = (info.themes.find((t) => t.slug === b.theme) || {}).label || b.theme || "No specific theme";
+  const nTag = (t) => b.deck.filter((e) => e.tag === t).length;
+  const rev = b.revision ? `${b.revision.name} · ${SOURCE_LABEL[b.revision.source] || ""}${b.revision.unsaved ? " · unsaved changes" : ""}` : "Not saved";
+  const to = b.bracket < 3 ? 3 : 4;
+  $("#deckHead").innerHTML = `
+    <div class="title">
+      <h1>${esc(info.names.join(" + "))}</h1>
+      <p class="meta">${esc(themeLabel)}, bracket ${b.bracket}, ${deckTotal()} cards. <span class="badge ${n ? "look" : ""}">${n ? `${COUNT_WORDS[n] || n} thing${n === 1 ? "" : "s"} to look at` : "Nothing left to look at"}</span></p>
+      <p class="sub">${ciPips(info.color_identity)} &nbsp;${esc(rev)} · ${esc(b.bracket_name)} · ${esc(b.creativity_name)} · ${rep.game_changers.length} Game Changers${b.creativity ? ` · ${nTag("engine")} engine, ${nTag("spice")} spice` : ""} · ${b.pool_size} cards considered</p>
+    </div>
+    <div class="btns">
+      <button class="primary" id="playtestBtn" title="Simulated games against Wizards precons, then flavor-first swaps for the holes found">Playtest 1,000 games</button>
+      ${b.bracket < 4 ? `<button class="ghost" id="tune" title="Tuned mode: ordered swaps toward a stronger bracket">Tune to bracket ${to}</button>` : ""}
+      <button class="ghost" id="copy">Export list</button>
+    </div>
+    <div class="deck-more">
+      <button class="quiet" id="saveRev">${b.revision && !b.revision.unsaved ? "Saved" : "Save revision"}</button>
+      <button class="quiet" id="rebuild">Start over</button>
+      <button class="quiet" id="auditThis" title="Check this deck against the primer">Audit this deck</button>
+      <button class="quiet" id="back2">Change theme and power</button>
+      <button class="quiet" id="dl">Download .txt</button>
+      <label class="sr" for="playtestTarget">Playtest target, percent of games on pace</label>
+      <input id="playtestTarget" type="number" min="1" max="100" step="1" placeholder="Playtest target %" title="Target share of games on pace (blank: as good as 3 in 4 Wizards precons)">
+    </div>`;
+  $("#rebuild").onclick = () => startOver("");
+  $("#saveRev").onclick = async () => {
+    if (b.revision && !b.revision.unsaved) return toast("Already saved: make a change first");
+    try {
+      state.build = await api("/api/revisions/save", { build_id: b.build_id });
+      renderStep3();
+      toast("Saved as a revision: My decks");
+    } catch (e) { toast(e.message, true); }
+  };
+  if ($("#tune")) $("#tune").onclick = async () => {
+    if (!(await ask(`Tune this deck to bracket ${to}? It makes ordered swaps (mana, then card draw and interaction, then the engine, then Game Changers the bracket allows), fixes the counts to the bracket-${to} target, and saves it as a revision. Your pet cards and your own swaps stay.`, `Tune to ${to}`))) return;
+    showLoading([`Reading what bracket-${to} decks play with this commander`, "Swapping in stages: mana, draw and interaction, engine, Game Changers", `Fixing the counts to the bracket-${to} target`]);
+    try {
+      state.build = await api("/api/tune", { build_id: b.build_id, bracket: to });
+      renderStep3();
+      toast(`Tuned to bracket ${to}: ${state.build.tuned.swaps.length} swaps, saved as a revision`);
+    } catch (e) { toast(e.message, true); } finally { hideLoading(); }
+  };
+  $("#playtestBtn").onclick = async () => {
+    const v = $("#playtestTarget").value.trim();
+    const target = v ? Math.min(100, Math.max(1, +v)) / 100 : null;
+    if (!(await ask(`Playtest this deck? A code model plays simulated games against WotC precons, looks for holes, and swaps flavor-first to fill them${target ? ` until ${Math.round(100 * target)}% of games are on pace` : " until it's as good as 3 in 4 WotC precons"}. Swaps are saved as a revision you can undo; your pet cards, picks and tuned cards stay.`, "Playtest"))) return;
+    runPlaytest(target);
+  };
+  $("#back2").onclick = () => goto(2);
+  $("#auditThis").onclick = () => auditDeck(b.decklist, Math.min(4, b.bracket));
+  $("#copy").onclick = async () => {
+    try { await navigator.clipboard.writeText(b.decklist); toast("Decklist copied: paste it into Moxfield or Archidekt"); }
+    catch { toast("Couldn't access the clipboard; use Download instead", true); }
+  };
+  $("#dl").onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([b.decklist + "\n"], { type: "text/plain" }));
+    a.download = info.names[0].toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-precon.txt";
+    a.click();
+  };
+}
+
+function renderTools() {
+  const b = state.build, seg = (what, on, soft) => ([k, name]) => `<button type="button" class="seg${soft ? " soft" : ""}" data-${what}="${k}" aria-pressed="${on === k}">${name}</button>`;
+  $("#deckTools").innerHTML = `<span>View</span>${VIEWS.map(seg("view", state.view)).join("")}
+    <span class="next">Group by</span>${GROUPINGS.map(seg("group", state.group, true)).join("")}
+    ${b.design || b.mode === "design" ? `<button type="button" class="quiet" id="whyDeck">Why this deck</button>` : ""}`;
+  if ($("#whyDeck")) $("#whyDeck").onclick = () => $("#concept").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+$("#deckTools").addEventListener("click", (ev) => {
+  const t = ev.target.closest("[data-view], [data-group]");
+  if (!t) return;
+  const key = t.dataset.view ? "view" : "group";
+  state[key] = t.dataset[key];
+  try { localStorage.setItem(key === "view" ? "deckView" : "deckGroup", state[key]); } catch { /* private mode: not remembered */ }
+  renderTools();
+  renderDeck();
+  const same = $(`#deckTools [data-${key}="${state[key]}"]`);
+  if (same) same.focus({ preventScroll: true });
+});
+
+function deckGroups() {
+  const b = state.build, L = looks(), sorted = (rows) => rows.sort((x, y) => x.mv - y.mv || x.name.localeCompare(y.name));
+  const split = (defs, keyOf) => defs.map(([key, name]) => ({ key, name, rows: sorted(b.deck.filter((e) => keyOf(e) === key)) }));
+  let groups;
+  if (state.group === "type") groups = split(TYPES, (e) => e.type);
+  else if (state.group === "mv") groups = split(MV_PILES, (e) => (e.slot === "land" ? "land" : String(Math.min(e.mv, 7))));
+  else groups = split(PILES, (e) => e.slot).map((g) => Object.assign(g, { looks: L.filter((l) => l.slot === g.key), flag: L.some((l) => l.pile === g.key) }));
+  return groups.filter((g) => g.rows.length || (g.looks || []).length);
+}
+
+function renderDeck() {
+  const b = state.build, info = b.info, text = state.view === "text", on = (id) => `aria-pressed="${state.sel === id}"`;
+  const count = (e) => (e.qty > 1 ? "×" + e.qty : e.slot === "land" ? "" : e.mv);
+  const tags = (e) => `${TAG_WORD[e.tag] ? `<span class="tg">${TAG_WORD[e.tag]}</span>` : ""}${e.game_changer ? '<span class="tg">Game Changer</span>' : ""}${e.total != null ? designChip(e) : ""}`;
+  const card = text
+    ? (e) => `<button type="button" class="row ${state.swapped.has(e.name) ? "swapped" : ""}" data-name="${esc(e.name)}" data-img="${esc(img(e.image))}" ${on(e.name)}><span class="name">${esc(e.name)}${tags(e)}</span><span class="mv">${count(e)}</span></button>`
+    : (e) => `<button type="button" class="tile" data-name="${esc(e.name)}" data-img="${esc(img(e.image))}" ${on(e.name)} aria-label="${esc(e.name)}"><span class="nm">${esc(e.name)}</span>${e.image ? `<img src="${esc(img(e.image))}" alt="" loading="lazy" decoding="async">` : ""}${e.qty > 1 ? `<span class="q">×${e.qty}</span>` : ""}</button>`;
+  const look = (l) => text ? `<button type="button" class="row look" data-look="${esc(l.id)}" ${on(l.id)}><span class="name">${esc(l.label)}</span></button>`
+    : `<button type="button" class="tile look" data-look="${esc(l.id)}" ${on(l.id)}><span class="nm">${esc(l.label)}</span></button>`;
+  const leader = (c) => text
+    ? `<button type="button" class="row" data-art-name="${esc(c.deck_name)}" data-img="${esc(img(c.image))}" title="Change art"><span class="name">${esc(c.name)}</span><span class="mv">${Math.round(c.cmc)}</span></button>`
+    : `<button type="button" class="tile" data-art-name="${esc(c.deck_name)}" data-img="${esc(img(c.image))}" title="Change art" aria-label="${esc(c.name)}, change art"><span class="nm">${esc(c.name)}</span><img src="${esc(img(c.image))}" alt="" loading="lazy" decoding="async"></button>`;
+  const wrap = (rows) => (text ? rows : `<div class="tiles">${rows}</div>`);
+  const leaders = [info.commander, info.partner].filter(Boolean);
+  $("#decklist").className = "decklist " + state.view;
+  $("#decklist").innerHTML = `<section class="section"><h2><span>Commander</span><span>${leaders.length}</span></h2>${wrap(leaders.map(leader).join(""))}</section>` +
+    deckGroups().map((g) => `<section class="section${g.flag ? " look" : ""}"><h2><span>${g.name}</span><span>${g.rows.reduce((a, e) => a + e.qty, 0)}</span></h2>${wrap(g.rows.map(card).join("") + (g.looks || []).map(look).join(""))}</section>`).join("");
+  preload(b.deck.map((e) => img(e.image)));
+}
+
+function select(id) {
+  state.sel = id || null;
+  document.querySelectorAll("#decklist [aria-pressed]").forEach((el) => el.setAttribute("aria-pressed", String((el.dataset.name || el.dataset.look) === state.sel)));
+  renderPick();
+  if (state.sel && !state.sel.startsWith("look:")) loadAlts(state.sel);
+  if (state.sel && matchMedia("(max-width: 900px)").matches) $("#pick").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+$("#decklist").addEventListener("click", (ev) => {
+  const t = ev.target.closest("[data-look], [data-name], [data-art-name]");
+  if (!t) return;
+  if (t.dataset.artName) openArt(t.dataset.artName); else select(t.dataset.look || t.dataset.name);
+});
+$("#decklist").addEventListener("error", (ev) => { if (ev.target.tagName === "IMG") ev.target.remove(); }, true);  // the name shows instead
+bindPreview($("#decklist"));
+bindPreview($("#pick"));
+
+// ------------------------------------------------------------------ the picked card and its swaps
+async function loadAlts(name) {
+  const buildId = state.build.build_id, key = deckKey();
+  state.alts = { name, key };
+  if (state.designing || state.revising) { state.alts.locked = "Claude is still working on this deck. Swaps unlock when it's done."; return renderPick(); }
+  renderPick();
+  let got;
+  try { got = { list: (await api("/api/alternatives", { build_id: buildId, name })).alternatives }; } catch (e) { got = { error: e.message }; }
+  if (!state.build || state.build.build_id !== buildId || !state.alts || state.alts.name !== name || state.alts.key !== key) return;
+  Object.assign(state.alts, got);
+  renderPick();
+}
+
+function altsHtml(e) {
+  const a = state.alts;
+  if (!a || a.name !== e.name || !(a.list || a.error || a.locked)) return `<p class="fine">Finding swaps…</p>`;
+  if (a.locked || a.error) return `<p class="fine">${esc(a.locked || a.error)}</p>`;
+  if (!a.list.length) return `<p class="fine">No unused alternatives left for this slot.</p>`;
+  return `<h3>${ALT_HEAD[e.slot] || ALT_HEAD.synergy}</h3>
+    <p class="fine">${state.build.mode === "design" ? "Unplayed candidates that do the same job, best design score first." : "Ranked by the same scoring the builder uses."}</p>
+    <div class="ideas">${a.list.map((x, i) => `<div class="idea" data-img="${esc(img(x.image))}">
+      <div class="head"><strong>${esc(x.name)}</strong><span class="kind">${KIND[x.tag] || ""} ${mana(x.mana_cost)}</span></div>
+      <p>${esc(x.why || "Fits the slot.")}</p>
+      <p class="effect">${(x.impact || []).length ? impactLines(x.impact) : "No count leaves its range."}</p>
+      <button type="button" class="swap-btn" data-swap="${i}">Swap in ${esc(x.name)}</button></div>`).join("")}</div>`;
+}
+
+function renderPick() {
+  const el = $("#pick"), b = state.build, L = looks();
+  const l = state.sel && state.sel.startsWith("look:") ? L.find((x) => x.id === state.sel) : null;
+  const e = state.sel && !l ? b.deck.find((x) => x.name === state.sel) : null;
+  if (l) {
+    el.innerHTML = `<p class="job look">Look here</p><h2>${esc(l.title)}</h2><p class="why">${esc(l.why)}</p>${l.how ? `<p class="fine">${esc(l.how)}</p>` : ""}
+      ${L.length > 1 ? `<div class="acts"><button type="button" class="ghost small" data-look="">See all ${L.length}</button></div>` : ""}`;
+    return;
+  }
+  if (!e) {
+    state.sel = null;
+    el.innerHTML = L.length
+      ? `<p class="job look">Look here</p><h2>${COUNT_WORDS[L.length] || L.length} thing${L.length === 1 ? "" : "s"} to look at</h2>
+        <ul class="looks">${L.map((x) => `<li><button type="button" data-look="${esc(x.id)}">${esc(x.label)}</button></li>`).join("")}</ul>
+        <p class="fine">Or click any card to see why it's here and what could take its place.</p>`
+      : `<p class="job">Nothing picked</p><h2>Pick a card</h2><p class="why">Click any card to see why it's here and what could take its place.</p>`;
+    return;
+  }
+  const pile = (PILES.find(([k]) => k === e.slot) || [0, ""])[1], mine = e.tag === "pick" && e.replaced;
+  const unsaved = !b.revision || b.revision.unsaved, a = e.art;
+  el.innerHTML = `<p class="job">${esc(pile)}${e.label && e.slot === "synergy" && e.label !== "synergy" ? ` · ${esc(e.label)}` : ""}${TAG_WORD[e.tag] && !mine ? ` · ${TAG_WORD[e.tag]}` : ""}${e.total != null ? designChip(e) : ""}</p>
+    <h2>${esc(e.name)}</h2>
+    <p class="why">${mine ? `You swapped this in for ${esc(e.replaced)}, so nothing will cut it later. ` : ""}${esc(e.why.charAt(0).toUpperCase() + e.why.slice(1))}${e.replaced && !["proven", "pick"].includes(e.tag) ? ` <i>(instead of ${esc(e.replaced)})</i>` : ""}</p>
+    ${impactLines(e.impact)}
+    ${mine && unsaved ? `<p class="fine">Not saved yet. Save revision keeps it.</p>` : ""}
+    ${whyAsk(e)}
+    <p class="fine">${a ? `Art: ${esc(a.set_name)} #${esc(a.number)}, ${esc(a.artist || "unknown artist")}${a.by === "you" ? ", your pick" : ""}. ` : ""}${e.qty > 1 ? `${e.qty} copies. ` : ""}</p>
+    <div class="acts"><button type="button" class="ghost small" id="pickArt">Change art</button>
+      ${["engine", "spice", "design"].includes(e.tag) ? `<button type="button" class="ghost small ${e.vote > 0 ? "on" : ""}" data-vote="1" aria-pressed="${e.vote > 0}">More like this</button>
+        <button type="button" class="ghost small ${e.vote < 0 ? "on" : ""}" data-vote="-1" aria-pressed="${e.vote < 0}">Less like this</button>` : ""}</div>
+    ${altsHtml(e)}`;
+  el.querySelectorAll(".whyask").forEach((box) => {
+    const send = async (body) => {
+      const w = state.whyFor;
+      state.whyFor = null;
+      renderPick();
+      if (!body) return;
+      try {
+        const r = await api("/api/why", { build_id: state.build.build_id, cut: w.cut, add: w.add, ...body });
+        toast(r.suggested.length ? `Suggested a lesson for all decks: “${r.suggested[0]}”. Accept it in What I've learned to use it.` : r.saved ? "Got it" : "Nothing saved");
+      } catch (err) { toast(err.message, true); }
+    };
+    box.querySelectorAll("[data-chip]").forEach((chip) => (chip.onclick = () => {
+      if (chip.dataset.chip === "other") { const t = box.querySelector(".whytext"); t.hidden = false; t.focus(); return; }
+      send({ chip: chip.dataset.chip });
+    }));
+    box.querySelector(".whytext").onkeydown = (ev) => { if (ev.key === "Enter" && ev.target.value.trim()) send({ text: ev.target.value.trim() }); };
+    box.querySelector(".skip").onclick = () => send(null);
+  });
+}
+$("#pick").addEventListener("click", (ev) => {
+  const t = ev.target.closest("[data-look], [data-swap], [data-vote], #pickArt");
+  if (!t) return;
+  if (t.dataset.swap) swapIn(+t.dataset.swap);
+  else if (t.dataset.vote) vote(state.sel, +t.dataset.vote);
+  else if (t.id === "pickArt") openArt(state.sel);
+  else select(t.dataset.look);
+});
+
+async function swapIn(i) {
+  const a = state.alts, alt = a.list[i], name = a.name, buttons = $("#pick").querySelectorAll(".swap-btn");
+  buttons.forEach((x) => (x.disabled = true));
+  toast(`Swapping in ${alt.name}… re-checking combos`);
+  try {
+    state.build = await api("/api/swap", { build_id: state.build.build_id, old: name, new: alt.name, tag: alt.tag });
+    state.whyFor = state.build.why || null;
+    state.swapped.add(alt.name);
+    state.sel = alt.name;
+    renderStep3();
+    toast(`${name} → ${alt.name}`);
+  } catch (e) { toast(e.message, true); buttons.forEach((x) => (x.disabled = false)); }
+}
+
+function renderSide() {
+  const b = state.build, rep = b.report, prof = rep.profile;
+  renderEngine(b.engine, b.design && b.design.engine);
+  $("#compare-title").textContent = prof ? "Next to the tuned target" : "Next to a Wizards precon";
+  $("#compare-hint").textContent = prof
+    ? `${prof.label}: lands, ramp, draw, removal, wipes and avg mana value use its target (${prof.source}); creatures use Wizards' precons. Yellow is outside the range.`
+    : "The typical range across 75 Wizards precons from 2023 on. Yellow is outside it.";
+  $("#compare").innerHTML = rep.comparison.map((r) => `<div class="cmp ${r.flag === "ok" ? "" : "look"}"><span>${esc(r.metric)}</span><span><b>${r.value}</b> of ${rangeText(r.precon_range)}</span></div>`).join("");
+
+  const max = Math.max(...rep.curve.map((c) => Math.max(c.count, c.target)), 1), mv = (c) => `${c.mv}${c.mv === 7 ? "+" : ""}`;
+  $("#curve").setAttribute("role", "img");
+  $("#curve").setAttribute("aria-label", "Cards by mana value: " + rep.curve.map((c) => `${c.count} at ${mv(c)}`).join(", "));
+  $("#curve").innerHTML = rep.curve.map((c) => `
+    <div class="bar" title="Mana value ${mv(c)}: ${c.count} cards (precon about ${c.target})">
+      <span class="n">${c.count}</span>
+      <div class="fill" style="height:${Math.round((c.count / max) * 100)}px"></div>
+      <div class="tick" style="bottom:${Math.round((c.target / max) * 100) + 23}px"></div>
+      <span class="lbl">${mv(c)}</span>
+    </div>`).join("");
+
+  $("#checks").innerHTML = ruleChecks().map(([k, t]) => `<div class="check ${k}">${esc(t)}</div>`).join("");
   $("#briefs").innerHTML = rep.new_card_slots.map((s) => `<li><b>${esc(s.name)}</b><span>${esc(s.brief)}</span></li>`).join("");
   $("#notes").innerHTML = b.skeleton.notes.map((n) => `<li>${esc(n)}</li>`).join("") +
     `<li>Targets: ${b.skeleton.lands} lands (${b.skeleton.basics} basic) · ${b.skeleton.ramp} ramp · ${b.skeleton.draw} draw · ${b.skeleton.removal} removal · ${b.skeleton.wipe} wipes · ${b.skeleton.creatures} creatures</li>`;
@@ -1072,13 +1257,7 @@ function whyAsk(e) {
     ${w.chips.map((c) => `<button type="button" class="chip" data-chip="${esc(c.id)}">${esc(c.label)}</button>`).join("")}
     <button type="button" class="chip" data-chip="other">Something else…</button>
     <input type="text" class="whytext" placeholder="Say why, then Enter" maxlength="200" hidden>
-    <button type="button" class="linkish skip" aria-label="Skip">✕</button></div>`;
-}
-
-function voteButtons(e) {
-  return `<span class="votes" title="Teach the builder your taste">
-    <button type="button" class="vote ${e.vote > 0 ? "on" : ""}" data-name="${esc(e.name)}" data-v="1" aria-label="Good pick">👍</button>
-    <button type="button" class="vote ${e.vote < 0 ? "on" : ""}" data-name="${esc(e.name)}" data-v="-1" aria-label="Bad pick">👎</button></span>`;
+    <button type="button" class="linkish skip">Skip</button></div>`;
 }
 
 async function vote(name, v) {
@@ -1088,12 +1267,6 @@ async function vote(name, v) {
     renderStep3();
     toast(v > 0 ? `Noted: more like ${name}` : `Noted: less like ${name}`);
   } catch (e) { toast(e.message, true); }
-}
-
-// Set code of the art in use (hover for where it's from and why) + a button to open the art picker.
-function artBits(name, a) {
-  const tip = a ? `${a.set_name} #${a.number} · ${a.artist}${a.by === "you" ? " · your pick" : ""}${a.reasons.length ? "\n" + a.reasons.join("\n") : ""}` : "";
-  return `${a ? `<span class="setc ${a.by === "you" ? "mine" : ""}" title="${esc(tip)}">${esc(a.set)}</span>` : ""}<button type="button" class="artbtn" data-art="${esc(name)}" title="Change art" aria-label="Change art for ${esc(name)}">🎨</button>`;
 }
 
 function tagChip(tag) {
@@ -1116,43 +1289,6 @@ function renderEngine(eng, claude) {
     `<p class="hint">${eng.by === "Claude" ? "Claude's levers for this deck:" : "Levers the builder looks for:"}</p><ul class="levers">${(eng.levers || []).map((l) => `<li><b>${esc(l.label)}:</b> ${esc(l.idea)}</li>`).join("")}</ul>`;
 }
 
-// ------------------------------------------------------------------ swaps
-async function openSwap(name) {
-  if (state.designing) return toast("Claude is still designing this deck; swap once it's done.");
-  if (state.revising) return toast("Claude is still revising this deck; swap once it's done.");
-  const entry = state.build.deck.find((e) => e.name === name);
-  try {
-    const data = await api("/api/alternatives", { build_id: state.build.build_id, name });
-    $("#modalBody").innerHTML = `
-      <div class="swap-head">
-        <img src="${esc(img(entry.image))}" alt="">
-        <div><p class="eyebrow">Swap a card · ${esc(data.slot)} slot</p><h3>${esc(name)}</h3>
-          <p class="why">Why it's here: ${esc(entry.why)}</p>
-          <p class="hint">${state.build.mode === "design" ? "Unplayed candidates that do the same job, best design score first." : "WotC leads iterate on lists. Pick a replacement below, ranked by the same scoring the builder uses."}</p>
-          <button type="button" class="ghost small" id="toArt">🎨 Change this card's art instead</button></div>
-      </div>
-      ${data.alternatives.length ? `<div class="alts">${data.alternatives.map((a, i) => `
-        <button type="button" class="alt" data-i="${i}">
-          <img src="${esc(img(a.image))}" alt="" loading="lazy">
-          <b>${esc(a.name)}${tagChip(a.tag)}</b><small>${esc(a.why || "fits the slot")}</small>${impactLines(a.impact)}
-        </button>`).join("")}</div>` : `<p class="hint">No unused alternatives left for this slot.</p>`}`;
-    $("#modal").hidden = false;
-    $("#toArt").onclick = () => openArt(name);
-    $("#modalBody").querySelectorAll(".alt").forEach((btn) => (btn.onclick = async () => {
-      const alt = data.alternatives[+btn.dataset.i];
-      $("#modalBody").querySelectorAll(".alt").forEach((x) => (x.disabled = true));
-      toast(`Swapping in ${alt.name}… re-checking combos`);
-      try {
-        state.build = await api("/api/swap", { build_id: state.build.build_id, old: name, new: alt.name, tag: alt.tag });
-        state.whyFor = state.build.why || null;
-        state.swapped.add(alt.name);
-        $("#modal").hidden = true;
-        renderStep3();
-        toast(`${name} → ${alt.name}`);
-      } catch (e) { toast(e.message, true); }
-    }));
-  } catch (e) { toast(e.message, true); }
-}
 // ------------------------------------------------------------------ my decks drawer
 const SOURCE_LABEL = { original: "Original", manual: "Manual edit", revised: "Revised", started_over: "Started over" };
 
