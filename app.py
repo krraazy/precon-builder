@@ -19,7 +19,7 @@ import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from pcb import cardfeed, net, pool
+from pcb import cardfeed, decks, net, pool
 from pcb.audit import fixes, imports, names, page as audit_page, report, session, store, tags
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -41,6 +41,7 @@ COMMANDERS = sorted((c for c in CDB.by_id.values() if c["can_be_commander"] and 
 FEED = cardfeed.Feed()  # data/live: the daily copy of the cards
 AUDIT_CDB = None  # that copy, loaded by main(); None = the shipped cards
 AUDITS = store.Store()  # data/user/audits: decks being audited
+DECKS = decks.Store()  # data/user/decks: decks built by hand
 AUDIT_POOLS = collections.OrderedDict()  # (commanders, bracket) -> (cards to suggest, flavor notes), newest last
 AUDIT_POOLS_LOCK = threading.Lock()
 MAX_AUDIT_POOLS = 20
@@ -306,7 +307,78 @@ def api_audit_report(body):
     return {"text": report.render(session.check(audit_cards(), AUDITS.load(body.get("id"))))}
 
 
-ROUTES_POST = {"/api/audit/start": api_audit_start, "/api/audit/open": api_audit_open, "/api/audit/swap": api_audit_swap,
+# ------------------------------------------------------------------------------------------ decks built by hand
+def _deck_page(state):
+    out = decks.page(audit_cards(), state)
+    prefetch_images([c["image"] for c in out["cards"] + out["commanders"]])
+    return out
+
+
+def _deck_change(body, fn):
+    """Load, change, save: one at a time per deck. Nothing is saved when fn refuses."""
+    deck_id = body.get("id")
+    DECKS.load(deck_id)  # a bad or deleted id is refused before a lock is made for it
+    with DECKS.lock(deck_id):
+        state = DECKS.load(deck_id)
+        fn(state)
+        return _deck_page(DECKS.save(state))
+
+
+def api_decks():
+    return {"decks": [decks.summary(audit_cards(), s) for s in DECKS.list()]}
+
+
+def api_deck_new(body):
+    lead = [n for n in (body.get("commander"), body.get("partner")) if n]
+    return _deck_page(DECKS.new(decks.new(audit_cards(), body.get("name"), lead, body.get("text"))))
+
+
+def api_deck_open(body):
+    return _deck_page(DECKS.load(body.get("id")))
+
+
+def api_deck_add(body):
+    return _deck_change(body, lambda s: decks.add(audit_cards(), s, body.get("name"), body.get("qty", 1), body.get("tags")))
+
+
+def api_deck_qty(body):
+    return _deck_change(body, lambda s: decks.set_qty(s, body.get("name"), body.get("qty")))
+
+
+def api_deck_tags(body):
+    return _deck_change(body, lambda s: decks.set_tags(s, body.get("name"), body.get("tags")))
+
+
+def api_deck_rename(body):
+    return _deck_change(body, lambda s: decks.rename(s, body.get("name")))
+
+
+def api_deck_commander(body):
+    return _deck_change(body, lambda s: decks.set_commanders(audit_cards(), s, body.get("names")))
+
+
+def api_deck_import(body):
+    """Add a pasted list to a deck that exists."""
+    def fn(state):
+        _, read = decks.read(audit_cards(), body.get("text"), lead=False)
+        decks.merge(audit_cards(), state, read)
+    return _deck_change(body, fn)
+
+
+def api_deck_line(body):
+    return _deck_change(body, lambda s: decks.settle(audit_cards(), s, body.get("line"), body.get("name")))
+
+
+def api_deck_delete(body):
+    DECKS.delete(body.get("id"))
+    return api_decks()
+
+
+ROUTES_POST = {"/api/deck/new": api_deck_new, "/api/deck/open": api_deck_open, "/api/deck/add": api_deck_add,
+               "/api/deck/qty": api_deck_qty, "/api/deck/tags": api_deck_tags, "/api/deck/rename": api_deck_rename,
+               "/api/deck/commander": api_deck_commander, "/api/deck/import": api_deck_import,
+               "/api/deck/line": api_deck_line, "/api/deck/delete": api_deck_delete,
+               "/api/audit/start": api_audit_start, "/api/audit/open": api_audit_open, "/api/audit/swap": api_audit_swap,
                "/api/audit/undo": api_audit_undo, "/api/audit/line": api_audit_line, "/api/audit/keep": api_audit_keep,
                "/api/audit/settings": api_audit_settings, "/api/audit/tag": api_audit_tag, "/api/audit/test": api_audit_test,
                "/api/audit/ideas": api_audit_ideas, "/api/audit/report": api_audit_report,
@@ -353,6 +425,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, api_status())
         if url.path == "/api/audit/cards":
             return self._send(200, api_audit_cards(parse_qs(url.query).get("q", [""])[0]))
+        if url.path == "/api/decks":
+            return self._send(200, api_decks())
         if url.path == "/api/audits":
             return self._send(200, api_audits())
         if url.path == "/api/cards":
