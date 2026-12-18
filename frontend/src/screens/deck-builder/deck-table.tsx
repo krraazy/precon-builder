@@ -11,6 +11,7 @@ import { useMemo } from "react"
 
 import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { cardImage } from "@/lib/card-image"
 import { cn } from "@/lib/utils"
 import type { DeckCard } from "@/mocks/deck"
 
@@ -234,7 +235,7 @@ export function DeckGrid({
                   card.name === selected ? "border-foreground" : "hover:border-input",
                 )}
               >
-                {card.image && <img src={card.image} alt="" loading="lazy" className="block aspect-[5/7] w-full object-cover" />}
+                {card.image && <img src={cardImage(card.image)} alt="" loading="lazy" className="block aspect-[5/7] w-full object-cover" />}
                 {(card.qty ?? 1) > 1 && (
                   <span className="absolute top-1.5 right-1.5 rounded-sm bg-background px-1.5 text-xs font-medium">
                     ×{card.qty}

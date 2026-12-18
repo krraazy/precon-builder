@@ -4,13 +4,25 @@ type Theme = "dark" | "light"
 const KEY = "one-shot-theme"
 const ThemeContext = createContext<{ theme: Theme; toggle: () => void }>({ theme: "dark", toggle: () => {} })
 
+const stored = () => {
+  try {
+    return localStorage.getItem(KEY)
+  } catch {
+    return null
+  }
+}
+
 /** Dark is the default; the choice is kept in this browser. */
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem(KEY) === "light" ? "light" : "dark"))
+  const [theme, setTheme] = useState<Theme>(() => (stored() === "light" ? "light" : "dark"))
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark")
-    localStorage.setItem(KEY, theme)
+    try {
+      localStorage.setItem(KEY, theme)
+    } catch {
+      // No storage here (a sandboxed preview): the choice lasts for this visit only.
+    }
   }, [theme])
 
   return (

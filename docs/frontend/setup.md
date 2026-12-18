@@ -98,3 +98,16 @@ cd frontend && npm run dev   # terminal 2: the new frontend, http://localhost:51
 ```
 
 The current page at http://localhost:8000 keeps working untouched.
+
+## A hosted preview
+
+A hosted preview page can't load Scryfall's images or use absolute paths, so it is built separately:
+
+```bash
+cd frontend
+VITE_LOCAL_CARD_IMAGES=1 npx vite build --base ./ --outDir /tmp/one-shot-preview --emptyOutDir
+```
+
+Then put a copy of each card image the mock deck uses in `/tmp/one-shot-preview/cards/`, named by the first four
+characters of its Scryfall file name plus `.jpg` (`src/lib/card-image.ts`). The images are never committed.
+`#decks`, `#audit`, `#cards` and `#games` on the address open that section.

@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 import { AppHeader } from "@/components/app-header"
 import { AppSidebar } from "@/components/app-sidebar"
@@ -14,15 +14,32 @@ const firstTab = (id: string) => {
   return section.start ?? section.tabs[0]
 }
 
+const fromHash = () => {
+  const id = window.location.hash.slice(1)
+  return SECTIONS.some((s) => s.id === id) ? id : "decks"
+}
+
 export default function App() {
-  const [active, setActive] = useState("decks")
-  const [tab, setTab] = useState(firstTab("decks"))
+  const [active, setActive] = useState(fromHash)
+  const [tab, setTab] = useState(() => firstTab(fromHash()))
   const section = SECTIONS.find((s) => s.id === active) ?? SECTIONS[0]
 
   const open = (id: string) => {
     setActive(id)
     setTab(firstTab(id))
+    window.location.hash = id
   }
+
+  // A link such as #audit opens that section, and Back moves between sections.
+  useEffect(() => {
+    const onHash = () => {
+      const id = fromHash()
+      setActive(id)
+      setTab(firstTab(id))
+    }
+    window.addEventListener("hashchange", onHash)
+    return () => window.removeEventListener("hashchange", onHash)
+  }, [])
 
   return (
     <ThemeProvider>

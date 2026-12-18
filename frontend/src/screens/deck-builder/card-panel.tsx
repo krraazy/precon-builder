@@ -14,6 +14,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
+import { cardImage } from "@/lib/card-image"
 import { cn } from "@/lib/utils"
 import type { DeckCard } from "@/mocks/deck"
 
@@ -142,7 +143,7 @@ export function CardPanel({
     <Card className="gap-0 py-0">
       <CardContent className="p-4">
         {card.image && (
-          <img src={card.image} alt={card.name} className="mx-auto block aspect-[5/7] w-full max-w-44 rounded-md border object-cover" />
+          <img src={cardImage(card.image)} alt={card.name} className="mx-auto block aspect-[5/7] w-full max-w-44 rounded-md border object-cover" />
         )}
         <div className="mt-4 flex items-start justify-between gap-3">
           <div className="min-w-0">
