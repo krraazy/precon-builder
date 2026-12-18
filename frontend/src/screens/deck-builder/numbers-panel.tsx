@@ -1,5 +1,6 @@
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts"
 
+import { RangeBar } from "@/components/range-bar"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart"
 import { Separator } from "@/components/ui/separator"
@@ -12,23 +13,6 @@ const curveConfig = {
   deck: { label: "This deck", color: "var(--chart-1)" },
   precon: { label: "Wizards precon", color: "var(--chart-4)" },
 } satisfies ChartConfig
-
-/** Where the deck's number sits against the precon range: a band for the range, a tick for the deck. */
-function RangeBar({ row }: { row: Comparison }) {
-  const span = Math.max(row.high - row.low, row.high * 0.05, 0.1)
-  const min = Math.min(row.low, row.value) - span
-  const max = Math.max(row.high, row.value) + span
-  const at = (n: number) => `${((n - min) / (max - min)) * 100}%`
-  return (
-    <div className="relative mt-2 h-1.5 rounded-sm bg-elevated">
-      <div className="absolute inset-y-0 rounded-sm bg-muted-foreground/40" style={{ left: at(row.low), right: `calc(100% - ${at(row.high)})` }} />
-      <div
-        className={cn("absolute -inset-y-1 w-0.5 rounded-sm", row.flag === "ok" ? "bg-foreground" : "bg-warn")}
-        style={{ left: at(row.value) }}
-      />
-    </div>
-  )
-}
 
 export function NumbersPanel({ comparison, curve }: { comparison: Comparison[]; curve: CurveRow[] }) {
   const off = comparison.filter((row) => row.flag !== "ok").length
@@ -51,7 +35,7 @@ export function NumbersPanel({ comparison, curve }: { comparison: Comparison[]; 
                 <span className="ml-2 text-xs text-muted-foreground">{range(row.low, row.high)}</span>
               </span>
             </div>
-            <RangeBar row={row} />
+            <RangeBar value={row.value} low={row.low} high={row.high} tone={row.flag === "ok" ? "ok" : "warn"} className="mt-2" />
           </div>
         ))}
       </CardContent>

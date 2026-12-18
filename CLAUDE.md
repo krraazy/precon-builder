@@ -562,7 +562,9 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   replaced. Run: `cd frontend && npm install && npm run dev`. How it was set up: `docs/frontend/setup.md`.
 - The user's phases: 1 rules and setup (done), 2 the empty shell (done), 3 one static screen
   at a time with mock data (the user's order: deck builder, then audit; the deck builder is built in
-  `frontend/src/screens/deck-builder/` from `src/mocks/deck.ts`, a real Anowon build, and waits for approval), 4 polish. **Stop for approval after each; never style and wire
+  `frontend/src/screens/deck-builder/` from `src/mocks/deck.ts`, a real Anowon build, approved 2026-12-18; the audit
+  overview is built in `frontend/src/screens/audit/` from `src/mocks/audit.ts`, a real audit of that deck, and waits
+  for approval; neither is wired to `/api` yet), 4 polish. **Stop for approval after each; never style and wire
   data in the same step.**
 - The user's product rule (2026-12-18): in the builder, tags are the player's own (any names, added and removed by
   hand; the builder only suggests a starting set). The Core Engine and primer tag cards only when an audit runs:

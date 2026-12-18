@@ -6,6 +6,7 @@ import { SECTIONS } from "@/components/nav"
 import { ThemeProvider } from "@/components/theme-provider"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { AuditOverview } from "@/screens/audit/audit-overview"
 import { DeckBuilder } from "@/screens/deck-builder/deck-builder"
 
 const firstTab = (id: string) => {
@@ -33,6 +34,8 @@ export default function App() {
             <main className="flex flex-1 p-4 md:p-6">
               {active === "decks" && tab === "Decklist" ? (
                 <DeckBuilder />
+              ) : active === "audit" && tab === "Overview" ? (
+                <AuditOverview />
               ) : (
                 // Screens arrive one at a time in Phase 3: everything else is still the empty frame.
                 <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed text-sm text-muted-foreground">
