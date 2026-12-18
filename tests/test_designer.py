@@ -1,6 +1,7 @@
 """Designer tests use a fake Claude result: no network, no API key, no cost."""
 import json
 import os
+import sys
 import tempfile
 import types
 import unittest
@@ -138,10 +139,18 @@ class PromptAndCall(unittest.TestCase):
             self.assertIn(name, prompt)
 
     def test_unavailable_without_key(self):
-        with mock.patch.dict(os.environ, {"PCB_CLAUDE_BACKEND": "api"}, clear=True):
+        sdk = {"anthropic": types.ModuleType("anthropic")}  # installed or not, the key is what's missing here
+        with mock.patch.dict(os.environ, {"PCB_CLAUDE_BACKEND": "api"}, clear=True), mock.patch.dict(sys.modules, sdk):
             ok, why = designer.available()
         self.assertFalse(ok)
         self.assertIn(".env", why)
+
+    def test_unavailable_without_sdk(self):
+        with mock.patch.dict(os.environ, {"PCB_CLAUDE_BACKEND": "api", "ANTHROPIC_API_KEY": "x"}, clear=True), \
+                mock.patch.dict(sys.modules, {"anthropic": None}):  # None makes the import fail
+            ok, why = designer.available()
+        self.assertFalse(ok)
+        self.assertIn("install anthropic", why)
 
     def test_subscription_needs_no_key(self):
         with mock.patch.dict(os.environ, {"PCB_CLAUDE_BACKEND": "subscription"}, clear=True), \

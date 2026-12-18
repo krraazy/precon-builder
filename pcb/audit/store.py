@@ -34,9 +34,10 @@ class Store:
         state["updated"] = time.time()
         path = self._path(state["id"])
         os.makedirs(self.root, exist_ok=True)
-        with open(path + ".tmp", "w", encoding="utf-8") as f:
+        tmp = "%s.%d.tmp" % (path, threading.get_ident())
+        with open(tmp, "w", encoding="utf-8") as f:
             json.dump(state, f, ensure_ascii=False)
-        os.replace(path + ".tmp", path)
+        os.replace(tmp, path)
         return state
 
     def load(self, audit_id):
@@ -62,6 +63,13 @@ class Store:
         return sorted(out, key=lambda s: -s["updated"])
 
     def delete(self, audit_id):
+        """Waits for a change in flight, so a save can't bring the deck back; then forgets the deck's lock. A change
+        that was waiting behind the delete finds the file gone and says so."""
         path = self._path(audit_id)
-        if os.path.exists(path):
-            os.remove(path)
+        with self.lock(audit_id):
+            try:
+                os.remove(path)
+            except FileNotFoundError:
+                pass
+            with self._guard:
+                self._locks.pop(audit_id, None)
