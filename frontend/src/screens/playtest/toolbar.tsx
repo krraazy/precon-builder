@@ -1,53 +1,95 @@
-import { ArrowRight, ChevronDown, ChevronsUp, CopyPlus, Dices, Hand, Redo2, RotateCcw, ScrollText, Search, Shuffle, SquareArrowDown, Undo2, type LucideIcon } from "lucide-react"
+import { ArrowRight, ChevronDown, CopyPlus, Dices, Hand, Redo2, RotateCcw, ScrollText, Search, Shuffle, SquareArrowDown, Undo2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Kbd } from "@/components/ui/kbd"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 
-type Tool = { label: string; icon: LucideIcon; keys?: string; menu?: boolean }
+const item = "h-10 gap-3 px-3"
 
-// Mulligan becomes Restart once turn 1 has begun.
-const tools = (turn: number): Tool[] => [
-  { label: "Collapse", icon: ChevronsUp },
-  turn > 1 ? { label: "Restart", icon: RotateCcw } : { label: "Mulligan", icon: Hand, keys: "M" },
-  { label: "Dice", icon: Dices, menu: true },
-  { label: "Tokens", icon: CopyPlus, menu: true },
-  { label: "Shuffle", icon: Shuffle, keys: "S" },
-  { label: "Library", icon: Search, keys: "F" },
-  { label: "Draw", icon: SquareArrowDown, keys: "D" },
-]
-
-const row = "w-full justify-start"
-
-/** The column of actions on the right edge of the battlefield. */
-export function Toolbar({ turn }: { turn: number }) {
+/** The turn's actions, in one menu in the top bar. `open` only pins it open for a screenshot. */
+export function ActionsMenu({ turn, open }: { turn: number; open?: boolean }) {
   return (
-    <div className="absolute top-3 right-3 flex w-44 flex-col gap-1" role="toolbar" aria-label="Game actions" aria-orientation="vertical">
-      {tools(turn).map(({ label, icon: Icon, keys, menu }) => (
-        <Button key={label} variant="secondary" className={row}>
-          <Icon strokeWidth={1.5} />
-          {label}
-          {menu && <ChevronDown strokeWidth={1.5} className="ml-auto text-muted-foreground" />}
-          {keys && <Kbd className="ml-auto">{keys}</Kbd>}
+    <DropdownMenu open={open}>
+      <DropdownMenuTrigger asChild>
+        <Button variant="secondary" className="gap-2">
+          Actions
+          <ChevronDown strokeWidth={1.5} className="text-muted-foreground" />
         </Button>
-      ))}
-      <Button className={row}>
-        <ArrowRight strokeWidth={1.5} />
-        Next turn
-        <Kbd className="ml-auto">Space</Kbd>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-64 p-1.5">
+        <DropdownMenuItem className={item}>
+          <ArrowRight strokeWidth={1.5} />
+          Next turn
+          <Kbd className="ml-auto">Space</Kbd>
+        </DropdownMenuItem>
+        <DropdownMenuItem className={item}>
+          <SquareArrowDown strokeWidth={1.5} />
+          Draw
+          <Kbd className="ml-auto">D</Kbd>
+        </DropdownMenuItem>
+        {/* A mulligan is only on offer before turn 1 has been played. */}
+        <DropdownMenuItem className={item} disabled={turn > 1}>
+          <Hand strokeWidth={1.5} />
+          Mulligan
+          <Kbd className="ml-auto">M</Kbd>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem className={item}>
+          <Dices strokeWidth={1.5} />
+          Dice and coin
+        </DropdownMenuItem>
+        <DropdownMenuItem className={item}>
+          <CopyPlus strokeWidth={1.5} />
+          Tokens
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem className={item}>
+          <ScrollText strokeWidth={1.5} />
+          Game log
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+function IconButton({ label, keys, disabled, children }: { label: string; keys?: string; disabled?: boolean; children: React.ReactNode }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button variant="outline" size="icon" aria-label={label} disabled={disabled}>
+          {children}
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>
+        {label} {keys && <Kbd>{keys}</Kbd>}
+      </TooltipContent>
+    </Tooltip>
+  )
+}
+
+/** The actions that stand on their own in the top bar, one click each. */
+export function QuickActions() {
+  return (
+    <>
+      <Button variant="outline">
+        <Search strokeWidth={1.5} />
+        Library
       </Button>
-      <span className="h-3" />
-      <Button variant="secondary" className={row}>
+      <Button variant="outline">
+        <Shuffle strokeWidth={1.5} />
+        Shuffle
+      </Button>
+      <IconButton label="Undo" keys="⌘Z">
         <Undo2 strokeWidth={1.5} />
-        Undo
-      </Button>
-      <Button variant="secondary" className={row} disabled>
+      </IconButton>
+      <IconButton label="Redo" keys="⇧⌘Z" disabled>
         <Redo2 strokeWidth={1.5} />
-        Redo
+      </IconButton>
+      <Button variant="outline">
+        <RotateCcw strokeWidth={1.5} />
+        Restart
       </Button>
-      <Button variant="secondary" className={row}>
-        <ScrollText strokeWidth={1.5} />
-        Game log
-      </Button>
-    </div>
+    </>
   )
 }
