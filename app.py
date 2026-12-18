@@ -317,10 +317,11 @@ def design_checks(state):
 
 def build_payload(build_id, state):
     skel = {k: v for k, v in state["skel"].items() if k != "curve"}
-    arts, mine = state.get("arts") or {}, state.get("art_mine") or set()
+    arts, mine, undo = state.get("arts") or {}, state.get("art_mine") or set(), _undoable(state)
     return {"build_id": build_id, "info": info_payload(state["info"], arts, mine), "theme": state["theme"],
             "bracket": state["bracket"], "bracket_name": builder.BRACKET_NAMES[state["bracket"]],
-            "skeleton": skel, "deck": [deck_entry(e, arts, mine) for e in state["deck"]],
+            "skeleton": skel, "deck": [dict(deck_entry(e, arts, mine), can_undo=e["name"] in undo)
+                                       for e in state["deck"]],
             "report": report_payload(state), "pool_size": len(state["pool"]),
             "engine": state["engine"], "creativity": state["creativity"], "design": state.get("design"),
             "creativity_name": "Design mode" if state.get("mode") == "design"
@@ -639,8 +640,59 @@ def _design_alternatives(state, old, used):
     return sorted(filter(fits, state["pool"]), key=lambda e: -e["total"])[:10]
 
 
+def _protected(state):
+    """Names a suggested cut never touches: pets, the player's picks, forced cards and Design mode's concept cards."""
+    return ({e["name"] for e in state["deck"] if e.get("pet") or e.get("forced") or e.get("tag") == "pick"}
+            | set(design_keep(state)))
+
+
+def _weakest(state, slot, n=3):
+    """The lowest-scored cards in a slot that a swap may cut (basic lands last: they hold the colors together)."""
+    safe = _protected(state)
+    rows = [e for e in state["deck"] if e["slot"] == slot and e["name"] not in safe]
+    return sorted(rows, key=lambda e: ("Basic" in (e["card"].get("type_line") or ""), e.get("total", e["score"])))[:n]
+
+
+def _slot_for(card):
+    """Where a card the player adds is counted: lands as lands, role cards by their main job, the rest as theme."""
+    return "land" if roles.is_land(card) else roles.primary_role(CDB.roles(card))
+
+
+def _trial_notes(state, old, card, slot):
+    """Impact notes for `card` taking `old`'s place, counted in `slot`."""
+    i = state["deck"].index(old)
+    trial = {"name": card["name"], "qty": 1, "slot": slot, "card": card, "score": 0}
+    return impact.notes(_stats(state, state["deck"]), _stats(state, state["deck"][:i] + [trial] + state["deck"][i + 1:]),
+                        state["bracket"])
+
+
+def _role_alternatives(state, role):
+    """Cards for a job the deck is short of. Each one would take the place of the weakest theme card."""
+    if role not in roles.PRIMARY_ORDER or role == "synergy":
+        raise ValueError("No such job.")
+    cut = next(iter(_weakest(state, "synergy", 1)), None)
+    if not cut:
+        raise ValueError("Every theme card is one you picked or the deck is built around, so there is nothing to cut.")
+    used = {e["name"] for e in state["deck"]}
+    if state.get("mode") == "design":
+        fits = sorted((e for e in state["pool"] if e["name"] not in used and "total" in e and role in e["roles"]),
+                      key=lambda e: -e["total"])
+    else:
+        fits = [e for e in state["pool"] if e["name"] not in used and e["primary"] == role]
+    fits = fits[:8]
+    prefetch_images([e["card"].get("image") for e in fits])
+    design = state.get("mode") == "design"
+    return {"for": None, "slot": role, "cut": cut["name"],
+            "alternatives": [dict(card_summary(e["card"]), tag="design" if design else "proven",
+                                  why=e.get("reason") if design else _alt_reason(e, "proven", state["info"]),
+                                  score=e.get("total", round(e["score"], 2)),
+                                  impact=_trial_notes(state, cut, e["card"], role)) for e in fits]}
+
+
 def api_alternatives(body):
     state = _state(body["build_id"])
+    if body.get("role"):
+        return _role_alternatives(state, body["role"])
     old = next((e for e in state["deck"] if e["name"] == body["name"]), None)
     if not old:
         raise ValueError("Card not in deck.")
@@ -692,11 +744,16 @@ def api_swap(body):
 def _swap(body, state):
     idx = next((i for i, e in enumerate(state["deck"]) if e["name"] == body["old"]), None)
     new = next((e for e in state["pool"] if e["name"] == body["new"]), None)
+    if idx is not None and new is None and body.get("reslot"):  # a card the player found by name
+        new = _outside(state, body["new"])
     if idx is None or new is None:
         raise ValueError("Swap failed: card not found.")
     old = state["deck"][idx]
+    if new["name"] in {e["name"] for e in state["deck"]}:
+        raise ValueError("%s is already in the deck." % new["name"])
     lever = (new.get("levers") or [{}])[0]
-    entry = {"name": new["name"], "qty": 1, "slot": old["slot"], "card": new["card"], "score": round(new["score"], 2),
+    slot = _slot_for(new["card"]) if body.get("reslot") else old["slot"]  # reslot: count it by its own job
+    entry = {"name": new["name"], "qty": 1, "slot": slot, "card": new["card"], "score": round(new["score"], 2),
              "why": (new.get("reason") if state.get("mode") == "design"
                      else _alt_reason(new, "proven", state["info"])) or "your pick", "tag": "pick",
              "lever": lever.get("lever"), "replaced": old["name"],
@@ -704,6 +761,9 @@ def _swap(body, state):
     entry["label"] = creative.label_for(dict(entry, tag="engine") if entry["lever"] else entry)
     entry.update({k: new[k] for k in ("jobs", "M", "T", "E", "R", "D", "total", "purpose", "pipelines", "reason") if k in new})
     before, combos_before = _stats(state, state["deck"]), state.get("combos") or []
+    state["undo"] = (state.get("undo") or [])[-49:] + [
+        {"add": entry["name"], "entry": old, "combos": state.get("combos"), "unsaved": bool(state.get("unsaved")),
+         "rev": (state.get("revision") or {}).get("rev_id"), "tags": (old.get("tag"), body.get("tag"))}]
     state["deck"][idx] = entry
     TASTE.record_swap(" + ".join(state["info"]["names"]), old["name"], old.get("tag"), new["name"], body.get("tag"),
                       mode=state.get("mode"))
@@ -715,6 +775,105 @@ def _swap(body, state):
     out = build_payload(body["build_id"], state)
     out["why"] = {"cut": old["name"], "add": new["name"], "chips": preferences.chips_for(CDB, old["card"], new["card"])}
     return out
+
+
+def _why_not(state, card):
+    """Why a card the player named can't go in this deck, in plain words; None when it can."""
+    info, limits, cap = state["info"], builder.BRACKET_RULES[state["bracket"]], state.get("max_price")
+    tags = CDB.tags.get(card["oracle_id"], set())
+    if card["oracle_id"] in builder.commander_ids(info):
+        return "it is your commander"
+    if card["name"] in {e["name"] for e in state["deck"]}:
+        return "it is already in the deck"
+    if card["name"] in designer.never_set(CDB, state):
+        return "it is on your never-play list"
+    if not card["legal_commander"]:
+        return "it isn't legal in Commander"
+    if "Basic Land" in (card["type_line"] or ""):
+        return "basic lands aren't added this way"
+    if not set(card["color_identity"] or "") <= set(info["color_identity"]):
+        return "it is outside your commander's colors"
+    if card.get("reserved"):
+        return "it is on the Reserved List, which this builder leaves out"
+    if card["game_changer"] and limits["max_gc"] == 0:
+        return "it is a Game Changer, and bracket %d allows none" % state["bracket"]
+    if "mass-land-denial" in tags and not limits["mld"]:
+        return "bracket %d doesn't allow mass land destruction" % state["bracket"]
+    if "extra-turn" in tags and not limits["extra_turns"]:
+        return "bracket %d doesn't allow extra turns" % state["bracket"]
+    if cap and (card["price_usd"] or 0) > cap:
+        return "it costs more than your $%g price cap" % cap
+    return None if builder.card_allowed(CDB, card, info, state["bracket"], cap) else "it isn't allowed in this deck"
+
+
+def _outside(state, name):
+    """A pool-style entry for a card the player named that the builder never scored."""
+    card = designer._lookup(CDB, name)
+    if card is None:
+        raise ValueError("I don't know a card called “%s”." % name)
+    why = _why_not(state, card)
+    if why:
+        raise ValueError("%s can't go in: %s." % (card["name"], why))
+    return {"name": card["name"], "card": card, "score": 0.0, "why": [], "primary": _slot_for(card)}
+
+
+def api_card_search(q):
+    """Any card by name, for adding one to the deck."""
+    return {"results": [card_summary(CDB.by_name[n.lower()]) for n in _card_names(q, CDB)["names"][:8]
+                        if n.lower() in CDB.by_name]}
+
+
+def api_add_options(body):
+    """A card the player wants in the deck: can it go in, where it counts, and the cards it could replace."""
+    state = _state(body["build_id"])
+    card = designer._lookup(CDB, body.get("name"))
+    if card is None:
+        raise ValueError("I don't know a card called “%s”." % body.get("name"))
+    why = _why_not(state, card)
+    if why:
+        return {"card": card_summary(card), "refused": why, "slot": None, "cuts": []}
+    slot = _slot_for(card)
+    rows = _weakest(state, slot, 5 if slot in ("synergy", "land") else 3)
+    if slot not in ("synergy", "land"):
+        rows += _weakest(state, "synergy", 3)
+    prefetch_images([image_for(e) for e in rows])
+    return {"card": card_summary(card), "refused": None, "slot": slot,
+            "cuts": [{"name": e["name"], "slot": e["slot"], "image": image_for(e), "why": e["why"],
+                      "impact": _trial_notes(state, e, card, slot)} for e in rows]}
+
+
+def _undoable(state):
+    """Names in the deck whose swap can still be taken back: the card is still the player's pick for that slot and
+    the card it replaced hasn't come back another way."""
+    names = {e["name"]: e for e in state["deck"]}
+    return {r["add"] for r in state.get("undo") or []
+            if names.get(r["add"], {}).get("replaced") == r["entry"]["name"] and r["entry"]["name"] not in names}
+
+
+def api_swap_undo(body):
+    """Take one swap back: the card that was cut returns as it was (same slot, same reason, not marked as a pick)."""
+    state = _state(body["build_id"])
+    if _busy(state):
+        raise ValueError("The deck is still being worked on (Claude or the playtest); undo once it's done.")
+    with state["lock"]:
+        if body.get("name") not in _undoable(state):
+            raise ValueError("That swap can't be undone any more.")
+        stack = state["undo"]
+        rec = next(r for r in reversed(stack) if r["add"] == body["name"])
+        idx = next(i for i, e in enumerate(state["deck"]) if e["name"] == rec["add"])
+        last = rec is stack[-1]
+        state["deck"][idx] = rec["entry"]
+        stack.remove(rec)
+        cut_tag, add_tag = rec["tags"]
+        TASTE.record_swap(commander_key(state), rec["add"], add_tag, rec["entry"]["name"], cut_tag,
+                          mode=state.get("mode"))  # the reverse swap: the two cancel out in the taste log
+        state["combos"] = builder.find_combos(state["info"], state["deck"]) or []
+        same_rev = rec["rev"] == (state.get("revision") or {}).get("rev_id")
+        state["unsaved"] = rec["unsaved"] if last and same_rev and state.get("unsaved") else True
+        refresh_arts(state)
+        out = build_payload(body["build_id"], state)
+        out["undone"] = {"cut": rec["add"], "back": rec["entry"]["name"]}
+        return out
 
 
 def api_vote(body):
@@ -1154,6 +1313,7 @@ def api_audit_report(body):
 ROUTES_POST = {"/api/analyze": api_analyze, "/api/build": api_build, "/api/design": api_design,
                "/api/design/continue": api_design_continue, "/api/tune": api_tune,
                "/api/alternatives": api_alternatives, "/api/swap": api_swap, "/api/vote": api_vote,
+               "/api/swap/undo": api_swap_undo, "/api/add/options": api_add_options,
                "/api/arts": api_arts, "/api/art": api_art,
                "/api/revisions/save": api_revisions_save, "/api/revisions/open": api_revisions_open,
                "/api/revisions/delete": api_revisions_delete, "/api/revisions/star": api_revisions_star,
@@ -1204,6 +1364,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, api_memory(parse_qs(url.query).get("build_id", [""])[0]))
         if url.path == "/api/cards":
             return self._send(200, api_cards(parse_qs(url.query).get("q", [""])[0]))
+        if url.path == "/api/cardsearch":
+            return self._send(200, api_card_search(parse_qs(url.query).get("q", [""])[0]))
         if url.path == "/api/search":
             return self._send(200, api_search(parse_qs(url.query).get("q", [""])[0]))
         if url.path == "/api/progress":

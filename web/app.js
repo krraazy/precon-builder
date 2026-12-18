@@ -117,7 +117,7 @@ function goto(step) {
 }
 
 // ------------------------------------------------------------------ step 1: search
-function attachSearch(input, list, onPick) {
+function attachSearch(input, list, onPick, path = "/api/search") {
   let timer, items = [], hl = -1;
   const render = () => {
     list.hidden = !items.length;
@@ -133,7 +133,7 @@ function attachSearch(input, list, onPick) {
     timer = setTimeout(async () => {
       const q = input.value.trim();
       if (q.length < 2) { items = []; return render(); }
-      try { items = (await api("/api/search?q=" + encodeURIComponent(q))).results; hl = -1; render(); } catch (e) { toast(e.message, true); }
+      try { items = (await api(path + "?q=" + encodeURIComponent(q))).results; hl = -1; render(); } catch (e) { toast(e.message, true); }
     }, 140);
   });
   input.addEventListener("keydown", (e) => {
@@ -157,14 +157,7 @@ attachSearch($("#partnerSearch"), $("#partnerResults"), (name) => { $("#partnerS
 $("#partnerToggle").onclick = () => { $("#partnerWrap").hidden = !$("#partnerWrap").hidden; $("#partnerSearch").focus(); };
 document.querySelectorAll("[data-try]").forEach((b) => (b.onclick = () => { $("#search").value = b.dataset.try; state.commander = b.dataset.try; analyze(); }));
 $("#home").onclick = () => goto(1);
-attachSearch($("#topSearch"), $("#topResults"), async (name) => {  // a new commander from the deck page
-  $("#topResults").hidden = true;
-  if (hasUnsaved() && !(await ask("This deck has unsaved changes. Start a new deck anyway? (Save revision keeps them.)", "Start a new deck"))) return;
-  $("#topSearch").value = "";
-  $("#search").value = name;
-  state.commander = name;
-  analyze();
-});
+attachSearch($("#topSearch"), $("#topResults"), (name) => startAdd(name), "/api/cardsearch");  // add any card to the deck on screen
 $("#back1").onclick = () => goto(1);
 
 // ------------------------------------------------------------------ step 2: commander + theme + bracket
@@ -971,16 +964,16 @@ function looks() {
     const who = prof && r.tuned ? `The tuned target is ${rangeText(r.precon_range)}` : `Wizards ships ${rangeText(r.precon_range)} in a precon`;
     out.push({ id: "look:" + r.metric, title, label: title, pile: METRIC_SLOT[r.metric], slot: low ? METRIC_SLOT[r.metric] : null,
       why: `${w ? `The deck has ${r.value} ${many(r.value)}` : `This deck's ${r.metric.toLowerCase()} is ${r.value}`}. ${who}.`,
-      how: (["Ramp", "Card draw", "Removal", "Board wipes"].includes(r.metric) ? "Cards are counted by the main thing they do, so a pile can show a different number. " : "") +
-        (w ? (low ? "To make room, pick a card you would give up and look through its swaps." : "To trim, pick one and look through its swaps.") : "") });
+      note: ["Ramp", "Card draw", "Removal", "Board wipes"].includes(r.metric) ? "Cards are counted by the main thing they do, so a pile can show a different number." : "",
+      how: w ? (low ? "To make room, pick a card you would give up and look through its swaps." : "To trim, pick one and look through its swaps.") : "" });
   });
-  ruleChecks().filter(([k]) => k === "warn").forEach(([, text], i) => out.push({ id: "look:rule:" + i, title: "Rules check", label: text, why: text, how: "" }));
+  ruleChecks().filter(([k]) => k === "warn").forEach(([, text], i) => out.push({ id: "look:rule:" + i, title: "Rules check", label: text, why: text, note: "", how: "" }));
   return out;
 }
 
 function renderStep3() {
   const b = state.build;
-  if (state.selFor !== b.build_id) { state.selFor = b.build_id; state.sel = null; state.alts = null; }
+  if (state.selFor !== b.build_id) { state.selFor = b.build_id; state.sel = null; state.alts = null; state.adding = null; }
   if (state.sel && !state.sel.startsWith("look:") && !b.deck.some((e) => e.name === state.sel)) state.sel = null;
   renderHead();
   renderTools();
@@ -989,7 +982,7 @@ function renderStep3() {
   renderPlaytest();
   renderDeck();
   renderPick();
-  if (state.sel && !state.sel.startsWith("look:") && (!state.alts || state.alts.name !== state.sel || state.alts.key !== deckKey())) loadAlts(state.sel);
+  if (state.sel && altBody(state.sel) && (!state.alts || state.alts.name !== state.sel || state.alts.key !== deckKey())) loadAlts(state.sel);
   renderConcept();
   renderRevise();
   renderSide();
@@ -1110,40 +1103,51 @@ function renderDeck() {
 
 function select(id) {
   state.sel = id || null;
+  state.adding = null;
   document.querySelectorAll("#decklist [aria-pressed]").forEach((el) => el.setAttribute("aria-pressed", String((el.dataset.name || el.dataset.look) === state.sel)));
   renderPick();
-  if (state.sel && !state.sel.startsWith("look:")) loadAlts(state.sel);
+  if (state.sel && altBody(state.sel)) loadAlts(state.sel);
   if (state.sel && matchMedia("(max-width: 900px)").matches) $("#pick").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 $("#decklist").addEventListener("click", (ev) => {
   const t = ev.target.closest("[data-look], [data-name], [data-art-name]");
   if (!t) return;
-  if (t.dataset.artName) openArt(t.dataset.artName); else select(t.dataset.look || t.dataset.name);
+  const adding = state.adding && state.adding.data && !state.adding.data.refused ? state.adding.data.card.name : null;
+  if (adding && t.dataset.name) ask(`Put ${adding} in for ${t.dataset.name}?`, "Swap").then((yes) => yes && addIn(t.dataset.name));
+  else if (t.dataset.artName) openArt(t.dataset.artName);
+  else select(t.dataset.look || t.dataset.name);
 });
 $("#decklist").addEventListener("error", (ev) => { if (ev.target.tagName === "IMG") ev.target.remove(); }, true);  // the name shows instead
 bindPreview($("#decklist"));
 bindPreview($("#pick"));
 
 // ------------------------------------------------------------------ the picked card and its swaps
+// What to ask the server for: a card's own swaps, or cards for a job a yellow row says the deck is short of.
+function altBody(id) {
+  if (!id.startsWith("look:")) return { name: id };
+  const l = looks().find((x) => x.id === id);
+  return l && l.slot && l.slot !== "land" ? { role: l.slot } : null;
+}
+
 async function loadAlts(name) {
-  const buildId = state.build.build_id, key = deckKey();
+  const buildId = state.build.build_id, key = deckKey(), body = altBody(name);
   state.alts = { name, key };
   if (state.designing || state.revising) { state.alts.locked = "Claude is still working on this deck. Swaps unlock when it's done."; return renderPick(); }
   renderPick();
   let got;
-  try { got = { list: (await api("/api/alternatives", { build_id: buildId, name })).alternatives }; } catch (e) { got = { error: e.message }; }
+  try { const r = await api("/api/alternatives", Object.assign({ build_id: buildId }, body)); got = { list: r.alternatives, cut: r.cut || null }; } catch (e) { got = { error: e.message }; }
   if (!state.build || state.build.build_id !== buildId || !state.alts || state.alts.name !== name || state.alts.key !== key) return;
   Object.assign(state.alts, got);
   renderPick();
 }
 
-function altsHtml(e) {
+function altsHtml(id, head, fine, none) {
   const a = state.alts;
-  if (!a || a.name !== e.name || !(a.list || a.error || a.locked)) return `<p class="fine">Finding swaps…</p>`;
+  if (!a || a.name !== id || !(a.list || a.error || a.locked)) return `<p class="fine">Finding swaps…</p>`;
   if (a.locked || a.error) return `<p class="fine">${esc(a.locked || a.error)}</p>`;
-  if (!a.list.length) return `<p class="fine">No unused alternatives left for this slot.</p>`;
-  return `<h3>${ALT_HEAD[e.slot] || ALT_HEAD.synergy}</h3>
-    <p class="fine">${state.build.mode === "design" ? "Unplayed candidates that do the same job, best design score first." : "Ranked by the same scoring the builder uses."}</p>
+  if (!a.list.length) return `<p class="fine">${esc(none)}</p>`;
+  return `<h3>${esc(head)}</h3>
+    <p class="fine">${esc(a.cut ? `Each one takes the place of ${a.cut}, the weakest theme card. ` : "")}${esc(fine)}</p>
     <div class="ideas">${a.list.map((x, i) => `<div class="idea" data-img="${esc(img(x.image))}">
       <div class="head"><strong>${esc(x.name)}</strong><span class="kind">${KIND[x.tag] || ""} ${mana(x.mana_cost)}</span></div>
       <p>${esc(x.why || "Fits the slot.")}</p>
@@ -1151,12 +1155,83 @@ function altsHtml(e) {
       <button type="button" class="swap-btn" data-swap="${i}">Swap in ${esc(x.name)}</button></div>`).join("")}</div>`;
 }
 
+// ------------------------------------------------------------------ adding a card by name
+async function startAdd(name) {
+  $("#topResults").hidden = true;
+  $("#topSearch").value = "";
+  if (!state.build || $("#step3").hidden) return;
+  if (state.designing || state.revising || state.playtesting) return toast("The deck is still being worked on. Add a card once it's done.");
+  const buildId = state.build.build_id, mine = (state.adding = { name });
+  state.sel = null;
+  document.querySelectorAll("#decklist [aria-pressed=true]").forEach((el) => el.setAttribute("aria-pressed", "false"));
+  renderPick();
+  if (matchMedia("(max-width: 900px)").matches) $("#pick").scrollIntoView({ behavior: "smooth", block: "start" });
+  try {
+    const data = await api("/api/add/options", { build_id: buildId, name });
+    if (state.adding !== mine || state.build.build_id !== buildId) return;
+    mine.data = data;
+  } catch (e) {
+    if (state.adding === mine) state.adding = null;
+    toast(e.message, true);
+  }
+  renderPick();
+}
+
+function renderAdding() {
+  const el = $("#pick"), a = state.adding, d = a.data;
+  if (!d) { el.innerHTML = `<p class="job">Add a card</p><h2>${esc(a.name)}</h2><p class="fine">Checking it against this deck…</p>`; return; }
+  const c = d.card, pile = (PILES.find(([k]) => k === d.slot) || [0, ""])[1], pileOf = (k) => (PILES.find(([x]) => x === k) || [0, ""])[1];
+  el.innerHTML = `<p class="job ${d.refused ? "look" : ""}">${d.refused ? "Can't go in" : `Add a card · counts as ${esc(pile.toLowerCase())}`}</p>
+    <h2 data-img="${esc(img(c.image))}">${esc(c.name)}</h2>
+    <p class="fine">${esc(c.type_line)} ${mana(c.mana_cost)}</p>
+    <p class="why rules">${esc(c.oracle_text)}</p>
+    ${d.refused ? `<p class="why">${esc(c.name)} can't go in this deck: ${esc(d.refused)}.</p>` : d.cuts.length ? `<h3>What should it replace?</h3>
+      <p class="fine">These are the weakest cards it could take the place of. Or click any card in the deck to cut that one.</p>
+      <div class="ideas">${d.cuts.map((x) => `<div class="idea" data-img="${esc(img(x.image))}">
+        <div class="head"><strong>${esc(x.name)}</strong><span class="kind">${esc(pileOf(x.slot))}</span></div>
+        <p>${esc(x.why)}</p>
+        <p class="effect">${x.impact.length ? impactLines(x.impact) : "No count leaves its range."}</p>
+        <button type="button" class="swap-btn" data-cutfor="${esc(x.name)}">Cut ${esc(x.name)}</button></div>`).join("")}</div>`
+      : `<p class="fine">Click any card in the deck to cut it for this one.</p>`}
+    <div class="acts" style="margin-top:12px"><button type="button" class="ghost small" data-cancel>${d.refused ? "Close" : "Cancel"}</button></div>`;
+}
+
+async function addIn(cut) {
+  const name = state.adding.data.card.name, buttons = $("#pick").querySelectorAll(".swap-btn");
+  buttons.forEach((x) => (x.disabled = true));
+  toast(`Adding ${name}… re-checking combos`);
+  try {
+    state.build = await api("/api/swap", { build_id: state.build.build_id, old: cut, new: name, reslot: true });
+    state.adding = null;
+    state.whyFor = state.build.why || null;
+    state.swapped.add(name);
+    state.sel = name;
+    renderStep3();
+    toast(`${cut} → ${name}`);
+  } catch (e) { toast(e.message, true); buttons.forEach((x) => (x.disabled = false)); }
+}
+
+async function undoSwap(name) {
+  try {
+    const res = await api("/api/swap/undo", { build_id: state.build.build_id, name });
+    state.build = res;
+    state.swapped.delete(name);
+    state.whyFor = null;
+    state.sel = res.undone.back;
+    renderStep3();
+    toast(`${res.undone.back} is back in`);
+  } catch (e) { toast(e.message, true); }
+}
+
 function renderPick() {
   const el = $("#pick"), b = state.build, L = looks();
+  if (state.adding) return renderAdding();
   const l = state.sel && state.sel.startsWith("look:") ? L.find((x) => x.id === state.sel) : null;
   const e = state.sel && !l ? b.deck.find((x) => x.name === state.sel) : null;
   if (l) {
-    el.innerHTML = `<p class="job look">Look here</p><h2>${esc(l.title)}</h2><p class="why">${esc(l.why)}</p>${l.how ? `<p class="fine">${esc(l.how)}</p>` : ""}
+    el.innerHTML = `<p class="job look">Look here</p><h2>${esc(l.title)}</h2><p class="why">${esc(l.why)}</p>${l.note ? `<p class="fine">${esc(l.note)}</p>` : ""}
+      ${altBody(l.id) ? altsHtml(l.id, `${(PILES.find(([k]) => k === l.slot) || [0, "Cards"])[1]} that fit this deck`, "", "Nothing unused in this deck's pool does that job. Add a card by name from the search at the top.")
+        : l.how ? `<p class="fine">${esc(l.how)}</p>` : ""}
       ${L.length > 1 ? `<div class="acts"><button type="button" class="ghost small" data-look="">See all ${L.length}</button></div>` : ""}`;
     return;
   }
@@ -1178,10 +1253,10 @@ function renderPick() {
     ${mine && unsaved ? `<p class="fine">Not saved yet. Save revision keeps it.</p>` : ""}
     ${whyAsk(e)}
     <p class="fine">${a ? `Art: ${esc(a.set_name)} #${esc(a.number)}, ${esc(a.artist || "unknown artist")}${a.by === "you" ? ", your pick" : ""}. ` : ""}${e.qty > 1 ? `${e.qty} copies. ` : ""}</p>
-    <div class="acts"><button type="button" class="ghost small" id="pickArt">Change art</button>
+    <div class="acts">${e.can_undo ? `<button type="button" class="ghost small" id="pickUndo">Undo swap</button>` : ""}<button type="button" class="ghost small" id="pickArt">Change art</button>
       ${["engine", "spice", "design"].includes(e.tag) ? `<button type="button" class="ghost small ${e.vote > 0 ? "on" : ""}" data-vote="1" aria-pressed="${e.vote > 0}">More like this</button>
         <button type="button" class="ghost small ${e.vote < 0 ? "on" : ""}" data-vote="-1" aria-pressed="${e.vote < 0}">Less like this</button>` : ""}</div>
-    ${altsHtml(e)}`;
+    ${altsHtml(e.name, ALT_HEAD[e.slot] || ALT_HEAD.synergy, b.mode === "design" ? "Unplayed candidates that do the same job, best design score first." : "Ranked by the same scoring the builder uses.", "No unused alternatives left for this slot.")}`;
   el.querySelectorAll(".whyask").forEach((box) => {
     const send = async (body) => {
       const w = state.whyFor;
@@ -1202,20 +1277,23 @@ function renderPick() {
   });
 }
 $("#pick").addEventListener("click", (ev) => {
-  const t = ev.target.closest("[data-look], [data-swap], [data-vote], #pickArt");
+  const t = ev.target.closest("[data-look], [data-swap], [data-vote], [data-cutfor], [data-cancel], #pickArt, #pickUndo");
   if (!t) return;
   if (t.dataset.swap) swapIn(+t.dataset.swap);
+  else if (t.dataset.cutfor) addIn(t.dataset.cutfor);
+  else if ("cancel" in t.dataset) { state.adding = null; renderPick(); }
+  else if (t.id === "pickUndo") undoSwap(state.sel);
   else if (t.dataset.vote) vote(state.sel, +t.dataset.vote);
   else if (t.id === "pickArt") openArt(state.sel);
   else select(t.dataset.look);
 });
 
 async function swapIn(i) {
-  const a = state.alts, alt = a.list[i], name = a.name, buttons = $("#pick").querySelectorAll(".swap-btn");
+  const a = state.alts, alt = a.list[i], name = a.cut || a.name, buttons = $("#pick").querySelectorAll(".swap-btn");
   buttons.forEach((x) => (x.disabled = true));
   toast(`Swapping in ${alt.name}… re-checking combos`);
   try {
-    state.build = await api("/api/swap", { build_id: state.build.build_id, old: name, new: alt.name, tag: alt.tag });
+    state.build = await api("/api/swap", { build_id: state.build.build_id, old: name, new: alt.name, tag: alt.tag, reslot: !!a.cut });
     state.whyFor = state.build.why || null;
     state.swapped.add(alt.name);
     state.sel = alt.name;

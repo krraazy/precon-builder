@@ -231,6 +231,7 @@ main { padding: 0; }
 .pick .job.look { color: var(--look); }
 .pick h2 { margin: 2px 0 8px; font-family: var(--serif); font-weight: 400; font-size: 34px; line-height: 1.1; }
 .pick .why { margin: 0 0 12px; color: var(--soft); }
+.pick .rules { white-space: pre-line; font-size: 15px; }
 .pick .fine { margin: 0 0 12px; font-size: 14px; color: var(--muted); }
 .pick h3 { margin: 20px 0 10px; font-size: 15px; color: var(--muted); }
 .pick .acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }

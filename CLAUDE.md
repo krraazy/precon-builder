@@ -548,8 +548,13 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   swap dialog; art, votes and the why-chips live there), the deck, and the numbers next to a Wizards precon.
   `looks()` = comparison rows outside their range plus rule warnings; it drives the badge, yellow pile titles, yellow
   rows and the panel's list. The Claude, Tuned and Playtest panels sit under the deck (CSS `order`), on top while busy.
-- Not built, they need server work: undoing a swap (a swap back would mark the old card as the player's pick),
-  "Find and add a card" (the top search finds a commander instead), and a swap list for an empty yellow slot.
+- Hand edits on the deck page (same day, `app.py`): `POST /api/swap/undo {name}` puts the cut card back exactly as it
+  was (`state["undo"]`, in memory only: gone once the build is reopened; the taste log gets the reverse swap so the two
+  cancel). The top search adds any card by name (`GET /api/cardsearch`, `POST /api/add/options` = can it go in, with the
+  reason when not, and the weakest cards it could replace; clicking a deck card cuts that one instead). A yellow "room
+  for one more" row lists pool cards for that job (`/api/alternatives {role}`), each replacing the weakest theme card.
+  Both send `/api/swap {reslot: true}`: the new card is counted by its own job, and may come from outside the pool.
+  Suggested cuts never touch pets, picks or Design mode's concept cards (`_protected`). Still warned, never blocked.
 
 ## Card data stays current (built 2026-12-16, `pcb/cardfeed.py`, spec section 7)
 - `data/live/cards.db` (gitignored): the audit's own copy, updated daily in the background while the app runs, from

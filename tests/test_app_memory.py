@@ -67,6 +67,114 @@ class Impact(AppCase):
         self.assertTrue(all(e["impact"] == [] for e in b["deck"]))
 
 
+class UndoAddAndShortJobs(AppCase):
+    """Taking a swap back, adding a card by name, and swaps for a job the deck is short of (2026-12-18)."""
+
+    def swap(self, b):
+        card = self.synergy_card(b)
+        alt = app.api_alternatives({"build_id": b["build_id"], "name": card["name"]})["alternatives"][0]
+        return card, alt, app.api_swap({"build_id": b["build_id"], "old": card["name"], "new": alt["name"], "tag": "proven"})
+
+    def test_undo_puts_the_cut_card_back_as_it_was(self):
+        b = self.build()
+        card, alt, out = self.swap(b)
+        self.assertTrue(next(e for e in out["deck"] if e["name"] == alt["name"])["can_undo"])
+        back = app.api_swap_undo({"build_id": b["build_id"], "name": alt["name"]})
+        self.assertEqual(back["undone"], {"cut": alt["name"], "back": card["name"]})
+        self.assertEqual([e["name"] for e in back["deck"]], [e["name"] for e in b["deck"]])
+        row = next(e for e in back["deck"] if e["name"] == card["name"])
+        self.assertEqual((row["tag"], row["why"], row["can_undo"]), (card["tag"], card["why"], False))
+        self.assertFalse(back["revision"]["unsaved"])  # nothing else changed, so the deck is the saved one again
+        self.assertEqual(app.TASTE.card_scores()[alt["name"]], 0)  # the swap and its undo cancel out
+        self.assertEqual(app.TASTE.card_scores()[card["name"]], 0)
+
+    def test_undo_after_a_save_leaves_unsaved_changes(self):
+        b = self.build()
+        _, alt, _ = self.swap(b)
+        app.api_revisions_save({"build_id": b["build_id"]})
+        back = app.api_swap_undo({"build_id": b["build_id"], "name": alt["name"]})
+        self.assertTrue(back["revision"]["unsaved"])
+
+    def test_undo_twice_or_of_another_card_is_refused(self):
+        b = self.build()
+        card, alt, _ = self.swap(b)
+        app.api_swap_undo({"build_id": b["build_id"], "name": alt["name"]})
+        for name in (alt["name"], card["name"]):
+            with self.assertRaises(ValueError):
+                app.api_swap_undo({"build_id": b["build_id"], "name": name})
+
+    def outsider(self, b, slot="synergy"):
+        """A legal card the builder never scored for this deck."""
+        state = app._state(b["build_id"])
+        known = {e["name"] for e in state["pool"]} | {e["name"] for e in state["deck"]}
+        return next(c for c in app.CDB.by_id.values() if c["name"] not in known and app._slot_for(c) == slot
+                    and app.CDB.by_name.get(c["name"].lower()) is c and app._why_not(state, c) is None)
+
+    def test_add_options_offer_the_weakest_cards_and_never_a_pick(self):
+        b = self.build()
+        _, alt, _ = self.swap(b)  # alt is now the player's pick
+        card = self.outsider(b)
+        out = app.api_add_options({"build_id": b["build_id"], "name": card["name"]})
+        self.assertIsNone(out["refused"])
+        self.assertEqual(out["slot"], "synergy")
+        self.assertTrue(out["cuts"])
+        self.assertNotIn(alt["name"], [c["name"] for c in out["cuts"]])
+        self.assertTrue(all(c["slot"] == "synergy" for c in out["cuts"]))
+
+    def test_add_swaps_in_a_card_from_outside_the_pool_and_can_be_undone(self):
+        b = self.build()
+        card = self.outsider(b)
+        cut = app.api_add_options({"build_id": b["build_id"], "name": card["name"]})["cuts"][0]["name"]
+        out = app.api_swap({"build_id": b["build_id"], "old": cut, "new": card["name"], "reslot": True})
+        row = next(e for e in out["deck"] if e["name"] == card["name"])
+        self.assertEqual((row["tag"], row["slot"], row["replaced"]), ("pick", "synergy", cut))
+        self.assertEqual(sum(e["qty"] for e in out["deck"]), sum(e["qty"] for e in b["deck"]))
+        back = app.api_swap_undo({"build_id": b["build_id"], "name": card["name"]})
+        self.assertIn(cut, [e["name"] for e in back["deck"]])
+
+    def test_add_refuses_with_a_reason(self):
+        b = self.build()
+        state = app._state(b["build_id"])
+        off = next(c for c in app.CDB.by_id.values() if c["legal_commander"] and "G" in (c["color_identity"] or ""))
+        out = app.api_add_options({"build_id": b["build_id"], "name": off["name"]})
+        self.assertEqual(out["refused"], "it is outside your commander's colors")
+        self.assertEqual(out["cuts"], [])
+        with self.assertRaises(ValueError):
+            app.api_swap({"build_id": b["build_id"], "old": state["deck"][0]["name"], "new": off["name"], "reslot": True})
+        inside = b["deck"][0]["name"]
+        self.assertEqual(app.api_add_options({"build_id": b["build_id"], "name": inside})["refused"], "it is already in the deck")
+        with self.assertRaises(ValueError):
+            app.api_add_options({"build_id": b["build_id"], "name": "Not A Real Card Name"})
+
+    def test_a_plain_swap_still_needs_a_pool_card(self):
+        b = self.build()
+        card = self.outsider(b)
+        with self.assertRaises(ValueError):
+            app.api_swap({"build_id": b["build_id"], "old": self.synergy_card(b)["name"], "new": card["name"]})
+
+    def test_swaps_for_a_short_job_cut_the_weakest_theme_card_and_count_as_that_job(self):
+        b = self.build()
+        state = app._state(b["build_id"])
+        out = app.api_alternatives({"build_id": b["build_id"], "role": "wipe"})
+        self.assertEqual(out["slot"], "wipe")
+        self.assertTrue(out["alternatives"])
+        self.assertEqual(out["cut"], app._weakest(state, "synergy", 1)[0]["name"])
+        pool = {e["name"]: e for e in state["pool"]}
+        self.assertTrue(all(pool[a["name"]]["primary"] == "wipe" for a in out["alternatives"]))
+        wipes = lambda p: next(r["value"] for r in p["report"]["comparison"] if r["metric"] == "Board wipes")
+        done = app.api_swap({"build_id": b["build_id"], "old": out["cut"], "new": out["alternatives"][0]["name"],
+                             "tag": "proven", "reslot": True})
+        self.assertEqual(wipes(done), wipes(b) + 1)
+        self.assertEqual(next(e for e in done["deck"] if e["name"] == out["alternatives"][0]["name"])["slot"], "wipe")
+        with self.assertRaises(ValueError):
+            app.api_alternatives({"build_id": b["build_id"], "role": "synergy"})
+
+    def test_card_search_finds_any_card(self):
+        out = app.api_card_search("sol rin")["results"]
+        self.assertEqual(out[0]["name"], "Sol Ring")
+        self.assertEqual(app.api_card_search("so")["results"], [])
+
+
 class Revisions(AppCase):
     def test_build_auto_saves_the_original(self):
         b = self.build()
