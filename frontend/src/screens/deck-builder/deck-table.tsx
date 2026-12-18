@@ -16,18 +16,22 @@ import type { DeckCard } from "@/mocks/deck"
 
 import { manaText, price } from "./format"
 
-export type GroupBy = "job" | "type" | "mv"
+export type GroupBy = "job" | "type" | "mv" | "tag"
 
 const JOB_ORDER = ["Theme", "Ramp", "Card draw", "Removal", "Board wipes", "Protection", "Lands"]
 const TYPE_ORDER = ["Creature", "Instant", "Sorcery", "Artifact", "Enchantment", "Planeswalker", "Land"]
 
-const groupKey = (card: DeckCard, by: GroupBy) =>
-  by === "job" ? card.job : by === "type" ? card.type : card.type === "Land" ? "Lands" : `Mana value ${Math.min(card.mv, 7)}${card.mv >= 7 ? "+" : ""}`
+const groupKey = (card: DeckCard, by: GroupBy) => {
+  if (by === "job") return card.job
+  if (by === "type") return card.type
+  if (by === "tag") return card.tags?.[0] ?? "No tag"
+  return card.type === "Land" ? "Lands" : `Mana value ${Math.min(card.mv, 7)}${card.mv >= 7 ? "+" : ""}`
+}
 
 const groupRank = (key: string, by: GroupBy) => {
   const order = by === "job" ? JOB_ORDER : by === "type" ? TYPE_ORDER : []
   const i = order.indexOf(key)
-  return i < 0 ? (key === "Lands" ? 99 : 50) : i
+  return i < 0 ? (key === "Lands" || key === "No tag" ? 99 : 50) : i
 }
 
 const columns: ColumnDef<DeckCard>[] = [

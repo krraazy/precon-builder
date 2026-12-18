@@ -1,5 +1,5 @@
 import { ListFilter, Save, Upload } from "lucide-react"
-import { useState } from "react"
+import { useMemo, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
@@ -24,8 +24,20 @@ export function DeckBuilder() {
   const [filter, setFilter] = useState("")
   const [selected, setSelected] = useState("Soaring Thought-Thief")
 
-  const card = deck.cards.find((c) => c.name === selected) ?? deck.cards[0]
-  const list = { cards: deck.cards, groupBy, filter, selected, onSelect: setSelected }
+  // The player's own tags, starting from the builder's suggestions. Kept on this screen only until it is wired up.
+  const [tags, setTags] = useState<Record<string, string[]>>(() =>
+    Object.fromEntries(deck.cards.map((c) => [c.name, c.tags ?? []])),
+  )
+  const cards = useMemo(() => deck.cards.map((c) => ({ ...c, tags: tags[c.name] ?? [] })), [tags])
+  const allTags = useMemo(() => [...new Set(Object.values(tags).flat())].sort(), [tags])
+  const toggleTag = (name: string, tag: string) =>
+    setTags((all) => {
+      const mine = all[name] ?? []
+      return { ...all, [name]: mine.includes(tag) ? mine.filter((t) => t !== tag) : [...mine, tag] }
+    })
+
+  const card = cards.find((c) => c.name === selected) ?? cards[0]
+  const list = { cards, groupBy, filter, selected, onSelect: setSelected }
 
   return (
     <div className="flex flex-1 flex-col gap-4">
@@ -50,6 +62,7 @@ export function DeckBuilder() {
             <SelectItem value="job">Job</SelectItem>
             <SelectItem value="type">Card type</SelectItem>
             <SelectItem value="mv">Mana value</SelectItem>
+            <SelectItem value="tag">My tags</SelectItem>
           </SelectContent>
         </Select>
         <div className="ml-auto flex items-center gap-2">
@@ -69,7 +82,12 @@ export function DeckBuilder() {
 
       <div className="grid items-start gap-4 xl:grid-cols-[300px_minmax(0,1fr)_300px]">
         <div className="order-2 xl:sticky xl:top-34 xl:order-1 xl:max-h-[calc(100vh-10rem)] xl:overflow-y-auto xl:rounded-xl">
-          <CardPanel card={card} swaps={(deck.swaps[card.job] ?? []).slice(0, 4)} />
+          <CardPanel
+            card={card}
+            swaps={(deck.swaps[card.job] ?? []).slice(0, 4)}
+            allTags={allTags}
+            onToggleTag={(tag) => toggleTag(card.name, tag)}
+          />
         </div>
         <div className="order-1 min-w-0 xl:order-2">
           {view === "grid" ? <DeckGrid {...list} /> : <DeckTable {...list} compact={view === "compact"} />}

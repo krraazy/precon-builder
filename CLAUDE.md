@@ -564,6 +564,9 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
   at a time with mock data (the user's order: deck builder, then audit; the deck builder is built in
   `frontend/src/screens/deck-builder/` from `src/mocks/deck.ts`, a real Anowon build, and waits for approval), 4 polish. **Stop for approval after each; never style and wire
   data in the same step.**
+- The user's product rule (2026-12-18): in the builder, tags are the player's own (any names, added and removed by
+  hand; the builder only suggests a starting set). The Core Engine and primer tag cards only when an audit runs:
+  that is the paid service. Never show primer tags on a builder screen.
 - The look (the user's corrections, 2026-12-18): monochrome Slash-style dark surfaces, Inter only, no accent color
   (the old yellow "look here" rule doesn't apply here), muted status tints only, no pills, every click target 40px+.
 

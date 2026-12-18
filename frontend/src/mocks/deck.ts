@@ -14,8 +14,10 @@ export type DeckCard = {
   job: string
   qty?: number
   why?: string
-  /** The same reasons, split up for display: the top three reasons, each tagged with its kind, and numbers with a 0-1 share for the bar. */
-  reasons?: { text: string; tag: string }[]
+  /** The same reasons, split up for display: the top three reasons, and numbers with a 0-1 share for the bar. */
+  reasons?: string[]
+  /** The player's own tags. The builder suggests these to start with; the player can rename, add and remove. */
+  tags?: string[]
   stats?: { label: string; value: string; share: number }[]
   source?: string
 }
@@ -63,10 +65,7 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/1/a/1ac6cb62-45da-4e9a-84c6-09e6eacf0664.jpg?1789644465",
       "reasons": [
-        {
-          "text": "Wizards puts it in nearly every precon",
-          "tag": "Staple"
-        }
+        "Wizards puts it in nearly every precon"
       ],
       "stats": [
         {
@@ -74,6 +73,9 @@ export const deck: {
           "value": "98%",
           "share": 0.98
         }
+      ],
+      "tags": [
+        "Staple"
       ]
     },
     {
@@ -91,10 +93,7 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/8/e/8ee443cc-e17a-493b-9c93-1f9e141a30e4.jpg?1789644446",
       "reasons": [
-        {
-          "text": "Wizards puts it in nearly every precon",
-          "tag": "Staple"
-        }
+        "Wizards puts it in nearly every precon"
       ],
       "stats": [
         {
@@ -102,6 +101,9 @@ export const deck: {
           "value": "100%",
           "share": 1.0
         }
+      ],
+      "tags": [
+        "Staple"
       ]
     },
     {
@@ -119,10 +121,7 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/c/6/c6b6117c-faab-4bbb-b851-07bd8061ef03.jpg?1789644435",
       "reasons": [
-        {
-          "text": "Wizards puts it in nearly every precon",
-          "tag": "Staple"
-        }
+        "Wizards puts it in nearly every precon"
       ],
       "stats": [
         {
@@ -130,6 +129,9 @@ export const deck: {
           "value": "98%",
           "share": 0.98
         }
+      ],
+      "tags": [
+        "Staple"
       ]
     },
     {
@@ -147,10 +149,7 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/3/a/3a8eef9b-9b03-42cd-a27a-07021bf0b33f.jpg?1783903191",
       "reasons": [
-        {
-          "text": "Wizards puts it in nearly every precon",
-          "tag": "Staple"
-        }
+        "Wizards puts it in nearly every precon"
       ],
       "stats": [
         {
@@ -158,6 +157,9 @@ export const deck: {
           "value": "77%",
           "share": 0.77
         }
+      ],
+      "tags": [
+        "Staple"
       ]
     },
     {
@@ -175,10 +177,7 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/b/1/b1aaa7b0-1cac-4a92-b880-7ef1ac00618f.jpg?1785759407",
       "reasons": [
-        {
-          "text": "Wizards puts it in nearly every precon",
-          "tag": "Staple"
-        }
+        "Wizards puts it in nearly every precon"
       ],
       "stats": [
         {
@@ -186,6 +185,9 @@ export const deck: {
           "value": "69%",
           "share": 0.69
         }
+      ],
+      "tags": [
+        "Staple"
       ]
     },
     {
@@ -203,10 +205,7 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/d/1/d11c5fe0-1528-4c94-a8cc-42bcab9d7487.jpg?1787743263",
       "reasons": [
-        {
-          "text": "Wizards puts it in nearly every precon",
-          "tag": "Staple"
-        }
+        "Wizards puts it in nearly every precon"
       ],
       "stats": [
         {
@@ -214,6 +213,9 @@ export const deck: {
           "value": "81%",
           "share": 0.81
         }
+      ],
+      "tags": [
+        "Staple"
       ]
     },
     {
@@ -231,10 +233,7 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/7/8/78d5366f-eb6d-4ec1-880b-111872863766.jpg?1789599840",
       "reasons": [
-        {
-          "text": "Wizards puts it in nearly every precon",
-          "tag": "Staple"
-        }
+        "Wizards puts it in nearly every precon"
       ],
       "stats": [
         {
@@ -242,6 +241,9 @@ export const deck: {
           "value": "50%",
           "share": 0.5
         }
+      ],
+      "tags": [
+        "Staple"
       ]
     },
     {
@@ -259,10 +261,7 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/c/0/c0318a48-30e4-4ef7-be3d-5e561c5ce428.jpg?1783903203",
       "reasons": [
-        {
-          "text": "Wizards puts it in nearly every precon",
-          "tag": "Staple"
-        }
+        "Wizards puts it in nearly every precon"
       ],
       "stats": [
         {
@@ -270,6 +269,9 @@ export const deck: {
           "value": "53%",
           "share": 0.53
         }
+      ],
+      "tags": [
+        "Staple"
       ]
     },
     {
@@ -287,10 +289,7 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/b/e/bec81e20-b644-421a-9c93-5a3dc52eb88b.jpg?1783929477",
       "reasons": [
-        {
-          "text": "Its text matches what the commander does",
-          "tag": "Primer tip"
-        }
+        "Its text matches what the commander does"
       ],
       "stats": [
         {
@@ -308,7 +307,8 @@ export const deck: {
           "value": "73%",
           "share": 0.73
         }
-      ]
+      ],
+      "tags": []
     },
     {
       "name": "Zareth San, the Trickster",
@@ -325,14 +325,8 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/9/c/9cfe4fbe-277f-410c-9eee-f7617f4cb850.jpg?1783929318",
       "reasons": [
-        {
-          "text": "Turns the cards Anowon mills into your resources",
-          "tag": "Payoff"
-        },
-        {
-          "text": "Its text matches what the commander does",
-          "tag": "Primer tip"
-        }
+        "Turns the cards Anowon mills into your resources",
+        "Its text matches what the commander does"
       ],
       "stats": [
         {
@@ -350,6 +344,9 @@ export const deck: {
           "value": "67%",
           "share": 0.67
         }
+      ],
+      "tags": [
+        "Payoff"
       ]
     },
     {
@@ -367,10 +364,7 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/0/8/0862060d-3198-4eeb-af8c-efeb27f42a99.jpg?1789599833",
       "reasons": [
-        {
-          "text": "A Wizards staple",
-          "tag": "Staple"
-        }
+        "A Wizards staple"
       ],
       "stats": [
         {
@@ -388,6 +382,9 @@ export const deck: {
           "value": "27%",
           "share": 0.27
         }
+      ],
+      "tags": [
+        "Staple"
       ]
     },
     {
@@ -405,10 +402,7 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/b/3/b30a8f92-ce42-4b27-a893-bcf97fde228d.jpg?1785759375",
       "reasons": [
-        {
-          "text": "A Wizards staple",
-          "tag": "Staple"
-        }
+        "A Wizards staple"
       ],
       "stats": [
         {
@@ -431,6 +425,9 @@ export const deck: {
           "value": "28%",
           "share": 0.28
         }
+      ],
+      "tags": [
+        "Staple"
       ]
     },
     {
@@ -448,10 +445,7 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/a/0/a0d50603-e31f-4cd7-b4b6-49847d99eb2e.jpg?1783904531",
       "reasons": [
-        {
-          "text": "A Wizards staple",
-          "tag": "Staple"
-        }
+        "A Wizards staple"
       ],
       "stats": [
         {
@@ -474,6 +468,9 @@ export const deck: {
           "value": "26%",
           "share": 0.26
         }
+      ],
+      "tags": [
+        "Staple"
       ]
     },
     {
@@ -491,10 +488,7 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/3/e/3ef87948-0ad9-4757-a692-2262c8e24367.jpg?1785759354",
       "reasons": [
-        {
-          "text": "A Wizards staple",
-          "tag": "Staple"
-        }
+        "A Wizards staple"
       ],
       "stats": [
         {
@@ -512,6 +506,9 @@ export const deck: {
           "value": "28%",
           "share": 0.28
         }
+      ],
+      "tags": [
+        "Staple"
       ]
     },
     {
@@ -529,10 +526,7 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/d/a/da3f683e-5a28-4ae7-b53b-851b957123ba.jpg?1783923897",
       "reasons": [
-        {
-          "text": "Its text matches what the commander does",
-          "tag": "Primer tip"
-        }
+        "Its text matches what the commander does"
       ],
       "stats": [
         {
@@ -550,7 +544,8 @@ export const deck: {
           "value": "27%",
           "share": 0.27
         }
-      ]
+      ],
+      "tags": []
     },
     {
       "name": "The Water Crystal",
@@ -567,14 +562,8 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/e/0/e0af8436-797b-4e1f-b21a-d8e93701c3c9.jpg?1783906626",
       "reasons": [
-        {
-          "text": "More mill on top of Anowon's trigger",
-          "tag": "Payoff"
-        },
-        {
-          "text": "Its text matches what the commander does",
-          "tag": "Primer tip"
-        }
+        "More mill on top of Anowon's trigger",
+        "Its text matches what the commander does"
       ],
       "stats": [
         {
@@ -592,6 +581,9 @@ export const deck: {
           "value": "32%",
           "share": 0.32
         }
+      ],
+      "tags": [
+        "Payoff"
       ]
     },
     {
@@ -609,10 +601,7 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/6/b/6b4b3c1a-671c-422d-a98c-7d750760ca46.jpg?1783911928",
       "reasons": [
-        {
-          "text": "Its text matches what the commander does",
-          "tag": "Primer tip"
-        }
+        "Its text matches what the commander does"
       ],
       "stats": [
         {
@@ -630,7 +619,8 @@ export const deck: {
           "value": "16%",
           "share": 0.16
         }
-      ]
+      ],
+      "tags": []
     },
     {
       "name": "Emrakul's Messenger",
@@ -647,14 +637,8 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/f/0/f0f818d7-320c-47b9-a083-40007f3d91ea.jpg?1783911291",
       "reasons": [
-        {
-          "text": "Evasive Rogue (flying), so it gets Anowon's trigger through",
-          "tag": "Enabler"
-        },
-        {
-          "text": "Its text matches what the commander does",
-          "tag": "Primer tip"
-        }
+        "Evasive Rogue (flying), so it gets Anowon's trigger through",
+        "Its text matches what the commander does"
       ],
       "stats": [
         {
@@ -672,6 +656,9 @@ export const deck: {
           "value": "21%",
           "share": 0.21
         }
+      ],
+      "tags": [
+        "Enabler"
       ]
     },
     {
@@ -689,14 +676,8 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/3/5/3536a97f-565b-45c6-a54b-96afd2a268ec.jpg?1783929495",
       "reasons": [
-        {
-          "text": "Evasive Rogue (flying), so it gets Anowon's trigger through",
-          "tag": "Enabler"
-        },
-        {
-          "text": "Its text matches what the commander does",
-          "tag": "Primer tip"
-        }
+        "Evasive Rogue (flying), so it gets Anowon's trigger through",
+        "Its text matches what the commander does"
       ],
       "stats": [
         {
@@ -714,6 +695,9 @@ export const deck: {
           "value": "39%",
           "share": 0.39
         }
+      ],
+      "tags": [
+        "Enabler"
       ]
     },
     {
@@ -747,7 +731,8 @@ export const deck: {
           "value": "61%",
           "share": 0.61
         }
-      ]
+      ],
+      "tags": []
     },
     {
       "name": "Grim Hireling",
@@ -764,10 +749,7 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/3/8/38326f48-548c-4b18-9ad2-0b7c23385deb.jpg?1783922451",
       "reasons": [
-        {
-          "text": "Its text matches what the commander does",
-          "tag": "Primer tip"
-        }
+        "Its text matches what the commander does"
       ],
       "stats": [
         {
@@ -785,7 +767,8 @@ export const deck: {
           "value": "37%",
           "share": 0.37
         }
-      ]
+      ],
+      "tags": []
     },
     {
       "name": "Rankle, Master of Pranks",
@@ -802,14 +785,8 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/4/8/4821d865-2a46-4611-ab93-1a9fdde08302.jpg?1783911926",
       "reasons": [
-        {
-          "text": "Evasive Rogue (flying), so it gets Anowon's trigger through",
-          "tag": "Enabler"
-        },
-        {
-          "text": "Its text matches what the commander does",
-          "tag": "Primer tip"
-        }
+        "Evasive Rogue (flying), so it gets Anowon's trigger through",
+        "Its text matches what the commander does"
       ],
       "stats": [
         {
@@ -827,6 +804,9 @@ export const deck: {
           "value": "30%",
           "share": 0.3
         }
+      ],
+      "tags": [
+        "Enabler"
       ]
     },
     {
@@ -844,10 +824,7 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/8/c/8c052464-0e9c-4ac6-af50-ef81711972c8.jpg?1783929455",
       "reasons": [
-        {
-          "text": "Its text matches what the commander does",
-          "tag": "Primer tip"
-        }
+        "Its text matches what the commander does"
       ],
       "stats": [
         {
@@ -865,7 +842,8 @@ export const deck: {
           "value": "30%",
           "share": 0.3
         }
-      ]
+      ],
+      "tags": []
     },
     {
       "name": "Feed the Swarm",
@@ -893,7 +871,8 @@ export const deck: {
           "value": "32%",
           "share": 0.32
         }
-      ]
+      ],
+      "tags": []
     },
     {
       "name": "Counterspell",
@@ -921,7 +900,8 @@ export const deck: {
           "value": "49%",
           "share": 0.49
         }
-      ]
+      ],
+      "tags": []
     },
     {
       "name": "Price of Fame",
@@ -938,14 +918,8 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/e/9/e9054114-6740-4e2d-ae40-ccfb5e497d67.jpg?1783913005",
       "reasons": [
-        {
-          "text": "Better with a legendary creature, and Anowon is one",
-          "tag": "Commander fit"
-        },
-        {
-          "text": "Its text matches what the commander does",
-          "tag": "Primer tip"
-        }
+        "Better with a legendary creature, and Anowon is one",
+        "Its text matches what the commander does"
       ],
       "stats": [
         {
@@ -963,6 +937,9 @@ export const deck: {
           "value": "24%",
           "share": 0.24
         }
+      ],
+      "tags": [
+        "Commander fit"
       ]
     },
     {
@@ -980,14 +957,8 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/2/5/25d309d6-9e56-441e-bd29-5c903d5221bf.jpg?1783903792",
       "reasons": [
-        {
-          "text": "Evasive Rogue (flying), so it gets Anowon's trigger through",
-          "tag": "Enabler"
-        },
-        {
-          "text": "Its text matches what the commander does",
-          "tag": "Primer tip"
-        }
+        "Evasive Rogue (flying), so it gets Anowon's trigger through",
+        "Its text matches what the commander does"
       ],
       "stats": [
         {
@@ -1005,6 +976,9 @@ export const deck: {
           "value": "25%",
           "share": 0.25
         }
+      ],
+      "tags": [
+        "Enabler"
       ]
     },
     {
@@ -1038,7 +1012,8 @@ export const deck: {
           "value": "42%",
           "share": 0.42
         }
-      ]
+      ],
+      "tags": []
     },
     {
       "name": "In Garruk's Wake",
@@ -1071,7 +1046,8 @@ export const deck: {
           "value": "21%",
           "share": 0.21
         }
-      ]
+      ],
+      "tags": []
     },
     {
       "name": "Singularity Rupture",
@@ -1088,10 +1064,7 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/a/3/a34012e3-ec7a-4713-a2c2-f8efff49e364.jpg?1783905925",
       "reasons": [
-        {
-          "text": "Its text matches what the commander does",
-          "tag": "Primer tip"
-        }
+        "Its text matches what the commander does"
       ],
       "stats": [
         {
@@ -1109,7 +1082,8 @@ export const deck: {
           "value": "29%",
           "share": 0.29
         }
-      ]
+      ],
+      "tags": []
     },
     {
       "name": "Merfolk Windrobber",
@@ -1126,14 +1100,8 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/1/1/112077b8-1514-4320-a70f-b23f3c7ce18a.jpg?1783929392",
       "reasons": [
-        {
-          "text": "Evasive Rogue (flying), so it gets Anowon's trigger through",
-          "tag": "Enabler"
-        },
-        {
-          "text": "Its text matches what the commander does",
-          "tag": "Primer tip"
-        }
+        "Evasive Rogue (flying), so it gets Anowon's trigger through",
+        "Its text matches what the commander does"
       ],
       "stats": [
         {
@@ -1151,6 +1119,9 @@ export const deck: {
           "value": "71%",
           "share": 0.71
         }
+      ],
+      "tags": [
+        "Enabler"
       ]
     },
     {
@@ -1168,10 +1139,7 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/1/b/1b10e23a-7cf5-47dc-9c51-5cbe444a99c7.jpg?1783929454",
       "reasons": [
-        {
-          "text": "Its text matches what the commander does",
-          "tag": "Primer tip"
-        }
+        "Its text matches what the commander does"
       ],
       "stats": [
         {
@@ -1189,7 +1157,8 @@ export const deck: {
           "value": "75%",
           "share": 0.75
         }
-      ]
+      ],
+      "tags": []
     },
     {
       "name": "Ghostly Pilferer",
@@ -1206,14 +1175,8 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/2/f/2f6a3605-950d-488b-8e4f-e2c339ef48dc.jpg?1783911942",
       "reasons": [
-        {
-          "text": "Evasive Rogue (can't be blocked), so it gets Anowon's trigger through",
-          "tag": "Enabler"
-        },
-        {
-          "text": "Its text matches what the commander does",
-          "tag": "Primer tip"
-        }
+        "Evasive Rogue (can't be blocked), so it gets Anowon's trigger through",
+        "Its text matches what the commander does"
       ],
       "stats": [
         {
@@ -1231,6 +1194,9 @@ export const deck: {
           "value": "46%",
           "share": 0.46
         }
+      ],
+      "tags": [
+        "Enabler"
       ]
     },
     {
@@ -1248,14 +1214,8 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/0/5/0505053c-8a9c-43ed-b44a-b52c56ba4f77.jpg?1783929385",
       "reasons": [
-        {
-          "text": "Evasive Rogue (can't be blocked), so it gets Anowon's trigger through",
-          "tag": "Enabler"
-        },
-        {
-          "text": "Its text matches what the commander does",
-          "tag": "Primer tip"
-        }
+        "Evasive Rogue (can't be blocked), so it gets Anowon's trigger through",
+        "Its text matches what the commander does"
       ],
       "stats": [
         {
@@ -1273,6 +1233,9 @@ export const deck: {
           "value": "28%",
           "share": 0.28
         }
+      ],
+      "tags": [
+        "Enabler"
       ]
     },
     {
@@ -1306,7 +1269,8 @@ export const deck: {
           "value": "35%",
           "share": 0.35
         }
-      ]
+      ],
+      "tags": []
     },
     {
       "name": "Looter il-Kor",
@@ -1323,14 +1287,8 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/7/0/7083c77c-166f-4c6f-a2ca-dd1b877ff5f7.jpg?1783915695",
       "reasons": [
-        {
-          "text": "Evasive Rogue (shadow), so it gets Anowon's trigger through",
-          "tag": "Enabler"
-        },
-        {
-          "text": "Its text matches what the commander does",
-          "tag": "Primer tip"
-        }
+        "Evasive Rogue (shadow), so it gets Anowon's trigger through",
+        "Its text matches what the commander does"
       ],
       "stats": [
         {
@@ -1348,6 +1306,9 @@ export const deck: {
           "value": "27%",
           "share": 0.27
         }
+      ],
+      "tags": [
+        "Enabler"
       ]
     },
     {
@@ -1365,10 +1326,7 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/9/f/9fdd83d4-b473-498f-b45e-174f025e1259.jpg?1783903238",
       "reasons": [
-        {
-          "text": "Its text matches what the commander does",
-          "tag": "Primer tip"
-        }
+        "Its text matches what the commander does"
       ],
       "stats": [
         {
@@ -1386,7 +1344,8 @@ export const deck: {
           "value": "34%",
           "share": 0.34
         }
-      ]
+      ],
+      "tags": []
     },
     {
       "name": "Distant Melody",
@@ -1419,7 +1378,8 @@ export const deck: {
           "value": "35%",
           "share": 0.35
         }
-      ]
+      ],
+      "tags": []
     },
     {
       "name": "Shoreline Looter",
@@ -1436,14 +1396,8 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/d/5/d5bf8cf0-419a-4dc9-9342-aad55c1af05a.jpg?1783910842",
       "reasons": [
-        {
-          "text": "Evasive Rogue (can't be blocked), so it gets Anowon's trigger through",
-          "tag": "Enabler"
-        },
-        {
-          "text": "Its text matches what the commander does",
-          "tag": "Primer tip"
-        }
+        "Evasive Rogue (can't be blocked), so it gets Anowon's trigger through",
+        "Its text matches what the commander does"
       ],
       "stats": [
         {
@@ -1461,6 +1415,9 @@ export const deck: {
           "value": "28%",
           "share": 0.28
         }
+      ],
+      "tags": [
+        "Enabler"
       ]
     },
     {
@@ -1478,10 +1435,7 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/9/4/94751d5e-7693-44af-b1b5-e440677dc7a2.jpg?1783913890",
       "reasons": [
-        {
-          "text": "Its text matches what the commander does",
-          "tag": "Primer tip"
-        }
+        "Its text matches what the commander does"
       ],
       "stats": [
         {
@@ -1499,7 +1453,8 @@ export const deck: {
           "value": "30%",
           "share": 0.3
         }
-      ]
+      ],
+      "tags": []
     },
     {
       "name": "Morbid Opportunist",
@@ -1516,10 +1471,7 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/0/8/08838865-a9b6-4323-96a2-0d3a7aba9d3d.jpg?1783903784",
       "reasons": [
-        {
-          "text": "Its text matches what the commander does",
-          "tag": "Primer tip"
-        }
+        "Its text matches what the commander does"
       ],
       "stats": [
         {
@@ -1537,7 +1489,8 @@ export const deck: {
           "value": "14%",
           "share": 0.14
         }
-      ]
+      ],
+      "tags": []
     },
     {
       "name": "Faerie Mastermind",
@@ -1554,14 +1507,8 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/b/c/bc9a7599-3c7d-4b83-bff3-e3d1f20f1b0f.jpg?1783903820",
       "reasons": [
-        {
-          "text": "Evasive Rogue (flying), so it gets Anowon's trigger through",
-          "tag": "Enabler"
-        },
-        {
-          "text": "Its text matches what the commander does",
-          "tag": "Primer tip"
-        }
+        "Evasive Rogue (flying), so it gets Anowon's trigger through",
+        "Its text matches what the commander does"
       ],
       "stats": [
         {
@@ -1579,6 +1526,9 @@ export const deck: {
           "value": "36%",
           "share": 0.36
         }
+      ],
+      "tags": [
+        "Enabler"
       ]
     },
     {
@@ -1596,10 +1546,7 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/0/3/03f7e9fc-8e59-45c1-90fc-1d04d929b292.jpg?1785759388",
       "reasons": [
-        {
-          "text": "Its text matches what the commander does",
-          "tag": "Primer tip"
-        }
+        "Its text matches what the commander does"
       ],
       "stats": [
         {
@@ -1612,7 +1559,8 @@ export const deck: {
           "value": "16%",
           "share": 0.16
         }
-      ]
+      ],
+      "tags": []
     },
     {
       "name": "Soaring Thought-Thief",
@@ -1629,14 +1577,8 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/0/d/0d73c9c4-8955-499f-8f87-6500b35b4977.jpg?1783929318",
       "reasons": [
-        {
-          "text": "Evasive Rogue (flying), so it gets Anowon's trigger through",
-          "tag": "Enabler"
-        },
-        {
-          "text": "Its text matches what the commander does",
-          "tag": "Primer tip"
-        }
+        "Evasive Rogue (flying), so it gets Anowon's trigger through",
+        "Its text matches what the commander does"
       ],
       "stats": [
         {
@@ -1654,6 +1596,9 @@ export const deck: {
           "value": "91%",
           "share": 0.91
         }
+      ],
+      "tags": [
+        "Enabler"
       ]
     },
     {
@@ -1671,14 +1616,8 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/8/5/859e5ca5-c184-47ee-a2ea-8075847f46d9.jpg?1783911937",
       "reasons": [
-        {
-          "text": "Evasive Rogue (can't be blocked), so it gets Anowon's trigger through",
-          "tag": "Enabler"
-        },
-        {
-          "text": "Its text matches what the commander does",
-          "tag": "Primer tip"
-        }
+        "Evasive Rogue (can't be blocked), so it gets Anowon's trigger through",
+        "Its text matches what the commander does"
       ],
       "stats": [
         {
@@ -1696,6 +1635,9 @@ export const deck: {
           "value": "78%",
           "share": 0.78
         }
+      ],
+      "tags": [
+        "Enabler"
       ]
     },
     {
@@ -1713,14 +1655,8 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/4/6/4677d5d1-de04-4631-8fcf-5ff754d701b1.jpg?1783929474",
       "reasons": [
-        {
-          "text": "Evasive Rogue (flying), so it gets Anowon's trigger through",
-          "tag": "Enabler"
-        },
-        {
-          "text": "Its text matches what the commander does",
-          "tag": "Primer tip"
-        }
+        "Evasive Rogue (flying), so it gets Anowon's trigger through",
+        "Its text matches what the commander does"
       ],
       "stats": [
         {
@@ -1738,6 +1674,9 @@ export const deck: {
           "value": "81%",
           "share": 0.81
         }
+      ],
+      "tags": [
+        "Enabler"
       ]
     },
     {
@@ -1755,16 +1694,14 @@ export const deck: {
       "source": "spice",
       "image": "https://cards.scryfall.io/normal/front/2/9/2966b1f0-3d30-4d92-87e5-f39ceacefbd2.jpg?1783929378",
       "reasons": [
-        {
-          "text": "A hidden gem: 51x likelier in these decks than in others that could run it, yet only 6% play it",
-          "tag": "Hidden gem"
-        },
-        {
-          "text": "A fellow Rogue/Vampire",
-          "tag": "Tribe"
-        }
+        "A hidden gem: 51x likelier in these decks than in others that could run it, yet only 6% play it",
+        "A fellow Rogue/Vampire"
       ],
-      "stats": []
+      "stats": [],
+      "tags": [
+        "Hidden gem",
+        "Tribe"
+      ]
     },
     {
       "name": "Triton Shorestalker",
@@ -1781,14 +1718,8 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/5/1/511bff25-3213-42c4-8abd-9eda49f8dc96.jpg?1783911934",
       "reasons": [
-        {
-          "text": "Evasive Rogue (can't be blocked), so it gets Anowon's trigger through",
-          "tag": "Enabler"
-        },
-        {
-          "text": "Its text matches what the commander does",
-          "tag": "Primer tip"
-        }
+        "Evasive Rogue (can't be blocked), so it gets Anowon's trigger through",
+        "Its text matches what the commander does"
       ],
       "stats": [
         {
@@ -1806,6 +1737,9 @@ export const deck: {
           "value": "71%",
           "share": 0.71
         }
+      ],
+      "tags": [
+        "Enabler"
       ]
     },
     {
@@ -1823,14 +1757,8 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/d/f/df99f770-2c39-4025-a8a2-a5890f61eb53.jpg?1783930698",
       "reasons": [
-        {
-          "text": "More mill on top of Anowon's trigger",
-          "tag": "Payoff"
-        },
-        {
-          "text": "Its text matches what the commander does",
-          "tag": "Primer tip"
-        }
+        "More mill on top of Anowon's trigger",
+        "Its text matches what the commander does"
       ],
       "stats": [
         {
@@ -1848,6 +1776,9 @@ export const deck: {
           "value": "77%",
           "share": 0.77
         }
+      ],
+      "tags": [
+        "Payoff"
       ]
     },
     {
@@ -1865,14 +1796,8 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/1/4/14d265aa-c1d8-4faa-b282-5c273ab725fd.jpg?1783929486",
       "reasons": [
-        {
-          "text": "Evasive Rogue (can't be blocked), so it gets Anowon's trigger through",
-          "tag": "Enabler"
-        },
-        {
-          "text": "Its text matches what the commander does",
-          "tag": "Primer tip"
-        }
+        "Evasive Rogue (can't be blocked), so it gets Anowon's trigger through",
+        "Its text matches what the commander does"
       ],
       "stats": [
         {
@@ -1890,6 +1815,9 @@ export const deck: {
           "value": "76%",
           "share": 0.76
         }
+      ],
+      "tags": [
+        "Enabler"
       ]
     },
     {
@@ -1907,14 +1835,8 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/4/7/47433ce9-1ac6-4359-a5e4-4ec68490cb0c.jpg?1783911927",
       "reasons": [
-        {
-          "text": "Evasive Rogue (flying), so it gets Anowon's trigger through",
-          "tag": "Enabler"
-        },
-        {
-          "text": "Its text matches what the commander does",
-          "tag": "Primer tip"
-        }
+        "Evasive Rogue (flying), so it gets Anowon's trigger through",
+        "Its text matches what the commander does"
       ],
       "stats": [
         {
@@ -1932,6 +1854,9 @@ export const deck: {
           "value": "65%",
           "share": 0.65
         }
+      ],
+      "tags": [
+        "Enabler"
       ]
     },
     {
@@ -1949,10 +1874,7 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/a/b/ab499df5-ed76-43ad-81b3-70afd0487ccd.jpg?1783911932",
       "reasons": [
-        {
-          "text": "Evasive Rogue (can't be blocked), so it gets Anowon's trigger through",
-          "tag": "Enabler"
-        }
+        "Evasive Rogue (can't be blocked), so it gets Anowon's trigger through"
       ],
       "stats": [
         {
@@ -1970,6 +1892,9 @@ export const deck: {
           "value": "67%",
           "share": 0.67
         }
+      ],
+      "tags": [
+        "Enabler"
       ]
     },
     {
@@ -1987,20 +1912,16 @@ export const deck: {
       "source": "spice",
       "image": "https://cards.scryfall.io/normal/front/a/4/a4c186d2-e631-4811-83ea-fdb54e730a5d.jpg?1783940095",
       "reasons": [
-        {
-          "text": "Evasive Rogue (can't be blocked), so it gets Anowon's trigger through",
-          "tag": "Enabler"
-        },
-        {
-          "text": "A hidden gem: 27x likelier in these decks than in others that could run it, yet only 11% play it",
-          "tag": "Hidden gem"
-        },
-        {
-          "text": "A fellow Rogue",
-          "tag": "Tribe"
-        }
+        "Evasive Rogue (can't be blocked), so it gets Anowon's trigger through",
+        "A hidden gem: 27x likelier in these decks than in others that could run it, yet only 11% play it",
+        "A fellow Rogue"
       ],
-      "stats": []
+      "stats": [],
+      "tags": [
+        "Enabler",
+        "Hidden gem",
+        "Tribe"
+      ]
     },
     {
       "name": "Earwig Squad",
@@ -2017,16 +1938,14 @@ export const deck: {
       "source": "spice",
       "image": "https://cards.scryfall.io/normal/front/c/1/c12759ab-97c7-406a-bf57-eec74839f8f6.jpg?1783939990",
       "reasons": [
-        {
-          "text": "A hidden gem: 44x likelier in these decks than in others that could run it, yet only 7% play it",
-          "tag": "Hidden gem"
-        },
-        {
-          "text": "A fellow Rogue",
-          "tag": "Tribe"
-        }
+        "A hidden gem: 44x likelier in these decks than in others that could run it, yet only 7% play it",
+        "A fellow Rogue"
       ],
-      "stats": []
+      "stats": [],
+      "tags": [
+        "Hidden gem",
+        "Tribe"
+      ]
     },
     {
       "name": "Faerie Vandal",
@@ -2043,14 +1962,8 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/7/6/7645247b-e65a-4912-ac22-e6a0fa806dd7.jpg?1783923147",
       "reasons": [
-        {
-          "text": "Evasive Rogue (flying), so it gets Anowon's trigger through",
-          "tag": "Enabler"
-        },
-        {
-          "text": "Its text matches what the commander does",
-          "tag": "Primer tip"
-        }
+        "Evasive Rogue (flying), so it gets Anowon's trigger through",
+        "Its text matches what the commander does"
       ],
       "stats": [
         {
@@ -2068,6 +1981,9 @@ export const deck: {
           "value": "49%",
           "share": 0.49
         }
+      ],
+      "tags": [
+        "Enabler"
       ]
     },
     {
@@ -2085,20 +2001,16 @@ export const deck: {
       "source": "spice",
       "image": "https://cards.scryfall.io/normal/front/6/4/64da2ec1-fca9-4488-8ac7-78d645a8bf62.jpg?1783929476",
       "reasons": [
-        {
-          "text": "Evasive Rogue (flying), so it gets Anowon's trigger through",
-          "tag": "Enabler"
-        },
-        {
-          "text": "A hidden gem: 50x likelier in these decks than in others that could run it, yet only 19% play it",
-          "tag": "Hidden gem"
-        },
-        {
-          "text": "From the same set as Anowon, so it shares its world and story",
-          "tag": "Flavor"
-        }
+        "Evasive Rogue (flying), so it gets Anowon's trigger through",
+        "A hidden gem: 50x likelier in these decks than in others that could run it, yet only 19% play it",
+        "From the same set as Anowon, so it shares its world and story"
       ],
-      "stats": []
+      "stats": [],
+      "tags": [
+        "Enabler",
+        "Hidden gem",
+        "Flavor"
+      ]
     },
     {
       "name": "Mercurial Spelldancer",
@@ -2115,12 +2027,12 @@ export const deck: {
       "source": "engine",
       "image": "https://cards.scryfall.io/normal/front/c/f/cf28c75d-1fb3-44cc-b651-5b2830e22add.jpg?1783918060",
       "reasons": [
-        {
-          "text": "Evasive Rogue (can't be blocked), so it gets Anowon's trigger through",
-          "tag": "Enabler"
-        }
+        "Evasive Rogue (can't be blocked), so it gets Anowon's trigger through"
       ],
-      "stats": []
+      "stats": [],
+      "tags": [
+        "Enabler"
+      ]
     },
     {
       "name": "Thieving Skydiver",
@@ -2137,14 +2049,8 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/0/6/06996ff1-7f57-4e73-940a-a58c4482cadd.jpg?1783911936",
       "reasons": [
-        {
-          "text": "Evasive Rogue (flying), so it gets Anowon's trigger through",
-          "tag": "Enabler"
-        },
-        {
-          "text": "Its text matches what the commander does",
-          "tag": "Primer tip"
-        }
+        "Evasive Rogue (flying), so it gets Anowon's trigger through",
+        "Its text matches what the commander does"
       ],
       "stats": [
         {
@@ -2162,6 +2068,9 @@ export const deck: {
           "value": "50%",
           "share": 0.5
         }
+      ],
+      "tags": [
+        "Enabler"
       ]
     },
     {
@@ -2179,16 +2088,14 @@ export const deck: {
       "source": "engine",
       "image": "https://cards.scryfall.io/normal/front/2/4/240448cd-c308-49ae-9e4b-0c35adc59fba.jpg?1783921401",
       "reasons": [
-        {
-          "text": "Grows with your lands: with 10 lands that's +10 damage, and the mill grows with it",
-          "tag": "Amplifier"
-        },
-        {
-          "text": "Equips to Anowon (legendary) for just 3",
-          "tag": "Commander fit"
-        }
+        "Grows with your lands: with 10 lands that's +10 damage, and the mill grows with it",
+        "Equips to Anowon (legendary) for just 3"
       ],
-      "stats": []
+      "stats": [],
+      "tags": [
+        "Amplifier",
+        "Commander fit"
+      ]
     },
     {
       "name": "Whispersteel Dagger",
@@ -2205,16 +2112,14 @@ export const deck: {
       "source": "engine",
       "image": "https://cards.scryfall.io/normal/front/2/b/2bcf89c2-32cc-4c26-8fe4-8cf54f5a2675.jpg?1783929493",
       "reasons": [
-        {
-          "text": "Makes the hit bigger, so the mill grows with it",
-          "tag": "Amplifier"
-        },
-        {
-          "text": "Turns the cards Anowon mills into your resources",
-          "tag": "Payoff"
-        }
+        "Makes the hit bigger, so the mill grows with it",
+        "Turns the cards Anowon mills into your resources"
       ],
-      "stats": []
+      "stats": [],
+      "tags": [
+        "Amplifier",
+        "Payoff"
+      ]
     },
     {
       "name": "Cloak and Dagger",
@@ -2231,12 +2136,12 @@ export const deck: {
       "source": "engine",
       "image": "https://cards.scryfall.io/normal/front/3/8/38bb3e3c-1a7d-4bc4-b69d-6a8e9f1b3fe7.jpg?1783942775",
       "reasons": [
-        {
-          "text": "Makes the hit bigger, so the mill grows with it",
-          "tag": "Amplifier"
-        }
+        "Makes the hit bigger, so the mill grows with it"
       ],
-      "stats": []
+      "stats": [],
+      "tags": [
+        "Amplifier"
+      ]
     },
     {
       "name": "Butch DeLoria, Tunnel Snake",
@@ -2253,12 +2158,12 @@ export const deck: {
       "source": "engine",
       "image": "https://cards.scryfall.io/normal/front/d/6/d6ed508c-ff2c-444c-8149-34b29e2fbebe.jpg?1783912408",
       "reasons": [
-        {
-          "text": "Evasive Rogue (menace), so it gets Anowon's trigger through",
-          "tag": "Enabler"
-        }
+        "Evasive Rogue (menace), so it gets Anowon's trigger through"
       ],
-      "stats": []
+      "stats": [],
+      "tags": [
+        "Enabler"
+      ]
     },
     {
       "name": "Scytheclaw",
@@ -2275,16 +2180,14 @@ export const deck: {
       "source": "engine",
       "image": "https://cards.scryfall.io/normal/front/a/1/a1fc07f5-170f-43a1-9f65-a3f702655226.jpg?1783915591",
       "reasons": [
-        {
-          "text": "Makes the hit bigger, so the mill grows with it",
-          "tag": "Amplifier"
-        },
-        {
-          "text": "A second clock: life loss isn't damage, so it adds no mill, but it races their life total while Anowon races their library",
-          "tag": "Second clock"
-        }
+        "Makes the hit bigger, so the mill grows with it",
+        "A second clock: life loss isn't damage, so it adds no mill, but it races their life total while Anowon races their library"
       ],
-      "stats": []
+      "stats": [],
+      "tags": [
+        "Amplifier",
+        "Second clock"
+      ]
     },
     {
       "name": "Bonehoard",
@@ -2301,16 +2204,14 @@ export const deck: {
       "source": "engine",
       "image": "https://cards.scryfall.io/normal/front/5/7/57c0258f-f464-4f52-b234-ba44a76d932a.jpg?1783923942",
       "reasons": [
-        {
-          "text": "Makes the hit bigger, so the mill grows with it",
-          "tag": "Amplifier"
-        },
-        {
-          "text": "Turns the cards Anowon mills into your resources",
-          "tag": "Payoff"
-        }
+        "Makes the hit bigger, so the mill grows with it",
+        "Turns the cards Anowon mills into your resources"
       ],
-      "stats": []
+      "stats": [],
+      "tags": [
+        "Amplifier",
+        "Payoff"
+      ]
     },
     {
       "name": "Shadow Stinger",
@@ -2327,20 +2228,16 @@ export const deck: {
       "source": "spice",
       "image": "https://cards.scryfall.io/normal/front/0/9/093e0b1e-2cd9-4743-9c0e-b8f3fbc41798.jpg?1783929367",
       "reasons": [
-        {
-          "text": "More mill on top of Anowon's trigger",
-          "tag": "Payoff"
-        },
-        {
-          "text": "A hidden gem: 44x likelier in these decks than in others that could run it, yet only 8% play it",
-          "tag": "Hidden gem"
-        },
-        {
-          "text": "A fellow Rogue/Vampire",
-          "tag": "Tribe"
-        }
+        "More mill on top of Anowon's trigger",
+        "A hidden gem: 44x likelier in these decks than in others that could run it, yet only 8% play it",
+        "A fellow Rogue/Vampire"
       ],
-      "stats": []
+      "stats": [],
+      "tags": [
+        "Payoff",
+        "Hidden gem",
+        "Tribe"
+      ]
     },
     {
       "name": "Varragoth, Bloodsky Sire",
@@ -2357,10 +2254,7 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/e/f/efa8dbf0-4e5a-452b-826f-5813e8cd9d85.jpg?1783928237",
       "reasons": [
-        {
-          "text": "Its text matches what the commander does",
-          "tag": "Primer tip"
-        }
+        "Its text matches what the commander does"
       ],
       "stats": [
         {
@@ -2378,7 +2272,8 @@ export const deck: {
           "value": "39%",
           "share": 0.39
         }
-      ]
+      ],
+      "tags": []
     },
     {
       "name": "Rogue's Passage",
@@ -2411,7 +2306,8 @@ export const deck: {
           "value": "70%",
           "share": 0.7
         }
-      ]
+      ],
+      "tags": []
     },
     {
       "name": "Drowned Catacomb",
@@ -2428,10 +2324,7 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/4/a/4acb0f92-74be-40e8-b70e-61c4aaaeb47b.jpg?1789599912",
       "reasons": [
-        {
-          "text": "A Wizards staple",
-          "tag": "Staple"
-        }
+        "A Wizards staple"
       ],
       "stats": [
         {
@@ -2449,6 +2342,9 @@ export const deck: {
           "value": "44%",
           "share": 0.44
         }
+      ],
+      "tags": [
+        "Staple"
       ]
     },
     {
@@ -2482,7 +2378,8 @@ export const deck: {
           "value": "51%",
           "share": 0.51
         }
-      ]
+      ],
+      "tags": []
     },
     {
       "name": "Choked Estuary",
@@ -2499,10 +2396,7 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/0/c/0c37e84e-e7e0-4dfe-bf17-daeb2e434861.jpg?1783903208",
       "reasons": [
-        {
-          "text": "A Wizards staple",
-          "tag": "Staple"
-        }
+        "A Wizards staple"
       ],
       "stats": [
         {
@@ -2520,6 +2414,9 @@ export const deck: {
           "value": "44%",
           "share": 0.44
         }
+      ],
+      "tags": [
+        "Staple"
       ]
     },
     {
@@ -2537,10 +2434,7 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/0/3/03fbf51d-f622-4629-a228-a03ce7caf500.jpg?1783906991",
       "reasons": [
-        {
-          "text": "A Wizards staple",
-          "tag": "Staple"
-        }
+        "A Wizards staple"
       ],
       "stats": [
         {
@@ -2558,6 +2452,9 @@ export const deck: {
           "value": "38%",
           "share": 0.38
         }
+      ],
+      "tags": [
+        "Staple"
       ]
     },
     {
@@ -2575,10 +2472,7 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/5/5/55b5b094-9d2d-4d96-b90c-78fecdae725a.jpg?1783903734",
       "reasons": [
-        {
-          "text": "A Wizards staple",
-          "tag": "Staple"
-        }
+        "A Wizards staple"
       ],
       "stats": [
         {
@@ -2596,6 +2490,9 @@ export const deck: {
           "value": "41%",
           "share": 0.41
         }
+      ],
+      "tags": [
+        "Staple"
       ]
     },
     {
@@ -2613,10 +2510,7 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/e/8/e8b05f37-815f-4854-bf82-ca544ca67532.jpg?1789599935",
       "reasons": [
-        {
-          "text": "A Wizards staple",
-          "tag": "Staple"
-        }
+        "A Wizards staple"
       ],
       "stats": [
         {
@@ -2634,6 +2528,9 @@ export const deck: {
           "value": "38%",
           "share": 0.38
         }
+      ],
+      "tags": [
+        "Staple"
       ]
     },
     {
@@ -2651,10 +2548,7 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/e/1/e18748ce-e52e-4cd1-89d4-cd2578a0d574.jpg?1783908897",
       "reasons": [
-        {
-          "text": "A Wizards staple",
-          "tag": "Staple"
-        }
+        "A Wizards staple"
       ],
       "stats": [
         {
@@ -2672,6 +2566,9 @@ export const deck: {
           "value": "38%",
           "share": 0.38
         }
+      ],
+      "tags": [
+        "Staple"
       ]
     },
     {
@@ -2700,7 +2597,8 @@ export const deck: {
           "value": "45%",
           "share": 0.45
         }
-      ]
+      ],
+      "tags": []
     },
     {
       "name": "Tainted Isle",
@@ -2728,7 +2626,8 @@ export const deck: {
           "value": "31%",
           "share": 0.31
         }
-      ]
+      ],
+      "tags": []
     },
     {
       "name": "Terramorphic Expanse",
@@ -2745,10 +2644,7 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/a/8/a81f924b-0527-4311-8120-9bfff71524f6.jpg?1783903191",
       "reasons": [
-        {
-          "text": "A Wizards staple",
-          "tag": "Staple"
-        }
+        "A Wizards staple"
       ],
       "stats": [
         {
@@ -2766,6 +2662,9 @@ export const deck: {
           "value": "49%",
           "share": 0.49
         }
+      ],
+      "tags": [
+        "Staple"
       ]
     },
     {
@@ -2783,10 +2682,7 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/5/f/5fa4556f-2fdc-42e6-98cb-291cee2ca3ac.jpg?1783903202",
       "reasons": [
-        {
-          "text": "A Wizards staple",
-          "tag": "Staple"
-        }
+        "A Wizards staple"
       ],
       "stats": [
         {
@@ -2804,6 +2700,9 @@ export const deck: {
           "value": "38%",
           "share": 0.38
         }
+      ],
+      "tags": [
+        "Staple"
       ]
     },
     {
@@ -2837,7 +2736,8 @@ export const deck: {
           "value": "29%",
           "share": 0.29
         }
-      ]
+      ],
+      "tags": []
     },
     {
       "name": "Jwar Isle Refuge",
@@ -2870,7 +2770,8 @@ export const deck: {
           "value": "24%",
           "share": 0.24
         }
-      ]
+      ],
+      "tags": []
     },
     {
       "name": "Shipwreck Marsh",
@@ -2898,7 +2799,8 @@ export const deck: {
           "value": "43%",
           "share": 0.43
         }
-      ]
+      ],
+      "tags": []
     },
     {
       "name": "Island",
@@ -2915,12 +2817,12 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/1/3/1335d293-3dd2-4f13-bd2c-22181f4528ee.jpg?1791578424",
       "reasons": [
-        {
-          "text": "Basic land, split by color requirements",
-          "tag": "Mana base"
-        }
+        "Basic land, split by color requirements"
       ],
-      "stats": []
+      "stats": [],
+      "tags": [
+        "Mana base"
+      ]
     },
     {
       "name": "Swamp",
@@ -2937,12 +2839,12 @@ export const deck: {
       "source": "proven",
       "image": "https://cards.scryfall.io/normal/front/b/2/b233b117-9369-45c1-80c5-cc857386b6be.jpg?1791578437",
       "reasons": [
-        {
-          "text": "Basic land, split by color requirements",
-          "tag": "Mana base"
-        }
+        "Basic land, split by color requirements"
       ],
-      "stats": []
+      "stats": [],
+      "tags": [
+        "Mana base"
+      ]
     }
   ],
   "swaps": {

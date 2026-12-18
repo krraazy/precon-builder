@@ -1,7 +1,17 @@
-import { ArrowLeftRight, Check } from "lucide-react"
+import { ArrowLeftRight, Check, Plus, Tag } from "lucide-react"
+import { useState } from "react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { cn } from "@/lib/utils"
@@ -9,7 +19,7 @@ import type { DeckCard } from "@/mocks/deck"
 
 import { manaText, price } from "./format"
 
-/** Why the card is in the deck: the top three reasons, each tagged with its kind, then each number on its own row with a bar. */
+/** Why the card is in the deck: the builder's top three reasons, then each number on its own row with a bar. */
 function WhyHere({ card }: { card: DeckCard }) {
   const reasons = card.reasons ?? []
   const stats = card.stats ?? []
@@ -18,16 +28,11 @@ function WhyHere({ card }: { card: DeckCard }) {
     <div className="mt-4 rounded-md border bg-background p-3">
       <p className="text-xs font-medium text-muted-foreground">Why it's here</p>
       {reasons.length > 0 && (
-        <ul className="mt-2 flex flex-col gap-3">
+        <ul className="mt-2 flex flex-col gap-1.5">
           {reasons.map((reason) => (
-            <li key={reason.text} className="flex gap-2">
+            <li key={reason} className="flex gap-2 text-sm leading-5">
               <Check className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-              <div className="min-w-0">
-                <p className="text-sm leading-5">{reason.text}</p>
-                <Badge variant="secondary" className="mt-1.5">
-                  {reason.tag}
-                </Badge>
-              </div>
+              {reason}
             </li>
           ))}
         </ul>
@@ -51,8 +56,88 @@ function WhyHere({ card }: { card: DeckCard }) {
   )
 }
 
+/** The player's own tags for this card. The builder only suggests; primer tags belong to the audit. */
+function Tags({ card, allTags, onToggle }: { card: DeckCard; allTags: string[]; onToggle: (tag: string) => void }) {
+  const [draft, setDraft] = useState("")
+  const tags = card.tags ?? []
+  const add = () => {
+    const tag = draft.trim()
+    if (tag && !tags.includes(tag)) onToggle(tag)
+    setDraft("")
+  }
+  return (
+    <div className="mt-4">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs font-medium text-muted-foreground">Your tags</p>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" className="-mr-2 px-3 text-muted-foreground">
+              <Tag />
+              Edit tags
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-60">
+            <DropdownMenuLabel>Tags in this deck</DropdownMenuLabel>
+            {allTags.map((tag) => (
+              <DropdownMenuCheckboxItem
+                key={tag}
+                className="h-10"
+                checked={tags.includes(tag)}
+                onCheckedChange={() => onToggle(tag)}
+                onSelect={(e) => e.preventDefault()}
+              >
+                {tag}
+              </DropdownMenuCheckboxItem>
+            ))}
+            <DropdownMenuSeparator />
+            <form
+              className="flex gap-2 p-1"
+              onSubmit={(e) => {
+                e.preventDefault()
+                add()
+              }}
+            >
+              <Input
+                placeholder="New tag"
+                aria-label="New tag"
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                onKeyDown={(e) => e.stopPropagation()}
+              />
+              <Button type="submit" variant="outline" size="icon" aria-label="Add tag">
+                <Plus />
+              </Button>
+            </form>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+      <div className="mt-1 flex flex-wrap gap-2">
+        {tags.length ? (
+          tags.map((tag) => (
+            <Badge key={tag} variant="secondary">
+              {tag}
+            </Badge>
+          ))
+        ) : (
+          <span className="text-sm text-muted-foreground">No tags yet</span>
+        )}
+      </div>
+    </div>
+  )
+}
+
 /** The picked card, why it is in the deck, and what it could be swapped for. */
-export function CardPanel({ card, swaps }: { card: DeckCard; swaps: DeckCard[] }) {
+export function CardPanel({
+  card,
+  swaps,
+  allTags,
+  onToggleTag,
+}: {
+  card: DeckCard
+  swaps: DeckCard[]
+  allTags: string[]
+  onToggleTag: (tag: string) => void
+}) {
   return (
     <Card className="gap-0 py-0">
       <CardContent className="p-4">
@@ -71,6 +156,7 @@ export function CardPanel({ card, swaps }: { card: DeckCard; swaps: DeckCard[] }
           {card.type !== "Land" && <Badge variant="outline">MV {card.mv}</Badge>}
           <Badge variant="outline">{price(card.price)}</Badge>
         </div>
+        <Tags key={card.name} card={card} allTags={allTags} onToggle={onToggleTag} />
         <WhyHere card={card} />
       </CardContent>
       <Separator />
