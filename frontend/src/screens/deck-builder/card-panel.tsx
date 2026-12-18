@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Check, Plus, Tag } from "lucide-react"
+import { ArrowLeftRight, Check, Plus, Tag, Undo2 } from "lucide-react"
 import { useState } from "react"
 
 import { Badge } from "@/components/ui/badge"
@@ -14,6 +14,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
+import { Skeleton } from "@/components/ui/skeleton"
 import { cardImage } from "@/lib/card-image"
 import { cn } from "@/lib/utils"
 import type { DeckCard } from "@/mocks/deck"
@@ -133,11 +134,20 @@ export function CardPanel({
   swaps,
   allTags,
   onToggleTag,
+  disabled,
+  onSwap,
+  onUndo,
+  replaced,
 }: {
   card: DeckCard
-  swaps: DeckCard[]
+  /** null while the builder is looking for alternatives. */
+  swaps: DeckCard[] | null
   allTags: string[]
   onToggleTag: (tag: string) => void
+  disabled: boolean
+  onSwap: (next: DeckCard) => void
+  onUndo?: () => void
+  replaced: string | null
 }) {
   return (
     <Card className="gap-0 py-0">
@@ -159,14 +169,29 @@ export function CardPanel({
         </div>
         <Tags key={card.name} card={card} allTags={allTags} onToggle={onToggleTag} />
         <WhyHere card={card} />
+        {onUndo && (
+          <Button variant="outline" className="mt-4 w-full" disabled={disabled} onClick={onUndo}>
+            <Undo2 />
+            {replaced ? `Put ${replaced} back` : "Undo this swap"}
+          </Button>
+        )}
       </CardContent>
       <Separator />
       <CardHeader className="px-4 pt-4 pb-2">
         <CardTitle className="text-sm font-medium">Swap for</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-1 px-2 pb-2">
-        {swaps.map((swap) => (
-          <Button key={swap.name} variant="ghost" className="h-auto min-h-12 w-full justify-between gap-3 px-2 py-2 text-left font-normal">
+        {swaps === null && [0, 1, 2, 3].map((n) => <Skeleton key={n} className="h-12 rounded-md" />)}
+        {swaps?.length === 0 && <p className="px-2 pb-2 text-sm text-muted-foreground">The builder has no other card for this slot.</p>}
+        {(swaps ?? []).map((swap) => (
+          <Button
+            key={swap.name}
+            variant="ghost"
+            title={swap.why}
+            disabled={disabled}
+            onClick={() => onSwap(swap)}
+            className="h-auto min-h-12 w-full justify-between gap-3 px-2 py-2 text-left font-normal"
+          >
             <span className="min-w-0">
               <span className="block truncate font-medium">{swap.name}</span>
               <span className="block truncate text-xs text-muted-foreground">

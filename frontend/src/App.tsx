@@ -1,60 +1,59 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState } from "react"
 
-import { AppHeader } from "@/components/app-header";
-import { AppSidebar } from "@/components/app-sidebar";
-import { SECTIONS } from "@/components/nav";
-import { ThemeProvider } from "@/components/theme-provider";
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { AuditProvider, useAudit } from "@/screens/audit/audit-context";
-import { AuditDialog } from "@/screens/audit/audit-dialog";
-import { AuditOverview } from "@/screens/audit/audit-overview";
-import { DeckBuilder } from "@/screens/deck-builder/deck-builder";
+import { AppHeader } from "@/components/app-header"
+import { AppSidebar } from "@/components/app-sidebar"
+import { SECTIONS } from "@/components/nav"
+import { ThemeProvider } from "@/components/theme-provider"
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
+import { TooltipProvider } from "@/components/ui/tooltip"
+import { AuditProvider, useAudit } from "@/screens/audit/audit-context"
+import { AuditDialog } from "@/screens/audit/audit-dialog"
+import { AuditOverview } from "@/screens/audit/audit-overview"
+import { BuildDialog } from "@/screens/deck-builder/build-dialog"
+import { DeckBuilder } from "@/screens/deck-builder/deck-builder"
+import { DeckProvider, useDeck } from "@/screens/deck-builder/deck-context"
 
 const firstTab = (id: string) => {
-  const section = SECTIONS.find((s) => s.id === id) ?? SECTIONS[0];
-  return section.start ?? section.tabs[0];
-};
+  const section = SECTIONS.find((s) => s.id === id) ?? SECTIONS[0]
+  return section.start ?? section.tabs[0]
+}
 
 const fromHash = () => {
-  const id = window.location.hash.slice(1);
-  return SECTIONS.some((s) => s.id === id) ? id : "decks";
-};
+  const id = window.location.hash.slice(1)
+  return SECTIONS.some((s) => s.id === id) ? id : "decks"
+}
 
 function Shell() {
-  const { audit } = useAudit();
-  const [active, setActive] = useState(fromHash);
-  const [tab, setTab] = useState(() => firstTab(fromHash()));
-  const section = SECTIONS.find((s) => s.id === active) ?? SECTIONS[0];
+  const { audit } = useAudit()
+  const { deck } = useDeck()
+  const [active, setActive] = useState(fromHash)
+  const [tab, setTab] = useState(() => firstTab(fromHash()))
+  const section = SECTIONS.find((s) => s.id === active) ?? SECTIONS[0]
+  // The header names the open deck or audit.
+  const title = active === "audit" ? audit.deck : active === "decks" ? deck.name : section.title
 
   const open = (id: string) => {
-    setActive(id);
-    setTab(firstTab(id));
-    window.location.hash = id;
-  };
+    setActive(id)
+    setTab(firstTab(id))
+    window.location.hash = id
+  }
 
   // A link such as #audit opens that section, and Back moves between sections.
   useEffect(() => {
     const onHash = () => {
-      const id = fromHash();
-      setActive(id);
-      setTab(firstTab(id));
-    };
-    window.addEventListener("hashchange", onHash);
-    return () => window.removeEventListener("hashchange", onHash);
-  }, []);
+      const id = fromHash()
+      setActive(id)
+      setTab(firstTab(id))
+    }
+    window.addEventListener("hashchange", onHash)
+    return () => window.removeEventListener("hashchange", onHash)
+  }, [])
 
   return (
     <SidebarProvider>
       <AppSidebar active={active} onSelect={open} />
       <SidebarInset>
-        <AppHeader
-          section={
-            active === "audit" ? { ...section, title: audit.deck } : section
-          }
-          tab={tab}
-          onTab={setTab}
-        />
+        <AppHeader section={{ ...section, title }} tab={tab} onTab={setTab} />
         <main className="flex flex-1 p-4 md:p-6">
           {active === "decks" && tab === "Decklist" ? (
             <DeckBuilder />
@@ -69,8 +68,9 @@ function Shell() {
         </main>
       </SidebarInset>
       <AuditDialog />
+      <BuildDialog />
     </SidebarProvider>
-  );
+  )
 }
 
 export default function App() {
@@ -78,9 +78,11 @@ export default function App() {
     <ThemeProvider>
       <TooltipProvider>
         <AuditProvider>
-          <Shell />
+          <DeckProvider>
+            <Shell />
+          </DeckProvider>
         </AuditProvider>
       </TooltipProvider>
     </ThemeProvider>
-  );
+  )
 }

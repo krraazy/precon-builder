@@ -96,7 +96,13 @@ def _quiet(fn, *args):
 def card_summary(c):
     return {"name": c["name"], "mana_cost": c.get("mana_cost") or "", "type_line": c.get("type_line") or "",
             "ci": c.get("color_identity") or "", "image": c.get("image"), "cmc": c.get("cmc") or 0,
-            "oracle_text": c.get("oracle_text") or "", "scryfall_uri": c.get("scryfall_uri")}
+            "oracle_text": c.get("oracle_text") or "", "scryfall_uri": c.get("scryfall_uri"), **card_face(c)}
+
+
+def card_face(c):
+    """What the new frontend prints on a card row beside its name: price and power/toughness."""
+    pt = "%s/%s" % (c["power"], c["toughness"]) if c.get("power") not in (None, "") else None
+    return {"price": c.get("price_usd"), "pt": pt}
 
 
 def image_for(entry):
@@ -125,7 +131,8 @@ def deck_entry(e, arts=None, mine=()):
             "self_scored": bool(e.get("self_scored")), "purpose_ok": e.get("purpose_ok"),
             "total": e.get("total"), "found_by": list(dict.fromkeys(p["name"] for p in e.get("pipelines") or [])),
             "verified": ["%s: %s" % (v["channel"].replace("_", " "), v["match"]) for v in e.get("verified") or []],
-            "baggage": [b["term"] for b in e.get("baggage") or []], "world": e.get("world"), "impact": e.get("impact") or []}
+            "baggage": [b["term"] for b in e.get("baggage") or []], "world": e.get("world"), "impact": e.get("impact") or [],
+            "type_line": c.get("type_line") or "", "oracle_text": c.get("oracle_text") or "", **card_face(c)}
 
 
 def theme_options(info):

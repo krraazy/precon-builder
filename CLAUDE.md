@@ -560,14 +560,23 @@ Web app that builds a WotC-style Commander precon for any legendary creature. Se
 - `frontend/`: Vite + React + TypeScript, Tailwind 4, shadcn/ui (Radix base, Nova preset), beside the Python app,
   which keeps serving `/api` and `/img` (Vite proxies both to port 8000). `web/` is untouched until each screen is
   replaced. Run: `cd frontend && npm install && npm run dev`. How it was set up: `docs/frontend/setup.md`.
-- The user's phases: 1 rules and setup (done), 2 the empty shell (done), 3 one static screen
-  at a time with mock data (the user's order: deck builder, then audit; the deck builder is built in
-  `frontend/src/screens/deck-builder/` from `src/mocks/deck.ts`, a real Anowon build, approved 2026-12-18; the audit
-  overview is built in `frontend/src/screens/audit/` from `src/mocks/audit.ts`, a real audit of that deck, and waits
-  for approval: it shows everything `pcb/audit/page.py` reports (setup, where each target comes from, odds, mana value
-  spreads, cards to confirm, curve, rules and brackets, stress tests), with each category's cards behind a dropdown;
-  neither is wired to `/api` yet; `#decks` / `#audit` on the address open a section), 4 polish. **Stop for approval after each; never style and wire
-  data in the same step.**
+- The user's phases: 1 rules and setup (done), 2 the empty shell (done), 3 one static screen at a time with mock
+  data, then wiring (the deck builder and the audit overview are built, approved and, since 2026-12-18, wired to
+  `/api`), 4 polish. **Stop for approval after each; never style and wire data in the same step.** Still empty
+  frames: the other tabs, Card Search & Recs, Game Logs.
+- Wiring (2026-12-18): `src/api/` (`client.ts`, `audit.ts`, `deck.ts`) names the payloads and calls; each screen has
+  a `view.ts` that turns the payload into the shapes the screen draws (nothing is counted in the frontend) and a
+  context (`audit-context.tsx`, `deck-context.tsx`) that holds one audit / one deck: every change is sent to the app,
+  which answers with the whole payload again. Until something is audited or built, and when the app can't be reached
+  (the hosted preview), the sample from `src/mocks/` shows with a banner and its actions are off. The last audit id
+  and deck revision id are kept in localStorage; a reload reopens them (a deck as last saved). Audit: paste a list,
+  See fixes (swap ideas in a Sheet), Keep it with a reason, Yes/No card answers, stress tests, Undo, Settings, Share
+  (copies the report). Builder: Build a deck (commander search, bracket, creativity), the builder's alternatives per
+  card, swap, put back, Save, Export (copies the list). The player's tags stay in localStorage per build
+  (`one-shot-tags:<build_id>`): the builder never sees them. Not wired: Design mode, Claude revise, tune, playtest,
+  art picker, add-by-name, votes. `app.deck_entry` and `card_summary` now also send `type_line`, `oracle_text`,
+  `price` and `pt` (`card_face`), which the new deck page prints; `web/` ignores them.
+- `#decks` / `#audit` on the address open a section.
 - The user's product rule (2026-12-18): in the builder, tags are the player's own (any names, added and removed by
   hand; the builder only suggests a starting set). The Core Engine and primer tag cards only when an audit runs:
   that is the paid service. Never show primer tags on a builder screen.
