@@ -4,8 +4,12 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 import { audit } from "@/mocks/audit"
+import { auditDetail } from "@/mocks/audit-detail"
 
+import { ConfirmCard, CurveCard, RulesCard, SetupCard, TestsCard } from "./audit-extras"
 import { CategorySection } from "./category-section"
+
+const RULE_KEYS = new Set(auditDetail.rules.map((rule) => rule.key))
 import { StatusWord, tone } from "./status"
 
 /** Phase 3, static: a real audit from src/mocks, no API calls. Nothing here changes the deck yet. */
@@ -47,6 +51,8 @@ export function AuditOverview() {
         </CardContent>
       </Card>
 
+      <SetupCard />
+
       <nav aria-label="Categories" className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
         {categories.map((category) => (
           <Button
@@ -75,26 +81,15 @@ export function AuditOverview() {
         ))}
       </nav>
 
+      <ConfirmCard />
+
       {categories.map((category) => (
         <CategorySection key={category.key} category={category} />
       ))}
 
-      {other.length > 0 && (
-        <Card className="gap-0 py-0">
-          <CardContent className="p-5">
-            <h2 className="text-base font-semibold tracking-tight">Curve and rules</h2>
-            <p className="text-sm text-muted-foreground">Findings that belong to the whole deck, not one category.</p>
-            <ul className="mt-4 flex flex-col gap-2">
-              {other.map((finding) => (
-                <li key={finding.key} className={cn("rounded-md px-3 py-2", finding.blocks ? "bg-fail-surface" : "bg-warn-surface")}>
-                  <p className={cn("text-sm font-medium", finding.blocks ? "text-fail" : "text-warn")}>{finding.text}</p>
-                  <p className="text-sm text-muted-foreground">{finding.risk}</p>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
-      )}
+      <CurveCard findings={other.filter((finding) => !RULE_KEYS.has(finding.key))} />
+      <RulesCard findings={other.filter((finding) => RULE_KEYS.has(finding.key))} />
+      <TestsCard />
     </div>
   )
 }

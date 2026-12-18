@@ -1,5 +1,7 @@
+import { useMemo } from "react"
+
 import type { ColumnDef } from "@tanstack/react-table"
-import { ArrowRight } from "lucide-react"
+import { ArrowRight, ChevronDown } from "lucide-react"
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts"
 
 import { DataTable } from "@/components/data-table"
@@ -7,16 +9,20 @@ import { RangeBar } from "@/components/range-bar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart"
 import { Separator } from "@/components/ui/separator"
 import { cn } from "@/lib/utils"
-import type { AuditCard, Category, Finding, Metric } from "@/mocks/audit"
+import type { AuditCard, Category, Finding, Status } from "@/mocks/audit"
+import { auditDetail } from "@/mocks/audit-detail"
 
 import { StatusWord, tone } from "./status"
 
 const curveConfig = { cards: { label: "Cards", color: "var(--chart-1)" } } satisfies ChartConfig
 
-const subColumns: ColumnDef<Metric>[] = [
+type SubRow = { key: string; label: string; value: string; aim: string; status: Status; said: string; odds: string; why: string[]; note: string }
+
+const subColumns: ColumnDef<SubRow>[] = [
   {
     accessorKey: "label",
     header: "Inside this number",
@@ -24,7 +30,13 @@ const subColumns: ColumnDef<Metric>[] = [
     cell: ({ row }) => (
       <div>
         <span>{row.original.label}</span>
-        {row.original.odds && <span className="block text-xs text-muted-foreground">{row.original.odds}</span>}
+        {[row.original.odds, row.original.note, row.original.why.length ? `Target from: ${row.original.why.join(", ").toLowerCase()}` : ""]
+          .filter(Boolean)
+          .map((line) => (
+            <span key={line} className="block text-xs text-muted-foreground">
+              {line}
+            </span>
+          ))}
       </div>
     ),
   },
@@ -87,6 +99,17 @@ function FindingRow({ finding }: { finding: Finding }) {
 /** One category of the audit: its number against the target, what needs a fix, where the cards sit, and the cards. */
 export function CategorySection({ category }: { category: Category }) {
   const { main } = category
+  const about = auditDetail.detail[main.key]
+  // Stable for the table: the numbers inside this one, then the ones that only live in a mana value spread. A reason
+  // the whole category already states isn't repeated on every row.
+  const rows = useMemo<SubRow[]>(() => {
+    const shared = auditDetail.detail[category.main.key]?.why ?? []
+    return [
+      ...category.subs.map((sub) => ({ ...sub, why: auditDetail.detail[sub.key]?.why ?? [], note: auditDetail.detail[sub.key]?.note ?? "" })),
+      ...(auditDetail.also[category.key] ?? []).filter((extra) => !category.subs.some((sub) => sub.key === extra.key)),
+    ].map((row) => ({ ...row, why: row.why.filter((reason) => !shared.includes(reason)) }))
+  }, [category])
+  const count = category.cards.reduce((sum, card) => sum + card.qty, 0)
   return (
     <Card id={`audit-${category.key}`} className="scroll-mt-36 gap-0 py-0">
       <CardContent className="grid gap-6 p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -103,6 +126,20 @@ export function CategorySection({ category }: { category: Category }) {
           {main.number != null && main.low != null && (
             <RangeBar value={main.number} low={main.low} high={main.high} tone={tone(main.status)} className="mt-3" />
           )}
+          <dl className="mt-4 flex flex-col gap-1 text-xs text-muted-foreground">
+            {about?.why.length > 0 && (
+              <div className="flex gap-2">
+                <dt className="shrink-0">Target from</dt>
+                <dd className="text-foreground/80">{about.why.join(" · ")}</dd>
+              </div>
+            )}
+            {(about?.odds || main.odds) && (
+              <div className="flex gap-2">
+                <dt className="shrink-0">Odds</dt>
+                <dd className="text-foreground/80">{about?.odds || main.odds}</dd>
+              </div>
+            )}
+          </dl>
         </div>
         {category.byMv.length > 0 && (
           <div>
@@ -116,6 +153,17 @@ export function CategorySection({ category }: { category: Category }) {
                 <Bar dataKey="cards" fill="var(--color-cards)" radius={2} maxBarSize={40} />
               </BarChart>
             </ChartContainer>
+            {about?.zones.length > 0 && (
+              <ul className="mt-2 flex flex-col gap-1 text-sm">
+                {about.zones.map((zone) => (
+                  <li key={zone.span} className="flex items-baseline gap-3">
+                    <span className="flex-1 text-muted-foreground">{zone.span}</span>
+                    <span className={cn("font-semibold", tone(zone.status) === "fail" && "text-fail", tone(zone.status) === "warn" && "text-warn")}>{zone.have}</span>
+                    <span className="w-24 text-right text-xs text-muted-foreground">aim {zone.aim}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         )}
       </CardContent>
@@ -126,14 +174,28 @@ export function CategorySection({ category }: { category: Category }) {
           ))}
         </CardContent>
       )}
-      {category.subs.length > 0 && (
+      {rows.length > 0 && (
         <>
           <Separator />
-          <DataTable columns={subColumns} data={category.subs} />
+          <DataTable columns={subColumns} data={rows} />
         </>
       )}
       <Separator />
-      <DataTable columns={cardColumns} data={category.cards} />
+      <Collapsible>
+        <CollapsibleTrigger asChild>
+          <Button variant="ghost" className="group h-11 w-full justify-between rounded-none px-5 font-normal last:rounded-b-xl">
+            <span>
+              <span className="font-medium">Cards counted here</span>
+              <span className="ml-2 text-muted-foreground">{count}</span>
+            </span>
+            <ChevronDown className="text-muted-foreground transition-transform group-data-[state=open]:rotate-180" />
+          </Button>
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <Separator />
+          <DataTable columns={cardColumns} data={category.cards} />
+        </CollapsibleContent>
+      </Collapsible>
     </Card>
   )
 }
