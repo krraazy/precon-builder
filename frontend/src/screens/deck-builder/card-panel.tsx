@@ -9,32 +9,31 @@ import type { DeckCard } from "@/mocks/deck"
 
 import { manaText, price } from "./format"
 
-/** Why the card is in the deck: the reasons in plain words, then each number on its own row with a bar. */
+/** Why the card is in the deck: the top three reasons, each tagged with its kind, then each number on its own row with a bar. */
 function WhyHere({ card }: { card: DeckCard }) {
   const reasons = card.reasons ?? []
   const stats = card.stats ?? []
-  if (!reasons.length && !stats.length && !card.matchesText) return null
+  if (!reasons.length && !stats.length) return null
   return (
     <div className="mt-4 rounded-md border bg-background p-3">
       <p className="text-xs font-medium text-muted-foreground">Why it's here</p>
-      {(reasons.length > 0 || card.matchesText) && (
-        <ul className="mt-2 flex flex-col gap-1.5">
+      {reasons.length > 0 && (
+        <ul className="mt-2 flex flex-col gap-3">
           {reasons.map((reason) => (
-            <li key={reason} className="flex gap-2 text-sm leading-5">
+            <li key={reason.text} className="flex gap-2">
               <Check className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-              {reason}
+              <div className="min-w-0">
+                <p className="text-sm leading-5">{reason.text}</p>
+                <Badge variant="secondary" className="mt-1.5">
+                  {reason.tag}
+                </Badge>
+              </div>
             </li>
           ))}
-          {card.matchesText && (
-            <li className="flex gap-2 text-sm leading-5">
-              <Check className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-              Its text matches what the commander does
-            </li>
-          )}
         </ul>
       )}
       {stats.length > 0 && (
-        <dl className={cn("flex flex-col gap-3", (reasons.length > 0 || card.matchesText) && "mt-3 border-t pt-3")}>
+        <dl className={cn("flex flex-col gap-3", reasons.length > 0 && "mt-3 border-t pt-3")}>
           {stats.map((stat) => (
             <div key={stat.label}>
               <div className="flex items-baseline justify-between gap-3">
