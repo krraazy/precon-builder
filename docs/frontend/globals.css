@@ -2,6 +2,7 @@
    The rules behind every value are in /DESIGN.md: change both together. */
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter";
 @import "@fontsource/instrument-serif/400.css";
 @import "@fontsource/instrument-serif/400-italic.css";
@@ -101,12 +102,17 @@
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
 
-  /* Geometry. shadcn's Card uses rounded-xl and its buttons, inputs and badges rounded-md,
-     so xl and lg are both 10px and md is 6px: stock components come out right untouched. */
+  --font-heading: var(--font-sans);
+
+  /* Geometry: 10px or 6px, nothing bigger. shadcn's Card, Dialog and Command use rounded-xl; its buttons,
+     inputs, selects and menus use rounded-lg or rounded-md. Mapped here so stock components come out right. */
   --radius-sm: 4px;
   --radius-md: 6px;
-  --radius-lg: var(--radius);
+  --radius-lg: 6px;
   --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+  --radius-4xl: var(--radius);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);

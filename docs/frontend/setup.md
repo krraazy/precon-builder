@@ -3,9 +3,9 @@
 Stack: Vite + React + TypeScript in `frontend/`, next to the Python app, which keeps serving `/api` and `/img` on
 port 8000. Rules: `/DESIGN.md`. Run everything from the repo root. Needs Node 20.19+ or 22.12+.
 
-Checked on 2026-12-18 in a scratch copy: steps 1, 2, 4 and 6 install and `npm run build` passes with the theme
-(Vite 8.4, Tailwind 4.3, React 19.3). **Steps 3 and 5 (the shadcn commands) were not run**: the build machine can't
-reach ui.shadcn.com yet.
+Checked on 2026-12-18: every step below was run in order in a scratch copy, `npm run build` passes, and the stock
+Card, Button, Input and Badge were measured in a browser in dark mode (Vite 8.4, Tailwind 4.3, React 19.3,
+shadcn 4.24, Recharts 3.8, TanStack Table 8.21).
 
 ## 1. Create the app
 
@@ -52,29 +52,36 @@ Replace `frontend/src/index.css` with one line so shadcn finds Tailwind: `@impor
 ## 3. shadcn/ui
 
 ```bash
-npx shadcn@latest init
+npx shadcn@latest init -b radix -p nova
 ```
 
-Pick the New York style and the Zinc base color if asked. Then the components the shell and the later phases need:
+`-b radix` picks the Radix component base and `-p nova` the plain Lucide preset, so there are no questions to answer.
+Then the components the shell and the later phases need:
 
 ```bash
 npx shadcn@latest add sidebar breadcrumb button dropdown-menu separator tooltip avatar \
   input select badge card tabs table chart sheet command dialog skeleton
 ```
 
-## 4. Tables, charts, icons, fonts
+This also installs `lucide-react`, `recharts` (the version shadcn's charts support) and `tw-animate-css`.
+
+## 4. Tables and fonts
 
 ```bash
-npm install @tanstack/react-table@^8 recharts lucide-react
-npm install tw-animate-css @fontsource-variable/inter @fontsource/instrument-serif
+npm install @tanstack/react-table@^8 @fontsource-variable/inter @fontsource/instrument-serif
+npm uninstall @fontsource-variable/geist
 ```
 
 TanStack Table is pinned to version 8 on purpose: npm's latest is 9.3, and shadcn's DataTable pattern is written for
-8. `shadcn add chart` installs the Recharts version it supports; keep that one if it differs.
+8. Geist is the font the preset brings; the theme below uses Inter instead.
 
 ## 5. The theme
 
 Copy `docs/frontend/globals.css` over `frontend/src/index.css` (it replaces the colors `shadcn init` wrote).
+
+Two stock components need a one-line edit to meet `/DESIGN.md` (done in Phase 2, with the shell):
+- `badge.tsx`: `rounded-4xl` becomes `rounded-md` (stock badges are pills, ours are 6px).
+- `card.tsx`: `ring-1 ring-foreground/10` becomes `border` (the 8% hairline instead of a 10% ring).
 
 Tailwind 4 has no `tailwind.config.js`: the theme is the `@theme inline` block in that CSS file.
 
