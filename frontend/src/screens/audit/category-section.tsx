@@ -5,7 +5,7 @@ import { ArrowRight, ChevronDown } from "lucide-react"
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts"
 
 import { DataTable } from "@/components/data-table"
-import { RangeBar } from "@/components/range-bar"
+import { MeterBar, meterScore } from "@/components/meter-bar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -42,7 +42,13 @@ const subColumns: ColumnDef<SubRow>[] = [
   },
   { accessorKey: "value", header: "You have", meta: { numeric: true }, cell: ({ row }) => <span className="font-semibold">{row.original.value}</span> },
   { accessorKey: "aim", header: "Aim for", meta: { numeric: true }, cell: ({ row }) => <span className="whitespace-nowrap text-muted-foreground">{row.original.aim}</span> },
-  { accessorKey: "status", header: "", cell: ({ row }) => <StatusWord metric={row.original} /> },
+  {
+    accessorKey: "status",
+    header: "",
+    cell: ({ row }) => (
+      <MeterBar score={meterScore(row.original.value, row.original.aim, row.original.status)} status={row.original.status} label={row.original.said} className="w-28" />
+    ),
+  },
 ]
 
 const cardColumns: ColumnDef<AuditCard>[] = [
@@ -121,11 +127,9 @@ export function CategorySection({ category }: { category: Category }) {
               {main.value}
             </span>
             <span className="text-sm text-muted-foreground">aim for {main.aim}</span>
-            <StatusWord metric={main} className="ml-auto" />
+            {main.status !== "ok" && <StatusWord metric={main} className="ml-auto" />}
           </div>
-          {main.number != null && main.low != null && (
-            <RangeBar value={main.number} low={main.low} high={main.high} tone={tone(main.status)} className="mt-3" />
-          )}
+          <MeterBar score={meterScore(main.value, main.aim, main.status)} status={main.status} label={main.said} className="mt-3 h-3" />
           <dl className="mt-4 flex flex-col gap-1 text-xs text-muted-foreground">
             {about?.why.length > 0 && (
               <div className="flex gap-2">

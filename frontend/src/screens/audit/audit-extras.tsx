@@ -2,6 +2,7 @@ import type { ColumnDef } from "@tanstack/react-table"
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts"
 
 import { DataTable } from "@/components/data-table"
+import { MeterBar, meterScore } from "@/components/meter-bar"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart"
@@ -11,7 +12,6 @@ import { cn } from "@/lib/utils"
 import type { Finding } from "@/mocks/audit"
 import { auditDetail, type DetailMetric } from "@/mocks/audit-detail"
 
-import { StatusWord } from "./status"
 
 const { dials, curve, rules, brackets, confirm, tests } = auditDetail
 
@@ -45,7 +45,13 @@ const metricColumns: ColumnDef<DetailMetric>[] = [
   },
   { accessorKey: "value", header: "You have", meta: { numeric: true }, cell: ({ row }) => <span className="font-semibold">{row.original.value}</span> },
   { accessorKey: "aim", header: "Aim for", meta: { numeric: true }, cell: ({ row }) => <span className="whitespace-nowrap text-muted-foreground">{row.original.aim}</span> },
-  { accessorKey: "status", header: "", cell: ({ row }) => <StatusWord metric={row.original} /> },
+  {
+    accessorKey: "status",
+    header: "",
+    cell: ({ row }) => (
+      <MeterBar score={meterScore(row.original.value, row.original.aim, row.original.status)} status={row.original.status} label={row.original.said} className="w-28" />
+    ),
+  },
 ]
 
 /** The three choices every target on the page follows from, and the turn plan they give. */

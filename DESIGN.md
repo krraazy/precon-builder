@@ -65,6 +65,13 @@ Color appears only as a status indicator, and only in muted, low-saturation tint
   filters, tabs or anything clickable.
 - Borders are 1px. No 2px borders, no outlines as decoration (focus rings are the exception).
 
+## Meter bars
+
+Where a number is shown against its target in the audit, use `MeterBar` (`frontend/src/components/meter-bar.tsx`): a
+glass bar that fills with how close the number is. Full and green on target, short and red far below it, shades in
+between mixed from the three status colors. No marker line and no "on target" words. Too many shows a full bar in the
+warning shade. The soft sheen on these bars is the one allowed gradient in the app.
+
 ## Click targets
 
 Every interactive thing gets a generous, deliberate target.
