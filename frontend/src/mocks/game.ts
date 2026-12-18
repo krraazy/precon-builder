@@ -246,7 +246,7 @@ const row = (y: number, cards: TableCard[]) => cards.map((c, i) => ({ ...c, x: 2
 const hidden = (count: number): TableCard[] => Array.from({ length: count }, () => ({ id: `c${++n}`, name: "", typeLine: "", image: null, faceDown: true }))
 
 /** A battlefield given without places: spells on the top row, lands below. */
-const placed = (cards: TableCard[] = []) => (cards.some((c) => c.x !== undefined) ? cards : [...row(64, cards.filter((c) => !isLand(c))), ...row(240, cards.filter(isLand))])
+const placed = (cards: TableCard[] = []) => (cards.some((c) => c.x !== undefined) ? cards : [...row(120, cards.filter((c) => !isLand(c))), ...row(296, cards.filter(isLand))])
 
 const seat = (id: string, player: string, commander: string, life: number, zones: Partial<Record<ZoneName, TableCard[]>>, more: Partial<Seat> = {}): Seat => ({
   id,
@@ -279,8 +279,8 @@ export const game: Game = {
         library: hidden(84),
         hand: [card("Counterspell"), card("Drown in the Loch"), card("Zareth San, the Trickster"), card("Morbid Opportunist"), card("Blackblade Reforged"), card("Bojuka Bog")],
         battlefield: [
-          ...row(64, [card("Anowon, the Ruin Thief", { commander: true }), tapped("Slither Blade"), tapped("Soaring Thought-Thief"), card("Oona's Blackguard", { counters: [{ label: "+1/+1", n: 1 }] }), tapped("Sol Ring"), card("Fellwar Stone")]),
-          ...row(240, [tapped("Command Tower"), tapped("Sunken Hollow"), tapped("Island"), card("Swamp"), card("Drowned Catacomb"), card("Rogue's Passage")]),
+          ...row(120, [card("Anowon, the Ruin Thief", { commander: true }), tapped("Slither Blade"), tapped("Soaring Thought-Thief"), card("Oona's Blackguard", { counters: [{ label: "+1/+1", n: 1 }] }), tapped("Sol Ring"), card("Fellwar Stone")]),
+          ...row(296, [tapped("Command Tower"), tapped("Sunken Hollow"), tapped("Island"), card("Swamp"), card("Drowned Catacomb"), card("Rogue's Passage")]),
         ],
         graveyard: [card("Evolving Wilds"), card("Frogtosser Banneret"), card("Brainstorm")],
       },

@@ -197,3 +197,9 @@
   background-image: radial-gradient(var(--input) 1px, transparent 1px);
   background-size: 20px 20px;
 }
+
+/* A pile slot on the playtest table: four of them, their labels and the top bar always fit the window's height. */
+.zone-slot {
+  height: min(155px, calc((100svh - 13.5rem) / 4));
+  aspect-ratio: 5 / 7;
+}

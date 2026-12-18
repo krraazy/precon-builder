@@ -12,22 +12,12 @@ export function ActionsMenu({ turn, open }: { turn: number; open?: boolean }) {
   return (
     <DropdownMenu open={open}>
       <DropdownMenuTrigger asChild>
-        <Button variant="secondary" className="gap-2">
+        <Button variant="outline" className="gap-2">
           Actions
           <ChevronDown strokeWidth={1.5} className="text-muted-foreground" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64 p-1.5">
-        <DropdownMenuItem className={item}>
-          <ArrowRight strokeWidth={1.5} />
-          Next turn
-          <Kbd className="ml-auto">Space</Kbd>
-        </DropdownMenuItem>
-        <DropdownMenuItem className={item}>
-          <SquareArrowDown strokeWidth={1.5} />
-          Draw
-          <Kbd className="ml-auto">D</Kbd>
-        </DropdownMenuItem>
         {/* A mulligan is only on offer before turn 1 has been played. */}
         <DropdownMenuItem className={item} disabled={turn > 1}>
           <Hand strokeWidth={1.5} />
@@ -72,6 +62,14 @@ function IconButton({ label, keys, disabled, children }: { label: string; keys?:
 export function QuickActions() {
   return (
     <>
+      <Button variant="outline">
+        <SquareArrowDown strokeWidth={1.5} />
+        Draw
+      </Button>
+      <Button>
+        <ArrowRight strokeWidth={1.5} />
+        Next turn
+      </Button>
       <Button variant="outline">
         <Search strokeWidth={1.5} />
         Library
