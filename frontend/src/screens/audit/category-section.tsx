@@ -1,7 +1,7 @@
 import { useMemo } from "react"
 
 import type { ColumnDef } from "@tanstack/react-table"
-import { ArrowRight, ChevronDown } from "lucide-react"
+import { ArrowRight, Check, ChevronDown } from "lucide-react"
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts"
 
 import { DataTable } from "@/components/data-table"
@@ -9,13 +9,14 @@ import { MeterBar, meterScore } from "@/components/meter-bar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart"
 import { Separator } from "@/components/ui/separator"
 import { cn } from "@/lib/utils"
 import type { AuditCard, Category, Finding, Status } from "@/mocks/audit"
-import { auditDetail } from "@/mocks/audit-detail"
 
+import { useAudit } from "./audit-context"
 import { StatusWord, tone } from "./status"
 
 const curveConfig = { cards: { label: "Cards", color: "var(--chart-1)" } } satisfies ChartConfig
@@ -84,7 +85,27 @@ const cardColumns: ColumnDef<AuditCard>[] = [
   { accessorKey: "mv", header: "MV", meta: { numeric: true }, cell: ({ row }) => (row.original.type === "Land" ? "" : row.original.mv) },
 ]
 
-function FindingRow({ finding }: { finding: Finding }) {
+const REASONS = ["It fits the flavor", "I love this card", "My table is fine with it"]
+
+/** One thing the audit found, with its two answers: fix it with a swap, or keep it on purpose. */
+export function FindingRow({ finding }: { finding: Finding }) {
+  const { live, busy, fix, keep } = useAudit()
+  if (finding.kept) {
+    return (
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md border px-3 py-2">
+        <div className="min-w-0 flex-1 basis-72">
+          <p className="flex items-center gap-2 text-sm font-medium">
+            <Check className="size-4 text-muted-foreground" />
+            {finding.text}
+          </p>
+          <p className="text-sm text-muted-foreground">It stops counting against the deck, and comes back if the number gets worse.</p>
+        </div>
+        <Button variant="ghost" disabled={!live || busy} onClick={() => void keep(finding.key, false)}>
+          Stop keeping it
+        </Button>
+      </div>
+    )
+  }
   return (
     <div className={cn("flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md px-3 py-2", finding.blocks ? "bg-fail-surface" : "bg-warn-surface")}>
       <div className="min-w-0 flex-1 basis-72">
@@ -92,11 +113,29 @@ function FindingRow({ finding }: { finding: Finding }) {
         <p className="text-sm text-muted-foreground">{finding.risk}</p>
       </div>
       <div className="flex gap-2">
-        <Button variant="outline" className="bg-card">
-          See fixes
-          <ArrowRight />
-        </Button>
-        <Button variant="ghost">Keep it</Button>
+        {finding.canFix !== false && (
+          <Button variant="outline" className="bg-card" disabled={!live || busy} onClick={() => fix(finding.key)}>
+            See fixes
+            <ArrowRight />
+          </Button>
+        )}
+        {finding.canKeep !== false && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" disabled={!live || busy}>
+                Keep it
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuLabel>Why keep it?</DropdownMenuLabel>
+              {REASONS.map((reason) => (
+                <DropdownMenuItem key={reason} className="h-10" onSelect={() => void keep(finding.key, true, reason)}>
+                  {reason}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
       </div>
     </div>
   )
@@ -105,6 +144,7 @@ function FindingRow({ finding }: { finding: Finding }) {
 /** One category of the audit: its number against the target, what needs a fix, where the cards sit, and the cards. */
 export function CategorySection({ category }: { category: Category }) {
   const { main } = category
+  const { detail: auditDetail } = useAudit()
   const about = auditDetail.detail[main.key]
   // Stable for the table: the numbers inside this one, then the ones that only live in a mana value spread. A reason
   // the whole category already states isn't repeated on every row.
@@ -114,7 +154,7 @@ export function CategorySection({ category }: { category: Category }) {
       ...category.subs.map((sub) => ({ ...sub, why: auditDetail.detail[sub.key]?.why ?? [], note: auditDetail.detail[sub.key]?.note ?? "" })),
       ...(auditDetail.also[category.key] ?? []).filter((extra) => !category.subs.some((sub) => sub.key === extra.key)),
     ].map((row) => ({ ...row, why: row.why.filter((reason) => !shared.includes(reason)) }))
-  }, [category])
+  }, [category, auditDetail])
   const count = category.cards.reduce((sum, card) => sum + card.qty, 0)
   return (
     <Card id={`audit-${category.key}`} className="scroll-mt-36 gap-0 py-0">

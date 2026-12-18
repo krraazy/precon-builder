@@ -3,6 +3,7 @@ import { Crosshair, Moon, Plus, Settings, Sun } from "lucide-react"
 import { SECTIONS } from "@/components/nav"
 import { useTheme } from "@/components/theme-provider"
 import { Button } from "@/components/ui/button"
+import { useAudit } from "@/screens/audit/audit-context"
 import {
   Sidebar,
   SidebarContent,
@@ -18,6 +19,7 @@ import {
 
 export function AppSidebar({ active, onSelect }: { active: string; onSelect: (id: string) => void }) {
   const { theme, toggle } = useTheme()
+  const { ask } = useAudit()
 
   return (
     <Sidebar collapsible="icon">
@@ -30,7 +32,7 @@ export function AppSidebar({ active, onSelect }: { active: string; onSelect: (id
             One Shot
           </span>
         </div>
-        <Button className="w-full group-data-[collapsible=icon]:size-10 group-data-[collapsible=icon]:px-0">
+        <Button className="w-full group-data-[collapsible=icon]:size-10 group-data-[collapsible=icon]:px-0" onClick={() => ask(true)}>
           <Plus />
           <span className="group-data-[collapsible=icon]:hidden">Audit a Deck</span>
         </Button>

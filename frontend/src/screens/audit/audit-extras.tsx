@@ -10,10 +10,10 @@ import { Separator } from "@/components/ui/separator"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
 import type { Finding } from "@/mocks/audit"
-import { auditDetail, type DetailMetric } from "@/mocks/audit-detail"
+import type { DetailMetric } from "@/mocks/audit-detail"
 
-
-const { dials, curve, rules, brackets, confirm, tests } = auditDetail
+import { useAudit } from "./audit-context"
+import { FindingRow } from "./category-section"
 
 function Section({ id, title, about, children }: { id: string; title: string; about: string; children: React.ReactNode }) {
   return (
@@ -56,6 +56,7 @@ const metricColumns: ColumnDef<DetailMetric>[] = [
 
 /** The three choices every target on the page follows from, and the turn plan they give. */
 export function SetupCard() {
+  const { dials } = useAudit().detail
   const facts = [
     { label: "Commander cost", value: `${dials.commanderCost} mana` },
     { label: "Commander's role", value: dials.role },
@@ -97,12 +98,14 @@ export function SetupCard() {
 
 /** Cards the audit read but isn't sure how to count: the player's answer decides. */
 export function ConfirmCard() {
+  const { detail, live, busy, answer } = useAudit()
+  const { confirm } = detail
   if (!confirm.length) return null
   return (
     <Section id="audit-confirm" title="Cards to confirm" about="The audit isn't sure how these count. Your answer is saved for every later audit.">
       <ul className="flex flex-col gap-2 px-5 pb-5">
         {confirm.map((card) => (
-          <li key={card.name} className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md bg-warn-surface px-3 py-2">
+          <li key={`${card.name}-${card.ask}`} className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md bg-warn-surface px-3 py-2">
             <div className="min-w-0 flex-1 basis-72">
               <p className="text-sm font-medium">
                 Is {card.name} {card.ask}?
@@ -112,12 +115,11 @@ export function ConfirmCard() {
               </p>
             </div>
             <div className="flex gap-2">
-              <Button variant="outline" className="bg-card">
-                Yes
-              </Button>
-              <Button variant="outline" className="bg-card">
-                No
-              </Button>
+              {[true, false].map((yes) => (
+                <Button key={String(yes)} variant="outline" className="bg-card" disabled={!live || busy || !card.jobKey} onClick={() => void answer(card.name, card.jobKey ?? "", yes)}>
+                  {yes ? "Yes" : "No"}
+                </Button>
+              ))}
             </div>
           </li>
         ))}
@@ -133,6 +135,7 @@ const pileConfig = {
 
 /** The whole curve next to the primer's usual shape, then every curve check. */
 export function CurveCard({ findings }: { findings: Finding[] }) {
+  const { curve } = useAudit().detail
   const crowded = curve.piles.filter((pile) => pile.crowded).map((pile) => `${pile.mv} mana`)
   return (
     <Section id="audit-curve" title="Curve" about="Nonland cards by mana value, next to the usual shape for a deck like this.">
@@ -151,9 +154,8 @@ export function CurveCard({ findings }: { findings: Finding[] }) {
         {findings.length > 0 && (
           <ul className="mt-4 flex flex-col gap-2">
             {findings.map((finding) => (
-              <li key={finding.key} className={cn("rounded-md px-3 py-2", finding.blocks ? "bg-fail-surface" : "bg-warn-surface")}>
-                <p className={cn("text-sm font-medium", finding.blocks ? "text-fail" : "text-warn")}>{finding.text}</p>
-                <p className="text-sm text-muted-foreground">{finding.risk}</p>
+              <li key={finding.key}>
+                <FindingRow finding={finding} />
               </li>
             ))}
           </ul>
@@ -167,14 +169,14 @@ export function CurveCard({ findings }: { findings: Finding[] }) {
 
 /** Deck legality and the bracket's limits, then the same numbers against every bracket. */
 export function RulesCard({ findings }: { findings: Finding[] }) {
+  const { rules, brackets, dials } = useAudit().detail
   return (
     <Section id="audit-rules" title="Rules and bracket" about="Legality and the bracket's limits can't be kept on purpose. The rest shows where this deck would sit in each bracket.">
       {findings.length > 0 && (
         <ul className="flex flex-col gap-2 px-5 pb-5">
           {findings.map((finding) => (
-            <li key={finding.key} className={cn("rounded-md px-3 py-2", finding.blocks ? "bg-fail-surface" : "bg-warn-surface")}>
-              <p className={cn("text-sm font-medium", finding.blocks ? "text-fail" : "text-warn")}>{finding.text}</p>
-              <p className="text-sm text-muted-foreground">{finding.risk}</p>
+            <li key={finding.key}>
+              <FindingRow finding={finding} />
             </li>
           ))}
         </ul>
@@ -214,6 +216,8 @@ export function RulesCard({ findings }: { findings: Finding[] }) {
 
 /** The primer's stress tests. The audit never runs them and they never change the verdict: the player answers. */
 export function TestsCard() {
+  const { detail, live, busy, test: record } = useAudit()
+  const { tests } = detail
   return (
     <Section id="audit-tests" title="Stress tests" about="Questions only you can answer at the table. They never change the verdict. Each one lists the numbers it leans on.">
       <ul className="flex flex-col">
@@ -231,8 +235,18 @@ export function TestsCard() {
               </p>
             </div>
             <div className="flex gap-2">
-              <Button variant="outline">Passes</Button>
-              <Button variant="outline">Fails</Button>
+              {(["holds", "fails"] as const).map((result) => (
+                <Button
+                  key={result}
+                  variant="outline"
+                  aria-pressed={test.result === result}
+                  disabled={!live || busy}
+                  className={cn(test.result === result && (result === "holds" ? "border-transparent bg-pass-surface text-pass" : "border-transparent bg-fail-surface text-fail"))}
+                  onClick={() => void record(test.key, test.result === result ? null : result)}
+                >
+                  {result === "holds" ? "Passes" : "Fails"}
+                </Button>
+              ))}
             </div>
           </li>
         ))}

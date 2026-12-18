@@ -5,10 +5,12 @@ import { Button } from "@/components/ui/button"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { Kbd } from "@/components/ui/kbd"
 import { SidebarTrigger } from "@/components/ui/sidebar"
+import { useAudit } from "@/screens/audit/audit-context"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 /** Title, search and Import on the first row; one layer of rectangular view tabs on the second. */
 export function AppHeader({ section, tab, onTab }: { section: Section; tab: string; onTab: (tab: string) => void }) {
+  const { ask } = useAudit()
   return (
     <header className="sticky top-0 z-10 border-b bg-background">
       <div className="flex h-16 items-center gap-3 px-4 md:px-6">
@@ -24,7 +26,7 @@ export function AppHeader({ section, tab, onTab }: { section: Section; tab: stri
               <Kbd>⌘K</Kbd>
             </InputGroupAddon>
           </InputGroup>
-          <Button variant="outline">
+          <Button variant="outline" onClick={() => ask(true)}>
             <Download />
             Import
           </Button>

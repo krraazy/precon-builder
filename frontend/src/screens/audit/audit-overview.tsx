@@ -1,22 +1,63 @@
-import { Share2, SlidersHorizontal } from "lucide-react"
+import { useMemo, useState } from "react"
+
+import { Check, Share2, SlidersHorizontal, Undo2 } from "lucide-react"
+
+import { auditApi } from "@/api/audit"
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
-import { audit } from "@/mocks/audit"
-import { auditDetail } from "@/mocks/audit-detail"
 
 import { ConfirmCard, CurveCard, RulesCard, SetupCard, TestsCard } from "./audit-extras"
 import { CategorySection } from "./category-section"
 
-const RULE_KEYS = new Set(auditDetail.rules.map((rule) => rule.key))
+import { useAudit } from "./audit-context"
+import { FixesSheet } from "./fixes-sheet"
+import { SettingsSheet } from "./settings-sheet"
 import { StatusWord, tone } from "./status"
 
-/** Phase 3, static: a real audit from src/mocks, no API calls. Nothing here changes the deck yet. */
+/** The open audit, or the sample one from src/mocks until a deck is audited. Every change goes to the app, which
+ *  answers with the whole audit again. */
 export function AuditOverview() {
+  const { audit, detail, live, busy, error, clearError, ask, undo } = useAudit()
   const { verdict, counts, categories, other } = audit
+  const ruleKeys = useMemo(() => new Set(detail.rules.map((rule) => rule.key)), [detail])
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const share = async () => {
+    if (!audit.id) return
+    try {
+      const { text } = await auditApi.report(audit.id)
+      await navigator.clipboard.writeText(text)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 2000)
+    } catch {
+      setCopied(false)
+    }
+  }
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
+    <div className={cn("mx-auto flex w-full max-w-6xl flex-col gap-4", busy && "cursor-progress")}>
+      {!live && (
+        <Alert>
+          <AlertTitle>This is a sample audit</AlertTitle>
+          <AlertDescription>Audit your own deck to fix findings, keep them and answer questions.</AlertDescription>
+          <AlertAction>
+            <Button onClick={() => ask(true)}>Audit a deck</Button>
+          </AlertAction>
+        </Alert>
+      )}
+      {error && (
+        <Alert className="border-transparent bg-fail-surface">
+          <AlertTitle className="text-fail">That didn't work</AlertTitle>
+          <AlertDescription>{error}</AlertDescription>
+          <AlertAction>
+            <Button variant="ghost" onClick={clearError}>
+              Dismiss
+            </Button>
+          </AlertAction>
+        </Alert>
+      )}
       <Card className="gap-0 py-0">
         <CardContent className="flex flex-wrap items-center gap-x-8 gap-y-4 p-5">
           <div className="min-w-0 flex-1 basis-80">
@@ -39,13 +80,19 @@ export function AuditOverview() {
             ))}
           </dl>
           <div className="flex gap-2">
-            <Button variant="outline">
+            {audit.canUndo && (
+              <Button variant="outline" disabled={busy} onClick={() => void undo()}>
+                <Undo2 />
+                Undo
+              </Button>
+            )}
+            <Button variant="outline" disabled={!live} onClick={() => setSettingsOpen(true)}>
               <SlidersHorizontal />
               Settings
             </Button>
-            <Button variant="outline">
-              <Share2 />
-              Share
+            <Button variant="outline" disabled={!live} onClick={() => void share()}>
+              {copied ? <Check /> : <Share2 />}
+              {copied ? "Report copied" : "Share"}
             </Button>
           </div>
         </CardContent>
@@ -71,8 +118,8 @@ export function AuditOverview() {
               </span>
               <StatusWord
                 metric={
-                  category.findings.length
-                    ? { status: category.findings.some((f) => f.blocks) ? "low" : "high", said: `${category.findings.length} to look at` }
+                  category.findings.some((f) => !f.kept)
+                    ? { status: category.findings.some((f) => f.blocks) ? "low" : "high", said: `${category.findings.filter((f) => !f.kept).length} to look at` }
                     : category.main
                 }
               />
@@ -87,9 +134,11 @@ export function AuditOverview() {
         <CategorySection key={category.key} category={category} />
       ))}
 
-      <CurveCard findings={other.filter((finding) => !RULE_KEYS.has(finding.key))} />
-      <RulesCard findings={other.filter((finding) => RULE_KEYS.has(finding.key))} />
+      <CurveCard findings={other.filter((finding) => !ruleKeys.has(finding.key))} />
+      <RulesCard findings={other.filter((finding) => ruleKeys.has(finding.key))} />
       <TestsCard />
+      <FixesSheet />
+      <SettingsSheet open={settingsOpen} onOpenChange={setSettingsOpen} />
     </div>
   )
 }

@@ -17,7 +17,7 @@ export type Metric = {
   odds: string
 }
 
-export type Finding = { key: string; text: string; risk: string; blocks: boolean }
+export type Finding = { key: string; text: string; risk: string; blocks: boolean; kept?: boolean; reason?: string; canKeep?: boolean; canFix?: boolean }
 
 export type AuditCard = { name: string; qty: number; counts: string; mv: number; type: string; tags: string[]; unsure: boolean }
 
@@ -36,6 +36,8 @@ export type Category = {
 export const audit: {
   deck: string
   bracket: number
+  id?: string
+  canUndo?: boolean
   verdict: { signedOff: boolean; headline: string }
   counts: { fix: number; watch: number; confirm: number }
   categories: Category[]

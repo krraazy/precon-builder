@@ -6,14 +6,14 @@ import type { Status } from "./audit"
 export type DetailMetric = { key: string; label: string; value: string; aim: string; status: Status; said: string; why: string[]; odds: string; note: string; cards: number }
 export type Zone = { span: string; have: string; aim: string; status: Status }
 export type AuditDetail = {
-  dials: { primer: string; commanderCost: number; role: string; style: string; bracket: number; bracketName: string; winTurn: string; module: string; turns: { turn: string; do: string }[] }
+  dials: { profile?: string; roleKey?: string; primer: string; commanderCost: number; role: string; style: string; bracket: number; bracketName: string; winTurn: string; module: string; turns: { turn: string; do: string }[] }
   detail: Record<string, { why: string[]; note: string; odds: string; zones: Zone[] }>
   also: Record<string, DetailMetric[]>
   curve: { piles: { mv: string; have: number; ideal: number; crowded: boolean }[]; notes: DetailMetric[] }
   rules: DetailMetric[]
   brackets: { key: string; label: string; have: string; aims: string[]; off: boolean[] }[]
-  confirm: { name: string; decides: boolean; ask: string; why: string }[]
-  tests: { key: string; title: string; question: string; numbers: { label: string; value: string; aim: string }[] }[]
+  confirm: { name: string; decides: boolean; ask: string; why: string; jobKey?: string }[]
+  tests: { key: string; title: string; question: string; numbers: { label: string; value: string; aim: string }[]; result?: "holds" | "fails" | null }[]
 }
 
 export const auditDetail: AuditDetail = {
