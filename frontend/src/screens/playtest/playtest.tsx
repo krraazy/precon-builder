@@ -1,166 +1,129 @@
-import { ChevronDown, Download, Minus, PanelRight, Plus, RotateCcw, Settings } from "lucide-react"
+import { ChevronDown, Minus, Plus, Settings, X } from "lucide-react"
 import { useState } from "react"
 
 import { Button } from "@/components/ui/button"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { Input } from "@/components/ui/input"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { cardImage } from "@/lib/card-image"
 import { game as sample } from "@/mocks/game"
 
-import { EventLog } from "./event-log"
-import { Battlefield, Dock } from "./seats"
+import { CardTile } from "./card-tile"
 import { Toolbar } from "./toolbar"
-import { PHASES, type TableCard, type ZoneName } from "./types"
+import type { TableCard } from "./types"
 
-const ZONE_WORDS: Record<ZoneName, string> = { library: "library", hand: "hand", battlefield: "battlefield", graveyard: "graveyard", exile: "exile", command: "command zone" }
+const menuLabel = "h-8 gap-1 px-2 text-sm font-medium"
 
-/** The playtest table, static for now (step 1). One seat fills the screen: its counters and the phases on top, the
- *  free battlefield with the floating toolbar, the hand and piles in the dock, the picked card and the log on the
- *  right. Up to four seats share the table; the row of seats switches between them. Switching seats, picking a card
- *  and hiding the log work; every game action arrives in step 2. */
-export function Playtest() {
+/** A pile in the dock: its name and count open a menu, its top card shows. */
+function Pile({ label, cards, faceDown, count = true, selected, onSelect }: { label: string; cards: TableCard[]; faceDown?: boolean; count?: boolean; selected: string | null; onSelect: (card: TableCard) => void }) {
+  const top = cards.at(-1)
+  return (
+    <div className="flex w-32 flex-none flex-col gap-1">
+      <Button variant="ghost" className={`${menuLabel} -ml-2 self-start`}>
+        {label}
+        {count && <span className="font-normal text-muted-foreground tabular-nums">({cards.length})</span>}
+        {count && <ChevronDown strokeWidth={1.5} className="text-muted-foreground" />}
+      </Button>
+      {top ? <CardTile card={faceDown ? { ...top, faceDown: true } : top} size="lg" selected={selected === top.id} onSelect={onSelect} /> : <div className="aspect-5/7 w-24 rounded-md border bg-card" />}
+    </div>
+  )
+}
+
+/** The playtest table, static for now (step 1). It takes the whole window, like a game: a thin bar with the deck,
+ *  life, counters and the turn; one open battlefield; the actions down its right edge; the hand and the piles in the
+ *  dock. With more than one deck at the table, the deck's name switches seats. Picking a card and switching seats
+ *  work; every game action arrives in step 2. */
+export function Playtest({ onClose }: { onClose: () => void }) {
   const [game, setGame] = useState(sample)
-  const [selected, setSelected] = useState<string | null>(() => sample.seats[0].zones.hand[2]?.id ?? null)
-  const [log, setLog] = useState(true)
+  const [selected, setSelected] = useState<string | null>(() => sample.seats[0].zones.battlefield[3]?.id ?? null)
   const mine = game.seats.find((s) => s.id === game.viewing) ?? game.seats[0]
   const pick = { selected, onSelect: (card: TableCard) => setSelected(card.id) }
-
-  // Where the picked card is, for the panel on the right.
-  let picked: { card: TableCard; where: string } | null = null
-  for (const seat of game.seats)
-    for (const zone of Object.keys(seat.zones) as ZoneName[]) {
-      const card = seat.zones[zone].find((c) => c.id === selected)
-      if (card && !card.faceDown && card.image) picked = { card, where: `${seat.player}, ${ZONE_WORDS[zone]}` }
-    }
-
-  const counters: [string, number][] = [
-    ["Poison", mine.poison],
-    ["Energy", mine.energy],
-    ["Experience", mine.experience],
-    ["Commander tax", mine.casts * 2],
-    ["Storm count", mine.storm],
-    ...game.seats.filter((s) => s.id !== mine.id).map((s): [string, number] => [`Commander damage from ${s.player}`, mine.commanderDamage[s.id] ?? 0]),
-  ]
+  const picked = Object.values(mine.zones)
+    .flat()
+    .find((c) => c.id === selected && !c.faceDown && c.image)
 
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
-      {/* Who is at the table. */}
-      <div className="flex flex-none items-center gap-2">
-        <div className="flex min-w-0 gap-1" role="group" aria-label="Seats">
-          {game.seats.map((seat) => (
-            <Button key={seat.id} variant={seat.id === mine.id ? "secondary" : "ghost"} aria-pressed={seat.id === mine.id} onClick={() => setGame({ ...game, viewing: seat.id })} className="min-w-0 gap-2 px-3">
-              {game.active === seat.id && <span className="size-2 flex-none rounded-full bg-foreground" aria-label="Their turn" />}
-              <span className={seat.id === mine.id ? "truncate font-medium" : "truncate font-normal text-muted-foreground"}>{seat.commander.split(",")[0]}</span>
-              <span className="font-medium tabular-nums">{seat.life}</span>
-            </Button>
-          ))}
-          <Button variant="ghost" disabled={game.seats.length >= 4} className="px-3 font-normal text-muted-foreground">
-            <Plus strokeWidth={1.5} />
-            Add a deck
-          </Button>
-        </div>
-        <div className="ml-auto flex flex-none items-center gap-2">
-          <Button variant="outline">
-            <Download strokeWidth={1.5} />
-            Change deck
-          </Button>
-          {(
-            [
-              ["Table settings", Settings],
-              ["Reset the game", RotateCcw],
-            ] as const
-          ).map(([label, Icon]) => (
-            <Tooltip key={label}>
-              <TooltipTrigger asChild>
-                <Button variant="outline" size="icon" aria-label={label}>
-                  <Icon strokeWidth={1.5} />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>{label}</TooltipContent>
-            </Tooltip>
-          ))}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button variant={log ? "secondary" : "outline"} size="icon" aria-label="Game log" aria-pressed={log} onClick={() => setLog(!log)}>
-                <PanelRight strokeWidth={1.5} />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Game log</TooltipContent>
-          </Tooltip>
-        </div>
-      </div>
-
-      {/* This seat's numbers, the turn and the phases. */}
-      <div className="flex flex-none items-center gap-3">
-        <div className="flex items-center gap-1" role="group" aria-label="Life">
-          {[-5, -1].map((n) => (
-            <Button key={n} variant="outline" className="w-10 px-0 tabular-nums" aria-label={`Life ${n}`}>
-              {n === -1 ? <Minus strokeWidth={1.5} /> : n}
-            </Button>
-          ))}
-          <Input defaultValue={mine.life} key={mine.id} aria-label="Life total" inputMode="numeric" className="w-14 px-0 text-center text-lg font-semibold tracking-tight tabular-nums" />
-          {[1, 5].map((n) => (
-            <Button key={n} variant="outline" className="w-10 px-0 tabular-nums" aria-label={`Life +${n}`}>
-              {n === 1 ? <Plus strokeWidth={1.5} /> : `+${n}`}
-            </Button>
-          ))}
-        </div>
+    <div className="fixed inset-0 z-50 flex flex-col bg-background">
+      <header className="flex h-14 flex-none items-center gap-2 border-b px-4">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline">
-              Counters
+            <Button variant="ghost" className="-ml-2 gap-2 px-2 text-base font-semibold tracking-tight">
+              {mine.commander}
               <ChevronDown strokeWidth={1.5} className="text-muted-foreground" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-72">
-            {counters.map(([label, value]) => (
-              <DropdownMenuItem key={label} className="justify-between">
-                {label}
-                <span className="font-medium tabular-nums">{value}</span>
+            {game.seats.map((seat) => (
+              <DropdownMenuItem key={seat.id} className="justify-between" onSelect={() => setGame({ ...game, viewing: seat.id })}>
+                <span className={seat.id === mine.id ? "font-medium" : undefined}>{seat.commander}</span>
+                <span className="text-muted-foreground tabular-nums">{seat.life}</span>
               </DropdownMenuItem>
             ))}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem disabled={game.seats.length >= 4}>
+              <Plus strokeWidth={1.5} />
+              Add a deck
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        <span className="text-lg font-semibold tracking-tight whitespace-nowrap tabular-nums">Turn {game.turn}</span>
-        <div className="ml-auto flex gap-1" role="group" aria-label="Phase">
-          {PHASES.map((phase) => (
-            <Button key={phase} variant={phase === game.phase ? "secondary" : "ghost"} aria-pressed={phase === game.phase} className={phase === game.phase ? "px-3 font-medium" : "px-3 font-normal text-muted-foreground"}>
-              {phase}
-            </Button>
-          ))}
+        <span className="mx-2 h-5 w-px bg-border" />
+        <Button variant="ghost" size="icon" aria-label="Life down">
+          <Minus strokeWidth={1.5} />
+        </Button>
+        <span className="w-8 text-center text-lg font-semibold tracking-tight tabular-nums" aria-label="Life total">
+          {mine.life}
+        </span>
+        <Button variant="ghost" size="icon" aria-label="Life up">
+          <Plus strokeWidth={1.5} />
+        </Button>
+        <Button variant="ghost" className="gap-1 px-3 font-normal">
+          Counters
+          <ChevronDown strokeWidth={1.5} className="text-muted-foreground" />
+        </Button>
+        <span className="px-3 text-sm whitespace-nowrap text-muted-foreground tabular-nums">Turn {game.turn}</span>
+        <div className="ml-auto flex items-center gap-2">
+          <Button variant="outline">
+            <Settings strokeWidth={1.5} />
+            Settings
+          </Button>
+          <Button variant="outline" onClick={onClose}>
+            <X strokeWidth={1.5} />
+            Close
+          </Button>
         </div>
-      </div>
+      </header>
 
-      <div className="flex min-h-0 flex-1 gap-4">
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
-          <div className="relative flex min-h-0 flex-1">
-            <Battlefield seat={mine} {...pick} />
-            <Toolbar turn={game.turn} />
+      <div className="table-grid relative m-3 mb-0 min-h-0 flex-1 overflow-hidden rounded-xl border bg-card">
+        <Button variant="ghost" className={`${menuLabel} absolute top-3 left-3`}>
+          Battlefield
+          <ChevronDown strokeWidth={1.5} className="text-muted-foreground" />
+        </Button>
+        {mine.zones.battlefield.map((c) => (
+          <div key={c.id} className="absolute" style={{ left: c.x, top: c.y }}>
+            <CardTile card={c} size="lg" free {...pick} selected={selected === c.id} />
           </div>
-          <Dock seat={mine} {...pick} />
-        </div>
-
-        {log && (
-          <aside className="flex min-h-0 w-72 flex-none flex-col gap-3">
-            <section className="flex flex-none flex-col gap-3 rounded-xl border bg-card p-4">
-              {picked ? (
-                <>
-                  <img src={cardImage(picked.card.image!)} alt="" className="mx-auto aspect-5/7 w-52 rounded-xl border object-cover" />
-                  <p className="text-xs text-muted-foreground">
-                    {picked.where}
-                    {picked.card.tapped && ", tapped"}
-                    {picked.card.counters?.map((c) => `, ${c.label} ×${c.n}`)}
-                  </p>
-                </>
-              ) : (
-                <p className="flex h-44 items-center justify-center text-sm text-muted-foreground">Point at a card to see it here.</p>
-              )}
-            </section>
-            <EventLog game={game} stats={{ drawn: 12, played: 13, power: mine.zones.battlefield.length ? 7 : 0 }} />
-          </aside>
-        )}
+        ))}
+        {/* The card under the pointer, large, clear of the battlefield's middle. */}
+        {picked && <img src={cardImage(picked.image!)} alt={picked.name} className="absolute right-52 bottom-3 aspect-5/7 w-64 rounded-xl border object-cover" />}
+        <Toolbar turn={game.turn} />
       </div>
+
+      <footer className="flex flex-none items-end gap-2 px-4 pt-2 pb-4">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <Button variant="ghost" className={`${menuLabel} -ml-2 self-start`}>
+            Hand
+            <span className="font-normal text-muted-foreground tabular-nums">({mine.zones.hand.length})</span>
+            <ChevronDown strokeWidth={1.5} className="text-muted-foreground" />
+          </Button>
+          <div className="flex min-h-34 gap-2 overflow-x-auto">
+            {mine.zones.hand.map((c) => (
+              <CardTile key={c.id} card={c} size="lg" {...pick} selected={selected === c.id} />
+            ))}
+          </div>
+        </div>
+        <Pile label="Library" cards={mine.zones.library} faceDown {...pick} />
+        <Pile label="Graveyard" cards={mine.zones.graveyard} {...pick} />
+        <Pile label="Exile" cards={mine.zones.exile} {...pick} />
+        <Pile label="Command" cards={mine.zones.command} count={false} {...pick} />
+      </footer>
     </div>
   )
 }

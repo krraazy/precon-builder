@@ -33,8 +33,6 @@ function Shell() {
   // The header names the open deck or audit.
   const title = active === "audit" ? audit.deck : active === "decks" ? deck.name : section.title
 
-  const table = active === "decks" && tab === "Playtest"
-
   const open = (id: string) => {
     setActive(id)
     setTab(firstTab(id))
@@ -55,14 +53,14 @@ function Shell() {
   return (
     <SidebarProvider>
       <AppSidebar active={active} onSelect={open} />
-      {/* The playtest table fills the window and scrolls inside its own panels, never as a page. */}
-      <SidebarInset className={table ? "h-svh min-w-0 overflow-hidden" : undefined}>
+      <SidebarInset>
         <AppHeader section={{ ...section, title }} tab={tab} onTab={setTab} />
-        <main className={table ? "flex min-h-0 min-w-0 flex-1 p-4 md:p-6" : "flex flex-1 p-4 md:p-6"}>
+        <main className="flex flex-1 p-4 md:p-6">
           {active === "decks" && tab === "Decklist" ? (
             <DeckBuilder />
           ) : active === "decks" && tab === "Playtest" ? (
-            <Playtest />
+            // The table takes the whole window; Close goes back to the decklist.
+            <Playtest onClose={() => setTab("Decklist")} />
           ) : active === "audit" && tab === "Overview" ? (
             <AuditOverview />
           ) : (
