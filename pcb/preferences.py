@@ -99,16 +99,24 @@ def _keywords(cdb):
 
 @functools.lru_cache(maxsize=1)
 def _set_words():
-    """Single words of set names (Bloomburrow, Zendikar...) from data/arts.db; empty without it."""
+    """Single words of set names (Bloomburrow, Zendikar...): data/set_names.json (committed, scripts/fetch_sets.py)
+    plus data/arts.db when it has been built."""
     import sqlite3
-    path = os.path.join(net.DATA, "arts.db")
-    if not os.path.exists(path):
-        return frozenset()
-    con = sqlite3.connect("file:%s?mode=ro" % path, uri=True)
+    names = []
     try:
-        names = [r[0] for r in con.execute("SELECT DISTINCT set_name FROM arts WHERE set_name IS NOT NULL")]
-    finally:
-        con.close()
+        with open(os.path.join(net.DATA, "set_names.json"), encoding="utf-8") as f:
+            names += json.load(f)["names"]
+    except (OSError, ValueError, KeyError):
+        pass
+    path = os.path.join(net.DATA, "arts.db")
+    if os.path.exists(path):
+        con = sqlite3.connect("file:%s?mode=ro" % path, uri=True)
+        try:
+            names += [r[0] for r in con.execute("SELECT DISTINCT set_name FROM arts WHERE set_name IS NOT NULL")]
+        except sqlite3.Error:
+            pass
+        finally:
+            con.close()
     common = {"the", "of", "and", "edition", "commander", "core", "set", "masters", "promos", "tokens", "decks", "deck"}
     return frozenset(w.lower() for n in names for w in re.findall(r"[A-Za-z]{5,}", n) if w.lower() not in common)
 

@@ -1,0 +1,21 @@
+# The app itself runs on the standard library: `python3 app.py` needs nothing installed.
+# The Claude designer over the API (PCB_CLAUDE_BACKEND=api) and the cheat-sheet pilot need the SDK:
+#   python3 -m venv .venv && .venv/bin/pip install -e ".[design]"
+# The tests pass either way; with the SDK missing, nothing is skipped (tests use their own fake client).
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "precon-builder"
+version = "0.1.0"
+description = "Builds and audits Commander decks"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.optional-dependencies]
+design = ["anthropic>=0.40"]
+
+[tool.setuptools]
+py-modules = ["app", "precon"]
+packages = ["pcb", "pcb.audit"]
