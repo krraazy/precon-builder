@@ -2,14 +2,20 @@
 until the app has accounts."""
 import json
 import os
+import re
 import threading
 import time
+import uuid
 
 from ..net import DATA
-from ..revisions import ID_RX, new_id
 
 ROOT = os.path.join(DATA, "user", "audits")
 REQUIRED = ("id", "cards", "commanders", "settings", "updated")
+ID_RX = re.compile(r"^[0-9a-f]{12}$")  # checked before any file access
+
+
+def new_id():
+    return uuid.uuid4().hex[:12]
 
 
 class Store:
