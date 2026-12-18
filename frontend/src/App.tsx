@@ -12,6 +12,7 @@ import { AuditOverview } from "@/screens/audit/audit-overview"
 import { BuildDialog } from "@/screens/deck-builder/build-dialog"
 import { DeckBuilder } from "@/screens/deck-builder/deck-builder"
 import { DeckProvider, useDeck } from "@/screens/deck-builder/deck-context"
+import { Playtest } from "@/screens/playtest/playtest"
 
 const firstTab = (id: string) => {
   const section = SECTIONS.find((s) => s.id === id) ?? SECTIONS[0]
@@ -31,6 +32,8 @@ function Shell() {
   const section = SECTIONS.find((s) => s.id === active) ?? SECTIONS[0]
   // The header names the open deck or audit.
   const title = active === "audit" ? audit.deck : active === "decks" ? deck.name : section.title
+
+  const table = active === "decks" && tab === "Playtest"
 
   const open = (id: string) => {
     setActive(id)
@@ -52,11 +55,14 @@ function Shell() {
   return (
     <SidebarProvider>
       <AppSidebar active={active} onSelect={open} />
-      <SidebarInset>
+      {/* The playtest table fills the window and scrolls inside its own panels, never as a page. */}
+      <SidebarInset className={table ? "h-svh min-w-0 overflow-hidden" : undefined}>
         <AppHeader section={{ ...section, title }} tab={tab} onTab={setTab} />
-        <main className="flex flex-1 p-4 md:p-6">
+        <main className={table ? "flex min-h-0 min-w-0 flex-1 p-4 md:p-6" : "flex flex-1 p-4 md:p-6"}>
           {active === "decks" && tab === "Decklist" ? (
             <DeckBuilder />
+          ) : active === "decks" && tab === "Playtest" ? (
+            <Playtest />
           ) : active === "audit" && tab === "Overview" ? (
             <AuditOverview />
           ) : (

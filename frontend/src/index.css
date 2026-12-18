@@ -191,3 +191,9 @@
     stroke-width: 1.5;
   }
 }
+
+/* The playtest battlefield: a faint dot grid that cards snap to. */
+.table-grid {
+  background-image: radial-gradient(var(--input) 1px, transparent 1px);
+  background-size: 20px 20px;
+}

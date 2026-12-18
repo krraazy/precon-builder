@@ -11,7 +11,7 @@ export type Section = {
   start?: string
 }
 
-export const DECK_TABS = ["Overview", "Decklist", "Curve & Stats", "Cuts & Swaps", "Combos"]
+export const DECK_TABS = ["Overview", "Decklist", "Curve & Stats", "Cuts & Swaps", "Combos", "Playtest"]
 
 export const SECTIONS: Section[] = [
   // An open deck. The deck list page comes later; for now Decks opens the sample deck.
