@@ -24,7 +24,7 @@ class Case(unittest.TestCase):
         self.dir = tmp.name
         self.combos = mock.Mock(return_value=[])
         for p in (mock.patch.object(app, "prefetch_images", lambda urls: None),
-                  mock.patch.object(app.builder, "find_combos", self.combos),
+                  mock.patch.object(app.pool, "find_combos", self.combos),
                   mock.patch.object(app, "AUDITS", store.Store(os.path.join(tmp.name, "audits"))),
                   mock.patch.object(tags, "OVERRIDES_PATH", os.path.join(tmp.name, "card_tags.json")),
                   mock.patch.object(app, "AUDIT_POOLS", collections.OrderedDict()),
