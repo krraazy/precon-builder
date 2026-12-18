@@ -16,6 +16,7 @@ the app imports from this folder and its tests are not part of the gate. It is h
 | Forge reader and cheat sheets | `pcb/forgeread.py`, `cheatsheet.py`, `scripts/fetch_forge.py`, `data/forge_pin.json` | Read cards from Forge scripts and Claude-written sheets for the simulator. The Forge checkout itself was never committed (GPL-3.0). |
 | The old web page | `web/` | The single page with Build and Audit, and its styles. |
 | The server and CLI as they were | `app.py`, `precon.py` | Copies from just before the move, with every builder route and option. |
+| The builder-driven Decks screen | `frontend/` | The React Decks screen as it was when it showed the AI builder's decks: Build a deck dialog, why-it's-here reasons, swap suggestions, the sample deck. |
 | Tests | `tests/` | The suite's tests, with the helpers and frozen EDHREC pages loader they used. |
 | Scripts | `scripts/` | Backtest, calibration, the web model, research helpers. |
 | Notes | `NOTES.md`, `README-original.md`, `docs/` | The project notes and README as they were (every decision and number), specs, plans, audits and research. |

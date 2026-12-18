@@ -1,49 +1,60 @@
-// The deck page payload, as app.py's build_payload sends it. The builder does all the picking and counting.
+// A deck built by hand, as app.py's /api/deck routes send it (pcb/decks.py). The app looks cards up and counts;
+// the player picks every card and writes every tag.
 import { api } from "./client"
 
-export type RawCardSummary = { name: string; mana_cost: string; type_line: string; ci: string; image: string | null; cmc: number; oracle_text: string; price: number | null; pt: string | null }
-export type RawEntry = {
+export type RawCard = {
   name: string
-  qty: number
-  slot: string
-  mv: number
-  type: string
   mana_cost: string
-  image: string | null
-  why: string
-  tag: string
-  lever: string | null
-  replaced: string | null
-  can_undo: boolean
+  mv: number
   type_line: string
+  type: string
+  ci: string
+  image: string | null
   oracle_text: string
   price: number | null
   pt: string | null
+  scryfall_uri: string | null
+  can_lead: boolean
 }
+export type RawDeckCard = RawCard & { qty: number; tags: string[]; flags: string[] }
 export type DeckPayload = {
-  build_id: string
-  info: { commander: RawCardSummary; color_identity: string }
-  theme: string | null
-  bracket: number
-  deck: RawEntry[]
-  report: {
-    comparison: { metric: string; value: number; precon_median: number; precon_range: [number, number]; flag: "ok" | "low" | "high" }[]
-    curve: { mv: number; count: number; target: number }[]
+  id: string
+  name: string
+  updated: number
+  commanders: RawCard[]
+  colors: string
+  cards: RawDeckCard[]
+  tags: string[]
+  stats: {
+    cards: number
+    price: number
+    priced: boolean
+    avg_mv: number | null
+    curve: { mv: number; count: number }[]
+    types: { type: string; count: number }[]
+    colors: { color: string; pips: number; sources: number }[]
   }
-  revision: { rev_id: string; name: string; unsaved: boolean } | null
+  notes: { key: string; text: string }[]
+  unread: { line: string; suggestions: string[] }[]
   decklist: string
 }
-export type RawAlternative = RawCardSummary & { why: string; tag: string }
-export type SavedDeck = { rev_id: string; name: string; commander: string; source: string; created: number; bracket: number }
-export type BuildForm = { commander: string; bracket: number; creativity: number }
+export type DeckSummary = { id: string; name: string; updated: number; commanders: string[]; image: string | null; colors: string; cards: number }
+export type NewDeck = { name?: string; commander?: string; text?: string }
+/** What a card search answers with (app.card_summary). */
+export type FoundCard = { name: string; mana_cost: string; type_line: string; cmc: number; price: number | null }
 
 export const deckApi = {
-  search: (q: string) => api<{ results: RawCardSummary[] }>(`/api/search?q=${encodeURIComponent(q)}`),
-  build: (form: BuildForm) => api<DeckPayload>("/api/build", form),
-  saved: () => api<{ groups: { commander: string; revisions: SavedDeck[] }[] }>("/api/revisions"),
-  open: (revId: string) => api<DeckPayload>("/api/revisions/open", { rev_id: revId }),
-  save: (buildId: string) => api<DeckPayload>("/api/revisions/save", { build_id: buildId }),
-  alternatives: (buildId: string, name: string) => api<{ for: string; alternatives: RawAlternative[] }>("/api/alternatives", { build_id: buildId, name }),
-  swap: (buildId: string, old: string, next: string, tag: string) => api<DeckPayload>("/api/swap", { build_id: buildId, old, new: next, tag }),
-  undo: (buildId: string, name: string) => api<DeckPayload>("/api/swap/undo", { build_id: buildId, name }),
+  list: () => api<{ decks: DeckSummary[] }>("/api/decks"),
+  create: (form: NewDeck) => api<DeckPayload>("/api/deck/new", form),
+  open: (id: string) => api<DeckPayload>("/api/deck/open", { id }),
+  add: (id: string, name: string, qty = 1) => api<DeckPayload>("/api/deck/add", { id, name, qty }),
+  qty: (id: string, name: string, qty: number) => api<DeckPayload>("/api/deck/qty", { id, name, qty }),
+  tags: (id: string, name: string, tags: string[]) => api<DeckPayload>("/api/deck/tags", { id, name, tags }),
+  rename: (id: string, name: string) => api<DeckPayload>("/api/deck/rename", { id, name }),
+  commander: (id: string, names: string[]) => api<DeckPayload>("/api/deck/commander", { id, names }),
+  importList: (id: string, text: string) => api<DeckPayload>("/api/deck/import", { id, text }),
+  line: (id: string, line: string, name?: string) => api<DeckPayload>("/api/deck/line", { id, line, name }),
+  remove: (id: string) => api<{ decks: DeckSummary[] }>("/api/deck/delete", { id }),
+  cards: (q: string) => api<{ results: FoundCard[] }>(`/api/cardsearch?q=${encodeURIComponent(q)}`),
+  commanders: (q: string) => api<{ results: FoundCard[] }>(`/api/search?q=${encodeURIComponent(q)}`),
 }

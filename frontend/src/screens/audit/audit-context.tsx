@@ -20,7 +20,9 @@ type AuditState = {
   clearError: () => void
   /** The "Audit a deck" dialog. */
   asking: boolean
-  ask: (open: boolean) => void
+  /** `text` is a decklist to start the dialog with (from "Audit this deck"). */
+  ask: (open: boolean, text?: string) => void
+  draft: string
   /** The finding whose swap ideas are open, by key. */
   fixing: string | null
   fix: (key: string | null) => void
@@ -50,6 +52,7 @@ export function AuditProvider({ children }: { children: ReactNode }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
   const [asking, setAsking] = useState(false)
+  const [draft, setDraft] = useState("")
   const [fixing, setFixing] = useState<string | null>(null)
   const id = useRef<string | null>(null)
 
@@ -93,7 +96,11 @@ export function AuditProvider({ children }: { children: ReactNode }) {
       error,
       clearError: () => setError(""),
       asking,
-      ask: setAsking,
+      ask: (open, text) => {
+        setDraft(open ? (text ?? "") : "")
+        setAsking(open)
+      },
+      draft,
       fixing,
       fix: setFixing,
       start: (form) => run(() => auditApi.start(form)),
@@ -105,7 +112,7 @@ export function AuditProvider({ children }: { children: ReactNode }) {
       test: (key, result) => change((i) => auditApi.test(i, key, result)),
       saveSettings: (settings) => change((i) => auditApi.settings(i, settings)),
     }
-  }, [payload, busy, error, asking, fixing, run])
+  }, [payload, busy, error, asking, draft, fixing, run])
 
   return <AuditContext.Provider value={value}>{children}</AuditContext.Provider>
 }

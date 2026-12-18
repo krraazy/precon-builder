@@ -9,9 +9,9 @@ import { TooltipProvider } from "@/components/ui/tooltip"
 import { AuditProvider, useAudit } from "@/screens/audit/audit-context"
 import { AuditDialog } from "@/screens/audit/audit-dialog"
 import { AuditOverview } from "@/screens/audit/audit-overview"
-import { BuildDialog } from "@/screens/deck-builder/build-dialog"
 import { DeckBuilder } from "@/screens/deck-builder/deck-builder"
 import { DeckProvider, useDeck } from "@/screens/deck-builder/deck-context"
+import { DecksDialog } from "@/screens/deck-builder/decks-dialog"
 
 const firstTab = (id: string) => {
   const section = SECTIONS.find((s) => s.id === id) ?? SECTIONS[0]
@@ -68,7 +68,7 @@ function Shell() {
         </main>
       </SidebarInset>
       <AuditDialog />
-      <BuildDialog />
+      <DecksDialog />
     </SidebarProvider>
   )
 }

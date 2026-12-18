@@ -212,12 +212,12 @@ def _face(card):
             "type_line": card.get("type_line") or "", "type": roles.primary_type(card),
             "ci": card.get("color_identity") or "", "image": card.get("image"),
             "oracle_text": card.get("oracle_text") or "", "price": card.get("price_usd"), "pt": pt,
-            "scryfall_uri": card.get("scryfall_uri")}
+            "scryfall_uri": card.get("scryfall_uri"), "can_lead": bool(card.get("can_be_commander"))}
 
 
 def _missing(name):
     return {"name": name, "mana_cost": "", "mv": 0, "type_line": "", "type": "Other", "ci": "", "image": None,
-            "oracle_text": "", "price": None, "pt": None, "scryfall_uri": None}
+            "oracle_text": "", "price": None, "pt": None, "scryfall_uri": None, "can_lead": False}
 
 
 def _plural(n, word):

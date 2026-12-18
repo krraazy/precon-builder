@@ -37,7 +37,7 @@ primer. The repo is still called precon-builder. See README.md.
 ## Audit mode, phase 1 (built 2026-12-16, spec docs/superpowers/specs/2026-12-16-audit-mode-design.md, section 6 wins)
 - `precon.py --audit FILE [--bracket 3] [--role accelerator|payoff|core_engine] [--module aristocrats]` checks any
   decklist against the user's primer. **Code only: no AI, and nothing is fetched except the Commander Spellbook combo
-  check.** Precon and Design modes don't use any of it. The web page is the next section; learning loops (phase 3) aren't built.
+  check.** Learning loops (phase 3) aren't built.
 - The primer: `docs/primer/Core_Engine.md` (v3.1) is the human document, `data/primer/core.json` and
   `data/primer/modules/*.json` the same numbers as data. Every number quotes its line (`src`) and
   `tests/test_audit_primer.py` fails when the two drift: **change both together and bump the version.** The user
@@ -68,11 +68,11 @@ primer. The repo is still called precon-builder. See README.md.
   three-act plan, odds for buckets and lands.
 - Words the player sees are plain (fast / scaling / burst ramp, never "dial", "P1", "leak", LOW/HIGH): tests check it.
 - Game Changers, fast mana and the 2026-12-14 unbans come from `core.json`: precon.db's `game_changer` flags are from
-  October (53 of 59) and bracket 3's combo rule in `builder.banned_combo` is the old one. Precon mode still uses both.
+  October (53 of 59) and bracket 3's combo rule in `pool.banned_combo` is the old one (the parked builder used both).
 - An independent review (2026-12-16) found misreads that were patterns, not single cards ("untap target" read as removal,
   "Landfall — Whenever" unseen as repeating). After changing a tag rule, compare the 5,000 most-played cards with the
-  Tagger tags and read the disagreements. `builder.find_combos` now returns `requires`: a pair that needs a third card
-  isn't a two-card combo in the audit; Precon mode ignores the field.
+  Tagger tags and read the disagreements. `pool.find_combos` returns `requires`: a pair that needs a third card
+  isn't a two-card combo in the audit.
 - Confirmed card calls: `data/user/card_tags.json` (gitignored), set with `--confirm "Saw in Half:targeted=no"`.
 - Not proven against the user's corrected four-player audits yet: the review and its four lists aren't in the repo.
 
@@ -80,8 +80,8 @@ primer. The repo is still called precon-builder. See README.md.
 - `data/live/cards.db` (gitignored): the audit's own copy, updated daily in the background while the app runs, from
   Scryfall's `oracle_cards` and `oracle_tags` bulk files (one listing request plus two downloads; never page through
   searches, Scryfall blocks apps that do). A failed or short file changes nothing. `python3 -m pcb.cardfeed` runs it now.
-- **Only the audit reads it** (`app.audit_cards()`, `precon.py --audit`). Precon, Design and the playtest keep
-  `data/precon.db` (October), which their numbers were tuned on; moving them needs the cold backtest and a recalibration.
+- The audit and hand-built decks read it (`app.audit_cards()`, `precon.py --audit`); `data/precon.db` (October) is
+  the fallback when there is no live copy, and what the parked suite's numbers were tuned on.
 - Live cards carry `card["live"]`: their own legality and Game Changer flag count (`primer.legal`, `hard_limits`), and
   the page says when they disagree with the primer's lists. The primer is still only patched on the user's word.
 - `data/card_names.json` (reskin names) isn't refreshed daily: a new reskin shows as unread, never miscounted.
@@ -89,45 +89,47 @@ primer. The repo is still called precon-builder. See README.md.
 ## Before going online (built 2026-12-17, from a pasted code review; tests/test_online.py)
 - `app.Handler`: a POST body over `MAX_BODY` (2 MB) gets 413, a bad `Content-Length` (negative, not a number,
   chunked) 400, a body that isn't a JSON object 400, each without reading it; `timeout = 60` frees a silent socket.
-  Static files go through `app.inside()` (commonpath, so `web_backup/` isn't `web/`).
+  Static files (`frontend/dist`) go through `app.inside()` (commonpath, so `dist_backup/` isn't `dist/`).
 - `net.cached_image`: https and `cards.scryfall.io` only (no port, no user@), redirects never followed, at most
   `IMG_MAX` (8 MB), must answer `image/*`. `net.write_atomic` (temp file + rename) writes the JSON cache and images; a
   damaged cache file is fetched again. `net._throttle` books slots under a lock.
 - `app._audit_pool`: the 20 most recent pools under `AUDIT_POOLS_LOCK` (the lock is never held while a pool is built).
   `Store.delete` takes the deck's lock and then forgets it.
-- `pyproject.toml`: no dependencies; `pip install -e ".[design]"` adds the SDK. Without it every test still runs
-  (`claude.call` only needs the SDK when no client is passed in), nothing is skipped.
-- `data/set_names.json` (committed, `scripts/fetch_sets.py`, one Scryfall request): the craft-lesson lint blocks set
-  names without `data/arts.db`.
+- `pyproject.toml`: no dependencies.
 - Not done, waiting on the user: per-user card answers (`tags.OVERRIDES_PATH` is one file for everyone), a
   `create_app()` factory instead of loading at import, splitting the big files, moving `precon.db` out of git, CI.
 
-## New frontend (started 2026-12-18, rules in DESIGN.md)
-- `frontend/`: Vite + React + TypeScript, Tailwind 4, shadcn/ui (Radix base, Nova preset), beside the Python app,
-  which keeps serving `/api` and `/img` (Vite proxies both to port 8000). `web/` is untouched until each screen is
-  replaced. Run: `cd frontend && npm install && npm run dev`. How it was set up: `docs/frontend/setup.md`.
-- The user's phases: 1 rules and setup (done), 2 the empty shell (done), 3 one static screen at a time with mock
-  data, then wiring (the deck builder and the audit overview are built, approved and, since 2026-12-18, wired to
-  `/api`), 4 polish. **Stop for approval after each; never style and wire data in the same step.** Still empty
-  frames: the other tabs, Card Search & Recs, Game Logs.
-- Wiring (2026-12-18): `src/api/` (`client.ts`, `audit.ts`, `deck.ts`) names the payloads and calls; each screen has
-  a `view.ts` that turns the payload into the shapes the screen draws (nothing is counted in the frontend) and a
-  context (`audit-context.tsx`, `deck-context.tsx`) that holds one audit / one deck: every change is sent to the app,
-  which answers with the whole payload again. Until something is audited or built, and when the app can't be reached
-  (the hosted preview), the sample from `src/mocks/` shows with a banner and its actions are off. The last audit id
-  and deck revision id are kept in localStorage; a reload reopens them (a deck as last saved). Audit: paste a list,
-  See fixes (swap ideas in a Sheet), Keep it with a reason, Yes/No card answers, stress tests, Undo, Settings, Share
-  (copies the report). Builder: Build a deck (commander search, bracket, creativity), the builder's alternatives per
-  card, swap, put back, Save, Export (copies the list). The player's tags stay in localStorage per build
-  (`one-shot-tags:<build_id>`): the builder never sees them. Not wired: Design mode, Claude revise, tune, playtest,
-  art picker, add-by-name, votes. `app.deck_entry` and `card_summary` now also send `type_line`, `oracle_text`,
-  `price` and `pt` (`card_face`), which the new deck page prints; `web/` ignores them.
+## Frontend (started 2026-12-18, rules in DESIGN.md)
+- `frontend/`: Vite + React + TypeScript, Tailwind 4, shadcn/ui (Radix base, Nova preset). The Python app serves
+  `/api` and `/img` (Vite proxies both to port 8000). Run: `cd frontend && npm install && npm run dev`. How it was set
+  up: `docs/frontend/setup.md`.
+- The user's phases: 1 rules and setup, 2 the shell, 3 one screen at a time (static with mock data, then wired),
+  4 polish. **Stop for approval after each; never style and wire data in the same step.** Still empty frames: the
+  other tabs of both sections, Card Search & Recs, Game Logs.
+- Pattern: `src/api/` (`client.ts`, `audit.ts`, `deck.ts`) names the payloads and calls; each screen has a `view.ts`
+  (payload -> the shapes the screen draws; nothing is counted in the frontend) and a context (`audit-context.tsx`,
+  `deck-context.tsx`) holding one audit / one deck: every change is sent to the app, which saves it and answers with
+  the whole payload again. Until something is audited or a deck is started, and when the app can't be reached (the
+  hosted preview), the sample from `src/mocks/` shows with a banner and its actions are off. The open audit and deck
+  ids are kept in localStorage.
+- Audit screen: paste a list, See fixes (swap ideas in a Sheet), Keep it with a reason, Yes/No card answers, stress
+  tests, Undo, Settings, Share (copies the report).
+- Decks screen = the builder by hand (2026-12-18, `src/screens/deck-builder/`, backend `pcb/decks.py`, routes
+  `/api/decks` and `/api/deck/new|open|add|qty|tags|rename|commander|import|line|delete`, saved in
+  `data/user/decks/<id>.json`, tests `tests/test_decks.py`): Your decks (start empty, around a commander or from a
+  pasted list / Archidekt link; open; delete), add any card by name (`/api/cardsearch`), Add a list, copies + / -,
+  remove, make a card the commander, the player's own tags (saved with the deck now), filter, Text / Compact /
+  Images, group by card type / mana value / my tags, Export (copies the list), Audit this deck (opens the audit
+  dialog with the list in it). The app counts cards, curve, types, color symbols and sources, price, and says what
+  breaks the format's rules (100 cards, one copy, the commander's colors, legal, unread lines); these are said, never
+  blocked. No targets, suggestions or scores on this screen. `src/mocks/deck.ts` is a real `decks.page` export.
+  The old builder-driven screen code is in `ideas/precon-suite/frontend/`.
 - `#decks` / `#audit` on the address open a section.
 - The user's product rule (2026-12-18): in the builder, tags are the player's own (any names, added and removed by
-  hand; the builder only suggests a starting set). The Core Engine and primer tag cards only when an audit runs:
-  that is the paid service. Never show primer tags on a builder screen.
-- The look (the user's corrections, 2026-12-18): monochrome Slash-style dark surfaces, Inter only, no accent color
-  (the old yellow "look here" rule doesn't apply here), muted status tints only, no pills, every click target 40px+.
+  hand). The Core Engine and primer tag cards only when an audit runs: that is the paid service. Never show primer
+  tags on a builder screen.
+- The look (the user's corrections, 2026-12-18): monochrome Slash-style dark surfaces, Inter only, no accent color,
+  muted status tints only, no pills, every click target 40px+. Audit targets are glass meter bars.
 
 ## Gate
 - `python3 -m unittest discover -s tests -t .` (stdlib only; EDHREC pages are frozen in
