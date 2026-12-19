@@ -83,11 +83,25 @@ class Server(unittest.TestCase):
         self.echo.assert_not_called()
 
     def test_static_files_stay_inside_web(self):
-        self.assertEqual(self.ask("GET", "/")[0], 200)
-        self.assertEqual(self.ask("GET", "/audit.js")[0], 200)
-        for path in ("/../app.py", "/..%2fapp.py", "/../web_backup/x.js", "//etc/passwd", "/nope.js"):
-            with self.subTest(path=path):
-                self.assertEqual(self.ask("GET", path)[0], 404)
+        with tempfile.TemporaryDirectory() as d:
+            web = os.path.join(d, "dist")
+            os.makedirs(os.path.join(web, "assets"))
+            os.makedirs(os.path.join(d, "dist_backup"))
+            for name in ("dist/index.html", "dist/assets/app.js", "dist_backup/x.js", "secret.py"):
+                with open(os.path.join(d, name), "w", encoding="utf-8") as f:
+                    f.write("x")
+            with mock.patch.object(app, "WEB", web):
+                self.assertEqual(self.ask("GET", "/")[0], 200)
+                self.assertEqual(self.ask("GET", "/assets/app.js")[0], 200)
+                for path in ("/../secret.py", "/..%2fsecret.py", "/../dist_backup/x.js", "//etc/passwd", "/nope.js"):
+                    with self.subTest(path=path):
+                        self.assertEqual(self.ask("GET", path)[0], 404)
+
+    def test_without_a_built_frontend_the_front_page_says_how_to_get_one(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(app, "WEB", os.path.join(d, "dist")):
+            code, out = self.ask("GET", "/")
+        self.assertEqual(code, 200)
+        self.assertIn(b"npm run", out if isinstance(out, bytes) else out.encode())
 
 
 class Inside(unittest.TestCase):

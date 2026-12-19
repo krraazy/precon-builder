@@ -9,29 +9,27 @@ import {
 } from "@tanstack/react-table"
 import { useMemo } from "react"
 
-import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { cardImage } from "@/lib/card-image"
 import { cn } from "@/lib/utils"
-import type { DeckCard } from "@/mocks/deck"
 
 import { manaText, price } from "./format"
+import { FLAGS, type DeckCard } from "./view"
 
-export type GroupBy = "job" | "type" | "mv" | "tag"
+export type GroupBy = "type" | "mv" | "tag"
 
-const JOB_ORDER = ["Theme", "Ramp", "Card draw", "Removal", "Board wipes", "Protection", "Lands"]
-const TYPE_ORDER = ["Creature", "Instant", "Sorcery", "Artifact", "Enchantment", "Planeswalker", "Land"]
+const TYPE_ORDER = ["Creature", "Planeswalker", "Battle", "Instant", "Sorcery", "Artifact", "Enchantment", "Land", "Other"]
 
 const groupKey = (card: DeckCard, by: GroupBy) => {
-  if (by === "job") return card.job
+  if (card.commander) return "Commander"
   if (by === "type") return card.type
-  if (by === "tag") return card.tags?.[0] ?? "No tag"
+  if (by === "tag") return card.tags[0] ?? "No tag"
   return card.type === "Land" ? "Lands" : `Mana value ${Math.min(card.mv, 7)}${card.mv >= 7 ? "+" : ""}`
 }
 
 const groupRank = (key: string, by: GroupBy) => {
-  const order = by === "job" ? JOB_ORDER : by === "type" ? TYPE_ORDER : []
-  const i = order.indexOf(key)
+  if (key === "Commander") return -1
+  const i = (by === "type" ? TYPE_ORDER : []).indexOf(key)
   return i < 0 ? (key === "Lands" || key === "No tag" ? 99 : 50) : i
 }
 
@@ -43,11 +41,10 @@ const columns: ColumnDef<DeckCard>[] = [
       <span className="flex min-w-0 items-center gap-2">
         <span className="w-5 shrink-0 text-right text-muted-foreground">{row.original.qty}</span>
         <span className="truncate font-medium">{row.original.name}</span>
-        {row.original.source && row.original.source !== "proven" && (
-          <Badge variant="outline" className="shrink-0 font-normal text-muted-foreground capitalize">
-            {row.original.source}
-          </Badge>
+        {row.original.flags.length > 0 && (
+          <span className="size-2 shrink-0 rounded-full bg-warn" role="img" aria-label={row.original.flags.map((f) => FLAGS[f] ?? f).join(". ")} title={row.original.flags.map((f) => FLAGS[f] ?? f).join(". ")} />
         )}
+        {row.original.tags.length > 0 && <span className="hidden shrink-0 truncate text-xs text-muted-foreground lg:inline">{row.original.tags.join(", ")}</span>}
       </span>
     ),
   },
@@ -59,7 +56,7 @@ const columns: ColumnDef<DeckCard>[] = [
   { accessorKey: "type", header: "Type", cell: ({ row }) => <span className="text-muted-foreground">{row.original.type}</span> },
   { accessorKey: "mv", header: "MV", meta: { numeric: true }, cell: ({ row }) => (row.original.type === "Land" ? "" : row.original.mv) },
   { accessorKey: "price", header: "Price", meta: { numeric: true }, cell: ({ row }) => price(row.original.price) },
-  { id: "group", accessorFn: (card) => card.job },
+  { id: "group", accessorFn: (card) => card.type },
 ]
 
 const GROUPING = ["group"]
@@ -143,7 +140,7 @@ export function DeckTable({
           {rows.length === 0 && (
             <TableRow className="hover:bg-transparent">
               <TableCell colSpan={visible.length} className="h-24 text-center text-muted-foreground">
-                No cards match that filter.
+                {cards.length ? "No cards match that filter." : "No cards yet. Search for a card above to add the first one."}
               </TableCell>
             </TableRow>
           )}
@@ -153,7 +150,7 @@ export function DeckTable({
                 <TableCell colSpan={visible.length} className="h-10 px-3">
                   <span className="text-sm font-medium">{String(row.groupingValue)}</span>
                   <span className="ml-2 text-sm text-muted-foreground">
-                    {row.subRows.reduce((n, r) => n + (r.original.qty ?? 1), 0)}
+                    {row.subRows.reduce((n, r) => n + (r.original.qty), 0)}
                   </span>
                 </TableCell>
               </TableRow>
@@ -220,7 +217,7 @@ export function DeckGrid({
         <section key={key}>
           <h3 className="mb-3 text-sm font-medium">
             {key}
-            <span className="ml-2 font-normal text-muted-foreground">{list.reduce((n, c) => n + (c.qty ?? 1), 0)}</span>
+            <span className="ml-2 font-normal text-muted-foreground">{list.reduce((n, c) => n + (c.qty), 0)}</span>
           </h3>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(132px,1fr))] gap-3">
             {list.map((card) => (
@@ -236,7 +233,7 @@ export function DeckGrid({
                 )}
               >
                 {card.image && <img src={cardImage(card.image)} alt="" loading="lazy" className="block aspect-[5/7] w-full object-cover" />}
-                {(card.qty ?? 1) > 1 && (
+                {card.qty > 1 && (
                   <span className="absolute top-1.5 right-1.5 rounded-sm bg-background px-1.5 text-xs font-medium">
                     ×{card.qty}
                   </span>

@@ -9,7 +9,7 @@ import unittest
 import urllib.error
 from unittest import mock
 
-from pcb import builder, cardfeed, db, net
+from pcb import pool, cardfeed, db, net
 from pcb.audit import measure, names, primer, session
 from tests import helpers
 
@@ -63,10 +63,10 @@ class Case(unittest.TestCase):
             f.write("\n".join(json.dumps(c) for c in (self.tags if "oracle_tags" in url else self.bulk)))
 
     def tags_now(self):
-        return dict(builder.CardDB(db.connect(self.feed.path)).tags)
+        return dict(pool.CardDB(db.connect(self.feed.path)).tags)
 
     def card(self, name):
-        return builder.CardDB(db.connect(self.feed.path)).by_name.get(name.lower())
+        return pool.CardDB(db.connect(self.feed.path)).by_name.get(name.lower())
 
 
 class Update(Case):
@@ -146,7 +146,7 @@ class Trouble(Case):
         self.tags = RuntimeError("down")
         self.bulk.append(scry(60, "Brand New Card"))
         self.assertEqual(self.feed.update()["state"], "updated")
-        self.assertEqual(builder.CardDB(db.connect(self.feed.path)).tags["id-1"], {"ramp"})
+        self.assertEqual(pool.CardDB(db.connect(self.feed.path)).tags["id-1"], {"ramp"})
         self.assertIsNone(self.feed.status()["tags_from"])
 
     def test_a_damaged_status_file_starts_over(self):

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react"
 
-import { Check, Share2, SlidersHorizontal, Undo2 } from "lucide-react"
+import { Check, Share2, SlidersHorizontal, Swords, Undo2 } from "lucide-react"
 
 import { auditApi } from "@/api/audit"
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -8,6 +8,7 @@ import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/u
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
+import { usePlaytest } from "@/screens/playtest/playtest-context"
 
 import { ConfirmCard, CurveCard, RulesCard, SetupCard, TestsCard } from "./audit-extras"
 import { CategorySection } from "./category-section"
@@ -20,7 +21,8 @@ import { StatusWord, tone } from "./status"
 /** The open audit, or the sample one from src/mocks until a deck is audited. Every change goes to the app, which
  *  answers with the whole audit again. */
 export function AuditOverview() {
-  const { audit, detail, live, busy, error, clearError, ask, undo } = useAudit()
+  const { audit, detail, live, list, busy, error, clearError, ask, undo } = useAudit()
+  const { test } = usePlaytest()
   const { verdict, counts, categories, other } = audit
   const ruleKeys = useMemo(() => new Set(detail.rules.map((rule) => rule.key)), [detail])
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -89,6 +91,10 @@ export function AuditOverview() {
             <Button variant="outline" disabled={!live} onClick={() => setSettingsOpen(true)}>
               <SlidersHorizontal />
               Settings
+            </Button>
+            <Button variant="outline" disabled={!list} onClick={() => list && test(audit.deck, list)}>
+              <Swords />
+              Test Deck
             </Button>
             <Button variant="outline" disabled={!live} onClick={() => void share()}>
               {copied ? <Check /> : <Share2 />}

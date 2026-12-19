@@ -69,8 +69,14 @@ export function SetupFields({ bracket, role, profile, onChange }: { bracket: num
 
 /** Paste a decklist and audit it, or reopen a saved audit. */
 export function AuditDialog() {
-  const { asking, ask, start, open, busy, error, clearError } = useAudit()
+  const { asking, ask, draft, start, open, busy, error, clearError } = useAudit()
   const [text, setText] = useState("")
+  // "Audit this deck" opens the dialog with that deck's list already in it.
+  const [seen, setSeen] = useState("")
+  if (draft !== seen) {
+    setSeen(draft)
+    if (draft) setText(draft)
+  }
   const [commander, setCommander] = useState("")
   const [setup, setSetup] = useState({ bracket: 3, role: "", profile: "P1" })
   const [saved, setSaved] = useState<SavedAudit[]>([])

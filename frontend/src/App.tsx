@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import { AppHeader } from "@/components/app-header"
 import { AppSidebar } from "@/components/app-sidebar"
@@ -9,10 +9,11 @@ import { TooltipProvider } from "@/components/ui/tooltip"
 import { AuditProvider, useAudit } from "@/screens/audit/audit-context"
 import { AuditDialog } from "@/screens/audit/audit-dialog"
 import { AuditOverview } from "@/screens/audit/audit-overview"
-import { BuildDialog } from "@/screens/deck-builder/build-dialog"
 import { DeckBuilder } from "@/screens/deck-builder/deck-builder"
 import { DeckProvider, useDeck } from "@/screens/deck-builder/deck-context"
+import { DecksDialog } from "@/screens/deck-builder/decks-dialog"
 import { Playtest } from "@/screens/playtest/playtest"
+import { PlaytestProvider } from "@/screens/playtest/playtest-context"
 
 const firstTab = (id: string) => {
   const section = SECTIONS.find((s) => s.id === id) ?? SECTIONS[0]
@@ -29,6 +30,11 @@ function Shell() {
   const { deck } = useDeck()
   const [active, setActive] = useState(fromHash)
   const [tab, setTab] = useState(() => firstTab(fromHash()))
+  // Where Close on the playtest table goes back to: the last section that was open before it.
+  const before = useRef("decks")
+  useEffect(() => {
+    if (active !== "playtest") before.current = active
+  }, [active])
   const section = SECTIONS.find((s) => s.id === active) ?? SECTIONS[0]
   // The header names the open deck or audit.
   const title = active === "audit" ? audit.deck : active === "decks" ? deck.name : section.title
@@ -58,9 +64,9 @@ function Shell() {
         <main className="flex flex-1 p-4 md:p-6">
           {active === "decks" && tab === "Decklist" ? (
             <DeckBuilder />
-          ) : active === "decks" && tab === "Playtest" ? (
-            // The table takes the whole window; Close goes back to the decklist.
-            <Playtest onClose={() => setTab("Decklist")} />
+          ) : active === "playtest" ? (
+            // The table takes the whole window; Close goes back to where the player came from.
+            <Playtest onClose={() => open(before.current)} />
           ) : active === "audit" && tab === "Overview" ? (
             <AuditOverview />
           ) : (
@@ -72,7 +78,7 @@ function Shell() {
         </main>
       </SidebarInset>
       <AuditDialog />
-      <BuildDialog />
+      <DecksDialog />
     </SidebarProvider>
   )
 }
@@ -83,7 +89,9 @@ export default function App() {
       <TooltipProvider>
         <AuditProvider>
           <DeckProvider>
-            <Shell />
+            <PlaytestProvider>
+              <Shell />
+            </PlaytestProvider>
           </DeckProvider>
         </AuditProvider>
       </TooltipProvider>

@@ -5,10 +5,10 @@ import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { cardImage } from "@/lib/card-image"
-import { game as sample } from "@/mocks/game"
 
 import { CardTile } from "./card-tile"
 import { Hand } from "./hand"
+import { usePlaytest } from "./playtest-context"
 import { ActionsMenu, QuickActions } from "./toolbar"
 import type { TableCard } from "./types"
 
@@ -46,7 +46,9 @@ function Pile({ name, cards, faceDown, count = true, onPoint }: { name: string; 
 export function Playtest({ onClose }: { onClose: () => void }) {
   // ?actions on the address pins the menu open, for screenshots.
   const pinned = window.location.search.includes("actions") || undefined
-  const [game, setGame] = useState(sample)
+  // The table is built anew each time the section opens, so a newly dealt deck is picked up here.
+  const { game: dealt } = usePlaytest()
+  const [game, setGame] = useState(dealt)
   const [selected, setSelected] = useState<string | null>(null)
   const [pointed, setPointed] = useState<string | null>(null)
   const mine = game.seats.find((s) => s.id === game.viewing) ?? game.seats[0]

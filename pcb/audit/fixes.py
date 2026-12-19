@@ -3,7 +3,8 @@ promises is what the audit will say. Ideas that make no other number worse come 
 import dataclasses
 
 from .. import audit as audits
-from .. import builder, flavorfit
+from .. import pool
+from . import flavor
 from . import measure, names, primer, tags
 from .report import SAID, SAID_CURVE
 
@@ -78,8 +79,8 @@ def commander_pool(cdb, model, deck, bracket):
     EDHREC's pages are cached; without them the database is enough."""
     lead, partner = deck.commanders[0]["name"], deck.commanders[1]["name"] if len(deck.commanders) > 1 else None
     try:
-        info = builder.analyze_commander(cdb, lead, partner)
-        first = [e["card"] for e in builder.candidate_pool(cdb, model, info, None, bracket, MAX_PRICE)
+        info = pool.analyze_commander(cdb, lead, partner)
+        first = [e["card"] for e in pool.candidate_pool(cdb, model, info, None, bracket, MAX_PRICE)
                  if affordable(e["card"])]
     except Exception as e:  # no page, no network: ideas still work
         print("  audit: no commander page for %s (%s)" % (lead, e))
@@ -89,19 +90,12 @@ def commander_pool(cdb, model, deck, bracket):
 
 
 def flavor_notes(cdb, deck):
-    """flavor(card) -> why it belongs with this commander's world or story, or "". Facts only, from flavorfit."""
-    info = {"card": deck.commanders[0], "partner": deck.commanders[1] if len(deck.commanders) > 1 else None}
+    """flavor(card) -> why it belongs with this commander's world or story, or "". Facts only (pcb/audit/flavor.py)."""
     try:
-        info = builder.analyze_commander(cdb, info["card"]["name"], (info["partner"] or {}).get("name"))
-        ctx = flavorfit.context(cdb, {"info": info, "mode": "precon"})
+        return flavor.notes(deck)
     except Exception as e:
         print("  audit: no flavor notes (%s)" % e)
         return lambda card: ""
-
-    def note(card):
-        got = flavorfit.fit(cdb, card, ctx)
-        return flavorfit.why(got) if got["strong"] else ""
-    return note
 
 
 class Bench:
@@ -112,7 +106,7 @@ class Bench:
         self.cdb, self.audit, self.pool, self.combos = cdb, audit, pool, combos
         self.overrides, self.flavor = overrides or tags.Overrides(), flavor or (lambda card: "")
         self.tagged = dict(audit.tagged) if tagged is None else dict(tagged, **audit.tagged)
-        self.find_combos = find_combos  # builder.find_combos, or None to trust `combos`
+        self.find_combos = find_combos  # pool.find_combos, or None to trust `combos`
         self.base, self.tries, self.order = gaps(audit.metrics), 0, {}
         self.cards = {}  # every card tried
         self.rank = {c["name"]: i for i, c in reversed(list(enumerate(pool)))}

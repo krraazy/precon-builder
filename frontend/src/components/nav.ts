@@ -1,4 +1,4 @@
-import { ClipboardCheck, Compass, History, Layers, type LucideIcon } from "lucide-react"
+import { ClipboardCheck, Compass, History, Layers, Swords, type LucideIcon } from "lucide-react"
 
 export type Section = {
   id: string
@@ -11,12 +11,14 @@ export type Section = {
   start?: string
 }
 
-export const DECK_TABS = ["Overview", "Decklist", "Curve & Stats", "Cuts & Swaps", "Combos", "Playtest"]
+export const DECK_TABS = ["Overview", "Decklist", "Curve & Stats", "Cuts & Swaps", "Combos"]
 
 export const SECTIONS: Section[] = [
   // An open deck. The deck list page comes later; for now Decks opens the sample deck.
   { id: "decks", label: "Decks", icon: Layers, title: "Anowon, the Ruin Thief", tabs: DECK_TABS, start: "Decklist" },
   { id: "audit", label: "Deck Audit", icon: ClipboardCheck, title: "Anowon, the Ruin Thief", tabs: ["Overview", "Curve", "Cards", "Checks"] },
+  // The playtest table takes the whole window: it has no tabs of its own.
+  { id: "playtest", label: "Playtest", icon: Swords, title: "Playtest", tabs: ["Table"] },
   { id: "cards", label: "Card Search & Recs", icon: Compass, title: "Card Search & Recs", tabs: ["Search", "Recommendations"] },
   { id: "games", label: "Game Logs", icon: History, title: "Game Logs", tabs: ["All games", "By deck", "By pod"] },
 ]
