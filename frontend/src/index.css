@@ -203,10 +203,12 @@
   --breakpoint-wide: 90rem;
 }
 
-/* The playtest table sizes everything from the window, so it looks the same on a laptop, a 4K screen or a tablet.
-   --card-w is one battlefield card; places on the battlefield are counted in card widths (types.ts). */
+/* The playtest table's sizes. A card is 6rem wide, so the browser's zoom (Ctrl or Cmd with + and -) makes the cards
+   bigger and smaller on Windows and on a Mac, as it does on Moxfield. Only when the window is too small for that
+   size do the cards shrink to fit it. --card-scale is the player's own card size from Settings. Places on the
+   battlefield are counted in card widths (types.ts), so a board keeps its shape at every size. */
 .playmat {
-  --card-w: clamp(3rem, min(6.6vw, 10.6svh), 10rem);
+  --card-w: min(calc(6rem * var(--card-scale, 1)), 14vw, 21svh);
   --hand-w: calc(var(--card-w) * 1.17);
   /* Four pile slots, their labels and the top bar always fit the window's height. */
   --slot-h: min(calc(var(--card-w) * 1.63), calc((100svh - 13.5rem) / 4));
@@ -221,5 +223,5 @@
   /* Clear of the piles and of their labels, which can be wider than a small slot. */
   --piles-w: max(var(--slot-w), 7rem);
   right: calc(var(--piles-w) + 2.25rem);
-  width: min(clamp(12rem, 20vw, 22rem), calc((100svh - 6rem) * 5 / 7), calc(100vw - var(--piles-w) - 3.5rem));
+  width: min(18rem, calc((100svh - 6rem) * 5 / 7), calc(100vw - var(--piles-w) - 3.5rem));
 }
