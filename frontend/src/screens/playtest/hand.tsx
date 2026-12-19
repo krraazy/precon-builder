@@ -14,11 +14,11 @@ import type { TableCard } from "./types"
 export function Hand({ cards, selected, onSelect, onPoint }: { cards: TableCard[]; selected: string | null; onSelect: (card: TableCard) => void; onPoint: (id: string | null) => void }) {
   const [open, setOpen] = useState(false)
   const [over, setOver] = useState<number | null>(null)
-  // The more cards, the tighter the overlap, so the hand never grows past 40% of the window (46% once it is bigger).
-  const overlap = cards.length > 1 ? `min(var(--hand-w) * -0.2, (40vw - var(--hand-w)) / ${cards.length - 1} - var(--hand-w))` : "0px"
+  // The more cards, the tighter the overlap, so the hand never grows past about half of the room left of the piles.
+  const overlap = cards.length > 1 ? `min(var(--hand-w) * -0.2, (100vw - var(--piles-w) - 6rem) * 0.55 - var(--hand-w) / ${cards.length - 1} - var(--hand-w))` : "0px"
   const move = "transition-[translate,scale] duration-200 ease-out"
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-center pr-(--slot-w)">
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-center pr-(--piles-w)">
       {/* At rest the whole hand sits half a card (0.7 of its width) below the edge. */}
       <div className={cn("flex flex-col items-start gap-2", move)} style={{ translate: open ? "0 0" : "0 calc(var(--hand-w) * 0.7)" }}>
         <Button

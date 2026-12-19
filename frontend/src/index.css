@@ -210,9 +210,31 @@
 .playmat {
   --card-w: min(calc(6rem * var(--card-scale, 1)), 14vw, 21svh);
   --hand-w: calc(var(--card-w) * 1.17);
-  /* Four pile slots, their labels and the top bar always fit the window's height. */
+  /* Four pile slots in a column, with their labels and the top bar, fit the window's height. */
   --slot-h: min(calc(var(--card-w) * 1.63), calc((100svh - 13.5rem) / 4));
   --slot-w: calc(var(--slot-h) * 5 / 7);
+  /* Room the piles take on the right, labels included (a label can be wider than a small slot). */
+  --piles-w: max(var(--slot-w), 7rem);
+}
+.piles {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+}
+/* Zoomed in, or in a short window, a column of four would have to shrink the piles well below a card's size.
+   They go two by two instead and keep their size, so zooming in makes them bigger, like everything else. */
+@media (max-height: 639px) {
+  .playmat {
+    --slot-h: min(calc(var(--card-w) * 1.63), calc((100svh - 8.5rem) / 2));
+    --piles-w: calc(max(var(--slot-w), 7rem) * 2 + 0.5rem);
+  }
+  .piles {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    align-content: center;
+    justify-items: end;
+  }
 }
 .zone-slot {
   height: var(--slot-h);
@@ -220,8 +242,6 @@
 }
 /* The large card: beside the piles, never taller than the room under the top bar. */
 .card-preview {
-  /* Clear of the piles and of their labels, which can be wider than a small slot. */
-  --piles-w: max(var(--slot-w), 7rem);
   right: calc(var(--piles-w) + 2.25rem);
-  width: min(18rem, calc((100svh - 6rem) * 5 / 7), calc(100vw - var(--piles-w) - 3.5rem));
+  width: min(15rem, calc((100svh - 6rem) * 5 / 7), calc(100vw - var(--piles-w) - 3.5rem));
 }

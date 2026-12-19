@@ -50,18 +50,26 @@ export function Playtest({ onClose }: { onClose: () => void }) {
   const [selected, setSelected] = useState<string | null>(null)
   const [pointed, setPointed] = useState<string | null>(null)
   const mine = game.seats.find((s) => s.id === game.viewing) ?? game.seats[0]
+  // How far the board reaches, in card widths.
+  const reach = { x: Math.max(0, ...mine.zones.battlefield.map((c) => c.x ?? 0)), y: Math.max(0, ...mine.zones.battlefield.map((c) => c.y ?? 0)) }
   const preview = Object.values(mine.zones)
     .flat()
     .find((c) => c.id === pointed && !c.faceDown && c.image)
 
   return (
     <div className="playmat table-grid fixed inset-0 z-50 overflow-hidden bg-background">
-      {/* The battlefield: the whole window, under everything else. */}
-      {mine.zones.battlefield.map((c) => (
-        <div key={c.id} className="absolute" style={{ left: `calc(var(--card-w) * ${c.x ?? 0})`, top: `calc(3.5rem + var(--card-w) * ${c.y ?? 0})` }} onPointerEnter={() => setPointed(c.id)} onPointerLeave={() => setPointed(null)}>
-          <CardTile card={c} size="table" free selected={selected === c.id} onSelect={(card) => setSelected(card.id)} />
+      {/* The battlefield: the whole window, under everything else. When the board is bigger than the window (zoomed
+          in, or a small window) it scrolls, with room at the right and the bottom to bring any card out from under
+          the piles and the hand. */}
+      <div className="absolute inset-0 overflow-auto">
+        <div className="relative" style={{ width: `calc(var(--card-w) * ${reach.x + 1.6} + var(--piles-w) + 2rem)`, height: `calc(3.5rem + var(--card-w) * ${reach.y + 1.8} + var(--hand-w) * 0.8)` }}>
+          {mine.zones.battlefield.map((c) => (
+            <div key={c.id} className="absolute" style={{ left: `calc(var(--card-w) * ${c.x ?? 0})`, top: `calc(3.5rem + var(--card-w) * ${c.y ?? 0})` }} onPointerEnter={() => setPointed(c.id)} onPointerLeave={() => setPointed(null)}>
+              <CardTile card={c} size="table" free selected={selected === c.id} onSelect={(card) => setSelected(card.id)} />
+            </div>
+          ))}
         </div>
-      ))}
+      </div>
 
       <header className="absolute inset-x-0 top-0 z-40 flex h-14 items-center gap-2 overflow-x-auto border-b bg-background/75 px-4 backdrop-blur-md">
         <DropdownMenu>
@@ -123,8 +131,9 @@ export function Playtest({ onClose }: { onClose: () => void }) {
         </div>
       </header>
 
-      {/* The piles float on the right edge and never move: Command, Library, Graveyard, Exile. */}
-      <aside className="pointer-events-none absolute top-14 right-3 bottom-0 z-30 flex flex-col justify-center gap-2 *:pointer-events-auto">
+      {/* The piles float on the right edge and never move: Command, Library, Graveyard, Exile. In a short window
+          they stand two by two (.piles in index.css). */}
+      <aside className="piles pointer-events-none absolute top-14 right-3 bottom-0 z-30 *:pointer-events-auto">
         <Pile name="Command" cards={mine.zones.command} count={false} onPoint={setPointed} />
         <Pile name="Library" cards={mine.zones.library} faceDown onPoint={setPointed} />
         <Pile name="Graveyard" cards={mine.zones.graveyard} onPoint={setPointed} />
