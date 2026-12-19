@@ -12,8 +12,8 @@ export function ActionsMenu({ turn, open }: { turn: number; open?: boolean }) {
   return (
     <DropdownMenu open={open}>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" className="gap-2">
-          Actions
+        <Button variant="outline" aria-label="Actions" className="gap-2 max-lg:w-10 max-lg:px-0">
+          <span className="max-lg:hidden">Actions</span>
           <ChevronDown strokeWidth={1.5} className="text-muted-foreground" />
         </Button>
       </DropdownMenuTrigger>
@@ -47,7 +47,7 @@ function IconButton({ label, keys, disabled, children }: { label: string; keys?:
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button variant="outline" size="icon" aria-label={label} disabled={disabled}>
+        <Button variant="outline" size="icon" aria-label={label} disabled={disabled} className="max-sm:hidden">
           {children}
         </Button>
       </TooltipTrigger>
@@ -58,25 +58,26 @@ function IconButton({ label, keys, disabled, children }: { label: string; keys?:
   )
 }
 
-/** The actions that stand on their own in the top bar, one click each. */
+/** The actions that stand on their own in the top bar, one click each. Their words fold away as the window narrows;
+ *  on a phone only Draw and Next turn stay, and the rest are reached from the Actions menu. */
 export function QuickActions() {
   return (
     <>
-      <Button variant="outline">
+      <Button variant="outline" aria-label="Draw" className="max-wide:w-10 max-wide:px-0">
         <SquareArrowDown strokeWidth={1.5} />
-        Draw
+        <span className="max-wide:hidden">Draw</span>
       </Button>
-      <Button>
+      <Button aria-label="Next turn" className="max-lg:w-10 max-lg:px-0">
         <ArrowRight strokeWidth={1.5} />
-        Next turn
+        <span className="max-lg:hidden">Next turn</span>
       </Button>
-      <Button variant="outline">
+      <Button variant="outline" aria-label="Library" className="max-wide:w-10 max-wide:px-0 max-sm:hidden">
         <Search strokeWidth={1.5} />
-        Library
+        <span className="max-wide:hidden">Library</span>
       </Button>
-      <Button variant="outline">
+      <Button variant="outline" aria-label="Shuffle" className="max-wide:w-10 max-wide:px-0 max-sm:hidden">
         <Shuffle strokeWidth={1.5} />
-        Shuffle
+        <span className="max-wide:hidden">Shuffle</span>
       </Button>
       <IconButton label="Undo" keys="⌘Z">
         <Undo2 strokeWidth={1.5} />
@@ -84,9 +85,9 @@ export function QuickActions() {
       <IconButton label="Redo" keys="⇧⌘Z" disabled>
         <Redo2 strokeWidth={1.5} />
       </IconButton>
-      <Button variant="outline">
+      <Button variant="outline" aria-label="Restart" className="max-wide:w-10 max-wide:px-0 max-sm:hidden">
         <RotateCcw strokeWidth={1.5} />
-        Restart
+        <span className="max-wide:hidden">Restart</span>
       </Button>
     </>
   )

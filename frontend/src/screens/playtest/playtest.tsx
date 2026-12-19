@@ -20,7 +20,7 @@ function Pile({ name, cards, faceDown, count = true, onPoint }: { name: string; 
   const top = cards.at(-1)
   const shown = top && !faceDown && !top.faceDown && top.image
   return (
-    <div className="flex flex-col items-start">
+    <div className="flex flex-col items-end">
       <Button variant="ghost" className={label}>
         {name}
         {count && <span className="font-normal text-muted-foreground tabular-nums">({cards.length})</span>}
@@ -55,19 +55,19 @@ export function Playtest({ onClose }: { onClose: () => void }) {
     .find((c) => c.id === pointed && !c.faceDown && c.image)
 
   return (
-    <div className="table-grid fixed inset-0 z-50 overflow-hidden bg-background">
+    <div className="playmat table-grid fixed inset-0 z-50 overflow-hidden bg-background">
       {/* The battlefield: the whole window, under everything else. */}
       {mine.zones.battlefield.map((c) => (
-        <div key={c.id} className="absolute" style={{ left: c.x, top: c.y }} onPointerEnter={() => setPointed(c.id)} onPointerLeave={() => setPointed(null)}>
-          <CardTile card={c} size="lg" free selected={selected === c.id} onSelect={(card) => setSelected(card.id)} />
+        <div key={c.id} className="absolute" style={{ left: `calc(var(--card-w) * ${c.x ?? 0})`, top: `calc(3.5rem + var(--card-w) * ${c.y ?? 0})` }} onPointerEnter={() => setPointed(c.id)} onPointerLeave={() => setPointed(null)}>
+          <CardTile card={c} size="table" free selected={selected === c.id} onSelect={(card) => setSelected(card.id)} />
         </div>
       ))}
 
-      <header className="absolute inset-x-0 top-0 z-40 flex h-14 items-center gap-2 border-b bg-background/75 px-4 backdrop-blur-md">
+      <header className="absolute inset-x-0 top-0 z-40 flex h-14 items-center gap-2 overflow-x-auto border-b bg-background/75 px-4 backdrop-blur-md">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="-ml-2 gap-2 px-2 text-base font-semibold tracking-tight">
-              {mine.commander}
+            <Button variant="ghost" className="-ml-2 min-w-16 shrink gap-2 px-2 text-base xl:min-w-40 font-semibold tracking-tight">
+              <span className="truncate">{mine.commander}</span>
               <ChevronDown strokeWidth={1.5} className="text-muted-foreground" />
             </Button>
           </DropdownMenuTrigger>
@@ -85,7 +85,7 @@ export function Playtest({ onClose }: { onClose: () => void }) {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        <span className="mx-1 h-5 w-px bg-border" />
+        <span className="mx-1 h-5 w-px flex-none bg-border max-sm:hidden" />
         <Button variant="ghost" size="icon" aria-label="Life down">
           <Minus strokeWidth={1.5} />
         </Button>
@@ -95,18 +95,18 @@ export function Playtest({ onClose }: { onClose: () => void }) {
         <Button variant="ghost" size="icon" aria-label="Life up">
           <Plus strokeWidth={1.5} />
         </Button>
-        <Button variant="ghost" className="gap-1 px-3 font-normal">
+        <Button variant="ghost" className="gap-1 px-3 font-normal max-xl:hidden">
           Counters
           <ChevronDown strokeWidth={1.5} className="text-muted-foreground" />
         </Button>
-        <span className="px-2 text-sm whitespace-nowrap text-muted-foreground tabular-nums">Turn {game.turn}</span>
-        <div className="ml-auto flex items-center gap-1.5">
+        <span className="px-2 text-sm whitespace-nowrap text-muted-foreground tabular-nums max-sm:hidden">Turn {game.turn}</span>
+        <div className="ml-auto flex flex-none items-center gap-1.5">
           <QuickActions />
           <ActionsMenu turn={game.turn} open={pinned} />
           <span className="mx-1 h-5 w-px bg-border" />
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Settings">
+              <Button variant="ghost" size="icon" aria-label="Settings" className="max-sm:hidden">
                 <Settings strokeWidth={1.5} />
               </Button>
             </TooltipTrigger>
@@ -124,7 +124,7 @@ export function Playtest({ onClose }: { onClose: () => void }) {
       </header>
 
       {/* The piles float on the right edge and never move: Command, Library, Graveyard, Exile. */}
-      <aside className="pointer-events-none absolute top-14 right-4 bottom-0 z-30 flex flex-col justify-center gap-2 *:pointer-events-auto">
+      <aside className="pointer-events-none absolute top-14 right-3 bottom-0 z-30 flex flex-col justify-center gap-2 *:pointer-events-auto">
         <Pile name="Command" cards={mine.zones.command} count={false} onPoint={setPointed} />
         <Pile name="Library" cards={mine.zones.library} faceDown onPoint={setPointed} />
         <Pile name="Graveyard" cards={mine.zones.graveyard} onPoint={setPointed} />
@@ -132,7 +132,7 @@ export function Playtest({ onClose }: { onClose: () => void }) {
       </aside>
 
       {/* The card under the pointer, large, just left of the piles. */}
-      {preview && <img src={cardImage(preview.image!)} alt={preview.name} className="pointer-events-none absolute top-20 right-40 z-30 aspect-5/7 w-72 rounded-xl border object-cover" />}
+      {preview && <img src={cardImage(preview.image!)} alt={preview.name} className="card-preview pointer-events-none absolute top-18 z-30 aspect-5/7 rounded-xl border object-cover" />}
 
       <Hand cards={mine.zones.hand} selected={selected} onSelect={(card) => setSelected(card.id)} onPoint={setPointed} />
     </div>

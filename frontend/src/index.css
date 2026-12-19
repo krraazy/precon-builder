@@ -198,8 +198,28 @@
   background-size: 20px 20px;
 }
 
-/* A pile slot on the playtest table: four of them, their labels and the top bar always fit the window's height. */
+/* The width where the playtest top bar has room for every button's word. */
+@theme {
+  --breakpoint-wide: 90rem;
+}
+
+/* The playtest table sizes everything from the window, so it looks the same on a laptop, a 4K screen or a tablet.
+   --card-w is one battlefield card; places on the battlefield are counted in card widths (types.ts). */
+.playmat {
+  --card-w: clamp(3rem, min(6.6vw, 10.6svh), 10rem);
+  --hand-w: calc(var(--card-w) * 1.17);
+  /* Four pile slots, their labels and the top bar always fit the window's height. */
+  --slot-h: min(calc(var(--card-w) * 1.63), calc((100svh - 13.5rem) / 4));
+  --slot-w: calc(var(--slot-h) * 5 / 7);
+}
 .zone-slot {
-  height: min(155px, calc((100svh - 13.5rem) / 4));
+  height: var(--slot-h);
   aspect-ratio: 5 / 7;
+}
+/* The large card: beside the piles, never taller than the room under the top bar. */
+.card-preview {
+  /* Clear of the piles and of their labels, which can be wider than a small slot. */
+  --piles-w: max(var(--slot-w), 7rem);
+  right: calc(var(--piles-w) + 2.25rem);
+  width: min(clamp(12rem, 20vw, 22rem), calc((100svh - 6rem) * 5 / 7), calc(100vw - var(--piles-w) - 3.5rem));
 }

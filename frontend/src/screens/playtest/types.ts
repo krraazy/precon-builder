@@ -13,7 +13,8 @@ export type TableCard = {
   token?: boolean
   commander?: boolean
   counters?: { label: string; n: number }[]
-  /** Where the card lies on its owner's battlefield, in pixels from the top left. The player puts it anywhere. */
+  /** Where the card lies on its owner's battlefield, in card widths from the top left corner under the top bar, so
+   *  the layout keeps its shape when the cards scale with the window. The player puts it anywhere. */
   x?: number
   y?: number
 }

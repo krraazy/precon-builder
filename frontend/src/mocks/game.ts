@@ -240,13 +240,13 @@ let n = 0
 const card = (name: string, more: Partial<TableCard> = {}): TableCard => ({ id: `c${++n}`, ...CARDS[name], ...more })
 const tapped = (name: string, more: Partial<TableCard> = {}) => card(name, { tapped: true, ...more })
 /** Lays a row of cards out left to right on the battlefield. */
-const row = (y: number, cards: TableCard[]) => cards.map((c, i) => ({ ...c, x: 24 + i * 148, y }))
+const row = (y: number, cards: TableCard[]) => cards.map((c, i) => ({ ...c, x: 0.25 + i * 1.55, y }))
 
 /** Cards nobody can see: only the count matters in the sample. */
 const hidden = (count: number): TableCard[] => Array.from({ length: count }, () => ({ id: `c${++n}`, name: "", typeLine: "", image: null, faceDown: true }))
 
 /** A battlefield given without places: spells on the top row, lands below. */
-const placed = (cards: TableCard[] = []) => (cards.some((c) => c.x !== undefined) ? cards : [...row(120, cards.filter((c) => !isLand(c))), ...row(296, cards.filter(isLand))])
+const placed = (cards: TableCard[] = []) => (cards.some((c) => c.x !== undefined) ? cards : [...row(0.6, cards.filter((c) => !isLand(c))), ...row(2.45, cards.filter(isLand))])
 
 const seat = (id: string, player: string, commander: string, life: number, zones: Partial<Record<ZoneName, TableCard[]>>, more: Partial<Seat> = {}): Seat => ({
   id,
@@ -279,8 +279,8 @@ export const game: Game = {
         library: hidden(84),
         hand: [card("Counterspell"), card("Drown in the Loch"), card("Zareth San, the Trickster"), card("Morbid Opportunist"), card("Blackblade Reforged"), card("Bojuka Bog")],
         battlefield: [
-          ...row(120, [card("Anowon, the Ruin Thief", { commander: true }), tapped("Slither Blade"), tapped("Soaring Thought-Thief"), card("Oona's Blackguard", { counters: [{ label: "+1/+1", n: 1 }] }), tapped("Sol Ring"), card("Fellwar Stone")]),
-          ...row(296, [tapped("Command Tower"), tapped("Sunken Hollow"), tapped("Island"), card("Swamp"), card("Drowned Catacomb"), card("Rogue's Passage")]),
+          ...row(0.6, [card("Anowon, the Ruin Thief", { commander: true }), tapped("Slither Blade"), tapped("Soaring Thought-Thief"), card("Oona's Blackguard", { counters: [{ label: "+1/+1", n: 1 }] }), tapped("Sol Ring"), card("Fellwar Stone")]),
+          ...row(2.45, [tapped("Command Tower"), tapped("Sunken Hollow"), tapped("Island"), card("Swamp"), card("Drowned Catacomb"), card("Rogue's Passage")]),
         ],
         graveyard: [card("Evolving Wilds"), card("Frogtosser Banneret"), card("Brainstorm")],
       },

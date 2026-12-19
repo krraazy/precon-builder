@@ -5,11 +5,11 @@ import { cardImage } from "@/lib/card-image"
 
 import type { TableCard } from "./types"
 
-type Size = "sm" | "md" | "lg" | "xl"
+type Size = "sm" | "md" | "lg" | "xl" | "table" | "hand"
 
-const WIDTH: Record<Size, string> = { sm: "w-10", md: "w-20", lg: "w-24", xl: "w-28" }
+const WIDTH: Record<Size, string> = { sm: "w-10", md: "w-20", lg: "w-24", xl: "w-28", table: "w-(--card-w)", hand: "w-(--hand-w)" }
 /** A tapped card lies on its side: its box is as wide as the card is tall, so neighbours don't overlap. */
-const TAPPED_BOX: Record<Size, string> = { sm: "size-14", md: "size-28", lg: "size-32", xl: "size-40" }
+const TAPPED_BOX: Record<Size, string> = { sm: "size-14", md: "size-28", lg: "size-32", xl: "size-40", table: "w-(--card-w)", hand: "w-(--hand-w)" }
 
 /** One card on the table. Face-down and unseen cards show the back. */
 export function CardTile({ card, size = "md", selected, onSelect, className, free }: { card: TableCard; size?: Size; selected?: boolean; onSelect?: (card: TableCard) => void; className?: string; /** On the free battlefield a tapped card turns in place. */ free?: boolean }) {
