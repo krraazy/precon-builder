@@ -3,7 +3,7 @@
 run() follows the primer's order: read the cards, tag them, set the targets, measure, sign off."""
 import dataclasses
 
-from .. import builder
+from .. import pool
 from . import measure, names, primer, signoff, tags
 
 
@@ -34,12 +34,12 @@ def run(cdb, text, bracket, profile=None, role=None, module=None, ladder="A", ov
                          any("G" in c["color_identity"] for c in deck.commanders), bracket,
                          profile or (mod or {}).get("profile", "P1"), role, module, ladder, dict(overlap or {}))
     info = {"card": deck.commanders[0], "partner": deck.commanders[1] if len(deck.commanders) > 1 else None}
-    combos = (find_combos or builder.find_combos)(info, [{"name": e.card["name"], "card": e.card} for e in deck.entries])
+    combos = (find_combos or pool.find_combos)(info, [{"name": e.card["name"], "card": e.card} for e in deck.entries])
     return check(cdb, deck, dials, overrides, accepted, combos)
 
 
 def check(cdb, deck, dials, overrides=None, accepted=None, combos=None, tagged=None):
-    """The audit of a deck that's already read. combos: builder.find_combos' answer. tagged: {name: tags} to reuse."""
+    """The audit of a deck that's already read. combos: pool.find_combos' answer. tagged: {name: tags} to reuse."""
     mod = primer.load_module(dials.module) if dials.module else None
     known, tagged = overrides or tags.Overrides(), {} if tagged is None else tagged
     for c in deck.commanders + [e.card for e in deck.entries]:

@@ -15,7 +15,7 @@ import sqlite3
 import threading
 import time
 
-from . import builder, db, net
+from . import db, net, pool
 
 BULK = "https://api.scryfall.com/bulk-data"
 INSERT = "INSERT OR REPLACE INTO cards VALUES (%s)" % ",".join("?" * 24)
@@ -199,7 +199,7 @@ class Feed:
             try:
                 con = db.connect(self.path)
                 try:
-                    cdb = builder.CardDB(con)
+                    cdb = pool.CardDB(con)
                 finally:
                     con.close()
                 if cdb.by_id:
@@ -209,7 +209,7 @@ class Feed:
                     return cdb
             except sqlite3.Error as e:
                 print("  card updates: the fresh copy can't be read (%s); using the cards the app came with" % e)
-        return builder.CardDB(db.connect(self.base))
+        return pool.CardDB(db.connect(self.base))
 
     def update(self, now=None, on_change=None):
         """Check Scryfall and bring the copy up to date. Never raises: the answer says what happened."""

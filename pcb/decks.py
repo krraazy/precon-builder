@@ -1,0 +1,329 @@
+"""Decks built by hand: data/user/decks/<id>.json, and the page the deck screen draws.
+
+The player decides everything: which cards, how many, what they are tagged. Nothing here picks, suggests or scores a
+card. The code only looks cards up, counts (cards, mana values, types, colors, price) and says what breaks the
+format's own rules (100 cards, one of each, the commander's colors, legal cards). Whether a deck is any good is the
+audit's business (pcb/audit), which the player runs when they want it.
+"""
+import os
+import re
+
+from . import roles
+from .audit import imports, names, primer, store
+from .net import DATA
+
+ROOT = os.path.join(DATA, "user", "decks")
+REQUIRED = ("id", "name", "commanders", "cards", "updated")
+MAX_CARDS = 400  # different cards in one deck: room for a maybe pile, not for a collection
+MAX_TAGS, MAX_TAG_LEN, MAX_NAME_LEN = 12, 30, 80
+COLORS = "WUBRG"
+TYPES = ("Creature", "Planeswalker", "Battle", "Instant", "Sorcery", "Artifact", "Enchantment", "Land", "Other")
+ANY_NUMBER = re.compile(r"a deck can have (any number of|up to (\w+)) cards named", re.I)
+UP_TO = {"seven": 7, "nine": 9}
+
+
+def Store(root=ROOT):
+    return store.Store(root, REQUIRED, "deck")
+
+
+# ------------------------------------------------------------------------------------------ changes
+def _text(value, limit, what):
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("%s can't be empty." % what)
+    return re.sub(r"\s+", " ", value).strip()[:limit]
+
+
+def clean_tags(tags):
+    """The player's own words, as typed: trimmed, no doubles (case aside), at most MAX_TAGS."""
+    if not isinstance(tags, list):
+        raise ValueError("Tags must be a list.")
+    out = []
+    for t in tags:
+        t = re.sub(r"\s+", " ", t).strip()[:MAX_TAG_LEN] if isinstance(t, str) else ""
+        if t and t.lower() not in [x.lower() for x in out]:
+            out.append(t)
+    return out[:MAX_TAGS]
+
+
+def _qty(value):
+    if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 99:
+        raise ValueError("A count is a whole number from 0 to 99.")
+    return value
+
+
+def _card(cdb, name):
+    card = names.lookup(cdb, name) if isinstance(name, str) else None
+    if not card:
+        close = names.suggest(cdb, name) if isinstance(name, str) else []
+        raise ValueError("I don't know a card called %s.%s" % (name, " Did you mean %s?" % " or ".join(close) if close else ""))
+    return card
+
+
+def _row(state, name):
+    for row in state["cards"]:
+        if row["name"].lower() == (name or "").lower():
+            return row
+    return None
+
+
+def _leads(state, card):
+    return card["name"] in state["commanders"]
+
+
+def add(cdb, state, name, qty=1, tags=None):
+    """Put a card in, or more copies of one that is there. The commander isn't added to its own deck."""
+    card, qty = _card(cdb, name), _qty(qty) or 1
+    if _leads(state, card):
+        raise ValueError("%s is already the commander." % card["name"])
+    row = _row(state, card["name"])
+    if row:
+        row["qty"] = min(99, row["qty"] + qty)
+    else:
+        if len(state["cards"]) >= MAX_CARDS:
+            raise ValueError("That's more different cards than one deck can hold here (%d)." % MAX_CARDS)
+        row = {"name": card["name"], "qty": qty, "tags": []}
+        state["cards"].append(row)
+    if tags is not None:
+        row["tags"] = clean_tags(tags)
+    return state
+
+
+def set_qty(state, name, qty):
+    row = _row(state, name)
+    if not row:
+        raise ValueError("%s isn't in the deck." % name)
+    if _qty(qty) == 0:
+        state["cards"].remove(row)
+    else:
+        row["qty"] = qty
+    return state
+
+
+def remove(state, name):
+    return set_qty(state, name, 0)
+
+
+def set_tags(state, name, tags):
+    row = _row(state, name)
+    if not row:
+        raise ValueError("%s isn't in the deck." % name)
+    row["tags"] = clean_tags(tags)
+    return state
+
+
+def rename(state, name):
+    state["name"] = _text(name, MAX_NAME_LEN, "A deck's name")
+    return state
+
+
+def set_commanders(cdb, state, wanted):
+    """None, one, or two that may lead together. A new commander leaves the 99; the old one isn't kept."""
+    if not isinstance(wanted, list) or len(wanted) > 2:
+        raise ValueError("A deck has one commander, or two that can pair.")
+    cards = [_card(cdb, n) for n in wanted]
+    for c in cards:
+        if not c["can_be_commander"]:
+            raise ValueError("%s can't be a commander." % c["name"])
+    if len(cards) == 2 and (cards[0]["oracle_id"] == cards[1]["oracle_id"] or not names.can_pair(cards[0], cards[1])):
+        raise ValueError("%s and %s can't lead a deck together." % (cards[0]["name"], cards[1]["name"]))
+    state["commanders"] = [c["name"] for c in cards]
+    state["cards"] = [r for r in state["cards"] if r["name"] not in state["commanders"]]
+    return state
+
+
+def _loose(cdb, text):
+    """A list with no commander in it: every line that names a card, the rest handed back."""
+    entries, unresolved = [], []
+    for line in (ln.strip().lstrip("-•").strip() for ln in text.splitlines()):
+        m = names.QTY.match(line)
+        qty, rest = (int(m.group(1)), m.group(2)) if m else (1, line)
+        card = names.lookup(cdb, rest) or names.lookup(cdb, names._clean(rest))
+        if card:
+            entries.append(names.Entry(card, qty, rest))
+        elif m:
+            unresolved.append(names.Unresolved(line, qty, names.suggest(cdb, rest)))
+    return names.Deck([], entries, unresolved)
+
+
+def read(cdb, text, commanders=(), lead=True):
+    """A pasted list, CSV export or Archidekt link -> (its name or None, names.Deck). A list that names no commander
+    is fine here: a deck in progress may not have one yet."""
+    title, text = imports.read(text)
+    if not lead:
+        return title, _loose(cdb, text)
+    try:
+        return title, names.read(cdb, text, commanders)
+    except names.NoCommander:
+        return title, _loose(cdb, text)
+
+
+def merge(cdb, state, deck):
+    """Add a read list to the deck. Lines that weren't read are kept, so the player can fix them."""
+    for e in deck.entries:
+        if not _leads(state, e.card):
+            add(cdb, state, e.card["name"], max(1, min(99, e.qty)))
+    known = {u["line"] for u in state.setdefault("unread", [])}
+    state["unread"] += [{"line": u.line[:120], "suggestions": list(u.suggestions)[:3]} for u in deck.unresolved
+                        if u.line[:120] not in known][:60 - len(known)]
+    return state
+
+
+def new(cdb, name=None, commanders=(), text=None):
+    state = {"name": "", "commanders": [], "cards": [], "unread": []}
+    title = None
+    if text and text.strip():
+        title, deck = read(cdb, text, [c for c in commanders if c])
+        state["commanders"] = [c["name"] for c in deck.commanders]
+        merge(cdb, state, deck)
+    elif commanders:
+        set_commanders(cdb, state, [c for c in commanders if c])
+    state["name"] = _text(name or title or (state["commanders"][0] if state["commanders"] else "Untitled deck"),
+                          MAX_NAME_LEN, "A deck's name")
+    return state
+
+
+def settle(cdb, state, line, name=None):
+    """An unread line: name the card it meant (it goes in), or drop the line."""
+    rows = state.get("unread") or []
+    hit = next((u for u in rows if u["line"] == line), None)
+    if not hit:
+        raise ValueError("That line is already gone.")
+    if name:
+        m = names.QTY.match(line)
+        add(cdb, state, name, min(99, int(m.group(1))) if m else 1)
+    rows.remove(hit)
+    return state
+
+
+# ------------------------------------------------------------------------------------------ the page
+def _limit(card):
+    """How many copies the rules allow: any number of a basic land, or what the card itself says."""
+    if "Basic" in (card.get("type_line") or "").split("—")[0]:
+        return None
+    m = ANY_NUMBER.search(card.get("oracle_text") or "")
+    if m:
+        return UP_TO.get((m.group(2) or "").lower()) if m.group(2) else None
+    return 1
+
+
+def _face(card):
+    pt = "%s/%s" % (card["power"], card["toughness"]) if card.get("power") not in (None, "") else None
+    return {"name": card["name"], "mana_cost": card.get("mana_cost") or "", "mv": int(card.get("cmc") or 0),
+            "type_line": card.get("type_line") or "", "type": roles.primary_type(card),
+            "ci": card.get("color_identity") or "", "image": card.get("image"),
+            "oracle_text": card.get("oracle_text") or "", "price": card.get("price_usd"), "pt": pt,
+            "scryfall_uri": card.get("scryfall_uri"), "can_lead": bool(card.get("can_be_commander"))}
+
+
+def _missing(name):
+    return {"name": name, "mana_cost": "", "mv": 0, "type_line": "", "type": "Other", "ci": "", "image": None,
+            "oracle_text": "", "price": None, "pt": None, "scryfall_uri": None, "can_lead": False}
+
+
+def _plural(n, word):
+    return "%d %s%s" % (n, word, "" if n == 1 else "s")
+
+
+def _listed(items, n=4):
+    return ", ".join(items[:n]) + (" and %d more" % (len(items) - n) if len(items) > n else "")
+
+
+def _sources(card):
+    made = card.get("produced_mana") or []
+    return [c for c in COLORS if c in made]
+
+
+def page(cdb, state):
+    """Everything the deck screen shows. Counted here so the screen counts nothing."""
+    leads = [names.lookup(cdb, n) for n in state["commanders"]]
+    leads = [c for c in leads if c]
+    identity = "".join(c for c in COLORS if any(c in (x.get("color_identity") or "") for x in leads))
+    cards, total, price, priced = [], sum(1 for _ in leads), 0.0, True
+    curve, types = [0] * 8, {t: 0 for t in TYPES}
+    pips, sources = {c: 0 for c in COLORS}, {c: 0 for c in COLORS}
+    mv_sum = mv_n = 0
+    off, many, banned, unknown = [], [], [], []
+    for c in leads:
+        price += c.get("price_usd") or 0
+        types[roles.primary_type(c)] += 1
+        curve[min(7, int(c.get("cmc") or 0))] += 1
+        mv_sum, mv_n = mv_sum + (c.get("cmc") or 0), mv_n + 1
+        for col in COLORS:
+            pips[col] += (c.get("mana_cost") or "").count(col)
+        if not primer.legal(c):
+            banned.append(c["name"])
+    for row in state["cards"]:
+        c = names.lookup(cdb, row["name"])
+        qty = row["qty"]
+        total += qty
+        if not c:
+            unknown.append(row["name"])
+            cards.append(dict(_missing(row["name"]), qty=qty, tags=row.get("tags") or [], flags=["unknown"]))
+            continue
+        flags = []
+        kind = roles.primary_type(c)
+        types[kind] += qty
+        for col in _sources(c):
+            sources[col] += qty
+        if kind != "Land":
+            curve[min(7, int(c.get("cmc") or 0))] += qty
+            mv_sum, mv_n = mv_sum + (c.get("cmc") or 0) * qty, mv_n + qty
+        for col in COLORS:
+            pips[col] += (c.get("mana_cost") or "").count(col) * qty
+        if c.get("price_usd") is None:
+            priced = priced and kind == "Land" and "Basic" in c["type_line"]
+        price += (c.get("price_usd") or 0) * qty
+        if leads and any(col not in identity for col in (c.get("color_identity") or "")):
+            off.append(c["name"])
+            flags.append("colors")
+        limit = _limit(c)
+        if limit is not None and qty > limit:
+            many.append(c["name"])
+            flags.append("copies")
+        if not primer.legal(c):
+            banned.append(c["name"])
+            flags.append("banned")
+        cards.append(dict(_face(c), qty=qty, tags=row.get("tags") or [], flags=flags))
+    notes = []
+    if not leads:
+        notes.append({"key": "commander", "text": "No commander yet. Pick one and the deck's colors are checked."})
+    if total != 100:
+        notes.append({"key": "count", "text": "%s. A Commander deck is exactly 100 with the commander%s."
+                      % (_plural(total, "card"), ": %d to %s" % (abs(100 - total), "add" if total < 100 else "cut"))})
+    if off:
+        notes.append({"key": "colors", "text": "Outside the commander's colors: %s." % _listed(off)})
+    if many:
+        notes.append({"key": "copies", "text": "More than one copy: %s." % _listed(many)})
+    if banned:
+        notes.append({"key": "banned", "text": "Not legal in Commander: %s." % _listed(banned)})
+    if unknown:
+        notes.append({"key": "unknown", "text": "Not in the card list any more: %s." % _listed(unknown)})
+    tags = sorted({t for r in state["cards"] for t in r.get("tags") or []}, key=str.lower)
+    return {
+        "id": state["id"], "name": state["name"], "updated": state["updated"],
+        "commanders": [_face(c) for c in leads], "colors": identity, "cards": cards, "tags": tags,
+        "stats": {"cards": total, "price": round(price, 2), "priced": priced,
+                  "avg_mv": round(mv_sum / mv_n, 2) if mv_n else None,
+                  "curve": [{"mv": i, "count": n} for i, n in enumerate(curve)],
+                  "types": [{"type": t, "count": types[t]} for t in TYPES if types[t]],
+                  "colors": [{"color": c, "pips": pips[c], "sources": sources[c]} for c in COLORS
+                             if pips[c] or (sources[c] and c in (identity or COLORS))]},
+        "notes": notes, "unread": state.get("unread") or [], "decklist": decklist(state),
+    }
+
+
+def decklist(state):
+    """The deck as text every site reads, and the audit too."""
+    rows = ["%d %s" % (r["qty"], r["name"]) for r in state["cards"]]
+    lead = ["Commander"] + ["1 %s" % n for n in state["commanders"]] + ["", "Deck"] if state["commanders"] else []
+    return "\n".join(lead + rows)
+
+
+def summary(cdb, state):
+    """One line of the deck list."""
+    lead = [names.lookup(cdb, n) for n in state["commanders"]]
+    lead = [c for c in lead if c]
+    return {"id": state["id"], "name": state["name"], "updated": state["updated"],
+            "commanders": [c["name"] for c in lead], "image": lead[0].get("image") if lead else None,
+            "colors": "".join(c for c in COLORS if any(c in (x.get("color_identity") or "") for x in lead)),
+            "cards": len(lead) + sum(r["qty"] for r in state["cards"])}

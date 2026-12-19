@@ -2,19 +2,26 @@
 until the app has accounts."""
 import json
 import os
+import re
 import threading
 import time
+import uuid
 
 from ..net import DATA
-from ..revisions import ID_RX, new_id
 
 ROOT = os.path.join(DATA, "user", "audits")
 REQUIRED = ("id", "cards", "commanders", "settings", "updated")
+ID_RX = re.compile(r"^[0-9a-f]{12}$")  # checked before any file access
+
+
+def new_id():
+    return uuid.uuid4().hex[:12]
 
 
 class Store:
-    def __init__(self, root=ROOT):
-        self.root, self._locks, self._guard = root, {}, threading.Lock()
+    def __init__(self, root=ROOT, required=REQUIRED, noun="audit"):
+        self.root, self.required, self.noun = root, required, noun
+        self._locks, self._guard = {}, threading.Lock()
 
     def lock(self, audit_id):
         """One change at a time per deck."""
@@ -23,7 +30,7 @@ class Store:
 
     def _path(self, audit_id):
         if not isinstance(audit_id, str) or not ID_RX.match(audit_id):
-            raise ValueError("That saved audit isn't valid.")
+            raise ValueError("That saved %s isn't valid." % self.noun)
         return os.path.join(self.root, audit_id + ".json")
 
     def new(self, state):
@@ -45,11 +52,11 @@ class Store:
             with open(self._path(audit_id), encoding="utf-8") as f:
                 state = json.load(f)
         except FileNotFoundError:
-            raise ValueError("That audit was deleted.")
+            raise ValueError("That %s was deleted." % self.noun)
         except json.JSONDecodeError:
-            raise ValueError("That audit's file is damaged and can't be opened.")
-        if not isinstance(state, dict) or any(k not in state for k in REQUIRED):
-            raise ValueError("That audit's file is damaged and can't be opened.")
+            raise ValueError("That %s's file is damaged and can't be opened." % self.noun)
+        if not isinstance(state, dict) or any(k not in state for k in self.required):
+            raise ValueError("That %s's file is damaged and can't be opened." % self.noun)
         return state
 
     def list(self):
@@ -59,7 +66,7 @@ class Store:
                 try:
                     out.append(self.load(fn[:-5]))
                 except ValueError:
-                    print("  skipping unreadable audit %s" % fn)
+                    print("  skipping unreadable %s %s" % (self.noun, fn))
         return sorted(out, key=lambda s: -s["updated"])
 
     def delete(self, audit_id):

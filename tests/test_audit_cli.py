@@ -8,7 +8,7 @@ import unittest
 from unittest import mock
 
 import precon
-from pcb import audit, builder, net
+from pcb import audit, pool, net
 from pcb.audit import report, tags
 from tests import helpers
 
@@ -93,7 +93,7 @@ class Report(unittest.TestCase):
         answer = {"results": {"included": [{"uses": [{"card": {"name": "A"}}, {"card": {"name": "B"}}], "produces": [],
                                             "requires": [{"template": {"name": "Creature with Persist"}}]}]}}
         with mock.patch.object(net, "post_json", return_value=answer):
-            got = builder.find_combos({"card": helpers.card("Teysa Karlov"), "partner": None}, [])
+            got = pool.find_combos({"card": helpers.card("Teysa Karlov"), "partner": None}, [])
         self.assertEqual(got[0]["requires"], ["Creature with Persist"])
 
     def test_combo_check_gets_the_commander_and_every_card(self):
@@ -128,7 +128,7 @@ class Cli(unittest.TestCase):
             out, err = io.StringIO(), io.StringIO()
             over = os.path.join(d, "card_tags.json")
             with mock.patch("sys.argv", ["precon.py", "--audit", path, *args]), contextlib.redirect_stdout(out), \
-                    contextlib.redirect_stderr(err), mock.patch.object(builder, "find_combos", return_value=[]), \
+                    contextlib.redirect_stderr(err), mock.patch.object(pool, "find_combos", return_value=[]), \
                     mock.patch.object(tags, "OVERRIDES_PATH", over), \
                     mock.patch.object(net, "get_json", side_effect=AssertionError("network")):
                 code = 0

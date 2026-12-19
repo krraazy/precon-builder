@@ -1,0 +1,247 @@
+/* One Shot frontend theme. The rules behind every value are in /DESIGN.md: change both together. */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/inter";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Light mode: the clean alternative. Dark is the default (class "dark" on <html>). */
+:root {
+  --radius: 0.625rem; /* 10px: cards, panels, dialogs, sheets */
+
+  --background: #fafafa;
+  --foreground: #09090b;
+  --card: #ffffff;
+  --card-foreground: #09090b;
+  --popover: #ffffff;
+  --popover-foreground: #09090b;
+  --elevated: #f4f4f5;
+
+  --primary: #09090b;
+  --primary-foreground: #fafafa;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #09090b;
+  --muted: #f4f4f5;
+  --muted-foreground: #71717a;
+  --accent: #f4f4f5;
+  --accent-foreground: #09090b;
+
+  --border: rgba(0, 0, 0, 0.08);
+  --input: rgba(0, 0, 0, 0.12);
+  --ring: rgba(0, 0, 0, 0.32);
+
+  /* Status only (pass / warning / fail): muted, low saturation. Never decoration, never a filled bright chip. */
+  --pass: #3f7a57;
+  --pass-surface: rgba(63, 122, 87, 0.1);
+  --warn: #8a6d1f;
+  --warn-surface: rgba(138, 109, 31, 0.1);
+  --fail: #a64545;
+  --fail-surface: rgba(166, 69, 69, 0.1);
+  --destructive: #a64545;
+
+  --chart-1: #09090b;
+  --chart-2: #52525b;
+  --chart-3: #a1a1aa;
+  --chart-4: #d4d4d8;
+  --chart-5: #e4e4e7;
+
+  --sidebar: #fafafa;
+  --sidebar-foreground: #09090b;
+  --sidebar-primary: #09090b;
+  --sidebar-primary-foreground: #fafafa;
+  --sidebar-accent: #f4f4f5;
+  --sidebar-accent-foreground: #09090b;
+  --sidebar-border: rgba(0, 0, 0, 0.08);
+  --sidebar-ring: rgba(0, 0, 0, 0.32);
+}
+
+.dark {
+  --background: #09090b;
+  --foreground: #fafafa;
+  --card: #111113;
+  --card-foreground: #fafafa;
+  --popover: #111113;
+  --popover-foreground: #fafafa;
+  --elevated: #18181b;
+
+  --primary: #fafafa;
+  --primary-foreground: #09090b;
+  --secondary: #18181b;
+  --secondary-foreground: #fafafa;
+  --muted: #18181b;
+  --muted-foreground: #a1a1aa;
+  --accent: #18181b;
+  --accent-foreground: #fafafa;
+
+  --border: rgba(255, 255, 255, 0.08);
+  --input: rgba(255, 255, 255, 0.12);
+  --ring: rgba(255, 255, 255, 0.32);
+
+  --pass: #86b89a;
+  --pass-surface: rgba(134, 184, 154, 0.12);
+  --warn: #c9b27c;
+  --warn-surface: rgba(201, 178, 124, 0.12);
+  --fail: #d08c8c;
+  --fail-surface: rgba(208, 140, 140, 0.12);
+  --destructive: #d08c8c;
+
+  --chart-1: #fafafa;
+  --chart-2: #a1a1aa;
+  --chart-3: #71717a;
+  --chart-4: #52525b;
+  --chart-5: #3f3f46;
+
+  --sidebar: #09090b;
+  --sidebar-foreground: #fafafa;
+  --sidebar-primary: #fafafa;
+  --sidebar-primary-foreground: #09090b;
+  --sidebar-accent: #18181b;
+  --sidebar-accent-foreground: #fafafa;
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-ring: rgba(255, 255, 255, 0.32);
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --font-heading: var(--font-sans);
+
+  /* Geometry: 10px or 6px, nothing bigger and no pills. shadcn's Card, Dialog and Command use rounded-xl; its
+     buttons, inputs, selects and menus use rounded-lg or rounded-md. Mapped here so stock components come out right. */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 6px;
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+  --radius-4xl: var(--radius);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-elevated: var(--elevated);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-pass: var(--pass);
+  --color-pass-surface: var(--pass-surface);
+  --color-warn: var(--warn);
+  --color-warn-surface: var(--warn-surface);
+  --color-fail: var(--fail);
+  --color-fail-surface: var(--fail-surface);
+  --color-destructive: var(--destructive);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-size: 14px;
+    line-height: 1.5;
+    /* Every number lines up, everywhere: no per-component opt-in to forget. */
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "cv11", "ss01";
+  }
+  /* Hard ban: no drop shadows in dark mode. Depth is a hairline border and a lighter surface.
+     Focus rings still work: they use Tailwind's ring variables, not --tw-shadow. */
+  .dark *,
+  .dark ::before,
+  .dark ::after {
+    --tw-shadow: 0 0 #0000 !important;
+    --tw-drop-shadow: none !important;
+  }
+}
+
+@layer base {
+  /* Every Lucide icon is drawn thin, including the ones inside shadcn's own components. */
+  .lucide {
+    stroke-width: 1.5;
+  }
+}
+
+/* The playtest battlefield: a faint dot grid that cards snap to. */
+.table-grid {
+  background-image: radial-gradient(var(--input) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* The width where the playtest top bar has room for every button's word. */
+@theme {
+  --breakpoint-wide: 90rem;
+}
+
+/* The playtest table's sizes. A card is 6rem wide, so the browser's zoom (Ctrl or Cmd with + and -) makes the cards
+   bigger and smaller on Windows and on a Mac, as it does on Moxfield. Only when the window is too small for that
+   size do the cards shrink to fit it. --card-scale is the player's own card size from Settings. Places on the
+   battlefield are counted in card widths (types.ts), so a board keeps its shape at every size. */
+.playmat {
+  --card-w: min(calc(6rem * var(--card-scale, 1)), 14vw, 21svh);
+  --hand-w: calc(var(--card-w) * 1.17);
+  /* Four pile slots in a column, with their labels and the top bar, fit the window's height. */
+  --slot-h: min(calc(var(--card-w) * 1.63), calc((100svh - 13.5rem) / 4));
+  --slot-w: calc(var(--slot-h) * 5 / 7);
+  /* Room the piles take on the right, labels included (a label can be wider than a small slot). */
+  --piles-w: max(var(--slot-w), 7rem);
+}
+.piles {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+}
+/* Zoomed in, or in a short window, a column of four would have to shrink the piles well below a card's size.
+   They go two by two instead and keep their size, so zooming in makes them bigger, like everything else. */
+@media (max-height: 639px) {
+  .playmat {
+    --slot-h: min(calc(var(--card-w) * 1.63), calc((100svh - 8.5rem) / 2));
+    --piles-w: calc(max(var(--slot-w), 7rem) * 2 + 0.5rem);
+  }
+  .piles {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    align-content: center;
+    justify-items: end;
+  }
+}
+.zone-slot {
+  height: var(--slot-h);
+  aspect-ratio: 5 / 7;
+}
+/* The large card: beside the piles, never taller than the room under the top bar. */
+.card-preview {
+  right: calc(var(--piles-w) + 2.25rem);
+  width: min(15rem, calc((100svh - 6rem) * 5 / 7), calc(100vw - var(--piles-w) - 3.5rem));
+}

@@ -301,7 +301,7 @@ def allowed(bracket):
 
 
 def hard_limits(deck, tagged, bracket, combos):
-    """Deck legality and the bracket's restrictions. combos: builder.find_combos' answer, None when it had none."""
+    """Deck legality and the bracket's restrictions. combos: pool.find_combos' answer, None when it had none."""
     most, changers = allowed(bracket), primer.load()["game_changers"]
     qty = collections.Counter(c["name"] for c in deck.commanders)
     cards = {c["name"]: c for c in deck.commanders}
