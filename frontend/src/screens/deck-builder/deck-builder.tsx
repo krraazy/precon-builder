@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { useAudit } from "@/screens/audit/audit-context"
-import { usePlaytest } from "@/screens/playtest/playtest-context"
+import { usePlaytest } from "@/screens/playtest/use-playtest"
 
 import { CardPanel } from "./card-panel"
 import { CardSearch } from "./card-search"

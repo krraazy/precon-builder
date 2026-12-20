@@ -125,13 +125,19 @@ primer. The repo is still called precon-builder. See README.md.
   blocked. No targets, suggestions or scores on this screen. `src/mocks/deck.ts` is a real `decks.page` export.
   The old builder-driven screen code is in `ideas/precon-suite/frontend/`.
 - `#decks` / `#audit` on the address open a section.
-- Playtest (2026-12-18, `src/screens/playtest/`): its own sidebar section (`#playtest`), a full-window table drawn
-  like a playmat. **Still static: nothing can be played yet** (no draw, drag, tap, log). "Test Deck" on the Decks
-  screen and on the audit deals that deck (`deal.ts`: commander in the command zone, the rest shuffled, seven in
-  hand) and opens the table; opened from the sidebar it shows the sample game (`src/mocks/game.ts`). Sizes come from
-  `--card-w` in `index.css` (rem-based so browser zoom scales it; battlefield positions are in card widths). The
-  user's layout calls: piles down the right (Command, Library, Graveyard, Exile), the hand half hidden until
-  pointed at, Draw / Next turn / Library / Shuffle / Undo / Redo / Restart as top-bar buttons, the rest under Actions.
+- Playtest (`src/screens/playtest/`, playable since 2026-12-20): its own sidebar section (`#playtest`), a full-window
+  table drawn like a playmat. A sandbox: **no rules engine, no AI opponents**; the player makes every move.
+  `store.ts` (Zustand) holds the game and every action; each one copies the game, writes a log line and can be
+  undone (`past` / `future`, 200 steps). The game and settings are kept in localStorage (`one-shot-playtest`).
+  `drag.ts`: pointer dragging, the copy follows the pointer without redrawing, drop targets are `data-drop`
+  elements, anywhere else is the battlefield (positions in card widths). `playtest.tsx`: top bar, piles, one
+  right-click menu for the whole table (the card under it is found by `data-card`), keys (D S F U M Space/Enter,
+  Cmd/Ctrl+Z; on the card under the pointer T B H G E L Shift+L). `dialogs.tsx`: pile viewer / library search /
+  top cards, tokens, restart, log. "Test Deck" on the Decks screen and the audit deals that deck (`deal.ts`); up to
+  four seats from saved decks, all played by the user. Sizes come from `--card-w` in `index.css` (rem-based so
+  browser zoom scales it). Not built yet: pasted lists as seats, phases and mana pool, multi-select, double-faced
+  cards, tokens with art, trigger reminders, saved games under Game Logs, phone layout. No test file: checked by
+  driving it in Chromium.
 - The user's product rule (2026-12-18): in the builder, tags are the player's own (any names, added and removed by
   hand). The Core Engine and primer tag cards only when an audit runs: that is the paid service. Never show primer
   tags on a builder screen.
