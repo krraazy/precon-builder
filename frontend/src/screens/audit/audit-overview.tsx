@@ -8,7 +8,7 @@ import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/u
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
-import { usePlaytest } from "@/screens/playtest/playtest-context"
+import { usePlaytest } from "@/screens/playtest/use-playtest"
 
 import { ConfirmCard, CurveCard, RulesCard, SetupCard, TestsCard } from "./audit-extras"
 import { CategorySection } from "./category-section"

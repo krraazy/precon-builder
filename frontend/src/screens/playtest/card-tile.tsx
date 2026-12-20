@@ -5,42 +5,49 @@ import { cardImage } from "@/lib/card-image"
 
 import type { TableCard } from "./types"
 
-type Size = "sm" | "md" | "lg" | "xl" | "table" | "hand"
+type Size = "table" | "hand" | "fill"
 
-const WIDTH: Record<Size, string> = { sm: "w-10", md: "w-20", lg: "w-24", xl: "w-28", table: "w-(--card-w)", hand: "w-(--hand-w)" }
-/** A tapped card lies on its side: its box is as wide as the card is tall, so neighbours don't overlap. */
-const TAPPED_BOX: Record<Size, string> = { sm: "size-14", md: "size-28", lg: "size-32", xl: "size-40", table: "w-(--card-w)", hand: "w-(--hand-w)" }
+const WIDTH: Record<Size, string> = { table: "w-(--card-w)", hand: "w-(--hand-w)", fill: "w-full" }
 
-/** One card on the table. Face-down and unseen cards show the back. */
-export function CardTile({ card, size = "md", selected, onSelect, className, free }: { card: TableCard; size?: Size; selected?: boolean; onSelect?: (card: TableCard) => void; className?: string; /** On the free battlefield a tapped card turns in place. */ free?: boolean }) {
+/** One card on the table. A tapped card turns in place. Face-down cards show the back, and a card with no picture
+ *  (a token the player made) shows its name. */
+export function CardTile({ card, size = "table", selected, lifted, onClick, onDoubleClick }: { card: TableCard; size?: Size; selected?: boolean; /** Being dragged: the card itself fades while its copy follows the pointer. */ lifted?: boolean; onClick?: () => void; onDoubleClick?: () => void }) {
   const shown = !card.faceDown && card.image
-  const small = size === "sm"
   return (
-    <div className={cn("relative flex flex-none items-center justify-center", card.tapped && !free ? TAPPED_BOX[size] : WIDTH[size], className)}>
+    <div data-card={card.id} className={cn("relative flex flex-none touch-none items-center justify-center", WIDTH[size], lifted && "opacity-30")}>
       <Button
         variant="ghost"
         aria-label={card.faceDown ? "Face-down card" : card.tapped ? `${card.name}, tapped` : card.name}
         aria-pressed={selected}
-        onClick={() => onSelect?.(card)}
+        onClick={onClick}
+        onDoubleClick={onDoubleClick}
         className={cn(
-          "relative aspect-5/7 h-auto flex-none overflow-hidden border bg-elevated p-0 transition-transform",
-          WIDTH[size],
-          small ? "rounded-sm" : "rounded-md",
+          "relative aspect-5/7 h-auto w-full flex-none overflow-hidden rounded-md border bg-elevated p-0 transition-transform duration-200 ease-out active:not-aria-[haspopup]:translate-y-0",
           card.tapped && "rotate-90",
           selected && "ring-1 ring-foreground",
         )}
       >
         {shown ? (
-          <img src={cardImage(card.image!)} alt="" loading="lazy" className="size-full object-cover" />
+          <img src={cardImage(card.image!)} alt="" loading="lazy" draggable={false} className="size-full object-cover" />
+        ) : card.faceDown ? (
+          <span className="absolute inset-1.5 rounded-sm border border-input" />
         ) : (
-          <span className={cn("absolute border border-input", small ? "inset-0.5 rounded-sm" : "inset-1.5 rounded-sm")} />
+          <span className="absolute inset-1.5 flex flex-col items-center justify-center gap-1 rounded-sm border border-input p-1 text-center text-xs font-medium whitespace-normal">
+            {card.name}
+            {card.token && <span className="font-normal text-muted-foreground">Token</span>}
+          </span>
         )}
       </Button>
-      {card.counters?.map((c) => (
-        <span key={c.label} className={cn("pointer-events-none absolute rounded-sm border bg-card font-medium whitespace-nowrap tabular-nums", small ? "right-0 bottom-0 px-1 text-xs" : "right-1 bottom-1 px-1.5 py-0.5 text-xs")}>
-          {small ? c.n : `${c.label} ×${c.n}`}
+      {!!card.counters?.length && (
+        <span className="pointer-events-none absolute right-1 bottom-1 flex flex-col items-end gap-0.5">
+          {card.counters.map((c) => (
+            <span key={c.label} className="rounded-sm border bg-card px-1.5 py-0.5 text-xs font-medium whitespace-nowrap tabular-nums">
+              {c.label} ×{c.n}
+            </span>
+          ))}
         </span>
-      ))}
+      )}
+      {card.token && shown && <span className="pointer-events-none absolute top-1 left-1 rounded-sm border bg-card px-1 text-xs text-muted-foreground">Copy</span>}
     </div>
   )
 }

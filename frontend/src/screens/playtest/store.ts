@@ -1,0 +1,355 @@
+// The game on the playtest table and everything the player can do to it. Nothing here knows the rules of Magic: each
+// action only moves cards and numbers where the player says, writes a line in the log, and can be undone.
+import { create } from "zustand"
+import { persist } from "zustand/middleware"
+
+import { game as sample } from "@/mocks/game"
+
+import { deal, shuffled, type TestCard } from "./deal"
+import { isLand, type Game, type Seat, type TableCard, type ZoneName } from "./types"
+
+export type Settings = {
+  /** Untap everything when a seat's turn begins. */
+  untap: boolean
+  /** Draw a card when a seat's turn begins. */
+  draw: boolean
+  /** One click taps a card on the battlefield; otherwise a double click does. */
+  click: boolean
+  /** Dropped cards line up on a quarter-card grid. */
+  snap: boolean
+  /** The player's own card size: multiplies --card-w. */
+  scale: number
+}
+
+export type Where = { pos?: "top" | "bottom"; x?: number; y?: number; tapped?: boolean; faceDown?: boolean }
+export type SeatCounter = "poison" | "energy" | "experience" | "storm" | "casts"
+
+const HISTORY = 200
+const ZONE: Record<ZoneName, string> = { library: "the library", hand: "hand", battlefield: "the battlefield", graveyard: "the graveyard", exile: "exile", command: "the command zone" }
+const ZONES = Object.keys(ZONE) as ZoneName[]
+
+type Table = {
+  game: Game
+  past: Game[]
+  future: Game[]
+  settings: Settings
+  /** The last dice roll or coin flip, shown for a moment over the table. */
+  flash: { id: number; text: string } | null
+  load: (game: Game) => void
+  undo: () => void
+  redo: () => void
+  set: (settings: Partial<Settings>) => void
+  view: (seat: string) => void
+  addSeat: (deck: string, list: TestCard[]) => void
+  removeSeat: (seat: string) => void
+  draw: (n?: number) => void
+  nextTurn: () => void
+  shuffle: () => void
+  mulligan: () => void
+  restart: () => void
+  move: (id: string, zone: ZoneName, where?: Where) => void
+  moveAll: (from: ZoneName, to: ZoneName) => void
+  mill: (n: number) => void
+  tap: (id: string) => void
+  untapAll: () => void
+  flip: (id: string) => void
+  counter: (id: string, label: string, by: number) => void
+  proliferate: () => void
+  copy: (id: string) => void
+  token: (name: string, stats: string) => void
+  life: (by: number) => void
+  setLife: (to: number) => void
+  seatCounter: (key: SeatCounter, by: number) => void
+  commanderDamage: (from: string, by: number) => void
+  sortHand: () => void
+  discardRandom: () => void
+  roll: (sides: number) => void
+  clearLog: () => void
+}
+
+const name = (c: TableCard) => (c.faceDown ? "a face-down card" : c.name)
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`
+let made = 0
+const fresh = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${made++}`
+
+/** The seat and pile a card is in. */
+export function find(game: Game, id: string) {
+  for (const seat of game.seats)
+    for (const zone of ZONES) {
+      const index = seat.zones[zone].findIndex((c) => c.id === id)
+      if (index >= 0) return { seat, zone, index, card: seat.zones[zone][index] }
+    }
+  return null
+}
+
+/** A free place for a card that arrives without one: lands in a row low on the mat, the rest in a row above. */
+function spot(seat: Seat, card: TableCard, snap: boolean) {
+  const land = isLand(card)
+  const row = seat.zones.battlefield.filter((c) => isLand(c) === land).length
+  const x = 0.25 + (row % 9) * 1.15
+  const y = (land ? 2.45 : 0.6) + Math.floor(row / 9) * 0.35
+  return snap ? { x: Math.round(x * 4) / 4, y: Math.round(y * 4) / 4 } : { x, y }
+}
+
+function drawCards(seat: Seat, n: number) {
+  const taken = seat.zones.library.splice(Math.max(0, seat.zones.library.length - n), n).reverse()
+  seat.zones.hand.push(...taken)
+  return taken.length
+}
+
+export const useTable = create<Table>()(
+  persist(
+    (set, get) => {
+      /** One step the player can undo: `step` changes a copy of the game and answers with the line for the log. */
+      const act = (step: (game: Game, seat: Seat) => string | false | void) => {
+        const { game, past } = get()
+        const next = structuredClone(game)
+        const seat = next.seats.find((s) => s.id === next.viewing) ?? next.seats[0]
+        const said = step(next, seat)
+        if (said === false) return
+        if (said) next.log.push({ id: fresh("e"), turn: next.turn, seat: seat.id, text: said })
+        set({ game: next, past: [...past.slice(-HISTORY + 1), game], future: [] })
+      }
+      /** A word over the table for a moment, for what the player can't see happen. */
+      const say = (text: string) => set({ flash: { id: Date.now() + made++, text } })
+      return {
+        game: sample,
+        past: [],
+        future: [],
+        settings: { untap: true, draw: true, click: false, snap: false, scale: 1 },
+        flash: null,
+        load: (game) => set({ game, past: [], future: [] }),
+        undo: () => {
+          const { game, past, future } = get()
+          if (past.length) set({ game: past[past.length - 1], past: past.slice(0, -1), future: [game, ...future] })
+        },
+        redo: () => {
+          const { game, past, future } = get()
+          if (future.length) set({ game: future[0], past: [...past, game], future: future.slice(1) })
+        },
+        set: (settings) => set({ settings: { ...get().settings, ...settings } }),
+        // Looking at another seat is not a move in the game: it isn't logged or undone.
+        view: (seat) => set({ game: { ...get().game, viewing: seat } }),
+        addSeat: (deck, list) =>
+          act((game) => {
+            if (game.seats.length >= 4) return false
+            const id = fresh("s")
+            const seat = { ...deal(deck, list, id).seats[0], player: `Seat ${game.seats.length + 1}` }
+            game.seats.push(seat)
+            game.viewing = id
+            return `${seat.commander} sits down`
+          }),
+        removeSeat: (id) =>
+          act((game) => {
+            if (game.seats.length < 2) return false
+            const gone = game.seats.find((s) => s.id === id)
+            game.seats = game.seats.filter((s) => s.id !== id)
+            if (game.viewing === id) game.viewing = game.seats[0].id
+            if (game.active === id) game.active = game.seats[0].id
+            return gone ? `${gone.commander} leaves the table` : false
+          }),
+        draw: (n = 1) =>
+          act((_, seat) => {
+            const drew = drawCards(seat, n)
+            say(drew ? `Drew ${plural(drew, "card")}. ${seat.zones.hand.length} in hand.` : "The library is empty.")
+            return drew ? `Drew ${plural(drew, "card")}` : false
+          }),
+        nextTurn: () =>
+          act((game) => {
+            const { untap, draw } = get().settings
+            const at = game.seats.findIndex((s) => s.id === game.active)
+            const next = game.seats[(at + 1) % game.seats.length]
+            // A turn number counts rounds of the table: it goes up when play comes back to the first seat.
+            if ((at + 1) % game.seats.length === 0) game.turn += 1
+            game.active = next.id
+            game.viewing = next.id
+            game.phase = "Untap"
+            for (const s of game.seats) s.mana = { W: 0, U: 0, B: 0, R: 0, G: 0, C: 0 }
+            next.storm = 0
+            if (untap) for (const c of next.zones.battlefield) c.tapped = false
+            const drew = draw ? drawCards(next, 1) : 0
+            game.log.push({ id: fresh("e"), turn: game.turn, seat: next.id, text: `Turn ${game.turn} begins${untap ? ", untapped" : ""}${drew ? ", drew a card" : ""}` })
+          }),
+        shuffle: () =>
+          act((_, seat) => {
+            seat.zones.library = shuffled(seat.zones.library)
+            say("Shuffled the library.")
+            return "Shuffled the library"
+          }),
+        mulligan: () =>
+          act((_, seat) => {
+            const size = seat.zones.hand.length
+            seat.zones.library = shuffled([...seat.zones.library, ...seat.zones.hand])
+            seat.zones.hand = []
+            drawCards(seat, 7)
+            say("Mulligan: a new seven.")
+            return `Mulligan: shuffled ${plural(size, "card")} back and drew 7`
+          }),
+        restart: () =>
+          act((game) => {
+            for (const seat of game.seats) {
+              const all = ZONES.flatMap((z) => seat.zones[z])
+                .filter((c) => !c.token)
+                .map((c) => ({ id: c.id, name: c.name, typeLine: c.typeLine, image: c.image, commander: c.commander }))
+              const pile = shuffled(all.filter((c) => !c.commander))
+              Object.assign(seat, { life: 40, poison: 0, energy: 0, experience: 0, storm: 0, casts: 0, commanderDamage: {}, mana: { W: 0, U: 0, B: 0, R: 0, G: 0, C: 0 } })
+              seat.zones = { command: all.filter((c) => c.commander), hand: pile.slice(0, 7), library: pile.slice(7), battlefield: [], graveyard: [], exile: [] }
+            }
+            game.turn = 1
+            game.active = game.seats[0].id
+            game.viewing = game.seats[0].id
+            game.log = []
+            return "New game: shuffled and drew 7"
+          }),
+        move: (id, zone, where = {}) =>
+          act((game) => {
+            const at = find(game, id)
+            if (!at) return false
+            const { seat, card } = at
+            // Only its place on the battlefield changed: nothing to say.
+            if (at.zone === "battlefield" && zone === "battlefield") {
+              seat.zones.battlefield.splice(at.index, 1)
+              seat.zones.battlefield.push({ ...card, x: where.x ?? card.x, y: where.y ?? card.y })
+              return
+            }
+            if (at.zone === zone && zone !== "library") return false
+            seat.zones[at.zone].splice(at.index, 1)
+            const said = name(card)
+            // A token that leaves the battlefield is gone.
+            if (card.token && zone !== "battlefield") return `${said} (token) left the battlefield`
+            if (zone === "battlefield") {
+              const place = where.x === undefined || where.y === undefined ? spot(seat, card, get().settings.snap) : { x: where.x, y: where.y }
+              seat.zones.battlefield.push({ ...card, ...place, tapped: where.tapped, faceDown: where.faceDown })
+              // Each cast from the command zone costs two more the next time.
+              if (at.zone === "command") seat.casts += 1
+              return `${where.faceDown ? "A face-down card" : card.name} to the battlefield${where.tapped ? " tapped" : ""} from ${ZONE[at.zone]}`
+            }
+            const plain: TableCard = { id: card.id, name: card.name, typeLine: card.typeLine, image: card.image, commander: card.commander }
+            // The top of a pile is the end of its list.
+            if (where.pos === "bottom") seat.zones[zone].unshift(plain)
+            else seat.zones[zone].push(plain)
+            if (zone === "library") return `${at.zone === "battlefield" || at.zone === "graveyard" || at.zone === "exile" ? said : "A card"} to the ${where.pos === "bottom" ? "bottom" : "top"} of the library from ${ZONE[at.zone]}`
+            // What goes from the library to the hand stays unseen in the log, like a draw.
+            if (zone === "hand" && at.zone === "library") return "A card to hand from the library"
+            return `${card.name} to ${ZONE[zone]} from ${ZONE[at.zone]}`
+          }),
+        moveAll: (from, to) =>
+          act((_, seat) => {
+            const cards = seat.zones[from].filter((c) => !c.token)
+            if (!cards.length) return false
+            seat.zones[from] = []
+            seat.zones[to].push(...cards.map((c) => ({ id: c.id, name: c.name, typeLine: c.typeLine, image: c.image, commander: c.commander })))
+            if (to === "library") seat.zones.library = shuffled(seat.zones.library)
+            return `${plural(cards.length, "card")} from ${ZONE[from]} ${to === "library" ? "shuffled into" : "to"} ${ZONE[to]}`
+          }),
+        mill: (n) =>
+          act((_, seat) => {
+            const cards = seat.zones.library.splice(Math.max(0, seat.zones.library.length - n), n).reverse()
+            seat.zones.graveyard.push(...cards)
+            return cards.length ? `Milled ${cards.map((c) => c.name).join(", ")}` : false
+          }),
+        tap: (id) =>
+          act((game) => {
+            const at = find(game, id)
+            if (!at || at.zone !== "battlefield") return false
+            at.card.tapped = !at.card.tapped
+            return `${at.card.tapped ? "Tapped" : "Untapped"} ${name(at.card)}`
+          }),
+        untapAll: () =>
+          act((_, seat) => {
+            if (!seat.zones.battlefield.some((c) => c.tapped)) return false
+            for (const c of seat.zones.battlefield) c.tapped = false
+            return "Untapped everything"
+          }),
+        flip: (id) =>
+          act((game) => {
+            const at = find(game, id)
+            if (!at || at.zone !== "battlefield") return false
+            at.card.faceDown = !at.card.faceDown
+            return at.card.faceDown ? "Turned a card face down" : `Turned ${at.card.name} face up`
+          }),
+        counter: (id, label, by) =>
+          act((game) => {
+            const at = find(game, id)
+            if (!at || at.zone !== "battlefield") return false
+            const has = at.card.counters?.find((c) => c.label === label)
+            const n = (has?.n ?? 0) + by
+            at.card.counters = [...(at.card.counters ?? []).filter((c) => c.label !== label), ...(n > 0 ? [{ label, n }] : [])]
+            return `${name(at.card)}: ${n > 0 ? `${label} ×${n}` : `no ${label} counters`}`
+          }),
+        proliferate: () =>
+          act((_, seat) => {
+            const with_ = seat.zones.battlefield.filter((c) => c.counters?.length)
+            if (!with_.length && !seat.poison) return false
+            for (const c of with_) for (const k of c.counters ?? []) k.n += 1
+            if (seat.poison) seat.poison += 1
+            return `Proliferate: one more of each counter on ${plural(with_.length, "card")}`
+          }),
+        copy: (id) =>
+          act((game) => {
+            const at = find(game, id)
+            if (!at) return false
+            const { x = 0.25, y = 0.6 } = at.card
+            at.seat.zones.battlefield.push({ ...at.card, id: fresh("t"), token: true, commander: undefined, tapped: false, x: x + 0.2, y: y + 0.2 })
+            return `Made a token copy of ${at.card.name}`
+          }),
+        token: (called, stats) =>
+          act((_, seat) => {
+            const card: TableCard = { id: fresh("t"), name: stats ? `${called} ${stats}` : called, typeLine: "Token", image: null, token: true }
+            seat.zones.battlefield.push({ ...card, ...spot(seat, card, get().settings.snap) })
+            return `Made a ${card.name} token`
+          }),
+        life: (by) =>
+          act((game, seat) => {
+            seat.life += by
+            // Clicks in a row are one line in the log.
+            const last = game.log.at(-1)
+            if (last?.seat === seat.id && last.turn === game.turn && last.text.startsWith("Life ")) game.log.pop()
+            return `Life ${seat.life}`
+          }),
+        setLife: (to) =>
+          act((_, seat) => {
+            if (!Number.isFinite(to) || to === seat.life) return false
+            seat.life = Math.round(to)
+            return `Life ${seat.life}`
+          }),
+        seatCounter: (key, by) =>
+          act((_, seat) => {
+            const n = Math.max(0, seat[key] + by)
+            if (n === seat[key]) return false
+            seat[key] = n
+            return `${{ poison: "Poison", energy: "Energy", experience: "Experience", storm: "Storm count", casts: "Commander casts" }[key]} ${n}`
+          }),
+        commanderDamage: (from, by) =>
+          act((game, seat) => {
+            const n = Math.max(0, (seat.commanderDamage[from] ?? 0) + by)
+            seat.commanderDamage[from] = n
+            return `Commander damage from ${game.seats.find((s) => s.id === from)?.commander ?? "a commander"}: ${n}`
+          }),
+        sortHand: () =>
+          act((_, seat) => {
+            seat.zones.hand.sort((a, b) => Number(isLand(b)) - Number(isLand(a)) || a.name.localeCompare(b.name))
+          }),
+        discardRandom: () =>
+          act((_, seat) => {
+            if (!seat.zones.hand.length) return false
+            const [card] = seat.zones.hand.splice(Math.floor(Math.random() * seat.zones.hand.length), 1)
+            seat.zones.graveyard.push(card)
+            return `Discarded ${card.name} at random`
+          }),
+        roll: (sides) => {
+          const n = 1 + Math.floor(Math.random() * sides)
+          const text = sides === 2 ? `Coin: ${n === 1 ? "heads" : "tails"}` : `D${sides}: ${n}`
+          act(() => text)
+          say(text)
+        },
+        clearLog: () =>
+          act((game) => {
+            game.log = []
+          }),
+      }
+    },
+    // The game stays on the table when the page is loaded again. Undo steps are not kept.
+    { name: "one-shot-playtest", partialize: (s) => ({ game: s.game, settings: s.settings }), merge: (kept, now) => ({ ...now, ...(kept as Partial<Table>), settings: { ...now.settings, ...(kept as Partial<Table>)?.settings } }) },
+  ),
+)

@@ -13,7 +13,6 @@ import { DeckBuilder } from "@/screens/deck-builder/deck-builder"
 import { DeckProvider, useDeck } from "@/screens/deck-builder/deck-context"
 import { DecksDialog } from "@/screens/deck-builder/decks-dialog"
 import { Playtest } from "@/screens/playtest/playtest"
-import { PlaytestProvider } from "@/screens/playtest/playtest-context"
 
 const firstTab = (id: string) => {
   const section = SECTIONS.find((s) => s.id === id) ?? SECTIONS[0]
@@ -89,9 +88,7 @@ export default function App() {
       <TooltipProvider>
         <AuditProvider>
           <DeckProvider>
-            <PlaytestProvider>
-              <Shell />
-            </PlaytestProvider>
+            <Shell />
           </DeckProvider>
         </AuditProvider>
       </TooltipProvider>
