@@ -254,11 +254,12 @@
 }
 
 /* The light on a playtest card (the user's ask, 2026-12-21: "premium and kinda glassy looking like magic arena"):
-   a thin rim, brightest where the light falls at the top left, a band of clear glass round it, a soft bloom on the
-   table, a faint sheen on the card itself, and a glint that crosses the card once as it lights up. Soft on the card
-   under the pointer, full on a highlighted card (clicked, or caught by the box being drawn) and on the card being
-   dragged. With the draw's glow below, the only glow in the app (DESIGN.md). Light theme: a gap the colour of the
-   table, then a dark rim and a soft shadow, so it still shows against a card's black border. */
+   all on the border ("we are just focusing on the border", the same day): a thin rim, brightest where the light falls
+   at the top left, a band of clear glass round it and a soft bloom on the table. Nothing lies over or crosses the
+   card's face. Soft on the card under the pointer, full on a highlighted card (clicked, or caught by the box being
+   drawn) and on the card being dragged. With the draw's glow below, the only glow in the app (DESIGN.md). Light
+   theme: a gap the colour of the table, then a dark rim and a soft shadow, so it still shows against a card's black
+   border. */
 .card-glass {
   --glass-gap: 1.5px;
   --glass-rim: 1.25px;
@@ -275,7 +276,6 @@
     0 0.0625rem 0.1875rem color-mix(in srgb, var(--foreground) 10%, transparent),
     inset 0 0 0 1px rgb(255 255 255 / 0.16),
     inset 0 1px 0 rgb(255 255 255 / 0.3);
-  background: linear-gradient(140deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.03) 24%, transparent 46%);
 }
 .dark .card-glass {
   --glass-gap: 0px;
@@ -316,57 +316,9 @@
 .card-glass[data-glow="picked"] {
   opacity: 1;
 }
-/* The glint: a slanted band of light that crosses the card once, left to right, as it lights up. */
-.card-glint {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: inherit;
-  /* Safari can let a moving layer slip past rounded overflow: the clip path holds it in. */
-  clip-path: inset(0 round 0.375rem);
-}
-.card-glint::after {
-  content: "";
-  position: absolute;
-  top: -25%;
-  left: 0;
-  width: 35%;
-  height: 150%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgb(255 255 255 / 0.07) 35%,
-    rgb(255 255 255 / 0.28) 50%,
-    rgb(255 255 255 / 0.07) 65%,
-    transparent
-  );
-  rotate: 18deg;
-  translate: -100% 0;
-  opacity: 0;
-}
-.card-glass[data-glow] .card-glint::after {
-  animation: card-glint 700ms cubic-bezier(0.45, 0, 0.25, 1) 40ms;
-}
-@keyframes card-glint {
-  from {
-    translate: -100% 0;
-    opacity: 0;
-  }
-  20%,
-  80% {
-    opacity: 1;
-  }
-  to {
-    translate: 290% 0;
-    opacity: 0;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .card-glass {
     transition: none;
-  }
-  .card-glass[data-glow] .card-glint::after {
-    animation: none;
   }
 }
 

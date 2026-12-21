@@ -137,10 +137,10 @@ primer. The repo is still called precon-builder. See README.md.
   on the whole group as one undo step (`move` and `tap` take a list, `shift` slides a group). Cards light up
   (2026-12-21, the user's ask "premium and kinda glassy" after MTG Arena: `CardGlass` in `card-tile.tsx`,
   `.card-glass` in `index.css`): soft on the card under the pointer and the pointed hand card, full on highlighted
-  cards and the dragged copy, with one glint as a card lights. The box lights cards live as it reaches them (a tapped
-  card is caught by its turned shape, `[data-card]`'s first child), the large preview hides while it is drawn, and a
-  right-clicked card stays lit while its menu is open. `dialogs.tsx`: the number asked before a draw or a move,
-  tokens, restart, log. The library (2026-12-21, after
+  cards and the dragged copy, on the border only (the user's word: no sheen or glint over the card's face). The box
+  lights cards live as it reaches them (a tapped card is caught by its turned shape, `[data-card]`'s first child), the
+  large preview hides while it is drawn, and a right-clicked card stays lit while its menu is open. `dialogs.tsx`: the
+  number asked before a draw or a move, tokens, restart, log. The library (2026-12-21, after
   Moxfield's): a click draws, a right-click or its name opens `library-menu.tsx` (Draw card, Draw X, Move Top X to
   graveyard / exile / exile face down, View top / bottom / top X (P) / bottom X (Shift+P) / all (V), Shuffle, Select
   Random Card, Reveal top card, Reveal library, Play with top revealed, Move All To). Every view of a pile or the hand

@@ -79,12 +79,12 @@ The table is a game surface, and the user asked for two exceptions there (2026-1
 
 - **Next turn is blue** (`--turn` in `index.css`): the one accent color in the app.
 - **Cards light up** (`.card-glass` in `index.css`, `CardGlass` in `screens/playtest/card-tile.tsx`), after MTG Arena,
-  "premium and kinda glassy": a thin rim, brightest at the top left, a band of clear glass round it, a soft bloom and a
-  faint sheen, and one glint across the card as it lights up. Soft on the card under the pointer (on the battlefield and
-  in the hand), full on highlighted cards (clicked, or caught while the box is drawn) and on the copy being dragged. In
-  light mode it is a gap the color of the table, a dark rim and a soft shadow. With a drawn card's brief glow
-  (`.hand-arriving`), it is the only glow, shadow in dark mode and moving light in the app. Reduced motion keeps the
-  light and drops the fade and the glint.
+  "premium and kinda glassy", on the border only ("we are just focusing on the border"): a thin rim, brightest at the
+  top left, a band of clear glass round it and a soft bloom. No sheen or glint over the card's face. Soft on the card
+  under the pointer (on the battlefield and in the hand), full on highlighted cards (clicked, or caught while the box is
+  drawn) and on the copy being dragged. In light mode it is a gap the color of the table, a dark rim and a soft shadow.
+  With a drawn card's brief glow (`.hand-arriving`), it is the only glow and the only shadow in dark mode in the app.
+  Reduced motion keeps the light and drops the fade.
 
 ## Click targets
 
@@ -141,7 +141,7 @@ up without opting in. Never turn it off. Number columns are right-aligned; units
 - Lucide only, `strokeWidth={1.5}` (also set once in `index.css` for every `.lucide` icon, so shadcn's own icons
   match), color inherited from text. No filled icons, no emoji as icons.
 - Motion is 150ms for hover and press, 200ms for sheets and dialogs, ease-out. No bounce, no glow, no shimmer
-  except the Skeleton loader (and the playtest table's card light, above).
+  except the Skeleton loader (and the playtest table's card light, above, which glows but never shimmers).
 
 ## Hard bans
 

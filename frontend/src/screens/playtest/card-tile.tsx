@@ -9,14 +9,10 @@ type Size = "table" | "hand" | "fill"
 
 const WIDTH: Record<Size, string> = { table: "w-(--card-w)", hand: "w-(--hand-w)", fill: "w-full" }
 
-/** The light on a card (.card-glass in index.css): soft on the card under the pointer, full on a highlighted one. The
- *  inner span holds the glint, clipped to the card's corners. */
+/** The light round a card's border (.card-glass in index.css): soft on the card under the pointer, full on a
+ *  highlighted one. Nothing lies over the card's face. */
 export function CardGlass({ glow }: { glow?: "pointed" | "picked" }) {
-  return (
-    <span aria-hidden data-glow={glow} className="card-glass">
-      <span className="card-glint" />
-    </span>
-  )
+  return <span aria-hidden data-glow={glow} className="card-glass" />
 }
 
 /** One card on the table. A tapped card turns in place, and its light turns with it. Face-down cards show the back,
