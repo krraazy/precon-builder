@@ -5,16 +5,19 @@ import http.client
 import io
 import json
 import os
+import subprocess
+import sys
 import tempfile
 import threading
 import unittest
 from http.server import ThreadingHTTPServer
 from unittest import mock
 
-os.environ.setdefault("PCB_NO_VENV", "1")
-import app  # noqa: E402
-from pcb import net  # noqa: E402
-from pcb.audit import store  # noqa: E402
+from pcb import net
+from pcb.audit import store
+from tests import helpers
+
+app = helpers.app()
 
 IMG_OPENER = net._IMG_OPENER  # the real one: Images swaps in a mock
 
@@ -102,6 +105,36 @@ class Server(unittest.TestCase):
             code, out = self.ask("GET", "/")
         self.assertEqual(code, 200)
         self.assertIn(b"npm run", out if isinstance(out, bytes) else out.encode())
+
+
+class Factory(unittest.TestCase):
+    def test_importing_the_app_loads_nothing(self):
+        code = ("import app\n"
+                "assert app.CDB is None and app.ACCOUNTS is None and app.DECKS is None and app.FEED is None and app.SITE == ''\n"
+                "print('quiet')")
+        env = dict(os.environ, ONESHOT_URL="https://set.example", PYTHONPATH=app.ROOT)
+        out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env=env, cwd=app.ROOT, timeout=60)
+        self.assertEqual((out.returncode, out.stdout.strip()), (0, "quiet"), out.stderr)
+
+    def test_create_app_sets_everything_up(self):
+        was = {k: getattr(app, k) for k in ("MODEL", "CDB", "COMMANDERS", "CARD_NAMES", "FEED", "AUDIT_CDB", "AUDITS",
+                                            "DECKS", "ACCOUNTS", "MAIL", "PUBLIC", "SITE")}
+        self.addCleanup(lambda: [setattr(app, k, v) for k, v in was.items()])
+        with tempfile.TemporaryDirectory() as d:
+            env = os.path.join(d, ".env")
+            with open(env, "w", encoding="utf-8") as f:
+                f.write("ONESHOT_URL=https://one.example/\n")
+            with mock.patch.dict(os.environ), mock.patch.object(app, "AUDIT_POOLS", collections.OrderedDict(old=1)):
+                os.environ.pop("ONESHOT_URL", None)
+                handler = app.create_app(public=True, cards=helpers.cdb(), model=helpers.model(), env=env, quiet=True)
+                self.assertEqual(len(app.AUDIT_POOLS), 0)
+        self.assertIs(handler, app.Handler)
+        self.assertIs(app.CDB, helpers.cdb())
+        self.assertEqual((app.PUBLIC, app.SITE), (True, "https://one.example"))
+        self.assertTrue(app.COMMANDERS and app.CARD_NAMES == sorted(app.CARD_NAMES))
+        for name in ("FEED", "AUDITS", "DECKS", "ACCOUNTS", "MAIL"):
+            self.assertIsNotNone(getattr(app, name), name)
+            self.assertIsNot(getattr(app, name), was[name], name)
 
 
 class Inside(unittest.TestCase):

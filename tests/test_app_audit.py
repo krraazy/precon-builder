@@ -7,12 +7,12 @@ import threading
 import unittest
 from unittest import mock
 
-os.environ.setdefault("PCB_NO_VENV", "1")
-import app  # noqa: E402
-from pcb import cardfeed  # noqa: E402
-from pcb.audit import fixes, imports, store, tags  # noqa: E402
-from tests import helpers  # noqa: E402
-from tests.test_audit_fixes import POOL, TEYSA, pool  # noqa: E402
+from pcb import cardfeed
+from pcb.audit import fixes, imports, store, tags
+from tests import helpers
+from tests.test_audit_fixes import POOL, TEYSA, pool
+
+app = helpers.app()
 
 FULL = TEYSA + "29 Swamp\n28 Plains\n"
 
