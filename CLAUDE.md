@@ -154,7 +154,8 @@ primer. The repo is still called precon-builder. See README.md.
 - The user's product rule (2026-12-18): in the builder, tags are the player's own (any names, added and removed by
   hand). The Core Engine and primer tag cards only when an audit runs: that is the paid service. Never show primer
   tags on a builder screen.
-- The look (the user's corrections, 2026-12-18): monochrome Slash-style dark surfaces, Inter only, no accent color,
+- The look (the user's corrections, 2026-12-18): monochrome Slash-style dark surfaces, Inter only, no accent color
+  (one exception, the user's word 2026-12-21: the playtest table's Next turn button is blue, `--turn` in `index.css`),
   muted status tints only, no pills, every click target 40px+. Audit targets are glass meter bars.
 
 ## Gate

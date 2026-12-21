@@ -105,7 +105,7 @@ export function QuickActions({ onLibrary, onRestart }: { onLibrary: () => void; 
         <SquareArrowDown strokeWidth={1.5} />
         <span className="max-wide:hidden">Draw</span>
       </Button>
-      <Button aria-label="Next turn" className="max-lg:w-10 max-lg:px-0" onClick={nextTurn}>
+      <Button aria-label="Next turn" className="bg-turn text-white hover:bg-turn-hover max-lg:w-10 max-lg:px-0" onClick={nextTurn}>
         <ArrowRight strokeWidth={1.5} />
         <span className="max-lg:hidden">Next turn</span>
       </Button>

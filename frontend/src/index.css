@@ -34,6 +34,9 @@
   /* Status only (pass / warning / fail): muted, low saturation. Never decoration, never a filled bright chip. */
   --pass: #3f7a57;
   --pass-surface: rgba(63, 122, 87, 0.1);
+  /* The playtest table's Next turn button: the one accent in the app, on the user's word (2026-12-21). */
+  --turn: #2563eb;
+  --turn-hover: #1d4ed8;
   --warn: #8a6d1f;
   --warn-surface: rgba(138, 109, 31, 0.1);
   --fail: #a64545;
@@ -80,6 +83,8 @@
 
   --pass: #86b89a;
   --pass-surface: rgba(134, 184, 154, 0.12);
+  --turn: #3b82f6;
+  --turn-hover: #60a5fa;
   --warn: #c9b27c;
   --warn-surface: rgba(201, 178, 124, 0.12);
   --fail: #d08c8c;
@@ -137,6 +142,8 @@
   --color-ring: var(--ring);
   --color-pass: var(--pass);
   --color-pass-surface: var(--pass-surface);
+  --color-turn: var(--turn);
+  --color-turn-hover: var(--turn-hover);
   --color-warn: var(--warn);
   --color-warn-surface: var(--warn-surface);
   --color-fail: var(--fail);
