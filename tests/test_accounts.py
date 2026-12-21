@@ -337,6 +337,15 @@ class Online(unittest.TestCase):
         self.assertEqual((code, out["error"]), (403, "That request came from another site."))
         self.assertEqual(self.ask("/api/deck/rename", {"id": deck["id"], "name": "Ours"}, mine, {"Origin": "https://one.shot"})[0], 200)
 
+    def test_only_this_machines_pages_may_post_to_a_one_person_app(self):
+        """The screens run on Vite's port while they are worked on, and Vite sends the app's own Host."""
+        with mock.patch.object(app, "PUBLIC", False), mock.patch.object(app, "SITE", ""):
+            for origin in ("http://localhost:5173", "http://127.0.0.1:5173", "http://[::1]:5173"):
+                self.assertEqual(self.ask("/api/deck/new", {"name": "Mine"}, headers={"Origin": origin})[0], 200, origin)
+            for origin in ("https://evil.example", "http://localhost.evil.example", "null"):
+                self.assertEqual(self.ask("/api/deck/new", {"name": "Mine"}, headers={"Origin": origin})[0], 403, origin)
+        self.assertEqual(self.ask("/api/deck/new", {"name": "Mine"}, headers={"Origin": "http://localhost:5173"})[0], 403)  # public
+
     def test_too_many_links_is_a_429_and_a_public_server_without_mail_says_so(self):
         for _ in range(accounts.LINKS_PER_EMAIL[0]):
             self.assertEqual(self.ask("/api/auth/link", {"email": "me@b.co"})[0], 200)
@@ -355,6 +364,25 @@ class Online(unittest.TestCase):
     def test_the_address_in_the_email_is_the_servers_own_never_the_requests(self):
         self.ask("/api/auth/link", {"email": "me@b.co"}, headers={"Host": "evil.example"})
         self.assertTrue(self.mail.send.call_args[0][1].startswith("https://one.shot/#signin="))
+
+
+class Settings(unittest.TestCase):
+    def test_a_env_file_fills_in_what_the_environment_doesnt_set(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"ONESHOT_SMTP_USER": "kept"}, clear=False):
+            path = os.path.join(tmp, ".env")
+            with open(path, "w") as f:
+                f.write("# mail\nONESHOT_SMTP_HOST = smtp.example.com\nexport ONESHOT_MAIL_FROM=\"One Shot <hi@example.com>\"\n"
+                        "ONESHOT_SMTP_USER=other\nPATH=/nope\n#ONESHOT_SMTP_PORT=1\nnot a setting\n")
+            before = os.environ.get("PATH")
+            app.load_env(path)
+            try:
+                self.assertEqual((os.environ["ONESHOT_SMTP_HOST"], os.environ["ONESHOT_MAIL_FROM"], os.environ["ONESHOT_SMTP_USER"]),
+                                 ("smtp.example.com", "One Shot <hi@example.com>", "kept"))
+                self.assertEqual((os.environ.get("PATH"), "ONESHOT_SMTP_PORT" in os.environ), (before, False))
+            finally:
+                os.environ.pop("ONESHOT_SMTP_HOST", None)
+                os.environ.pop("ONESHOT_MAIL_FROM", None)
+            app.load_env(os.path.join(tmp, "missing"))  # no file is fine
 
 
 class OnePerson(unittest.TestCase):

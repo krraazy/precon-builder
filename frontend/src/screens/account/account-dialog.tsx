@@ -45,10 +45,8 @@ function SignIn({ onClose }: { onClose: () => void }) {
           </Button>
           {sent.link && (
             <Button
-              onClick={() => {
-                window.location.href = sent.link as string
-                window.location.reload()
-              }}
+              // The app watches the address: going to the link signs in and starts the page over.
+              onClick={() => (window.location.href = sent.link as string)}
             >
               Sign in
             </Button>
