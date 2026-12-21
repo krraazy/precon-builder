@@ -1,5 +1,7 @@
 // A deck built by hand, as app.py's /api/deck routes send it (pcb/decks.py). The app looks cards up and counts;
 // the player picks every card and writes every tag.
+import type { LandOdds } from "@/mocks/audit-detail"
+
 import { api } from "./client"
 
 export type RawCard = {
@@ -26,6 +28,12 @@ export type DeckPayload = {
   commanders: RawCard[]
   colors: string
   cards: RawDeckCard[]
+  /** Cards kept beside the deck. They are never counted, checked or audited. */
+  considering: RawDeckCard[]
+  /** The art the player picked, by card name. */
+  printings: Record<string, Printing>
+  can_undo: boolean
+  can_redo: boolean
   tags: string[]
   stats: {
     cards: number
@@ -33,6 +41,14 @@ export type DeckPayload = {
     priced: boolean
     avg_mv: number | null
     curve: { mv: number; count: number }[]
+    /** The same curve, split by card type. */
+    curve_kinds: ({ mv: number } & Record<CurveKind, number>)[]
+    lands: number
+    nonlands: number
+    median_mv: number | null
+    total_mv: number
+    /** Draw odds from the land count (pcb/odds.py); null until the deck is big enough to draw from. */
+    odds: LandOdds | null
     types: { type: string; count: number }[]
     colors: { color: string; pips: number; sources: number }[]
   }
@@ -40,6 +56,11 @@ export type DeckPayload = {
   unread: { line: string; suggestions: string[] }[]
   decklist: string
 }
+export type CurveKind = "Creature" | "Instant" | "Sorcery" | "Artifact" | "Enchantment" | "Other"
+export type Printing = { set: string; number: string }
+/** One printing of a card, for the art picker. */
+export type FoundPrinting = Printing & { set_name: string; released: string; image: string; artist: string | null }
+export type Board = "deck" | "maybe"
 /** One deck in My Decks (decks.summary). `art` is the commander's art alone, for the deck's tile; `artist` painted it. */
 export type DeckSummary = { id: string; name: string; updated: number; created: number; commanders: string[]; image: string | null; art: string | null; artist?: string | null; colors: string; cards: number }
 export type NewDeck = { name?: string; commander?: string; text?: string }
@@ -50,7 +71,12 @@ export const deckApi = {
   list: () => api<{ decks: DeckSummary[] }>("/api/decks"),
   create: (form: NewDeck) => api<DeckPayload>("/api/deck/new", form),
   open: (id: string) => api<DeckPayload>("/api/deck/open", { id }),
-  add: (id: string, name: string, qty = 1) => api<DeckPayload>("/api/deck/add", { id, name, qty }),
+  add: (id: string, name: string, qty = 1, board: Board = "deck") => api<DeckPayload>("/api/deck/add", { id, name, qty, board }),
+  move: (id: string, name: string, to: Board) => api<DeckPayload>("/api/deck/move", { id, name, to }),
+  undo: (id: string, redo = false) => api<DeckPayload>("/api/deck/undo", { id, redo }),
+  printings: (id: string, name: string) => api<{ name: string; printings: FoundPrinting[] }>("/api/deck/printings", { id, name }),
+  /** No printing puts the usual art back. */
+  printing: (id: string, name: string, printing?: Printing) => api<DeckPayload>("/api/deck/printing", { id, name, ...printing }),
   qty: (id: string, name: string, qty: number) => api<DeckPayload>("/api/deck/qty", { id, name, qty }),
   tags: (id: string, name: string, tags: string[]) => api<DeckPayload>("/api/deck/tags", { id, name, tags }),
   rename: (id: string, name: string) => api<DeckPayload>("/api/deck/rename", { id, name }),

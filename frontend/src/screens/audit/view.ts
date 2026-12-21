@@ -1,7 +1,7 @@
 // Turns the app's audit payload into the shapes the audit screen draws. Nothing is counted here: every number, word
 // and verdict comes from the payload. The sample audit in src/mocks has these same shapes.
 import type { AuditPayload, RawMetric, RawStatus } from "@/api/audit"
-import type { AuditCard, Category, Finding, Metric, Status } from "@/mocks/audit"
+import type { AuditCard, Category, Finding, ListedCard, Metric, Status } from "@/mocks/audit"
 import type { AuditDetail, DetailMetric } from "@/mocks/audit-detail"
 
 export type AuditView = {
@@ -14,6 +14,12 @@ export type AuditView = {
   categories: Category[]
   other: Finding[]
   rules: Metric[]
+  /** Every card of the deck with what the audit counts it as, the commanders first. */
+  cards: ListedCard[]
+  /** The jobs a card can be given in this audit: [key, words]. */
+  jobs: [string, string][]
+  /** The audited list as text, with every swap made so far. */
+  decklist: string
 }
 
 // Words for the three setup choices, as the app's own pages say them (pcb/audit/page.py ROLE and WINS, primer A3).
@@ -138,6 +144,11 @@ export function toView(p: AuditPayload): { audit: AuditView; detail: AuditDetail
       categories,
       other: p.findings.filter((f) => !placed.has(f.key)).map(finding),
       rules: p.rules.map(metric),
+      cards: Object.values(p.cards)
+        .map((c) => ({ name: c.name, qty: c.qty, mv: c.mv, type: c.type, typeLine: c.type_line, cost: c.cost, text: c.text, image: c.image, price: c.price, commander: p.commanders.includes(c.name), jobs: c.jobs }))
+        .sort((a, b) => Number(b.commander) - Number(a.commander)),
+      jobs: (p.jobs_here ?? []).map((key): [string, string] => [key, p.job_names?.[key] ?? key]).sort((a, b) => a[1].localeCompare(b[1])),
+      decklist: p.decklist ?? "",
     },
     detail: {
       dials: {
@@ -155,7 +166,11 @@ export function toView(p: AuditPayload): { audit: AuditView; detail: AuditDetail
       },
       detail,
       also: Object.fromEntries(p.categories.map((c) => [c.key, c.also.map(detailMetric)])),
-      curve: { piles: p.curve.piles.map((pile) => ({ mv: pile.label, have: pile.have, ideal: pile.ideal, crowded: pile.crowded })), notes: p.curve.notes.map(detailMetric) },
+      curve: {
+        piles: p.curve.piles.map((pile) => ({ mv: pile.label, have: pile.have, ideal: pile.ideal, crowded: pile.crowded, cards: pile.cards ?? [] })),
+        notes: p.curve.notes.map(detailMetric),
+        odds: p.curve.odds ?? null,
+      },
       rules: p.rules.map(detailMetric),
       brackets: Object.entries(p.brackets).map(([key, row]) => ({
         key,

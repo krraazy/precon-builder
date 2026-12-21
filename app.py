@@ -374,13 +374,16 @@ def _deck_page(state):
     return out
 
 
-def _deck_change(body, fn):
+def _deck_change(body, fn, undoable=True):
     """Load, change, save: one at a time per deck. Nothing is saved when fn refuses."""
     deck_id = body.get("id")
     _mine(DECKS, deck_id)  # a bad, deleted or somebody else's id is refused before a lock is made for it
     with DECKS.lock(deck_id):
         state = _mine(DECKS, deck_id)
+        before = decks.snapshot(state)
         fn(state)
+        if undoable:
+            decks.remember(state, before)
         return _deck_page(DECKS.save(state))
 
 
@@ -400,7 +403,33 @@ def api_deck_open(body):
 
 
 def api_deck_add(body):
-    return _deck_change(body, lambda s: decks.add(audit_cards(), s, body.get("name"), body.get("qty", 1), body.get("tags")))
+    return _deck_change(body, lambda s: decks.add(audit_cards(), s, body.get("name"), body.get("qty", 1), body.get("tags"),
+                                                  body.get("board") or "deck"))
+
+
+def api_deck_move(body):
+    return _deck_change(body, lambda s: decks.move(s, body.get("name"), body.get("to")))
+
+
+def api_deck_undo(body):
+    return _deck_change(body, decks.undo if not body.get("redo") else decks.redo, undoable=False)
+
+
+def api_deck_printing(body):
+    """The art the player picked for one card: {set, number}, or nothing for the usual art."""
+    chosen = {"set": body.get("set"), "number": body.get("number")} if body.get("set") else None
+    return _deck_change(body, lambda s: decks.set_printing(audit_cards(), s, body.get("name"), chosen))
+
+
+def api_deck_printings(body):
+    """Every printing of one card, newest first, for the art picker. One request to Scryfall, kept 30 days."""
+    _mine(DECKS, body.get("id"))
+    card = names.lookup(audit_cards(), body.get("name") or "")
+    if not card:
+        raise ValueError("I don't know that card.")
+    found = printings.of(card)
+    prefetch_images([p["image"] for p in found[:24]])
+    return {"name": card["name"], "printings": found}
 
 
 def api_deck_qty(body):
@@ -570,6 +599,8 @@ ROUTES_POST = {"/api/deck/new": api_deck_new, "/api/deck/open": api_deck_open, "
                "/api/deck/qty": api_deck_qty, "/api/deck/tags": api_deck_tags, "/api/deck/rename": api_deck_rename,
                "/api/deck/commander": api_deck_commander, "/api/deck/import": api_deck_import,
                "/api/deck/line": api_deck_line, "/api/deck/delete": api_deck_delete,
+               "/api/deck/move": api_deck_move, "/api/deck/undo": api_deck_undo,
+               "/api/deck/printing": api_deck_printing, "/api/deck/printings": api_deck_printings,
                "/api/audit/start": api_audit_start, "/api/audit/open": api_audit_open, "/api/audit/swap": api_audit_swap,
                "/api/audit/undo": api_audit_undo, "/api/audit/line": api_audit_line, "/api/audit/keep": api_audit_keep,
                "/api/audit/settings": api_audit_settings, "/api/audit/tag": api_audit_tag, "/api/audit/test": api_audit_test,

@@ -27,7 +27,7 @@ primer. The repo is still called precon-builder. See README.md.
   `pcb/net.py`, `pcb/db.py`; `pcb/audit/flavor.py` is the audit's own flavor note (first printed in the commander's
   world, or its name / flavor text names the commander).
 - The old Audit page went with `web/` (it shared one page and script with Build). The new frontend's audit screen is
-  the only audit UI; it has the overview, not yet the old Curve / Cards / Checks tabs.
+  the only audit UI, with all four tabs (Overview, Curve, Cards, Checks) since 2026-12-21.
 
 ## User preferences
 - Tags in the builder are the player's own. Only an audit tags cards with the Core Engine.
@@ -137,7 +137,7 @@ primer. The repo is still called precon-builder. See README.md.
   `data/user/decks/<id>.json`, tests `tests/test_decks.py`): New deck / Import a deck (start empty, around a
   commander or from a pasted list / Archidekt link), add any card by name (`/api/cardsearch`), Add a list, copies + / -,
   remove, make a card the commander, the player's own tags (saved with the deck now), filter, Text / Compact /
-  Images, group by card type / mana value / my tags, Export (copies the list), Audit this deck (opens the audit
+  Images, group by card type / mana value / my tags, Export (copies the list; the Considering pile isn't in it), Audit this deck (opens the audit
   dialog with the list in it). The app counts cards, curve, types, color symbols and sources, price, and says what
   breaks the format's rules (100 cards, one copy, the commander's colors, legal, unread lines); these are said, never
   blocked. No targets, suggestions or scores on this screen. `src/mocks/deck.ts` is a real `decks.page` export.
@@ -148,7 +148,34 @@ primer. The repo is still called precon-builder. See README.md.
   listed wins, so basics with several arts show one) and is the art the deck, the audit and the playtest table show.
   Export and the audit's list write it back. `pcb/printings.py` looks each printing up once with Scryfall's
   `/cards/collection` (75 a request, 2 a second) and keeps it in `data/cache/printings.json`; a printing Scryfall
-  doesn't know, or another card's, keeps the usual art. Cards added by hand show the usual art (no art picker yet).
+  doesn't know, or another card's, keeps the usual art. Cards added by hand show the usual art until the player picks one (Change the art).
+- Tinkering in the builder (2026-12-21, the user's ask "get the core Audit and Deck building and tinkering experience
+  nailed down"; tests in `tests/test_decks.py`, `tests/test_odds.py`):
+  - **Considering** (`deck["maybe"]`, `decks.BOARDS`): a pile beside the deck, the last group of the list. It is never
+    counted, checked, exported, seated on the playtest table or audited. A card is in one pile (`decks.move`,
+    `/api/deck/move`; `/api/deck/add` takes `board`); adding a considered card to the deck moves it in. A pasted list's
+    Sideboard / Maybeboard / Considering section lands there (`names.Deck.beside`, `names.BESIDE`); the audit's reader
+    still leaves those sections out.
+  - **Undo / Redo** (`decks.snapshot / remember / undo / redo`, `/api/deck/undo`, Cmd/Ctrl+Z and Shift): the last
+    `MAX_STEPS` (20) changes, kept in the deck's file (`past`, `future`), so they survive a reload. A refused change
+    and a change that changed nothing leave no step.
+  - **Change the art** (`art-dialog.tsx`, `/api/deck/printings`, `/api/deck/printing`, `printings.of`): every printing of
+    one card from one Scryfall search (first page only, kept 30 days), the pick kept in `deck["printings"]` like a
+    list's own printing, so it shows in the deck and on the playtest table and is written by Export.
+  - **Curve & Stats tab** (`deck-stats.tsx`): the curve split by card type, card types, color symbols against sources,
+    and land odds. `pcb/odds.py` is plain counting (hypergeometric; a library is the deck without its commanders, 7 + N
+    cards seen by turn N): facts only, no target. The audit's Curve tab shows the same odds from its land count
+    (`page._curve`), and they never touch the verdict.
+  - The deck tabs are only the built ones (`DECK_TABS`: Decklist, Curve & Stats). Overview and Combos have no screen;
+    Cuts & Swaps would be suggestions, which belong to the audit.
+- The audit's tabs (`audit-overview.tsx` `AuditScreen`, the verdict on top of each): Overview (setup, category tiles,
+  cards to confirm, the six categories), Curve (the curve, every nonland card at its mana value, land odds), Cards
+  (`audit-cards.tsx`: every card with what the audit counts it as; a row opens the card, where the player can say a
+  call is wrong or name a job the audit missed, saved like any card answer) and Checks (rules and bracket, cards to
+  confirm, stress tests). "Save as a deck" makes a new deck in My Decks from the audited list as it stands, swaps
+  included. The sample audit is a real payload (`src/mocks/audit-payload.ts`) run through `view.ts`;
+  `mocks/audit.ts` and `mocks/audit-detail.ts` only name shapes now. A link inside a screen opens a tab through
+  `components/tab-context.ts`.
 - `#decks` / `#audit` on the address open a section; `#deck` opens the open deck in the builder.
 - Playtest (`src/screens/playtest/`, playable since 2026-12-20): its own sidebar section (`#playtest`), a full-window
   table drawn like a playmat. A sandbox: **no rules engine, no AI opponents**; the player makes every move.

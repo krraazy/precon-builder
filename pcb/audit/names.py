@@ -19,6 +19,7 @@ EXTRAS = re.compile(r"\s*(\*[^*]*\*|\[[^\]]*\]|\^[^^]*\^)|\s+#.*$")
 COMMANDER_MARK = re.compile(r"\*CMDR\*|\[[^\]]*\bcommander\b[^\]]*\]|#!commander", re.I)
 OUTSIDE_MARK = re.compile(r"^SB:|\[[^\]]*\b(sideboard|maybeboard)\b[^\]]*\]", re.I)
 OUTSIDE = {"sideboard", "maybeboard", "companion", "considering", "tokens", "acquireboard", "wishlist", "stickers", "attractions"}
+BESIDE = {"sideboard", "maybeboard", "considering"}  # the piles a hand-built deck keeps as its Considering pile
 DECK = {"deck", "main", "mainboard", "main deck", "maindeck", "creatures", "creature", "lands", "land",
         "artifacts", "artifact", "enchantments", "enchantment", "instants", "instant", "sorceries", "sorcery",
         "planeswalkers", "planeswalker", "battles", "battle", "spells", "about", "decklist",
@@ -47,6 +48,7 @@ class Deck:
     entries: list
     unresolved: list
     printings: dict = dataclasses.field(default_factory=dict)  # oracle_id -> the printing the list names, first one
+    beside: list = dataclasses.field(default_factory=list)  # cards the list keeps beside the deck (BESIDE): never audited
 
 
 class NoCommander(ValueError):
@@ -151,7 +153,7 @@ def _unknown(cdb, name):
 
 def read(cdb, text, commanders=()):
     """Parse a pasted decklist (Moxfield, Archidekt, plain text). `commanders` names them when the list doesn't."""
-    section, deck, wanted, misread = "deck", Deck([], [], []), [], []
+    section, deck, wanted, misread, pile = "deck", Deck([], [], []), [], [], ""
     lines = [ln.strip().lstrip("-•").strip() for ln in text.splitlines()]
     numbered = 2 * sum(bool(QTY.match(ln)) for ln in lines) > sum(bool(ln) for ln in lines)
     for line in lines:
@@ -165,7 +167,7 @@ def read(cdb, text, commanders=()):
         if not m and not card:
             opens = _heading(line)
             if opens:
-                section = opens
+                section, pile = opens, re.sub(r"[\[\]#:/ ]|\(?\d+\)?", "", line).lower()
             elif section == "commander":
                 misread.append(name)
             elif not re.match(r"total\b", line, re.I) and section != "outside":
@@ -176,6 +178,8 @@ def read(cdb, text, commanders=()):
                     section = "deck"
             continue
         if section == "outside" or OUTSIDE_MARK.search(line):
+            if card and (OUTSIDE_MARK.search(line) or pile in BESIDE):
+                deck.beside.append(Entry(card, qty, name))
             continue
         leads = section == "commander" or COMMANDER_MARK.search(line)
         if leads and card and section == "commander" and deck.commanders and not can_pair(deck.commanders[0], card):

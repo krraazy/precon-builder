@@ -2,8 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 
 import { proxied } from "@/api/client"
 import { auditApi, type AuditPayload, type AuditSettings, type StartForm } from "@/api/audit"
-import { audit as sampleAudit } from "@/mocks/audit"
-import { auditDetail as sampleDetail, type AuditDetail } from "@/mocks/audit-detail"
+import type { AuditDetail } from "@/mocks/audit-detail"
+import { sampleAudit } from "@/mocks/audit-payload"
 import type { TestCard } from "@/screens/playtest/deal"
 
 import { toView, type AuditView } from "./view"
@@ -35,12 +35,14 @@ type AuditState = {
   swap: (cut: string | null, add: string | null) => Promise<boolean>
   undo: () => Promise<boolean>
   keep: (key: string, keep: boolean, reason?: string) => Promise<boolean>
-  answer: (card: string, jobKey: string, value: boolean) => Promise<boolean>
+  /** Yes, no, or null to take the answer back. Kept for every later audit. */
+  answer: (card: string, jobKey: string, value: boolean | null) => Promise<boolean>
   test: (key: string, result: "holds" | "fails" | null) => Promise<boolean>
   saveSettings: (settings: AuditSettings) => Promise<boolean>
 }
 
 const AuditContext = createContext<AuditState | null>(null)
+const sample = toView(sampleAudit)
 
 const remember = (id: string) => {
   try {
@@ -92,8 +94,8 @@ export function AuditProvider({ children }: { children: ReactNode }) {
     const view = payload ? toView(payload) : null
     const change = (call: (id: string) => Promise<AuditPayload>) => (id.current ? run(() => call(id.current as string)) : Promise.resolve(false))
     return {
-      audit: view?.audit ?? sampleAudit,
-      detail: view?.detail ?? sampleDetail,
+      audit: view?.audit ?? { ...sample.audit, id: undefined },
+      detail: view?.detail ?? sample.detail,
       live: !!payload,
       settings: payload?.settings ?? null,
       list: payload

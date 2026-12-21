@@ -1,4 +1,6 @@
 // The audit page payload, as pcb/audit/page.py sends it. The app does all the counting: this file only names fields.
+import type { LandOdds } from "@/mocks/audit-detail"
+
 import { api } from "./client"
 
 export type RawStatus = "ON" | "LOW" | "HIGH"
@@ -32,7 +34,7 @@ export type AuditPayload = {
   archetype: { name: string } | null
   verdict: { state: "no" | "you" | "watch" | "yes"; headline: string; could_change: string[] }
   findings: RawFinding[]
-  curve: { commander_mv: number; notes: RawMetric[]; piles: { mv: number; label: string; have: number; ideal: number; crowded: boolean }[] }
+  curve: { commander_mv: number; notes: RawMetric[]; odds?: LandOdds | null; piles: { mv: number; label: string; have: number; ideal: number; crowded: boolean; cards?: string[] }[] }
   turns: { turn: string; do: string }[]
   categories: { key: string; title: string; about: string; main: RawMetric; subs: RawMetric[]; also: RawMetric[] }[]
   brackets: Record<string, { aim: string; over: boolean; short: boolean }[]>
@@ -40,6 +42,11 @@ export type AuditPayload = {
   rules: RawMetric[]
   confirm: { name: string; decides: boolean; jobs: RawJob[] }[]
   cards: Record<string, RawCard>
+  /** Every job a card can be counted as in this audit (keys), and the words for each. */
+  jobs_here?: string[]
+  job_names?: Record<string, string>
+  /** The audited list as text, with every swap made so far. */
+  decklist?: string
   changes: unknown[]
 }
 export type SavedAudit = { id: string; name: string; commander: string; bracket: number; updated: number; changes: number }

@@ -321,5 +321,152 @@ class Printings(Case):
         self.assertEqual(self.asked, [["c21/263"]])
 
 
+class Considering(Case):
+    """The pile beside the deck: kept with it, never counted, exported or audited."""
+
+    def test_a_card_set_beside_the_deck_is_not_counted(self):
+        p = self.new(text=LIST)
+        q = app.api_deck_add({"id": p["id"], "name": "Mind Stone", "board": "maybe"})
+        self.assertEqual(([c["name"] for c in q["considering"]], q["stats"]["cards"]), (["Mind Stone"], p["stats"]["cards"]))
+        self.assertEqual((q["stats"]["curve"], q["stats"]["price"]), (p["stats"]["curve"], p["stats"]["price"]))
+        self.assertNotIn("Mind Stone", q["decklist"])
+        self.assertIsNone(self.card(q, "Mind Stone"))
+
+    def test_moving_a_card_out_and_back_keeps_its_copies_and_tags(self):
+        deck_id = self.new(text=LIST)["id"]
+        app.api_deck_tags({"id": deck_id, "name": "Swamp", "tags": ["mana"]})
+        p = app.api_deck_move({"id": deck_id, "name": "Swamp", "to": "maybe"})
+        self.assertEqual((p["stats"]["cards"], p["considering"][0]["qty"], p["considering"][0]["tags"]), (3, 30, ["mana"]))
+        p = app.api_deck_move({"id": deck_id, "name": "Swamp", "to": "deck"})
+        self.assertEqual((p["considering"], self.card(p, "Swamp")["qty"], self.card(p, "Swamp")["tags"]), ([], 30, ["mana"]))
+        with self.assertRaisesRegex(ValueError, "in the deck or in the Considering pile"):
+            app.api_deck_move({"id": deck_id, "name": "Swamp", "to": "sideboard"})
+        with self.assertRaisesRegex(ValueError, "isn't in the deck"):
+            app.api_deck_move({"id": deck_id, "name": "Mind Stone", "to": "maybe"})
+
+    def test_a_card_is_in_one_pile(self):
+        deck_id = self.new(text=LIST)["id"]
+        with self.assertRaisesRegex(ValueError, "already in the deck"):
+            app.api_deck_add({"id": deck_id, "name": "Sol Ring", "board": "maybe"})
+        app.api_deck_add({"id": deck_id, "name": "Mind Stone", "board": "maybe"})
+        p = app.api_deck_add({"id": deck_id, "name": "Mind Stone"})  # adding the card they were considering puts it in
+        self.assertEqual((p["considering"], self.card(p, "Mind Stone")["qty"]), ([], 1))
+
+    def test_a_list_brings_its_sideboard_and_maybeboard(self):
+        p = self.new(text=LIST + "\nSideboard\n1 Mind Stone\n1 Sol Ring\n\nMaybeboard\n2 Arcane Signet\n\nTokens\n1 Thought Vessel\n")
+        self.assertEqual([(c["name"], c["qty"]) for c in p["considering"]], [("Mind Stone", 1), ("Arcane Signet", 2)])
+        self.assertEqual(p["stats"]["cards"], 33)
+
+    def test_the_audit_never_sees_the_pile(self):
+        from pcb.audit import names
+        deck = names.read(app.audit_cards(), LIST.replace("1 Not A Real Card Name\n", "") + "\nConsidering\n1 Mind Stone\n")
+        self.assertEqual(([e.card["name"] for e in deck.beside], "Mind Stone" in [e.card["name"] for e in deck.entries]),
+                         (["Mind Stone"], False))
+
+
+class Undo(Case):
+    def test_every_change_can_be_taken_back_and_put_back(self):
+        p = self.new(text=LIST)
+        self.assertEqual((p["can_undo"], p["can_redo"]), (False, False))
+        deck_id = p["id"]
+        app.api_deck_add({"id": deck_id, "name": "Mind Stone"})
+        p = app.api_deck_qty({"id": deck_id, "name": "Sol Ring", "qty": 0})
+        self.assertEqual((self.card(p, "Sol Ring"), p["can_undo"]), (None, True))
+        p = app.api_deck_undo({"id": deck_id})
+        self.assertEqual((self.card(p, "Sol Ring")["qty"], self.card(p, "Mind Stone")["qty"], p["can_redo"]), (1, 1, True))
+        p = app.api_deck_undo({"id": deck_id})
+        self.assertEqual((self.card(p, "Mind Stone"), p["can_undo"]), (None, False))
+        with self.assertRaisesRegex(ValueError, "nothing to undo"):
+            app.api_deck_undo({"id": deck_id})
+        p = app.api_deck_undo({"id": deck_id, "redo": True})
+        p = app.api_deck_undo({"id": deck_id, "redo": True})
+        self.assertEqual((self.card(p, "Sol Ring"), self.card(p, "Mind Stone")["qty"], p["can_redo"]), (None, 1, False))
+
+    def test_a_new_change_ends_redo_and_a_refused_one_leaves_nothing(self):
+        deck_id = self.new(text=LIST)["id"]
+        app.api_deck_add({"id": deck_id, "name": "Mind Stone"})
+        app.api_deck_undo({"id": deck_id})
+        with self.assertRaises(ValueError):
+            app.api_deck_add({"id": deck_id, "name": "Not A Card At All"})
+        self.assertTrue(app.api_deck_open({"id": deck_id})["can_redo"])
+        p = app.api_deck_rename({"id": deck_id, "name": "Other"})
+        self.assertEqual((p["can_redo"], p["can_undo"]), (False, True))
+        self.assertEqual(app.api_deck_undo({"id": deck_id})["name"], "Teysa Karlov")
+
+    def test_only_the_last_steps_are_kept(self):
+        deck_id = self.new(text=LIST)["id"]
+        for n in range(2, decks.MAX_STEPS + 8):
+            app.api_deck_qty({"id": deck_id, "name": "Swamp", "qty": n})
+        self.assertEqual(len(app.DECKS.load(deck_id)["past"]), decks.MAX_STEPS)
+
+
+class Numbers(Case):
+    def test_the_curve_by_type_and_the_land_odds(self):
+        p = self.new(text="Commander\n1 Teysa Karlov\n\nDeck\n1 Sol Ring\n1 Swords to Plowshares\n38 Swamp\n59 Mind Stone\n")
+        s = p["stats"]
+        self.assertEqual((s["lands"], s["nonlands"], s["median_mv"]), (38, 62, 2))
+        self.assertEqual((s["curve_kinds"][1]["Artifact"], s["curve_kinds"][1]["Instant"], s["curve_kinds"][4]["Creature"]), (1, 1, 1))
+        self.assertEqual(sum(sum(v for k, v in row.items() if k != "mv") for row in s["curve_kinds"]), 62)
+        odds_ = s["odds"]
+        self.assertEqual((odds_["lands"], odds_["library"]), (38, 99))
+        self.assertAlmostEqual(sum(row["pct"] for row in odds_["hand"]), 100, delta=0.5)
+        self.assertEqual(odds_["hand"][3]["pct"], 29.6)  # 38 lands in 99: three in the opening seven
+        self.assertEqual([d["turn"] for d in odds_["drops"]], [2, 3, 4, 5, 6])
+        self.assertTrue(all(a["pct"] > b["pct"] for a, b in zip(odds_["drops"], odds_["drops"][1:])))
+
+    def test_no_odds_for_a_deck_too_small_to_draw_from(self):
+        self.assertIsNone(self.new(text="1 Sol Ring\n3 Swamp\n")["stats"]["odds"])
+
+
+class PickedArt(Case):
+    """The art picker: every printing of a card from one Scryfall search, and the player's pick kept with the deck."""
+    FOUND = {"data": [
+        {"set": "c21", "collector_number": "263", "set_name": "Commander 2021", "released_at": "2021-04-23", "artist": "Mike Bierek",
+         "oracle_id": None, "image_uris": {"normal": "https://cards.scryfall.io/normal/front/c/2/c21-263.jpg"}},
+        {"set": "lea", "collector_number": "270", "set_name": "Limited Edition Alpha", "released_at": "1993-08-05", "artist": "Mark Tedin",
+         "oracle_id": None, "image_uris": {"normal": "https://cards.scryfall.io/normal/front/l/e/lea-270.jpg"}},
+        {"set": "xxx", "collector_number": "1", "set_name": "Another card", "released_at": "2020-01-01", "artist": "Nobody",
+         "oracle_id": "not-this-card", "image_uris": {"normal": "https://cards.scryfall.io/normal/front/x/x/xxx-1.jpg"}}]}
+
+    def setUp(self):
+        super().setUp()
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        ring = app.audit_cards().by_name["sol ring"]["oracle_id"]
+        found = {"data": [dict(c, oracle_id=c["oracle_id"] or ring) for c in self.FOUND["data"]]}
+        self.asked = []
+        for p in (mock.patch.object(printings, "PATH", os.path.join(tmp.name, "printings.json")),
+                  mock.patch.object(printings, "_missed", set()),
+                  mock.patch.object(printings, "_fetch", side_effect=AssertionError("a picked printing is already known")),
+                  mock.patch.object(net, "get_json", lambda url, params=None, **k: self.asked.append(params) or found)):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def test_the_picker_lists_this_card_s_printings_from_one_search(self):
+        deck_id = self.new(text=LIST)["id"]
+        got = app.api_deck_printings({"id": deck_id, "name": "sol ring"})
+        self.assertEqual([(p["set"], p["number"], p["released"], p["artist"]) for p in got["printings"]],
+                         [("C21", "263", "2021", "Mike Bierek"), ("LEA", "270", "1993", "Mark Tedin")])
+        self.assertEqual((len(self.asked), self.asked[0]["unique"]), (1, "prints"))
+
+    def test_a_pick_shows_exports_and_can_be_undone(self):
+        deck_id = self.new(text=LIST)["id"]
+        app.api_deck_printings({"id": deck_id, "name": "Sol Ring"})
+        p = app.api_deck_printing({"id": deck_id, "name": "Sol Ring", "set": "lea", "number": "270"})
+        self.assertEqual((self.card(p, "Sol Ring")["image"], self.card(p, "Sol Ring")["artist"], p["printings"]["Sol Ring"]),
+                         ("https://cards.scryfall.io/normal/front/l/e/lea-270.jpg", "Mark Tedin", {"set": "LEA", "number": "270"}))
+        self.assertIn("1 Sol Ring (LEA) 270", p["decklist"])
+        p = app.api_deck_printing({"id": deck_id, "name": "Sol Ring"})
+        self.assertEqual((p["printings"], "1 Sol Ring\n" in p["decklist"]), ({}, True))
+        self.assertEqual(app.api_deck_undo({"id": deck_id})["printings"], {"Sol Ring": {"set": "LEA", "number": "270"}})
+
+    def test_what_is_not_a_printing_or_not_in_the_deck_is_refused(self):
+        deck_id = self.new(text=LIST)["id"]
+        with self.assertRaisesRegex(ValueError, "isn't a printing"):
+            app.api_deck_printing({"id": deck_id, "name": "Sol Ring", "set": "not a set!", "number": "1"})
+        with self.assertRaisesRegex(ValueError, "isn't in the deck"):
+            app.api_deck_printing({"id": deck_id, "name": "Mind Stone", "set": "c21", "number": "1"})
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -11,7 +11,9 @@ export type Section = {
   start?: string
 }
 
-export const DECK_TABS = ["Overview", "Decklist", "Curve & Stats", "Cuts & Swaps", "Combos"]
+// Only the tabs that are built. Overview and Combos come back when they have a screen; Cuts & Swaps belongs to the
+// audit (no suggestions in the builder).
+export const DECK_TABS = ["Decklist", "Curve & Stats"]
 
 export const SECTIONS: Section[] = [
   // Every deck the player has (#decks). Opening one (#deck) shows it in the builder, with the deck tabs.

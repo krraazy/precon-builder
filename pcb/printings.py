@@ -22,7 +22,9 @@ SET = re.compile(r"^[A-Za-z0-9]{2,6}$")
 NUMBER = re.compile(r"^[^\s()\[\]*#^]{1,12}$")  # 263, 263s, C21-263, 1★
 SUFFIX = re.compile(r"\s+\(([A-Za-z0-9]{2,6})\)\s+([^\s()\[\]*#^]{1,12})$")
 
+SEARCH = "https://api.scryfall.com/cards/search"
 _lock = threading.Lock()
+_search = threading.Lock()
 _missed = set()  # asked this run and not found: asked again only after a restart
 
 
@@ -120,3 +122,26 @@ def picked(chosen, fetch=True):
         if hit and hit.get("oracle_id") == card.get("oracle_id") and hit.get("image"):
             out[card["name"]] = {"image": hit["image"], "artist": hit.get("artist")}
     return out
+
+
+def of(card, limit=120):
+    """Every printing of a card for the art picker, newest first: [{set, number, set_name, released, image, artist}].
+    One search request, its first page only (Scryfall blocks apps that page through searches), kept 30 days. What it
+    finds goes into the printing cache, so picking one needs no second lookup."""
+    with _search:  # one at a time: the picker opens one card at a time anyway
+        page = net.get_json(SEARCH, {"q": "oracleid:%s game:paper" % card["oracle_id"], "unique": "prints",
+                                     "order": "released", "dir": "desc"}, cache_days=30)
+    out, found = [], {}
+    for c in (page or {}).get("data") or []:
+        p, image = make(c.get("set"), c.get("collector_number")), _image(c)
+        if not p or not image or _oracle(c) != card["oracle_id"]:
+            continue
+        found[key(p)] = {"oracle_id": card["oracle_id"], "image": image, "artist": _artist(c)}
+        out.append(dict(p, set_name=c.get("set_name") or p["set"], released=(c.get("released_at") or "")[:4],
+                        image=image, artist=_artist(c)))
+    if found:
+        with _lock:
+            cache = _load()
+            if any(k not in cache for k in found):
+                net.write_atomic(PATH, json.dumps(dict(found, **cache)))
+    return out[:limit]
