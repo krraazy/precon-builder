@@ -17,12 +17,8 @@ import {
 } from "@/components/ui/context-menu"
 import {
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
@@ -45,10 +41,9 @@ import { OpeningHand } from "./opening"
 import { ASK, type Asking } from "./asking"
 import { LibraryMenu } from "./library-menu"
 import { Stats, StatSteppers } from "./stats"
-import { Stepper } from "./stepper"
 import { ContinueGame, GameSetup } from "./setup"
-import { find, hasGame, useTable, type SeatCounter } from "./store"
-import { ActionsMenu, QuickActions } from "./toolbar"
+import { find, hasGame, useTable } from "./store"
+import { ActionsMenu, QuickActions, SeatCounters, TableSettings } from "./toolbar"
 import type { Seat, TableCard, ZoneName } from "./types"
 import { PilePanel, type Viewing } from "./viewer"
 
@@ -56,13 +51,6 @@ type Rect = { x: number; y: number; w: number; h: number }
 
 const label = "h-7 gap-1 px-1.5 text-xs font-medium"
 const item = "h-10 gap-3 px-3"
-const SEAT_COUNTERS: [SeatCounter, string][] = [
-  ["poison", "Poison"],
-  ["energy", "Energy"],
-  ["experience", "Experience"],
-  ["casts", "Commander casts"],
-  ["storm", "Storm count"],
-]
 
 /** A pile: its name and count open a menu, and its top card lies in a recessed slot that takes dropped cards. The
  *  top card can be dragged off. The slot's size follows the window's height (.zone-slot), so the four piles fit. */
@@ -200,6 +188,15 @@ function Flash() {
 export function Playtest({ onClose }: { onClose: () => void }) {
   const setup = useTable((t) => t.setup)
   const game = useTable((t) => t.game)
+  // The table and the setup cover the whole window, so the page behind them must not scroll or widen it: on a phone
+  // held sideways the app's own screen behind is a little wider than the window, and the browser would zoom the
+  // whole table out to show it.
+  useEffect(() => {
+    const page = [document.documentElement, document.body]
+    const was = page.map((el) => el.style.overflow)
+    for (const el of page) el.style.overflow = "hidden"
+    return () => page.forEach((el, i) => (el.style.overflow = was[i]))
+  }, [])
   if (setup || !hasGame(game)) return <GameSetup onClose={onClose} />
   return (
     <>
@@ -249,7 +246,6 @@ function Table({ onClose }: { onClose: () => void }) {
   const lit = box ? box.caught : chosen
   /** The cards an action on this one covers: the whole highlighted group when it is part of it. */
   const group = (id: string) => (chosen.length > 1 && chosen.includes(id) ? chosen : [id])
-  const others = game.seats.filter((s) => s.id !== mine.id)
   const { drag, start, setGhost, just, ghost } = useDrag({
     field,
     probe,
@@ -271,6 +267,11 @@ function Table({ onClose }: { onClose: () => void }) {
   // No large card while a card is dragged or a box is drawn: it would cover the cards on the way.
   const preview = drag || box ? undefined : all.find((c) => c.id === pointed && !c.faceDown && c.image)
   const about = menuCard ? find(game, menuCard) : null
+  /** The one menu is about the card (or the library) under the pointer or finger. */
+  const aim = (el: HTMLElement) => {
+    setMenuLibrary(!!el.closest("[data-drop=library]"))
+    setMenuCard(el.closest<HTMLElement>("[data-card]")?.dataset.card ?? null)
+  }
   const these = about ? group(about.card.id) : []
   const counted = mine.zones.battlefield.some((c) => these.includes(c.id) && c.counters?.length)
 
@@ -402,11 +403,9 @@ function Table({ onClose }: { onClose: () => void }) {
           data-dragging={drag ? "" : undefined}
           className="group/mat playmat table-grid fixed inset-0 z-50 overflow-clip bg-background select-none"
           style={{ "--card-scale": settings.scale } as React.CSSProperties}
-          onContextMenuCapture={(e) => {
-            const el = e.target as HTMLElement
-            setMenuLibrary(!!el.closest("[data-drop=library]"))
-            setMenuCard(el.closest<HTMLElement>("[data-card]")?.dataset.card ?? null)
-          }}
+          onContextMenuCapture={(e) => aim(e.target as HTMLElement)}
+          // A finger opens the menu with a long press, which sends no right click: the card is taken as it is touched.
+          onPointerDownCapture={(e) => e.pointerType !== "mouse" && aim(e.target as HTMLElement)}
         >
           <div ref={probe} className="invisible absolute w-(--card-w)" />
           {/* The battlefield: the whole window, under everything else. When the board is bigger than the window
@@ -436,7 +435,7 @@ function Table({ onClose }: { onClose: () => void }) {
             </div>
           </div>
 
-          <header data-drop="none" className="absolute inset-x-0 top-0 z-40 flex h-14 items-center gap-2 overflow-x-auto border-b bg-background/75 px-4 backdrop-blur-md">
+          <header data-drop="none" className="absolute inset-x-0 top-0 z-40 flex h-14 items-center gap-2 overflow-x-auto border-b bg-background/75 px-4 backdrop-blur-md max-sm:gap-1 max-sm:px-2">
             <DropdownMenu onOpenChange={(open) => open && void deckApi.list().then((r) => setDecks(r.decks), () => setDecks([]))}>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="-ml-2 min-w-16 shrink gap-2 px-2 text-base font-semibold tracking-tight xl:min-w-40">
@@ -495,21 +494,14 @@ function Table({ onClose }: { onClose: () => void }) {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="w-64 p-1.5">
-                {SEAT_COUNTERS.map(([key, name]) => (
-                  <Stepper key={key} name={name} n={mine[key]} onStep={(by) => table.seatCounter(key, by)} />
-                ))}
-                {others.length > 0 && <DropdownMenuSeparator />}
-                {others.length > 0 && <DropdownMenuLabel className="px-3 text-xs font-normal text-muted-foreground">Commander damage taken from</DropdownMenuLabel>}
-                {others.map((s) => (
-                  <Stepper key={s.id} name={s.commander} n={mine.commanderDamage[s.id] ?? 0} onStep={(by) => table.commanderDamage(s.id, by)} />
-                ))}
+                <SeatCounters />
               </DropdownMenuContent>
             </DropdownMenu>
-            <span className="px-2 text-sm whitespace-nowrap text-muted-foreground tabular-nums max-sm:hidden">Turn {game.turn}</span>
-            <div className="ml-auto flex flex-none items-center gap-1.5">
+            <span className="px-2 text-sm whitespace-nowrap text-muted-foreground tabular-nums max-bar:hidden">Turn {game.turn}</span>
+            <div className="ml-auto flex flex-none items-center gap-1.5 max-sm:gap-1">
               <QuickActions onLibrary={() => setViewing({ zone: "library" })} onRestart={() => setRestart(true)} />
-              <ActionsMenu open={pinned} onTokens={() => setTokens(true)} onLog={() => setLog(true)} />
-              <span className="mx-1 h-5 w-px bg-border" />
+              <ActionsMenu open={pinned} onTokens={() => setTokens(true)} onLog={() => setLog(true)} onLibrary={() => setViewing({ zone: "library" })} onRestart={() => setRestart(true)} />
+              <span className="mx-1 h-5 w-px bg-border max-sm:hidden" />
               <DropdownMenu>
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -522,33 +514,7 @@ function Table({ onClose }: { onClose: () => void }) {
                   <TooltipContent>Settings</TooltipContent>
                 </Tooltip>
                 <DropdownMenuContent align="end" className="w-64 p-1.5">
-                  <DropdownMenuLabel className="px-3 text-xs font-normal text-muted-foreground">When a turn begins</DropdownMenuLabel>
-                  <DropdownMenuCheckboxItem className={item} checked={settings.untap} onCheckedChange={(untap) => table.set({ untap })} onSelect={(e) => e.preventDefault()}>
-                    Untap everything
-                  </DropdownMenuCheckboxItem>
-                  <DropdownMenuCheckboxItem className={item} checked={settings.draw} onCheckedChange={(draw) => table.set({ draw })} onSelect={(e) => e.preventDefault()}>
-                    Draw a card
-                  </DropdownMenuCheckboxItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuCheckboxItem className={item} checked={settings.click} onCheckedChange={(click) => table.set({ click })} onSelect={(e) => e.preventDefault()}>
-                    Tap with a single click
-                  </DropdownMenuCheckboxItem>
-                  <DropdownMenuCheckboxItem className={item} checked={settings.snap} onCheckedChange={(snap) => table.set({ snap })} onSelect={(e) => e.preventDefault()}>
-                    Line dropped cards up on a grid
-                  </DropdownMenuCheckboxItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuLabel className="px-3 text-xs font-normal text-muted-foreground">Card size</DropdownMenuLabel>
-                  <DropdownMenuRadioGroup value={String(settings.scale)} onValueChange={(v) => table.set({ scale: Number(v) })}>
-                    {[
-                      ["0.8", "Small"],
-                      ["1", "Normal"],
-                      ["1.25", "Large"],
-                    ].map(([v, name]) => (
-                      <DropdownMenuRadioItem key={v} value={v} className={item} onSelect={(e) => e.preventDefault()}>
-                        {name}
-                      </DropdownMenuRadioItem>
-                    ))}
-                  </DropdownMenuRadioGroup>
+                  <TableSettings />
                 </DropdownMenuContent>
               </DropdownMenu>
               <Tooltip>
@@ -709,7 +675,7 @@ function Table({ onClose }: { onClose: () => void }) {
               <ContextMenuSubContent className="w-60 p-1.5">
                 <StatSteppers card={about.card} />
                 <ContextMenuSeparator />
-                <ContextMenuItem className={item} onSelect={() => table.resetStats(about.card.id)}>
+                <ContextMenuItem className={item} disabled={about.card.power === undefined && about.card.toughness === undefined && !about.card.damage} onSelect={() => table.resetStats(about.card.id)}>
                   Reset power/toughness
                 </ContextMenuItem>
               </ContextMenuSubContent>
