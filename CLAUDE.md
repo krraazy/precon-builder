@@ -275,8 +275,20 @@ primer. The repo is still called precon-builder. See README.md.
   (`tests/test_gamefacts.py` checks the words). A log saved before the notes reads `counted: False`, never a guess
   from the words. Screens: "What the log shows" on a saved game (`game-logs/facts.tsx`, from `/api/games/open`) and
   Game Logs > By deck (`by-deck.tsx`, `/api/games/decks`). The mock's facts are the app's own counting, pasted.
-  Not built from the plan's Game Review: pairing a log moment with a constitution rule, the separate block for play
-  mistakes, Pin to builder, Request swaps, By pod. No Claude call anywhere.
+  No Claude call anywhere.
+- Game Review, first part (built 2026-12-21, the user's design for the plan's decision 22: "Log Evidence ->
+  Constitution Rule", "Pull, Don't Push"; `tests/test_game_review.py`). By deck shows, under each counter, the lines
+  of **the audit the player ran on that deck** that speak to it (`gamefacts.PAIRS`: mulligans and missed land drops
+  -> Lands; a slow start -> early plays, cards at two mana or less, fast ramp; `audit_page.lines`). The audit is
+  found by the deck's name or its commander (`app._reviewed`, at most `MAX_REVIEWED` audits worked out per page);
+  without one nothing is paired and the page says to audit the deck: Game Logs never audits by itself. **Pin to
+  builder** (`/api/games/pin`) sends one counter, with its audit lines, to the deck of that name in My Decks as a
+  note (`decks.pin`, `deck["pins"]`, at most 12; the words are made by the app from the counts, never taken from the
+  request). The builder shows them in "Pinned from your games" (`pins-panel.tsx`) above its numbers, each with a
+  button to take it off (`/api/deck/unpin`). A pin changes no card, isn't an undo step, and is the only way an
+  audit's number reaches a builder screen: the player's own click. Not built from the design: the split view with
+  the log on the left, the separate block for play mistakes, highlighting the column a pin is about, Request swaps,
+  By pod.
 - "Talk this game through with Claude" on a saved game opens a dialog that says it isn't built and takes an email
   for the waitlist; opening it is the click the plan counts (`/api/claude/button`).
 - `components/notices.tsx`: the Fan Content Policy notice and Scryfall's credit under every page.

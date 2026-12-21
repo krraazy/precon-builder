@@ -44,6 +44,8 @@ type DeckState = {
   setPrinting: (name: string, printing?: Printing) => Promise<boolean>
   setQty: (name: string, qty: number) => Promise<boolean>
   setTags: (name: string, tags: string[]) => Promise<boolean>
+  /** Takes a note pinned from Game Logs off the deck. */
+  unpin: (pin: string) => Promise<boolean>
   rename: (name: string) => Promise<boolean>
   setCommanders: (names: string[]) => Promise<boolean>
   importList: (text: string) => Promise<boolean>
@@ -168,6 +170,7 @@ export function DeckProvider({ children }: { children: ReactNode }) {
       setPrinting: (name, printing) => change((i) => deckApi.printing(i, name, printing)),
       setQty: (name, qty) => change((i) => deckApi.qty(i, name, qty)),
       setTags: (name, tags) => change((i) => deckApi.tags(i, name, tags)),
+      unpin: (pin) => change((i) => deckApi.unpin(i, pin)),
       rename: (name) => change((i) => deckApi.rename(i, name)),
       setCommanders: (names) => change((i) => deckApi.commander(i, names)),
       importList: (text) => change((i) => deckApi.importList(i, text)),

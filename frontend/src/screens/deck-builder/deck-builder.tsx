@@ -20,6 +20,7 @@ import { CardSearch } from "./card-search"
 import { useDeck } from "./deck-context"
 import { DeckGrid, DeckTable, type GroupBy } from "./deck-table"
 import { NumbersPanel } from "./numbers-panel"
+import { PinsPanel } from "./pins-panel"
 
 type View = "text" | "compact" | "grid"
 
@@ -68,7 +69,7 @@ export function TextDialog({ mode, start, onClose, onSave }: { mode: "paste" | "
 /** The open deck, or the sample one until the player starts a deck. The player picks every card and writes every tag;
  *  each change goes to the app, which saves it and answers with the whole deck again. */
 export function DeckBuilder() {
-  const { deck, live, busy, error, clearError, ask, add, move, undo, redo, setQty, setTags, rename, setCommanders, importList, settle } = useDeck()
+  const { deck, live, busy, error, clearError, ask, add, move, undo, redo, setQty, setTags, unpin, rename, setCommanders, importList, settle } = useDeck()
   const { ask: askAudit } = useAudit()
   const { test } = usePlaytest()
   const [view, setView] = useState<View>("text")
@@ -261,6 +262,7 @@ export function DeckBuilder() {
         </div>
         <div className="order-1 min-w-0 xl:order-2">{view === "grid" ? <DeckGrid {...list} /> : <DeckTable {...list} compact={view === "compact"} />}</div>
         <div className="order-3 xl:sticky xl:top-34 xl:max-h-[calc(100vh-10rem)] xl:overflow-y-auto xl:rounded-xl">
+          <PinsPanel pins={deck.pins ?? []} disabled={!live || busy} onRemove={(pin) => void unpin(pin)} />
           <NumbersPanel stats={deck.stats} />
         </div>
       </div>

@@ -16,6 +16,14 @@ FLAGS = (("mulligan", "Took a mulligan"),
          ("slow_start", "No card played besides lands by turn 3"))
 
 
+# The audit's lines that speak to each thing the logs count (the user's Game Review design, 2026-12-21: "factual
+# pairings of Log Evidence -> Constitution Rule"). The pairing is fixed here; the numbers come from an audit the player
+# ran on that deck (pcb/audit), never from this file.
+PAIRS = {"mulligan": ("lands",),
+         "missed_land": ("lands",),
+         "slow_start": ("proactive", "share_0_2", "ramp_early")}
+
+
 def _plural(n, word):
     return "%d %s%s" % (n, word, "" if n == 1 else "s")
 
@@ -115,7 +123,16 @@ def by_deck(games):
                 counters.append({"key": key, "label": label, "n": sum(shown), "of": len(shown)})
         came = [min(seat["commander"]) for _, seat in played if seat["commander"]]
         out.append({"deck": deck, "games": len(played), "counters": counters,
+                    "leader": next((s.get("commander") or "" for g, seat in played for s in g.get("seats") or [] if s.get("id") == seat["id"]), ""),
                     "commander": {"turns": came, "of": len(played)} if came else None,
                     "last": [{"id": game.get("id"), "started": game.get("started"),
                               "flags": [label for key, label in FLAGS if seat["flags"].get(key)]} for game, seat in played]})
     return sorted(out, key=lambda d: (-d["games"], d["deck"].lower()))
+
+
+def pin_text(counter, check=None):
+    """One counter as a note for the builder's side panel: what the logs showed, and the audit's numbers if there are any."""
+    said = "%s in %d of %s." % (counter["label"], counter["n"], _plural(counter["of"], "game"))
+    for row in check or []:
+        said += " %s: %s, the audit aims for %s." % (row["label"], row["value"], row["aim"])
+    return said

@@ -109,24 +109,27 @@ export const sampleGames: SavedGame[] = [
     },
   },
 ];
-
 export const sampleDecks: DeckFacts[] = [
   {
     deck: "Anowon, the Ruin Thief",
     games: 1,
+    audit: null,
+    saved: null,
     counters: [
-      { key: "mulligan", label: "Took a mulligan", n: 1, of: 1 },
+      { key: "mulligan", label: "Took a mulligan", n: 1, of: 1, check: [] },
       {
         key: "missed_land",
         label: "Missed a land drop in the first four turns",
         n: 1,
         of: 1,
+        check: [],
       },
       {
         key: "slow_start",
         label: "No card played besides lands by turn 3",
         n: 0,
         of: 1,
+        check: [],
       },
     ],
     commander: { turns: [3], of: 1 },

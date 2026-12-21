@@ -7,6 +7,7 @@ audit's business (pcb/audit), which the player runs when they want it.
 """
 import os
 import re
+import time
 
 from . import net, odds, printings, roles
 from .audit import imports, names, primer, store
@@ -16,6 +17,7 @@ ROOT = os.path.join(DATA, "user", "decks")
 REQUIRED = ("id", "name", "commanders", "cards", "updated")
 MAX_CARDS = 400  # different cards in one deck: room for a maybe pile, not for a collection
 MAX_TAGS, MAX_TAG_LEN, MAX_NAME_LEN = 12, 30, 80
+MAX_PINS, MAX_PIN_LEN = 12, 400  # notes pinned from Game Logs
 MAX_STEPS = 20  # changes that can be undone, kept with the deck
 KEPT = ("name", "commanders", "cards", "maybe", "unread", "printings")  # what a change can touch, and Undo puts back
 BOARDS = ("deck", "maybe")  # the deck itself, and the Considering pile beside it (never counted, never audited)
@@ -197,6 +199,22 @@ def undo(state):
 
 def redo(state):
     return _step(state, False)
+
+
+def pin(state, text, source="Game Logs"):
+    """A note the player pinned from another screen (Game Logs > By deck), kept with the deck for the builder's side
+    panel. The player asked for each one; nothing pins by itself, and a pin never changes a card."""
+    text = _text(text, MAX_PIN_LEN, "A pinned note")
+    pins = [p for p in state.get("pins") or [] if p["text"] != text]
+    pins.append({"id": "p%d" % (max([int(p["id"][1:]) for p in state.get("pins") or []] or [0]) + 1), "text": text,
+                 "source": _text(source, 40, "A pinned note's source"), "at": time.time()})
+    state["pins"] = pins[-MAX_PINS:]
+    return state
+
+
+def unpin(state, pin_id):
+    state["pins"] = [p for p in state.get("pins") or [] if p["id"] != pin_id]
+    return state
 
 
 def rename(state, name):
@@ -461,6 +479,7 @@ def page(cdb, state, art=None):
                   "colors": [{"color": c, "pips": pips[c], "sources": sources[c]} for c in COLORS
                              if pips[c] or (sources[c] and c in (identity or COLORS))]},
         "notes": notes, "unread": state.get("unread") or [], "decklist": decklist(state),
+        "pins": state.get("pins") or [],
     }
 
 

@@ -76,6 +76,7 @@ MAIL = accounts.Mail()  # sends the sign-in link (set up with ONESHOT_SMTP_* in 
 PUBLIC = False  # True once main() serves other people: then everything saved belongs to an account or a guest
 SITE = os.environ.get("ONESHOT_URL", "").rstrip("/")  # the app's own address, for the link in the sign-in email
 COOKIE = "one_shot"
+MAX_REVIEWED = 8  # audits worked out again for one Game Logs > By deck page
 MAX_SAVED = 300  # decks, and audits, one person can keep on a public server
 REQ = threading.local()  # the request this thread is answering: user, secret, place, origin, cookie (to set)
 
@@ -592,9 +593,56 @@ def api_game_open(body):
     return {"game": dict(game, facts=gamefacts.read(game))}
 
 
+def _same(a, b):
+    return bool(a) and a.strip().casefold() == (b or "").strip().casefold()
+
+
+def _reviewed():
+    """Game Logs > By deck: what the player's logs show for each deck, counted (pcb/gamefacts.py), each counter beside
+    the lines of the audit the player last ran on that deck. A deck is known by its name, or by its commander. Nothing
+    is graded and nothing here audits a deck the player didn't audit: only an audit tags cards."""
+    cdb, found = audit_cards(), gamefacts.by_deck(ACCOUNTS.all_games(me()))
+    audits_, saved = (_list(AUDITS), _list(DECKS)) if found else ([], [])
+    checked = {}
+    for deck in found:
+        leader = lambda ids: " + ".join(c["name"] for c in (cdb.by_id.get(i) for i in ids) if c)
+        state = next((s for s in audits_ if _same(s["name"], deck["deck"]) or _same(leader(s["commanders"]), deck["leader"])), None)
+        mine = next((s for s in saved if _same(s["name"], deck["deck"])), None)
+        deck["saved"] = {"id": mine["id"], "name": mine["name"]} if mine else None
+        deck["audit"], rows = None, []
+        if state and len(checked) < MAX_REVIEWED:
+            try:
+                keys = sorted({k for c in deck["counters"] for k in gamefacts.PAIRS[c["key"]]})
+                if state["id"] not in checked:
+                    checked[state["id"]] = audit_page.lines(session.check(cdb, state, known=_known(state.get("owner"))), tuple(gamefacts.PAIRS["slow_start"]) + ("lands",))
+                rows = [r for r in checked[state["id"]] if r["key"] in keys]
+                deck["audit"] = {"id": state["id"], "name": state["name"], "bracket": state["settings"]["bracket"]}
+            except ValueError:
+                pass  # an audit that can't be read again pairs nothing
+        for c in deck["counters"]:
+            c["check"] = [r for r in rows if r["key"] in gamefacts.PAIRS[c["key"]]]
+    return found
+
+
 def api_games_decks():
-    """Game Logs > By deck: what the player's logs show for each deck, counted (pcb/gamefacts.py). Nothing is graded."""
-    return {"decks": gamefacts.by_deck(ACCOUNTS.all_games(me()))}
+    return {"decks": _reviewed()}
+
+
+def api_games_pin(body):
+    """Pin to builder: the player sends one counter to that deck's side panel in the builder, as a note to act on by
+    hand. The words are made here from the counts, never taken from the request."""
+    deck = next((d for d in _reviewed() if d["deck"] == body.get("deck")), None)
+    counter = next((c for c in deck["counters"] if c["key"] == body.get("key")), None) if deck else None
+    if not counter:
+        raise ValueError("That count is gone: the games behind it were deleted.")
+    if not deck["saved"]:
+        raise ValueError("There is no deck called %s in My Decks to pin this to." % deck["deck"])
+    _deck_change({"id": deck["saved"]["id"]}, lambda s: decks.pin(s, gamefacts.pin_text(counter, counter["check"])), undoable=False)
+    return {"pinned": deck["saved"]}
+
+
+def api_deck_unpin(body):
+    return _deck_change(body, lambda s: decks.unpin(s, body.get("pin")), undoable=False)
 
 
 def api_game_delete(body):
@@ -635,6 +683,7 @@ ROUTES_POST = {"/api/deck/new": api_deck_new, "/api/deck/open": api_deck_open, "
                "/api/auth/link": api_auth_link, "/api/auth/verify": api_auth_verify,
                "/api/auth/signout": api_auth_signout, "/api/auth/delete": api_auth_delete,
                "/api/games/save": api_game_save, "/api/games/open": api_game_open, "/api/games/delete": api_game_delete,
+               "/api/games/pin": api_games_pin, "/api/deck/unpin": api_deck_unpin,
                "/api/claude/button": api_claude_button, "/api/waitlist/join": api_waitlist_join,
                "/api/waitlist/leave": api_waitlist_leave}
 

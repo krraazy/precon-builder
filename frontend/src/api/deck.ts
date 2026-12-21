@@ -55,6 +55,8 @@ export type DeckPayload = {
   notes: { key: string; text: string }[]
   unread: { line: string; suggestions: string[] }[]
   decklist: string
+  /** Notes the player pinned from Game Logs > By deck (pcb/decks.py `pin`). Older payloads have none. */
+  pins?: { id: string; text: string; source: string; at: number }[]
 }
 export type CurveKind = "Creature" | "Instant" | "Sorcery" | "Artifact" | "Enchantment" | "Other"
 export type Printing = { set: string; number: string }
@@ -78,6 +80,7 @@ export const deckApi = {
   /** No printing puts the usual art back. */
   printing: (id: string, name: string, printing?: Printing) => api<DeckPayload>("/api/deck/printing", { id, name, ...printing }),
   qty: (id: string, name: string, qty: number) => api<DeckPayload>("/api/deck/qty", { id, name, qty }),
+  unpin: (id: string, pin: string) => api<DeckPayload>("/api/deck/unpin", { id, pin }),
   tags: (id: string, name: string, tags: string[]) => api<DeckPayload>("/api/deck/tags", { id, name, tags }),
   rename: (id: string, name: string) => api<DeckPayload>("/api/deck/rename", { id, name }),
   commander: (id: string, names: string[]) => api<DeckPayload>("/api/deck/commander", { id, names }),
