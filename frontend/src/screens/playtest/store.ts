@@ -47,10 +47,17 @@ type Table = {
   shuffle: () => void
   mulligan: () => void
   restart: () => void
-  move: (id: string, zone: ZoneName, where?: Where) => void
+  /** One card or several at once; several are one step to undo. */
+  move: (ids: string | string[], zone: ZoneName, where?: Where) => void
+  /** Slides cards across the battlefield by the same distance, in card widths. */
+  shift: (ids: string[], dx: number, dy: number) => void
+  /** Puts these library cards back on top or on the bottom, in a random order. */
+  arrange: (ids: string[], pos: "top" | "bottom") => void
+  reveal: () => void
   moveAll: (from: ZoneName, to: ZoneName) => void
   mill: (n: number) => void
-  tap: (id: string) => void
+  /** Taps them all, or untaps them all when every one is tapped already. */
+  tap: (ids: string | string[]) => void
   untapAll: () => void
   flip: (id: string) => void
   counter: (id: string, label: string, by: number) => void
@@ -89,6 +96,40 @@ function spot(seat: Seat, card: TableCard, snap: boolean) {
   const x = 0.25 + (row % 9) * 1.15
   const y = (land ? 2.45 : 0.6) + Math.floor(row / 9) * 0.35
   return snap ? { x: Math.round(x * 4) / 4, y: Math.round(y * 4) / 4 } : { x, y }
+}
+
+/** Moves one card to a pile and answers with the line for the log (nothing when only its place changed, false when
+ *  there was nothing to do). */
+function relocate(game: Game, id: string, zone: ZoneName, where: Where, snap: boolean): string | false | undefined {
+  const at = find(game, id)
+  if (!at) return false
+  const { seat, card } = at
+  // Only its place on the battlefield changed: nothing to say.
+  if (at.zone === "battlefield" && zone === "battlefield") {
+    seat.zones.battlefield.splice(at.index, 1)
+    seat.zones.battlefield.push({ ...card, x: where.x ?? card.x, y: where.y ?? card.y })
+    return undefined
+  }
+  if (at.zone === zone && zone !== "library") return false
+  seat.zones[at.zone].splice(at.index, 1)
+  const said = name(card)
+  // A token that leaves the battlefield is gone.
+  if (card.token && zone !== "battlefield") return `${said} (token) left the battlefield`
+  if (zone === "battlefield") {
+    const place = where.x === undefined || where.y === undefined ? spot(seat, card, snap) : { x: where.x, y: where.y }
+    seat.zones.battlefield.push({ ...card, ...place, tapped: where.tapped, faceDown: where.faceDown })
+    // Each cast from the command zone costs two more the next time.
+    if (at.zone === "command") seat.casts += 1
+    return `${where.faceDown ? "A face-down card" : card.name} to the battlefield${where.tapped ? " tapped" : ""} from ${ZONE[at.zone]}`
+  }
+  const plain: TableCard = { id: card.id, name: card.name, typeLine: card.typeLine, image: card.image, commander: card.commander }
+  // The top of a pile is the end of its list.
+  if (where.pos === "bottom") seat.zones[zone].unshift(plain)
+  else seat.zones[zone].push(plain)
+  if (zone === "library") return `${at.zone === "battlefield" || at.zone === "graveyard" || at.zone === "exile" ? said : "A card"} to the ${where.pos === "bottom" ? "bottom" : "top"} of the library from ${ZONE[at.zone]}`
+  // What goes from the library to the hand stays unseen in the log, like a draw.
+  if (zone === "hand" && at.zone === "library") return "A card to hand from the library"
+  return `${card.name} to ${ZONE[zone]} from ${ZONE[at.zone]}`
 }
 
 function drawCards(seat: Seat, n: number) {
@@ -201,37 +242,31 @@ export const useTable = create<Table>()(
             game.log = []
             return "New game: shuffled and drew 7"
           }),
-        move: (id, zone, where = {}) =>
+        move: (ids, zone, where = {}) =>
           act((game) => {
-            const at = find(game, id)
-            if (!at) return false
-            const { seat, card } = at
-            // Only its place on the battlefield changed: nothing to say.
-            if (at.zone === "battlefield" && zone === "battlefield") {
-              seat.zones.battlefield.splice(at.index, 1)
-              seat.zones.battlefield.push({ ...card, x: where.x ?? card.x, y: where.y ?? card.y })
-              return
-            }
-            if (at.zone === zone && zone !== "library") return false
-            seat.zones[at.zone].splice(at.index, 1)
-            const said = name(card)
-            // A token that leaves the battlefield is gone.
-            if (card.token && zone !== "battlefield") return `${said} (token) left the battlefield`
-            if (zone === "battlefield") {
-              const place = where.x === undefined || where.y === undefined ? spot(seat, card, get().settings.snap) : { x: where.x, y: where.y }
-              seat.zones.battlefield.push({ ...card, ...place, tapped: where.tapped, faceDown: where.faceDown })
-              // Each cast from the command zone costs two more the next time.
-              if (at.zone === "command") seat.casts += 1
-              return `${where.faceDown ? "A face-down card" : card.name} to the battlefield${where.tapped ? " tapped" : ""} from ${ZONE[at.zone]}`
-            }
-            const plain: TableCard = { id: card.id, name: card.name, typeLine: card.typeLine, image: card.image, commander: card.commander }
-            // The top of a pile is the end of its list.
-            if (where.pos === "bottom") seat.zones[zone].unshift(plain)
-            else seat.zones[zone].push(plain)
-            if (zone === "library") return `${at.zone === "battlefield" || at.zone === "graveyard" || at.zone === "exile" ? said : "A card"} to the ${where.pos === "bottom" ? "bottom" : "top"} of the library from ${ZONE[at.zone]}`
-            // What goes from the library to the hand stays unseen in the log, like a draw.
-            if (zone === "hand" && at.zone === "library") return "A card to hand from the library"
-            return `${card.name} to ${ZONE[zone]} from ${ZONE[at.zone]}`
+            const said = [ids].flat().map((id) => relocate(game, id, zone, where, get().settings.snap))
+            const moved = said.filter((t) => t !== false)
+            if (!moved.length) return false
+            return moved.length === 1 ? moved[0] : `${plural(moved.length, "card")} to ${ZONE[zone]}`
+          }),
+        shift: (ids, dx, dy) =>
+          act((_, seat) => {
+            const snap = get().settings.snap
+            const grid = (n: number) => Math.max(0, snap ? Math.round(n * 4) / 4 : Math.round(n * 100) / 100)
+            for (const c of seat.zones.battlefield) if (ids.includes(c.id)) Object.assign(c, { x: grid((c.x ?? 0) + dx), y: grid((c.y ?? 0) + dy) })
+          }),
+        arrange: (ids, pos) =>
+          act((_, seat) => {
+            const cards = shuffled(seat.zones.library.filter((c) => ids.includes(c.id)))
+            if (!cards.length) return false
+            const rest = seat.zones.library.filter((c) => !ids.includes(c.id))
+            seat.zones.library = pos === "top" ? [...rest, ...cards] : [...cards, ...rest]
+            return `Put ${plural(cards.length, "card")} on the ${pos} of the library in a random order`
+          }),
+        reveal: () =>
+          act((_, seat) => {
+            seat.topRevealed = !seat.topRevealed
+            return seat.topRevealed ? "Playing with the top card of the library revealed" : "The top card of the library is hidden again"
           }),
         moveAll: (from, to) =>
           act((_, seat) => {
@@ -248,12 +283,13 @@ export const useTable = create<Table>()(
             seat.zones.graveyard.push(...cards)
             return cards.length ? `Milled ${cards.map((c) => c.name).join(", ")}` : false
           }),
-        tap: (id) =>
-          act((game) => {
-            const at = find(game, id)
-            if (!at || at.zone !== "battlefield") return false
-            at.card.tapped = !at.card.tapped
-            return `${at.card.tapped ? "Tapped" : "Untapped"} ${name(at.card)}`
+        tap: (ids) =>
+          act((_, seat) => {
+            const cards = seat.zones.battlefield.filter((c) => [ids].flat().includes(c.id))
+            if (!cards.length) return false
+            const tapped = !cards.every((c) => c.tapped)
+            for (const c of cards) c.tapped = tapped
+            return `${tapped ? "Tapped" : "Untapped"} ${cards.length === 1 ? name(cards[0]) : plural(cards.length, "card")}`
           }),
         untapAll: () =>
           act((_, seat) => {

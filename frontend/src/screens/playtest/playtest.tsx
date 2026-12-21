@@ -24,6 +24,7 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
+  DropdownMenuShortcut,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
@@ -36,7 +37,7 @@ import { sampleDeck } from "@/mocks/deck"
 import { toDeck } from "@/screens/deck-builder/view"
 
 import { CardTile } from "./card-tile"
-import { LogSheet, PileDialog, RestartDialog, TokenDialog, type Viewing } from "./dialogs"
+import { AmountDialog, LogSheet, PileDialog, RestartDialog, TokenDialog, type Viewing } from "./dialogs"
 import { useDrag } from "./drag"
 import { Hand } from "./hand"
 import { find, useTable, type SeatCounter } from "./store"
@@ -203,7 +204,12 @@ export function Playtest({ onClose }: { onClose: () => void }) {
   const pinned = window.location.search.includes("actions") || undefined
   const table = useTable()
   const { game, settings, move } = table
-  const [selected, setSelected] = useState<string | null>(null)
+  /** The highlighted cards: keys, the right-click menu and a drag act on all of them together. */
+  const [selected, setSelected] = useState<string[]>([])
+  /** The box being drawn on the battlefield to highlight cards, in window pixels. */
+  const [box, setBox] = useState<{ x: number; y: number; w: number; h: number } | null>(null)
+  const boxed = useRef(false)
+  const [asking, setAsking] = useState<"draw" | "mill" | "look" | null>(null)
   const [pointed, setPointed] = useState<string | null>(null)
   /** The card the right-click menu is about; none when the table itself was clicked. */
   const [menuCard, setMenuCard] = useState<string | null>(null)
@@ -216,20 +222,31 @@ export function Playtest({ onClose }: { onClose: () => void }) {
   const probe = useRef<HTMLDivElement>(null)
 
   const mine = game.seats.find((s) => s.id === game.viewing) ?? game.seats[0]
+  const chosen = selected.filter((id) => mine.zones.battlefield.some((c) => c.id === id))
+  /** The cards an action on this one covers: the whole highlighted group when it is part of it. */
+  const group = (id: string) => (chosen.length > 1 && chosen.includes(id) ? chosen : [id])
   const others = game.seats.filter((s) => s.id !== mine.id)
   const { drag, start, setGhost, just } = useDrag({
     field,
     probe,
     snap: settings.snap,
-    onDrop: (d, drop) => move(d.card.id, drop.zone, { x: drop.x, y: drop.y }),
+    onDrop: (d, drop) => {
+      const ids = group(d.card.id)
+      // A highlighted group slides together, or goes to the pile together.
+      if (ids.length > 1 && drop.zone === "battlefield") table.shift(ids, (drop.x ?? 0) - (d.card.x ?? 0), (drop.y ?? 0) - (d.card.y ?? 0))
+      else if (ids.length > 1) move(ids, drop.zone)
+      else move(d.card.id, drop.zone, { x: drop.x, y: drop.y })
+    },
   })
   const lifted = drag?.card.id ?? null
-  const busy = !!viewing || tokens || log || restart
+  const carried = drag ? group(drag.card.id) : []
+  const busy = !!viewing || tokens || log || restart || !!asking
   // How far the board reaches, in card widths.
   const reach = { x: Math.max(0, ...mine.zones.battlefield.map((c) => c.x ?? 0)), y: Math.max(0, ...mine.zones.battlefield.map((c) => c.y ?? 0)) }
   const all = Object.values(mine.zones).flat()
   const preview = drag ? undefined : all.find((c) => c.id === pointed && !c.faceDown && c.image)
   const about = menuCard ? find(game, menuCard) : null
+  const these = about ? group(about.card.id) : []
 
   /** A key pressed while the pointer is on a card acts on that card; the others are the turn's own. */
   useEffect(() => {
@@ -246,21 +263,24 @@ export function Playtest({ onClose }: { onClose: () => void }) {
         return e.shiftKey ? t.redo() : t.undo()
       }
       if (e.metaKey || e.ctrlKey || e.altKey) return
-      const at = pointed ? find(t.game, pointed) : null
-      const card: Record<string, () => void> = at
+      if (key === "escape") return setSelected([])
+      // The card under the pointer, with its group when it is highlighted; otherwise the highlighted cards.
+      const ids = pointed ? group(pointed) : chosen
+      const card: Record<string, () => void> = ids.length
         ? {
-            t: () => t.tap(at.card.id),
-            b: () => t.move(at.card.id, "battlefield"),
-            h: () => t.move(at.card.id, "hand"),
-            g: () => t.move(at.card.id, "graveyard"),
-            e: () => t.move(at.card.id, "exile"),
-            l: () => t.move(at.card.id, "library", { pos: e.shiftKey ? "bottom" : "top" }),
+            t: () => t.tap(ids),
+            b: () => t.move(ids, "battlefield"),
+            h: () => t.move(ids, "hand"),
+            g: () => t.move(ids, "graveyard"),
+            e: () => t.move(ids, "exile"),
+            l: () => t.move(ids, "library", { pos: e.shiftKey ? "bottom" : "top" }),
           }
         : {}
       const turn: Record<string, () => void> = {
         d: () => t.draw(),
         s: t.shuffle,
         f: () => setViewing({ zone: "library" }),
+        v: () => setViewing({ zone: "library" }),
         u: t.untapAll,
         m: () => t.game.turn === 1 && t.mulligan(),
         " ": t.nextTurn,
@@ -269,7 +289,8 @@ export function Playtest({ onClose }: { onClose: () => void }) {
       const run = card[key] ?? turn[key]
       if (!run) return
       e.preventDefault()
-      if (card[key]) setPointed(null)
+      // A tapped card stays under the pointer and highlighted; a moved one is gone from there.
+      if (card[key] && key !== "t") setPointed(null)
       run()
     }
     // A card that was clicked keeps the focus: Space must not also press it.
@@ -282,7 +303,41 @@ export function Playtest({ onClose }: { onClose: () => void }) {
       window.removeEventListener("keydown", down)
       window.removeEventListener("keyup", up)
     }
-  }, [busy, pointed])
+  })
+
+  /** A click highlights one card; with Shift, Cmd or Ctrl it adds the card to the group or takes it out. */
+  const pick = (id: string, more: boolean) => setSelected(more ? (chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id]) : [id])
+  /** Dragging on the bare battlefield draws a box, and the cards it touches are highlighted. */
+  const lasso = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 || e.target !== e.currentTarget) return
+    const sheet = e.currentTarget
+    const from = { x: e.clientX, y: e.clientY }
+    let now: { x: number; y: number; w: number; h: number } | null = null
+    const drawn = (ev: globalThis.PointerEvent) => {
+      if (!now && Math.hypot(ev.clientX - from.x, ev.clientY - from.y) < 5) return
+      now = { x: Math.min(from.x, ev.clientX), y: Math.min(from.y, ev.clientY), w: Math.abs(ev.clientX - from.x), h: Math.abs(ev.clientY - from.y) }
+      setBox(now)
+    }
+    const done = () => {
+      window.removeEventListener("pointermove", drawn)
+      window.removeEventListener("pointerup", done)
+      window.removeEventListener("pointercancel", done)
+      const r = now
+      if (!r) return
+      setBox(null)
+      // The click that ends the box must not clear what it just highlighted.
+      boxed.current = true
+      window.setTimeout(() => (boxed.current = false))
+      const hit = [...sheet.querySelectorAll<HTMLElement>("[data-card]")].filter((el) => {
+        const c = el.getBoundingClientRect()
+        return c.left < r.x + r.w && c.right > r.x && c.top < r.y + r.h && c.bottom > r.y
+      })
+      setSelected(hit.map((el) => el.dataset.card!))
+    }
+    window.addEventListener("pointermove", drawn)
+    window.addEventListener("pointerup", done)
+    window.addEventListener("pointercancel", done)
+  }
 
   const addDeck = async (id: string) => {
     try {
@@ -292,7 +347,7 @@ export function Playtest({ onClose }: { onClose: () => void }) {
       // The app can't be reached: the menu simply adds nothing.
     }
   }
-  const to = (id: string, zone: ZoneName, where?: Parameters<typeof move>[2]) => () => move(id, zone, where)
+  const to = (id: string, zone: ZoneName, where?: Parameters<typeof move>[2]) => () => move(group(id), zone, where)
 
   return (
     <ContextMenu>
@@ -307,8 +362,12 @@ export function Playtest({ onClose }: { onClose: () => void }) {
           {/* The battlefield: the whole window, under everything else. When the board is bigger than the window
               (zoomed in, or a small window) it scrolls, with room at the right and the bottom to bring any card out
               from under the piles and the hand. */}
-          <div className="absolute inset-0 overflow-auto" onClick={(e) => e.target === e.currentTarget.firstElementChild && setSelected(null)}>
-            <div ref={field} className="relative min-h-full min-w-full" style={{ width: `calc(var(--card-w) * ${reach.x + 1.6} + var(--piles-w) + 2rem)`, height: `calc(3.5rem + var(--card-w) * ${reach.y + 1.8} + var(--hand-w) * 0.8)` }}>
+          <div className="absolute inset-0 overflow-auto">
+            <div
+              ref={field}
+              className="relative min-h-full min-w-full"
+              onClick={(e) => e.target === e.currentTarget && !boxed.current && !just.current && setSelected([])}
+              onPointerDown={lasso} style={{ width: `calc(var(--card-w) * ${reach.x + 1.6} + var(--piles-w) + 2rem)`, height: `calc(3.5rem + var(--card-w) * ${reach.y + 1.8} + var(--hand-w) * 0.8)` }}>
               {mine.zones.battlefield.map((c) => (
                 <div
                   key={c.id}
@@ -318,7 +377,7 @@ export function Playtest({ onClose }: { onClose: () => void }) {
                   onPointerLeave={() => setPointed(null)}
                   onPointerDown={(e) => start(e, c, "battlefield")}
                 >
-                  <CardTile card={c} selected={selected === c.id} lifted={lifted === c.id} onClick={() => !just.current && (settings.click ? table.tap(c.id) : setSelected(c.id))} onDoubleClick={() => !settings.click && table.tap(c.id)} />
+                  <CardTile card={c} selected={chosen.includes(c.id)} lifted={carried.includes(c.id)} onClick={(e) => !just.current && (settings.click ? table.tap(group(c.id)) : pick(c.id, e.shiftKey || e.metaKey || e.ctrlKey))} onDoubleClick={() => !settings.click && table.tap(group(c.id))} />
                 </div>
               ))}
             </div>
@@ -459,7 +518,7 @@ export function Playtest({ onClose }: { onClose: () => void }) {
               zone="library"
               name="Library"
               cards={mine.zones.library}
-              faceDown
+              faceDown={!mine.topRevealed}
               lifted={lifted}
               onPoint={setPointed}
               onGrab={(e, c) => start(e, c, "library")}
@@ -467,27 +526,44 @@ export function Playtest({ onClose }: { onClose: () => void }) {
               menu={
                 <>
                   <DropdownMenuItem className={item} onSelect={() => table.draw()}>
-                    Draw a card
+                    Draw
+                    <DropdownMenuShortcut>D</DropdownMenuShortcut>
                   </DropdownMenuItem>
-                  <DropdownMenuItem className={item} onSelect={() => table.draw(7)}>
-                    Draw seven
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem className={item} onSelect={() => setViewing({ zone: "library" })}>
-                    Search the library
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className={item} onSelect={() => setViewing({ zone: "library", top: 3 })}>
-                    Look at the top cards
+                  <DropdownMenuItem className={item} onSelect={() => setAsking("draw")}>
+                    Draw several
                   </DropdownMenuItem>
                   <DropdownMenuItem className={item} onSelect={table.shuffle}>
                     Shuffle
+                    <DropdownMenuShortcut>S</DropdownMenuShortcut>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  {[1, 3, 5].map((n) => (
-                    <DropdownMenuItem key={n} className={item} onSelect={() => table.mill(n)}>
-                      Mill {n}
-                    </DropdownMenuItem>
-                  ))}
+                  <DropdownMenuItem className={item} onSelect={() => setViewing({ zone: "library", top: 1 })}>
+                    Look at the top card
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className={item} onSelect={() => setViewing({ zone: "library", top: 1, bottom: true })}>
+                    Look at the bottom card
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className={item} onSelect={() => setAsking("look")}>
+                    Look at several from the top
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className={item} onSelect={() => setViewing({ zone: "library" })}>
+                    Look through it all
+                    <DropdownMenuShortcut>V</DropdownMenuShortcut>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem className={item} onSelect={() => setAsking("mill")}>
+                    Mill from the top
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className={item} onSelect={() => table.moveAll("library", "graveyard")}>
+                    Move it all to the graveyard
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className={item} onSelect={() => table.moveAll("library", "exile")}>
+                    Move it all to exile
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuCheckboxItem className={item} checked={!!mine.topRevealed} onCheckedChange={table.reveal}>
+                    Play with the top card revealed
+                  </DropdownMenuCheckboxItem>
                 </>
               }
             />
@@ -522,16 +598,32 @@ export function Playtest({ onClose }: { onClose: () => void }) {
           {/* The card under the pointer, large, just left of the piles. */}
           {preview && <img src={cardImage(preview.image!)} alt={preview.name} className="card-preview pointer-events-none absolute top-18 z-30 aspect-5/7 rounded-xl border object-cover" />}
 
-          <Hand cards={mine.zones.hand} selected={selected} lifted={lifted} dragging={!!drag} onSelect={(card) => !just.current && setSelected(card.id)} onPoint={setPointed} onGrab={(e, c) => start(e, c, "hand")} />
+          <Hand cards={mine.zones.hand} lifted={lifted} dragging={!!drag} onPoint={setPointed} onGrab={(e, c) => start(e, c, "hand")} />
+
+          {box && <div className="pointer-events-none fixed z-30 rounded-sm border border-dashed border-foreground/70 bg-foreground/5" style={{ left: box.x, top: box.y, width: box.w, height: box.h }} />}
 
           {/* The card being dragged: a copy that follows the pointer. */}
           {drag && (
             <div ref={setGhost} className="pointer-events-none fixed top-0 left-0 z-[60] aspect-5/7 w-(--card-w) overflow-hidden rounded-md border bg-elevated shadow-2xl will-change-[translate]">
               {drag.card.image && !drag.card.faceDown && drag.from !== "library" ? <img src={cardImage(drag.card.image)} alt="" className="size-full object-cover" /> : <span className="absolute inset-1.5 rounded-sm border border-input" />}
+              {carried.length > 1 && <span className="absolute top-1 right-1 rounded-sm border bg-card px-1.5 py-0.5 text-xs font-medium tabular-nums">{carried.length} cards</span>}
             </div>
           )}
 
           {viewing && <PileDialog seat={mine} viewing={viewing} onClose={() => setViewing(null)} />}
+          {asking && (
+            <AmountDialog
+              title={{ draw: "Draw several", mill: "Mill from the top", look: "Look at the top of the library" }[asking]}
+              ask={{ draw: "How many cards do you draw?", mill: "How many cards go to the graveyard?", look: "How many cards do you look at?" }[asking]}
+              most={mine.zones.library.length}
+              onClose={() => setAsking(null)}
+              onPick={(n) => {
+                if (asking === "draw") table.draw(n)
+                if (asking === "mill") table.mill(n)
+                if (asking === "look") setViewing({ zone: "library", top: n })
+              }}
+            />
+          )}
           <TokenDialog open={tokens} onClose={() => setTokens(false)} />
           <RestartDialog open={restart} onClose={() => setRestart(false)} />
           <LogSheet open={log} onClose={() => setLog(false)} />
@@ -541,8 +633,9 @@ export function Playtest({ onClose }: { onClose: () => void }) {
       <ContextMenuContent className="w-64 p-1.5">
         {about && about.zone === "battlefield" ? (
           <>
-            <ContextMenuItem className={item} onSelect={() => table.tap(about.card.id)}>
+            <ContextMenuItem className={item} onSelect={() => table.tap(these)}>
               {about.card.tapped ? "Untap" : "Tap"}
+              {these.length > 1 && ` these ${these.length}`}
               <ContextMenuShortcut>T</ContextMenuShortcut>
             </ContextMenuItem>
             <ContextMenuItem className={item} onSelect={() => table.flip(about.card.id)}>

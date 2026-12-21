@@ -132,7 +132,9 @@ primer. The repo is still called precon-builder. See README.md.
   `drag.ts`: pointer dragging, the copy follows the pointer without redrawing, drop targets are `data-drop`
   elements, anywhere else is the battlefield (positions in card widths). `playtest.tsx`: top bar, piles, one
   right-click menu for the whole table (the card under it is found by `data-card`), keys (D S F U M Space/Enter,
-  Cmd/Ctrl+Z; on the card under the pointer T B H G E L Shift+L). `dialogs.tsx`: pile viewer / library search /
+  Cmd/Ctrl+Z, V, Esc; on the card under the pointer or the highlighted group T B H G E L Shift+L). Dragging on
+  the bare mat draws a box that highlights cards (Shift/Cmd-click adds one); keys, the menu and a drag then act
+  on the whole group as one undo step (`move` and `tap` take a list, `shift` slides a group). `dialogs.tsx`: pile viewer / library search /
   top cards, tokens, restart, log. "Test Deck" on the Decks screen and the audit deals that deck (`deal.ts`); up to
   four seats from saved decks, all played by the user. Sizes come from `--card-w` in `index.css` (rem-based so
   browser zoom scales it). Not built yet: pasted lists as seats, phases and mana pool, multi-select, double-faced

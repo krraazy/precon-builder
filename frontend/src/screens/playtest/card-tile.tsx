@@ -11,7 +11,7 @@ const WIDTH: Record<Size, string> = { table: "w-(--card-w)", hand: "w-(--hand-w)
 
 /** One card on the table. A tapped card turns in place. Face-down cards show the back, and a card with no picture
  *  (a token the player made) shows its name. */
-export function CardTile({ card, size = "table", selected, lifted, onClick, onDoubleClick }: { card: TableCard; size?: Size; selected?: boolean; /** Being dragged: the card itself fades while its copy follows the pointer. */ lifted?: boolean; onClick?: () => void; onDoubleClick?: () => void }) {
+export function CardTile({ card, size = "table", selected, lifted, onClick, onDoubleClick }: { card: TableCard; size?: Size; selected?: boolean; /** Being dragged: the card itself fades while its copy follows the pointer. */ lifted?: boolean; onClick?: (e: React.MouseEvent) => void; onDoubleClick?: () => void }) {
   const shown = !card.faceDown && card.image
   return (
     <div data-card={card.id} className={cn("relative flex flex-none touch-none items-center justify-center", WIDTH[size], lifted && "opacity-30")}>
@@ -24,7 +24,7 @@ export function CardTile({ card, size = "table", selected, lifted, onClick, onDo
         className={cn(
           "relative aspect-5/7 h-auto w-full flex-none overflow-hidden rounded-md border bg-elevated p-0 transition-transform duration-200 ease-out active:not-aria-[haspopup]:translate-y-0",
           card.tapped && "rotate-90",
-          selected && "ring-1 ring-foreground",
+          selected && "ring-2 ring-foreground",
         )}
       >
         {shown ? (
