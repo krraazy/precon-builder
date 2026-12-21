@@ -18,7 +18,8 @@ const none: string[] = []
  *  Arena (the user's pick, 2026-12-21): on an arc, evenly spaced, each casting a soft shadow on the one before. Only the cards take clicks: the battlefield around them
  *  stays live. A card is dragged out of the hand, or played with a double click. Every size follows --hand-w.
  *  While a card is dragged, the hand comes up and shows where to drop it only once the card is close to it, so picking
- *  a card up on the battlefield leaves the hand tucked away (the user's ask, 2026-12-21). */
+ *  a card up on the battlefield leaves the hand tucked away (the user's ask, 2026-12-21). On a touch screen a tap on a
+ *  card does what the pointer does: the hand comes up with that card pointed, until a touch elsewhere. */
 export function Hand({ cards, lifted, dragging, ghost, onPoint, onGrab, onView }: { cards: TableCard[]; /** The card being dragged. */ lifted: string | null; /** Some card is being dragged. */ dragging: boolean; /** The dragged card's copy that follows the pointer. */ ghost: RefObject<HTMLDivElement | null>; onPoint: (id: string | null) => void; onGrab: (e: PointerEvent<HTMLElement>, card: TableCard) => void; /** Opens the hand in the side panel. */ onView: () => void }) {
   const { move, moveAll, sortHand, discardRandom, revealHand } = useTable()
   const arriving = useTable((t) => t.drew?.ids) ?? none
@@ -27,6 +28,21 @@ export function Hand({ cards, lifted, dragging, ghost, onPoint, onGrab, onView }
   const [near, setNear] = useState(false)
   const column = useRef<HTMLDivElement>(null)
   const row = useRef<HTMLDivElement>(null)
+  /** Where a finger touched a card: a touch that ends close by is a tap, not a drag. */
+  const touched = useRef<{ x: number; y: number } | null>(null)
+  // A finger has no hover: a tap on a card brings the hand up with that card pointed, and a touch anywhere else on
+  // the table puts it back down.
+  useEffect(() => {
+    if (!open) return
+    const away = (e: globalThis.PointerEvent) => {
+      if (e.pointerType === "mouse" || column.current?.contains(e.target as Node)) return
+      setOpen(false)
+      setOver(null)
+      onPoint(null)
+    }
+    window.addEventListener("pointerdown", away, true)
+    return () => window.removeEventListener("pointerdown", away, true)
+  }, [open, onPoint])
   // While a card is dragged, watch how close it is to the hand. Close means the dragged card reaches within a quarter
   // of a card of the hand's cards, or, for a small or empty hand, of a band three cards wide at the bottom middle.
   // Once the hand is up it reaches higher, so the card has to be taken clearly away before the hand tucks back.
@@ -122,8 +138,9 @@ export function Hand({ cards, lifted, dragging, ghost, onPoint, onGrab, onView }
           ref={row}
           data-drop="hand"
           className={cn("pointer-events-auto flex origin-bottom rounded-t-lg", slide, open && !dragging && "scale-115", close && "min-h-[calc(var(--hand-w)*1.4)] min-w-[calc(var(--hand-w)*3)] outline outline-1 outline-input hover:outline-foreground")}
-          onPointerEnter={() => setOpen(true)}
-          onPointerLeave={() => {
+          onPointerEnter={(e) => e.pointerType === "mouse" && setOpen(true)}
+          onPointerLeave={(e) => {
+            if (e.pointerType !== "mouse") return
             setOpen(false)
             setOver(null)
             onPoint(null)
@@ -142,11 +159,23 @@ export function Hand({ cards, lifted, dragging, ghost, onPoint, onGrab, onView }
                 // A card just drawn makes its room and stays unseen until its flight lands (.hand-arriving).
                 className={cn("hand-slot w-(--hand-w) origin-bottom", big ? "z-50" : "z-0", arriving.includes(c.id) && "hand-arriving")}
                 style={{ marginLeft: i ? `calc(${overlap})` : 0, rotate: `${angle}deg`, translate: `calc(var(--hand-w) * ${shift}) calc(var(--hand-w) * ${t * t * 0.1})`, "--i": Math.min(arriving.indexOf(c.id), 7) } as React.CSSProperties}
-                onPointerEnter={() => {
+                onPointerEnter={(e) => {
+                  if (e.pointerType !== "mouse") return
                   setOver(i)
                   onPoint(c.id)
                 }}
-                onPointerDown={(e) => onGrab(e, c)}
+                onPointerDown={(e) => {
+                  touched.current = e.pointerType === "mouse" ? null : { x: e.clientX, y: e.clientY }
+                  onGrab(e, c)
+                }}
+                onPointerUp={(e) => {
+                  const at = touched.current
+                  touched.current = null
+                  if (!at || Math.hypot(e.clientX - at.x, e.clientY - at.y) > 8) return
+                  setOpen(true)
+                  setOver(i)
+                  onPoint(c.id)
+                }}
               >
                 {/* The pointed card stands upright, rises clear of the fan and grows. Its place in the fan (the slot
                     above) stays put, so the pointer never falls off it. */}

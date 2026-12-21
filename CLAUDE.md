@@ -224,9 +224,17 @@ primer. The repo is still called precon-builder. See README.md.
   (`game.rules`), Start game deals them all (`deal.table`); the user plays every seat ("play against yourself"), and
   the deck's name in the top bar switches seats or adds one. "Test Deck" on the Decks screen and the audit opens the
   setup with that deck in Player 1; Restart offers Pick new decks. Sizes come from `--card-w` in `index.css` (rem-based so
-  browser zoom scales it). Not built yet: pasted lists as seats, phases and mana pool, multi-select, double-faced
-  cards, tokens with art, trigger reminders, phone layout. No test file: checked by
-  driving it in Chromium.
+  browser zoom scales it). Narrow windows and touch (2026-12-21, the coordinator's "go through the less common menus
+  and phone sizes"): what the top bar has no room for moves into the Actions menu (`toolbar.tsx`, `media.ts`): Counters
+  under 1280px, the turn number, Undo, Redo and Restart under 816px (`max-bar`), and on a phone (under 640px) Draw,
+  Search, Shuffle and Settings too (`SeatCounters` and `TableSettings` are the same rows as the top bar's menus). On a
+  phone a submenu opens inside its menu, along the menu's bottom (`index.css`), never off the screen's edge. A long
+  press opens a card's menu (the table's `aim` takes the card on pointerdown: a long press sends no right click); a
+  tap on a hand card raises the hand until a touch elsewhere. While the table or the setup is open the page behind
+  can't scroll (`Playtest`): on a phone held sideways the app behind is wider than the window and the browser zoomed
+  the whole table out. Checked by touch at 390x844, 844x390, 768x1024 and 1024x768. Not built yet: pasted lists as
+  seats, phases and mana pool, double-faced cards, tokens with art, trigger reminders, pinch to zoom. No test file:
+  checked by driving it in Chromium.
 - The user's product rule (2026-12-18): in the builder, tags are the player's own (any names, added and removed by
   hand). The Core Engine and primer tag cards only when an audit runs. Never show primer
   tags on a builder screen.

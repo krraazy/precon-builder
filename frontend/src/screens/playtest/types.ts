@@ -105,7 +105,8 @@ export const isLand = (c: TableCard) => /\bLand\b/.test(c.typeLine.split("//")[0
 /** A creature's numbers as the table shows them: the printed (or set) power and toughness, moved by its +1/+1 and
  *  -1/-1 counters, and what is left of the toughness after damage. None for a card with no numbers at all. */
 export function stats(c: TableCard) {
-  const [p, t] = (c.pt ?? "").split("/").map((n) => parseInt(n, 10) || 0)
+  // A card with no printed numbers (a land, say) reads 0/0 once the player gives it some.
+  const [p = 0, t = 0] = (c.pt ?? "").split("/").map((n) => parseInt(n, 10) || 0)
   if (c.pt === undefined && c.power === undefined && c.toughness === undefined) return null
   const bump = (c.counters?.find((k) => k.label === "+1/+1")?.n ?? 0) - (c.counters?.find((k) => k.label === "-1/-1")?.n ?? 0)
   const power = (c.power ?? p) + bump

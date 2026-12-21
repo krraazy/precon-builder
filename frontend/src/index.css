@@ -205,9 +205,11 @@
   background-size: 20px 20px;
 }
 
-/* The width where the playtest top bar has room for every button's word. */
+/* The playtest top bar: `wide` is where every button has room for its word; under `bar` there is no room for every
+   button, and Undo, Redo, Restart and the turn number move into the Actions menu (playtest/media.ts says the same). */
 @theme {
   --breakpoint-wide: 90rem;
+  --breakpoint-bar: 51rem;
 }
 
 /* The playtest table's sizes. A card is 6rem wide, so the browser's zoom (Ctrl or Cmd with + and -) makes the cards
@@ -246,6 +248,28 @@
 .zone-slot {
   height: var(--slot-h);
   aspect-ratio: 5 / 7;
+}
+/* On a phone a submenu has no room beside its menu and would open off the edge of the screen. It opens inside its
+   menu instead, along the menu's bottom and as wide as the menu, so it is always on screen; a tap on the rest of the
+   menu closes it. (Only the playtest table has submenus.) */
+@media (width < 40rem) {
+  [data-slot="dropdown-menu-content"],
+  [data-slot="context-menu-content"] {
+    contain: layout;
+  }
+  [data-radix-popper-content-wrapper]:has(> [data-slot="dropdown-menu-sub-content"], > [data-slot="context-menu-sub-content"]) {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    inset: 0.5rem !important;
+    min-width: 0 !important;
+    transform: none !important;
+  }
+  [data-slot="dropdown-menu-sub-content"],
+  [data-slot="context-menu-sub-content"] {
+    width: auto !important;
+    max-height: 100% !important;
+  }
 }
 /* The large card: beside the piles, never taller than the room under the top bar. */
 .card-preview {

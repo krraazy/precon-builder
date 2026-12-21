@@ -344,7 +344,11 @@ export const useTable = create<Table>()(
           say(`Top card: ${top.name}`)
         },
         revealHand: () =>
-          act((_, seat) => (seat.zones.hand.length ? `Revealed the hand: ${seat.zones.hand.map((c) => c.name).join(", ")}` : false)),
+          act((_, seat) => {
+            if (!seat.zones.hand.length) return false
+            say(`Revealed the hand (${plural(seat.zones.hand.length, "card")}). The game log names them.`)
+            return `Revealed the hand: ${seat.zones.hand.map((c) => c.name).join(", ")}`
+          }),
         note: (text) => act(() => text),
         moveAll: (from, to) =>
           act((_, seat) => {
@@ -375,7 +379,10 @@ export const useTable = create<Table>()(
           }),
         untapAll: () =>
           act((_, seat) => {
-            if (!seat.zones.battlefield.some((c) => c.tapped)) return false
+            if (!seat.zones.battlefield.some((c) => c.tapped)) {
+              say("Nothing is tapped.")
+              return false
+            }
             for (const c of seat.zones.battlefield) c.tapped = false
             return "Untapped everything"
           }),
@@ -420,7 +427,12 @@ export const useTable = create<Table>()(
             const at = find(game, id)
             if (!at || at.zone !== "battlefield") return false
             const c = at.card
-            const [p, t] = (c.pt ?? "").split("/").map((n) => parseInt(n, 10) || 0)
+            const [p = 0, t = 0] = (c.pt ?? "").split("/").map((n) => parseInt(n, 10) || 0)
+            // A card with no printed numbers (a land made a creature, say) starts at 0/0.
+            if (c.pt === undefined) {
+              c.power ??= 0
+              c.toughness ??= 0
+            }
             if (key === "damage") c.damage = Math.max(0, (c.damage ?? 0) + by)
             else if (key === "power") c.power = (c.power ?? p) + by
             else c.toughness = (c.toughness ?? t) + by
@@ -434,13 +446,17 @@ export const useTable = create<Table>()(
           act((game) => {
             const at = find(game, id)
             if (!at) return false
+            if (at.card.power === undefined && at.card.toughness === undefined && !at.card.damage) return false
             Object.assign(at.card, { power: undefined, toughness: undefined, damage: undefined })
             return `${name(at.card)}: printed power and toughness again`
           }),
         proliferate: () =>
           act((_, seat) => {
             const with_ = seat.zones.battlefield.filter((c) => c.counters?.length)
-            if (!with_.length && !seat.poison) return false
+            if (!with_.length && !seat.poison) {
+              say("No counters to add to.")
+              return false
+            }
             for (const c of with_) for (const k of c.counters ?? []) k.n += 1
             if (seat.poison) seat.poison += 1
             return `Proliferate: one more of each counter on ${plural(with_.length, "card")}`
