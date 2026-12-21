@@ -80,9 +80,10 @@ The table is a game surface, and the user asked for two exceptions there (2026-1
 - **Next turn is blue** (`--turn` in `index.css`): the one accent color in the app.
 - **Cards light up** (`.card-glass` in `index.css`, `CardGlass` in `screens/playtest/card-tile.tsx`), after MTG Arena,
   "premium and kinda glassy", on the border only ("we are just focusing on the border"): a thin rim, brightest at the
-  top left, a band of clear glass round it and a soft bloom. No sheen or glint over the card's face. Soft on the card
-  under the pointer (on the battlefield and in the hand), full on highlighted cards (clicked, or caught while the box is
-  drawn) and on the copy being dragged. In light mode it is a gap the color of the table, a dark rim and a soft shadow.
+  top left, a band of clear glass round it and a soft bloom. No sheen or glint over the card's face. The same full
+  light on the card under the pointer, on the battlefield and in the hand ("it needs to highlight when the mouse
+  hovers"), on highlighted cards (clicked, or caught the moment the box touches them) and on the copy being dragged.
+  In light mode it is a gap the color of the table, a dark rim and a soft shadow.
   With a drawn card's brief glow (`.hand-arriving`), it is the only glow and the only shadow in dark mode in the app.
   Reduced motion keeps the light and drops the fade.
 

@@ -136,8 +136,9 @@ primer. The repo is still called precon-builder. See README.md.
   the bare mat draws a box that highlights cards (Shift/Cmd-click adds one); keys, the menu and a drag then act
   on the whole group as one undo step (`move` and `tap` take a list, `shift` slides a group). Cards light up
   (2026-12-21, the user's ask "premium and kinda glassy" after MTG Arena: `CardGlass` in `card-tile.tsx`,
-  `.card-glass` in `index.css`): soft on the card under the pointer and the pointed hand card, full on highlighted
-  cards and the dragged copy, on the border only (the user's word: no sheen or glint over the card's face). The box
+  `.card-glass` in `index.css`): the same full light on the card under the pointer (the user: "it needs to highlight
+  when the mouse hovers"), the pointed hand card, highlighted cards and the dragged copy, on the border only (no sheen
+  or glint over the card's face). The box
   lights cards live as it reaches them (a tapped card is caught by its turned shape, `[data-card]`'s first child), the
   large preview hides while it is drawn, and a right-clicked card stays lit while its menu is open. `dialogs.tsx`: the
   number asked before a draw or a move, tokens, restart, log. The library (2026-12-21, after

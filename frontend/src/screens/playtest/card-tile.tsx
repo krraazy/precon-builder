@@ -9,7 +9,7 @@ type Size = "table" | "hand" | "fill"
 
 const WIDTH: Record<Size, string> = { table: "w-(--card-w)", hand: "w-(--hand-w)", fill: "w-full" }
 
-/** The light round a card's border (.card-glass in index.css): soft on the card under the pointer, full on a
+/** The light round a card's border (.card-glass in index.css), the same on the card under the pointer and on a
  *  highlighted one. Nothing lies over the card's face. */
 export function CardGlass({ glow }: { glow?: "pointed" | "picked" }) {
   return <span aria-hidden data-glow={glow} className="card-glass" />
