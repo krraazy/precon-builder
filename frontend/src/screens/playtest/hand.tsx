@@ -1,9 +1,9 @@
 import { cn } from "cn"
-import { ArrowDownAZ, ChevronDown, Dices, Shuffle, Trash2 } from "lucide-react"
+import { ChevronDown } from "lucide-react"
 import { useState, type PointerEvent } from "react"
 
 import { Button } from "@/components/ui/button"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 
 import { CardTile } from "./card-tile"
 import { useTable } from "./store"
@@ -15,8 +15,8 @@ const item = "h-10 gap-3 px-3"
  *  above the window's edge. Moving the pointer onto it brings the whole hand up and makes it bigger; the card under
  *  the pointer grows again and its neighbours step aside. Only the cards take clicks: the battlefield around them
  *  stays live. A card is dragged out of the hand, or played with a double click. Every size follows --hand-w. */
-export function Hand({ cards, lifted, dragging, onPoint, onGrab }: { cards: TableCard[]; /** The card being dragged. */ lifted: string | null; /** Some card is being dragged: the hand shows where to drop it. */ dragging: boolean; onPoint: (id: string | null) => void; onGrab: (e: PointerEvent<HTMLElement>, card: TableCard) => void }) {
-  const { move, moveAll, sortHand, discardRandom } = useTable()
+export function Hand({ cards, lifted, dragging, onPoint, onGrab, onView }: { cards: TableCard[]; /** The card being dragged. */ lifted: string | null; /** Some card is being dragged: the hand shows where to drop it. */ dragging: boolean; onPoint: (id: string | null) => void; onGrab: (e: PointerEvent<HTMLElement>, card: TableCard) => void; /** Opens the hand in the side panel. */ onView: () => void }) {
+  const { move, moveAll, sortHand, discardRandom, revealHand } = useTable()
   const [open, setOpen] = useState(false)
   const [over, setOver] = useState<number | null>(null)
   // The more cards, the tighter the overlap, so the hand never grows past about half of the room left of the piles.
@@ -40,24 +40,47 @@ export function Hand({ cards, lifted, dragging, onPoint, onGrab }: { cards: Tabl
               <ChevronDown strokeWidth={1.5} className="text-muted-foreground" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" side="top" className="w-64 p-1.5">
-            <DropdownMenuItem className={item} disabled={cards.length < 2} onSelect={sortHand}>
-              <ArrowDownAZ strokeWidth={1.5} />
-              Sort: lands first, then by name
+          <DropdownMenuContent align="start" side="top" className="w-60 p-1.5">
+            <DropdownMenuItem className={item} disabled={!cards.length} onSelect={revealHand}>
+              Reveal Hand
             </DropdownMenuItem>
             <DropdownMenuItem className={item} disabled={!cards.length} onSelect={discardRandom}>
-              <Dices strokeWidth={1.5} />
-              Discard one at random
+              Discard Random
             </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem className={item} disabled={!cards.length} onSelect={() => moveAll("hand", "graveyard")}>
-              <Trash2 strokeWidth={1.5} />
-              Discard the hand
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger className={item}>Move All To</DropdownMenuSubTrigger>
+              <DropdownMenuSubContent className="w-56 p-1.5">
+                <DropdownMenuItem className={item} onSelect={() => moveAll("hand", "battlefield")}>
+                  Battlefield
+                </DropdownMenuItem>
+                <DropdownMenuItem className={item} onSelect={() => moveAll("hand", "graveyard")}>
+                  Graveyard
+                </DropdownMenuItem>
+                <DropdownMenuItem className={item} onSelect={() => moveAll("hand", "exile")}>
+                  Exile
+                </DropdownMenuItem>
+                <DropdownMenuItem className={item} onSelect={() => moveAll("hand", "library")}>
+                  Library, shuffled in
+                </DropdownMenuItem>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+            <DropdownMenuItem className={item} disabled={!cards.length} onSelect={onView}>
+              View all
             </DropdownMenuItem>
-            <DropdownMenuItem className={item} disabled={!cards.length} onSelect={() => moveAll("hand", "library")}>
-              <Shuffle strokeWidth={1.5} />
-              Shuffle the hand into the library
-            </DropdownMenuItem>
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger className={item}>Sort Hand</DropdownMenuSubTrigger>
+              <DropdownMenuSubContent className="w-56 p-1.5">
+                <DropdownMenuItem className={item} onSelect={() => sortHand("type")}>
+                  Lands first, then by name
+                </DropdownMenuItem>
+                <DropdownMenuItem className={item} onSelect={() => sortHand("name")}>
+                  By name
+                </DropdownMenuItem>
+                <DropdownMenuItem className={item} onSelect={() => sortHand("mv")}>
+                  By mana value
+                </DropdownMenuItem>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
           </DropdownMenuContent>
         </DropdownMenu>
         <div

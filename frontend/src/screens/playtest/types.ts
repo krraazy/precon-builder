@@ -13,6 +13,8 @@ export type TableCard = {
   token?: boolean
   commander?: boolean
   counters?: { label: string; n: number }[]
+  /** Mana value, for the pile panel's filter. */
+  mv?: number
   /** Printed power and toughness, as "2/4". Kept in every pile. */
   pt?: string
   /** The player's own power and toughness on the battlefield, in place of the printed ones. */

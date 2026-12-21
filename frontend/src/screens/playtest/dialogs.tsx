@@ -1,153 +1,34 @@
-import { ChevronDown, Minus, Plus } from "lucide-react"
-import { useState } from "react"
+import { useRef, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet"
-import { cardImage } from "@/lib/card-image"
 
 import { useTable } from "./store"
-import type { Seat, TableCard, ZoneName } from "./types"
 
-const item = "h-10 px-3"
-
-/** Which pile is open, and for the library whether it is a search or a look at the top cards. */
-export type Viewing = { zone: "library" | "graveyard" | "exile"; top?: number; /** Count from the bottom of the library. */ bottom?: boolean }
-
-const TITLE = { library: "Library", graveyard: "Graveyard", exile: "Exile" }
-
-/** A pile laid out to look through. Clicking a card says where it goes. A library search lists the cards by name, so
- *  it gives nothing away about their order; a look at the top shows them in order, the top card first. */
-export function PileDialog({ seat, viewing, onClose }: { seat: Seat; viewing: Viewing | null; onClose: () => void }) {
-  const { move, shuffle, arrange } = useTable()
-  const [q, setQ] = useState("")
-  const [top, setTop] = useState(viewing?.top ?? 3)
-  if (!viewing) return null
-  const { zone } = viewing
-  const looking = zone === "library" && viewing.top !== undefined
-  const pile = viewing.bottom ? [...seat.zones[zone]] : [...seat.zones[zone]].reverse()
-  const cards = looking ? pile.slice(0, top) : zone === "library" ? pile.sort((a, b) => a.name.localeCompare(b.name)) : pile
-  const found = cards.filter((c) => c.name.toLowerCase().includes(q.trim().toLowerCase()))
-  const ids = cards.map((c) => c.id)
-  const send = (c: TableCard, to: ZoneName, pos?: "top" | "bottom") => move(c.id, to, { pos })
-  return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="flex max-h-[85svh] flex-col sm:max-w-4xl">
-        <DialogHeader>
-          <DialogTitle>{looking ? `${viewing.bottom ? "Bottom" : "Top"} of the library` : TITLE[zone]}</DialogTitle>
-          <DialogDescription>
-            {looking ? `The ${viewing.bottom ? "bottom" : "top"} card is first. Click a card to move it.` : `${seat.zones[zone].length} cards. Click a card to move it.`}
-          </DialogDescription>
-        </DialogHeader>
-        {looking ? (
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">Cards to look at</span>
-            <Button variant="outline" size="icon" aria-label="One fewer" disabled={top <= 1} onClick={() => setTop(top - 1)}>
-              <Minus strokeWidth={1.5} />
-            </Button>
-            <span className="w-8 text-center font-medium tabular-nums">{Math.min(top, pile.length)}</span>
-            <Button variant="outline" size="icon" aria-label="One more" disabled={top >= pile.length} onClick={() => setTop(top + 1)}>
-              <Plus strokeWidth={1.5} />
-            </Button>
-          </div>
-        ) : (
-          <Input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter by name" aria-label="Filter by name" className="h-10" />
-        )}
-        <div className="-mx-1 grid min-h-40 flex-1 grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] content-start gap-3 overflow-y-auto p-1">
-          {found.map((c) => (
-            <DropdownMenu key={c.id}>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" aria-label={c.name} className="relative aspect-5/7 h-auto w-full overflow-hidden rounded-md border bg-elevated p-0">
-                  {c.image ? <img src={cardImage(c.image)} alt="" loading="lazy" className="size-full object-cover" /> : <span className="p-2 text-xs whitespace-normal">{c.name}</span>}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-56 p-1.5">
-                <DropdownMenuItem className={item} onSelect={() => send(c, "hand")}>
-                  To hand
-                </DropdownMenuItem>
-                <DropdownMenuItem className={item} onSelect={() => send(c, "battlefield")}>
-                  To the battlefield
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem className={item} onSelect={() => send(c, "library", "top")}>
-                  Top of the library
-                </DropdownMenuItem>
-                <DropdownMenuItem className={item} onSelect={() => send(c, "library", "bottom")}>
-                  Bottom of the library
-                </DropdownMenuItem>
-                {zone !== "graveyard" && (
-                  <DropdownMenuItem className={item} onSelect={() => send(c, "graveyard")}>
-                    To the graveyard
-                  </DropdownMenuItem>
-                )}
-                {zone !== "exile" && (
-                  <DropdownMenuItem className={item} onSelect={() => send(c, "exile")}>
-                    To exile
-                  </DropdownMenuItem>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ))}
-          {!found.length && <p className="col-span-full py-8 text-center text-sm text-muted-foreground">{cards.length ? "No card by that name." : "Nothing here."}</p>}
-        </div>
-        <DialogFooter>
-          {zone === "library" && !looking && (
-            <Button
-              variant="outline"
-              onClick={() => {
-                shuffle()
-                onClose()
-              }}
-            >
-              Shuffle and close
-            </Button>
-          )}
-          {looking && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" disabled={!cards.length}>
-                  All of these
-                  <ChevronDown strokeWidth={1.5} className="text-muted-foreground" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-64 p-1.5">
-                <DropdownMenuItem className={item} onSelect={() => arrange(ids, "top")}>
-                  Back on top in a random order
-                </DropdownMenuItem>
-                <DropdownMenuItem className={item} onSelect={() => arrange(ids, "bottom")}>
-                  On the bottom in a random order
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                {(["battlefield", "hand", "graveyard", "exile"] as const).map((to) => (
-                  <DropdownMenuItem key={to} className={item} onSelect={() => move(ids, to)}>
-                    {{ battlefield: "To the battlefield", hand: "To hand", graveyard: "To the graveyard", exile: "To exile" }[to]}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
-          <Button onClick={onClose}>Done</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  )
-}
-
-/** Asks for a number of cards, for drawing, milling or looking at several. */
-export function AmountDialog({ title, ask, most, onPick, onClose }: { title: string; ask: string; most: number; onPick: (n: number) => void; onClose: () => void }) {
-  const [n, setN] = useState("3")
+/** Asks for a number of cards, for drawing, moving or viewing several. */
+export function AmountDialog({ title, label, most, onPick, onClose }: { title: string; label: string; most: number; onPick: (n: number) => void; onClose: () => void }) {
+  const [n, setN] = useState("")
+  const field = useRef<HTMLInputElement>(null)
   const amount = Math.min(most, Math.max(0, Math.floor(Number(n)) || 0))
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-sm">
+      <DialogContent
+        className="sm:max-w-md"
+        // The menu that asked hands the focus back as it closes: the number field takes it.
+        onOpenAutoFocus={(e) => {
+          e.preventDefault()
+          field.current?.focus()
+        }}
+      >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{ask}</DialogDescription>
+          <DialogDescription className="sr-only">At most {most}.</DialogDescription>
         </DialogHeader>
         <form
-          className="flex gap-2"
+          className="flex flex-col gap-4"
           onSubmit={(e) => {
             e.preventDefault()
             if (!amount) return
@@ -155,10 +36,15 @@ export function AmountDialog({ title, ask, most, onPick, onClose }: { title: str
             onPick(amount)
           }}
         >
-          <Input autoFocus inputMode="numeric" value={n} onChange={(e) => setN(e.target.value.replace(/\D/g, ""))} onFocus={(e) => e.target.select()} aria-label="How many" className="h-10 tabular-nums" />
-          <Button type="submit" disabled={!amount}>
-            {amount > 1 ? `${amount} cards` : "1 card"}
-          </Button>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="amount">{label}</Label>
+            <Input id="amount" ref={field} autoFocus inputMode="numeric" value={n} onChange={(e) => setN(e.target.value.replace(/\D/g, ""))} className="h-10 tabular-nums" />
+          </div>
+          <DialogFooter>
+            <Button type="submit" disabled={!amount}>
+              Confirm
+            </Button>
+          </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

@@ -54,8 +54,14 @@ type Table = {
   /** Puts these library cards back on top or on the bottom, in a random order. */
   arrange: (ids: string[], pos: "top" | "bottom") => void
   reveal: () => void
+  /** Shows the top card of the library once: says its name. */
+  revealTop: () => void
+  revealHand: () => void
+  /** A line for the log with nothing moved. */
+  note: (text: string) => void
   moveAll: (from: ZoneName, to: ZoneName) => void
-  mill: (n: number) => void
+  /** The top cards of the library to the graveyard, or to exile (face down or not). */
+  mill: (n: number, to?: "graveyard" | "exile", faceDown?: boolean) => void
   /** Taps them all, or untaps them all when every one is tapped already. */
   tap: (ids: string | string[]) => void
   untapAll: () => void
@@ -76,7 +82,7 @@ type Table = {
   setLife: (to: number) => void
   seatCounter: (key: SeatCounter, by: number) => void
   commanderDamage: (from: string, by: number) => void
-  sortHand: () => void
+  sortHand: (by?: "type" | "name" | "mv") => void
   discardRandom: () => void
   roll: (sides: number) => void
   clearLog: () => void
@@ -88,7 +94,7 @@ let made = 0
 const fresh = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${made++}`
 
 /** A card as it is in any pile but the battlefield: no tap, counters, damage or place. */
-const plain = (c: TableCard): TableCard => ({ id: c.id, name: c.name, typeLine: c.typeLine, image: c.image, commander: c.commander, pt: c.pt })
+const plain = (c: TableCard): TableCard => ({ id: c.id, name: c.name, typeLine: c.typeLine, image: c.image, commander: c.commander, mv: c.mv, pt: c.pt })
 
 /** The seat and pile a card is in. */
 export function find(game: Game, id: string) {
@@ -281,20 +287,33 @@ export const useTable = create<Table>()(
             seat.topRevealed = !seat.topRevealed
             return seat.topRevealed ? "Playing with the top card of the library revealed" : "The top card of the library is hidden again"
           }),
+        revealTop: () => {
+          const top = get().game.seats.find((x) => x.id === get().game.viewing)?.zones.library.at(-1)
+          if (!top) return
+          act(() => `Revealed ${top.name} from the top of the library`)
+          say(`Top card: ${top.name}`)
+        },
+        revealHand: () =>
+          act((_, seat) => (seat.zones.hand.length ? `Revealed the hand: ${seat.zones.hand.map((c) => c.name).join(", ")}` : false)),
+        note: (text) => act(() => text),
         moveAll: (from, to) =>
           act((_, seat) => {
             const cards = seat.zones[from].filter((c) => !c.token)
             if (!cards.length) return false
             seat.zones[from] = []
-            seat.zones[to].push(...cards.map((c) => (plain(c))))
+            const snap = get().settings.snap
+            // On the battlefield each card gets a free place of its own.
+            for (const c of cards) seat.zones[to].push(to === "battlefield" ? { ...plain(c), ...spot(seat, c, snap) } : plain(c))
             if (to === "library") seat.zones.library = shuffled(seat.zones.library)
             return `${plural(cards.length, "card")} from ${ZONE[from]} ${to === "library" ? "shuffled into" : "to"} ${ZONE[to]}`
           }),
-        mill: (n) =>
+        mill: (n, to = "graveyard", faceDown) =>
           act((_, seat) => {
             const cards = seat.zones.library.splice(Math.max(0, seat.zones.library.length - n), n).reverse()
-            seat.zones.graveyard.push(...cards)
-            return cards.length ? `Milled ${cards.map((c) => c.name).join(", ")}` : false
+            seat.zones[to].push(...cards.map((c) => (faceDown ? { ...c, faceDown: true } : c)))
+            if (!cards.length) return false
+            if (faceDown) return `Exiled ${plural(cards.length, "card")} face down from the top of the library`
+            return `${to === "exile" ? "Exiled from the top of the library:" : "Milled"} ${cards.map((c) => c.name).join(", ")}`
           }),
         tap: (ids) =>
           act((_, seat) => {
@@ -417,9 +436,10 @@ export const useTable = create<Table>()(
             seat.commanderDamage[from] = n
             return `Commander damage from ${game.seats.find((s) => s.id === from)?.commander ?? "a commander"}: ${n}`
           }),
-        sortHand: () =>
+        sortHand: (by = "type") =>
           act((_, seat) => {
-            seat.zones.hand.sort((a, b) => Number(isLand(b)) - Number(isLand(a)) || a.name.localeCompare(b.name))
+            const name = (a: TableCard, b: TableCard) => a.name.localeCompare(b.name)
+            seat.zones.hand.sort(by === "name" ? name : by === "mv" ? (a, b) => (a.mv ?? 0) - (b.mv ?? 0) || name(a, b) : (a, b) => Number(isLand(b)) - Number(isLand(a)) || name(a, b))
           }),
         discardRandom: () =>
           act((_, seat) => {

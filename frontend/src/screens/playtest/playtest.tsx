@@ -24,7 +24,6 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
-  DropdownMenuShortcut,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
@@ -38,14 +37,17 @@ import { toDeck } from "@/screens/deck-builder/view"
 
 import { CardTile } from "./card-tile"
 import { CounterBadges, CountersDialog } from "./counters"
-import { AmountDialog, LogSheet, PileDialog, RestartDialog, TokenDialog, type Viewing } from "./dialogs"
+import { AmountDialog, LogSheet, RestartDialog, TokenDialog } from "./dialogs"
 import { useDrag } from "./drag"
 import { Hand } from "./hand"
+import { ASK, type Asking } from "./asking"
+import { LibraryMenu } from "./library-menu"
 import { Stats, StatSteppers } from "./stats"
 import { Stepper } from "./stepper"
 import { find, useTable, type SeatCounter } from "./store"
 import { ActionsMenu, QuickActions } from "./toolbar"
 import type { Seat, TableCard, ZoneName } from "./types"
+import { PilePanel, type Viewing } from "./viewer"
 
 const label = "h-7 gap-1 px-1.5 text-xs font-medium"
 const item = "h-10 gap-3 px-3"
@@ -66,6 +68,7 @@ function Pile({
   faceDown,
   lifted,
   menu,
+  hint,
   onPoint,
   onGrab,
   onClick,
@@ -78,6 +81,8 @@ function Pile({
   lifted: string | null
   /** The pile's own menu. Without one, the name is plain. */
   menu?: React.ReactNode
+  /** What a click and a right-click do, said on hover. */
+  hint?: string
   onPoint: (id: string | null) => void
   onGrab: (e: PointerEvent<HTMLElement>, card: TableCard) => void
   onClick?: () => void
@@ -98,27 +103,32 @@ function Pile({
               <ChevronDown strokeWidth={1.5} className="text-muted-foreground" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-60 p-1.5">
+          <DropdownMenuContent align="end" className="w-60 p-1.5" onCloseAutoFocus={(e) => e.preventDefault()}>
             {menu}
           </DropdownMenuContent>
         </DropdownMenu>
       ) : (
         <span className={cn(label, "flex items-center")}>{name}</span>
       )}
-      <Button
-        variant="ghost"
-        data-drop={zone}
-        data-card={shown ? top.id : undefined}
-        aria-label={shown ? `${name}: ${top.name} on top` : name}
-        className="zone-slot relative touch-none overflow-hidden rounded-lg border border-input bg-card/85 p-0 shadow-inner backdrop-blur-sm group-data-dragging/mat:hover:border-foreground"
-        onPointerEnter={() => shown && onPoint(top.id)}
-        onPointerLeave={() => onPoint(null)}
-        onPointerDown={(e) => cards.at(-1) && onGrab(e, cards.at(-1)!)}
-        onClick={onClick}
-        onDoubleClick={onDoubleClick}
-      >
-        {shown ? <img src={cardImage(top.image!)} alt="" draggable={false} className="size-full object-cover" /> : top ? <span className="absolute inset-1.5 rounded-md border border-input" /> : null}
-      </Button>
+      <Tooltip open={hint ? undefined : false}>
+        <TooltipTrigger asChild>
+          <Button
+            variant="ghost"
+            data-drop={zone}
+            data-card={shown ? top.id : undefined}
+            aria-label={shown ? `${name}: ${top.name} on top` : name}
+            className="zone-slot relative touch-none overflow-hidden rounded-lg border border-input bg-card/85 p-0 shadow-inner backdrop-blur-sm group-data-dragging/mat:hover:border-foreground"
+            onPointerEnter={() => shown && onPoint(top.id)}
+            onPointerLeave={() => onPoint(null)}
+            onPointerDown={(e) => cards.at(-1) && onGrab(e, cards.at(-1)!)}
+            onClick={onClick}
+            onDoubleClick={onDoubleClick}
+          >
+            {shown ? <img src={cardImage(top.image!)} alt="" draggable={false} className="size-full object-cover" /> : top ? <span className="absolute inset-1.5 rounded-md border border-input" /> : null}
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent side="left">{hint}</TooltipContent>
+      </Tooltip>
     </div>
   )
 }
@@ -195,10 +205,12 @@ export function Playtest({ onClose }: { onClose: () => void }) {
   /** The box being drawn on the battlefield to highlight cards, in window pixels. */
   const [box, setBox] = useState<{ x: number; y: number; w: number; h: number } | null>(null)
   const boxed = useRef(false)
-  const [asking, setAsking] = useState<"draw" | "mill" | "look" | null>(null)
+  const [asking, setAsking] = useState<Asking | null>(null)
   const [pointed, setPointed] = useState<string | null>(null)
   /** The card the right-click menu is about; none when the table itself was clicked. */
   const [menuCard, setMenuCard] = useState<string | null>(null)
+  /** The right-click was on the library pile: the menu is the library's own. */
+  const [menuLibrary, setMenuLibrary] = useState(false)
   const [viewing, setViewing] = useState<Viewing | null>(null)
   const [tokens, setTokens] = useState(false)
   /** The cards whose counters are being edited, and whether the dialog opened to name a new one. */
@@ -228,7 +240,7 @@ export function Playtest({ onClose }: { onClose: () => void }) {
   })
   const lifted = drag?.card.id ?? null
   const carried = drag ? group(drag.card.id) : []
-  const busy = !!viewing || tokens || log || restart || !!asking || !!countering
+  const busy = tokens || log || restart || !!asking || !!countering
   // How far the board reaches, in card widths.
   const reach = { x: Math.max(0, ...mine.zones.battlefield.map((c) => c.x ?? 0)), y: Math.max(0, ...mine.zones.battlefield.map((c) => c.y ?? 0)) }
   const all = Object.values(mine.zones).flat()
@@ -281,6 +293,7 @@ export function Playtest({ onClose }: { onClose: () => void }) {
         s: t.shuffle,
         f: () => setViewing({ zone: "library" }),
         v: () => setViewing({ zone: "library" }),
+        p: () => setAsking(e.shiftKey ? "bottom" : "top"),
         u: t.untapAll,
         m: () => t.game.turn === 1 && t.mulligan(),
         " ": t.nextTurn,
@@ -356,7 +369,11 @@ export function Playtest({ onClose }: { onClose: () => void }) {
           data-dragging={drag ? "" : undefined}
           className="group/mat playmat table-grid fixed inset-0 z-50 overflow-hidden bg-background select-none"
           style={{ "--card-scale": settings.scale } as React.CSSProperties}
-          onContextMenuCapture={(e) => setMenuCard((e.target as HTMLElement).closest<HTMLElement>("[data-card]")?.dataset.card ?? null)}
+          onContextMenuCapture={(e) => {
+            const el = e.target as HTMLElement
+            setMenuLibrary(!!el.closest("[data-drop=library]"))
+            setMenuCard(el.closest<HTMLElement>("[data-card]")?.dataset.card ?? null)
+          }}
         >
           <div ref={probe} className="invisible absolute w-(--card-w)" />
           {/* The battlefield: the whole window, under everything else. When the board is bigger than the window
@@ -525,49 +542,8 @@ export function Playtest({ onClose }: { onClose: () => void }) {
               onPoint={setPointed}
               onGrab={(e, c) => start(e, c, "library")}
               onClick={() => !just.current && table.draw()}
-              menu={
-                <>
-                  <DropdownMenuItem className={item} onSelect={() => table.draw()}>
-                    Draw
-                    <DropdownMenuShortcut>D</DropdownMenuShortcut>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className={item} onSelect={() => setAsking("draw")}>
-                    Draw several
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className={item} onSelect={table.shuffle}>
-                    Shuffle
-                    <DropdownMenuShortcut>S</DropdownMenuShortcut>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem className={item} onSelect={() => setViewing({ zone: "library", top: 1 })}>
-                    Look at the top card
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className={item} onSelect={() => setViewing({ zone: "library", top: 1, bottom: true })}>
-                    Look at the bottom card
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className={item} onSelect={() => setAsking("look")}>
-                    Look at several from the top
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className={item} onSelect={() => setViewing({ zone: "library" })}>
-                    Look through it all
-                    <DropdownMenuShortcut>V</DropdownMenuShortcut>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem className={item} onSelect={() => setAsking("mill")}>
-                    Mill from the top
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className={item} onSelect={() => table.moveAll("library", "graveyard")}>
-                    Move it all to the graveyard
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className={item} onSelect={() => table.moveAll("library", "exile")}>
-                    Move it all to exile
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuCheckboxItem className={item} checked={!!mine.topRevealed} onCheckedChange={table.reveal}>
-                    Play with the top card revealed
-                  </DropdownMenuCheckboxItem>
-                </>
-              }
+              hint="Click to draw (D) · Right-click for more"
+              menu={<LibraryMenu kind="dropdown" seat={mine} onAsk={setAsking} onView={setViewing} />}
             />
             {(["graveyard", "exile"] as const).map((zone) => (
               <Pile
@@ -582,7 +558,7 @@ export function Playtest({ onClose }: { onClose: () => void }) {
                 menu={
                   <>
                     <DropdownMenuItem className={item} onSelect={() => setViewing({ zone })}>
-                      Look through it
+                      View all
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem className={item} disabled={!mine.zones[zone].length} onSelect={() => table.moveAll(zone, "library")}>
@@ -600,7 +576,7 @@ export function Playtest({ onClose }: { onClose: () => void }) {
           {/* The card under the pointer, large, just left of the piles. */}
           {preview && <img src={cardImage(preview.image!)} alt={preview.name} className="card-preview pointer-events-none absolute top-18 z-30 aspect-5/7 rounded-xl border object-cover" />}
 
-          <Hand cards={mine.zones.hand} lifted={lifted} dragging={!!drag} onPoint={setPointed} onGrab={(e, c) => start(e, c, "hand")} />
+          <Hand cards={mine.zones.hand} lifted={lifted} dragging={!!drag} onPoint={setPointed} onGrab={(e, c) => start(e, c, "hand")} onView={() => setViewing({ zone: "hand" })} />
 
           {box && <div className="pointer-events-none fixed z-30 rounded-sm border border-dashed border-foreground/70 bg-foreground/5" style={{ left: box.x, top: box.y, width: box.w, height: box.h }} />}
 
@@ -612,17 +588,20 @@ export function Playtest({ onClose }: { onClose: () => void }) {
             </div>
           )}
 
-          {viewing && <PileDialog seat={mine} viewing={viewing} onClose={() => setViewing(null)} />}
+          {viewing && <PilePanel key={JSON.stringify(viewing)} seat={mine} viewing={viewing} onClose={() => setViewing(null)} />}
           {asking && (
             <AmountDialog
-              title={{ draw: "Draw several", mill: "Mill from the top", look: "Look at the top of the library" }[asking]}
-              ask={{ draw: "How many cards do you draw?", mill: "How many cards go to the graveyard?", look: "How many cards do you look at?" }[asking]}
+              title={ASK[asking].title}
+              label={ASK[asking].label}
               most={mine.zones.library.length}
               onClose={() => setAsking(null)}
               onPick={(n) => {
                 if (asking === "draw") table.draw(n)
-                if (asking === "mill") table.mill(n)
-                if (asking === "look") setViewing({ zone: "library", top: n })
+                if (asking === "graveyard") table.mill(n)
+                if (asking === "exile") table.mill(n, "exile")
+                if (asking === "exileDown") table.mill(n, "exile", true)
+                if (asking === "top") setViewing({ zone: "library", top: n })
+                if (asking === "bottom") setViewing({ zone: "library", top: n, bottom: true })
               }}
             />
           )}
@@ -633,8 +612,11 @@ export function Playtest({ onClose }: { onClose: () => void }) {
         </div>
       </ContextMenuTrigger>
 
-      <ContextMenuContent className="w-64 p-1.5">
-        {about && about.zone === "battlefield" ? (
+      {/* A row may open a dialog: the menu must not take the focus back from it as it closes. */}
+      <ContextMenuContent className="w-64 p-1.5" onCloseAutoFocus={(e) => e.preventDefault()}>
+        {menuLibrary ? (
+          <LibraryMenu kind="context" seat={mine} onAsk={setAsking} onView={setViewing} />
+        ) : about && about.zone === "battlefield" ? (
           <>
             <ContextMenuItem className={item} onSelect={() => table.tap(these)}>
               {about.card.tapped ? "Untap" : "Tap"}
@@ -752,7 +734,7 @@ export function Playtest({ onClose }: { onClose: () => void }) {
             </ContextMenuItem>
           </>
         )}
-        {about && (
+        {about && !menuLibrary && (
           <>
             {about.zone !== "hand" && (
               <ContextMenuItem className={item} onSelect={to(about.card.id, "hand")}>
