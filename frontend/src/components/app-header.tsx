@@ -5,13 +5,14 @@ import { Button } from "@/components/ui/button"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { Kbd } from "@/components/ui/kbd"
 import { SidebarTrigger } from "@/components/ui/sidebar"
-import { useAudit } from "@/screens/audit/audit-context"
+import { useDeck } from "@/screens/deck-builder/deck-context"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 /** Title, search and Import on the first row; one layer of rectangular view tabs on the second, when the page has
  *  tabs (My Decks has none: its decks have them once one is open). */
 export function AppHeader({ section, tab, onTab }: { section: Section; tab: string; onTab: (tab: string) => void }) {
-  const { ask } = useAudit()
+  // Import brings a list in as a new deck in My Decks (an audit starts from Audit a Deck in the sidebar).
+  const { ask } = useDeck()
   return (
     <header className="sticky top-0 z-10 border-b bg-background">
       <div className="flex h-16 items-center gap-3 px-4 md:px-6">
@@ -27,7 +28,7 @@ export function AppHeader({ section, tab, onTab }: { section: Section; tab: stri
               <Kbd>⌘K</Kbd>
             </InputGroupAddon>
           </InputGroup>
-          <Button variant="outline" onClick={() => ask(true)}>
+          <Button variant="outline" onClick={() => ask("import")}>
             <Download />
             Import
           </Button>
