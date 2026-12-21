@@ -20,11 +20,17 @@ export type SeatFacts = {
 }
 /** `counted` is false for a game saved before the table wrote notes that can be counted. */
 export type GameFacts = { counted: boolean; seats: SeatFacts[] }
+/** One line of an audit in short: what the deck has, what the audit aims for, and how the audit put it. */
+export type AuditLine = { key: string; label: string; value: string; aim: string; said: string }
 /** One deck across its last ten counted games: how often each thing came up. */
 export type DeckFacts = {
   deck: string
   games: number
-  counters: { key: string; label: string; n: number; of: number }[]
+  /** `check`: the lines of the audit the player ran on this deck that speak to this counter (none without one). */
+  counters: { key: string; label: string; n: number; of: number; check: AuditLine[] }[]
+  /** The audit the lines come from, and the deck in My Decks with this name (where a counter can be pinned). */
+  audit: { id: string; name: string; bracket: number } | null
+  saved: { id: string; name: string } | null
   commander: { turns: number[]; of: number } | null
   last: { id: string; started: number; flags: string[] }[]
 }
@@ -37,6 +43,8 @@ export type GameToSave = { id: string; started?: number; turn: number; rules?: {
 export const gamesApi = {
   list: () => api<{ games: GameSummary[] }>("/api/games"),
   decks: () => api<{ decks: DeckFacts[] }>("/api/games/decks"),
+  /** Pin to builder: one counter becomes a note on that deck in My Decks. */
+  pin: (deck: string, key: string) => api<{ pinned: { id: string; name: string } }>("/api/games/pin", { deck, key }),
   open: (id: string) => api<{ game: SavedGame }>("/api/games/open", { id }),
   remove: (id: string) => api<{ games: GameSummary[] }>("/api/games/delete", { id }),
 }

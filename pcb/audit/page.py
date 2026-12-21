@@ -121,6 +121,15 @@ def _row(m, metrics):
             "cards": [{"name": n, "why": why} for n, why in m.cards]}
 
 
+def lines(audit, keys):
+    """A few of the audit's lines in short, for a screen beside the audit (Game Logs pairs them with what the logs show)."""
+    out = []
+    for m in audit.metrics:
+        if m.key in keys and m.value is not None and primer.aim(m.target) != "no target":
+            out.append({"key": m.key, "label": m.label, "value": _number(m), "aim": primer.aim(m.target), "said": _said(m)})
+    return sorted(out, key=lambda r: list(keys).index(r["key"]))
+
+
 def _cards(audit):
     labels, named = dict(JOBS), dict(JOBS)  # named: every archetype's jobs too, for answers given in another deck
     for mod in primer.modules():
