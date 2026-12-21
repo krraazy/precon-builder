@@ -14,7 +14,7 @@ const none: string[] = []
 
 /** The hand floats over the bottom of the battlefield. At rest it is tucked away: about half of each card shows
  *  above the window's edge. Moving the pointer onto it brings the whole hand up and makes it bigger; the card under
- *  the pointer stands upright, rises and grows, and its neighbours step aside. The cards lie in a fan, as in MTG
+ *  the pointer stands upright, rises, grows and lights up, and its neighbours step aside. The cards lie in a fan, as in MTG
  *  Arena (the user's pick, 2026-12-21): on an arc, evenly spaced, each casting a soft shadow on the one before. Only the cards take clicks: the battlefield around them
  *  stays live. A card is dragged out of the hand, or played with a double click. Every size follows --hand-w. */
 export function Hand({ cards, lifted, dragging, onPoint, onGrab, onView }: { cards: TableCard[]; /** The card being dragged. */ lifted: string | null; /** Some card is being dragged: the hand shows where to drop it. */ dragging: boolean; onPoint: (id: string | null) => void; onGrab: (e: PointerEvent<HTMLElement>, card: TableCard) => void; /** Opens the hand in the side panel. */ onView: () => void }) {
@@ -121,7 +121,7 @@ export function Hand({ cards, lifted, dragging, onPoint, onGrab, onView }: { car
                 {/* The pointed card stands upright, rises clear of the fan and grows. Its place in the fan (the slot
                     above) stays put, so the pointer never falls off it. */}
                 <div className="hand-card origin-bottom rounded-md" style={{ rotate: big ? `${-angle}deg` : "0deg", translate: big ? "0 -14%" : "0 0", scale: big ? "1.25" : "1" }}>
-                  <CardTile card={c} size="hand" lifted={lifted === c.id} onDoubleClick={() => move(c.id, "battlefield")} />
+                  <CardTile card={c} size="hand" pointed={big} lifted={lifted === c.id} onDoubleClick={() => move(c.id, "battlefield")} />
                 </div>
               </div>
             )

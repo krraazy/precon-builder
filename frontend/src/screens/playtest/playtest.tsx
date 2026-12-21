@@ -35,7 +35,7 @@ import { cardImage } from "@/lib/card-image"
 import { sampleDeck } from "@/mocks/deck"
 import { toDeck } from "@/screens/deck-builder/view"
 
-import { CardTile } from "./card-tile"
+import { CardGlass, CardTile } from "./card-tile"
 import { CounterBadges, CountersDialog } from "./counters"
 import { AmountDialog, LogSheet, RestartDialog, TokenDialog } from "./dialogs"
 import { useDrag } from "./drag"
@@ -50,6 +50,8 @@ import { find, useTable, type SeatCounter } from "./store"
 import { ActionsMenu, QuickActions } from "./toolbar"
 import type { Seat, TableCard, ZoneName } from "./types"
 import { PilePanel, type Viewing } from "./viewer"
+
+type Rect = { x: number; y: number; w: number; h: number }
 
 const label = "h-7 gap-1 px-1.5 text-xs font-medium"
 const item = "h-10 gap-3 px-3"
@@ -204,13 +206,16 @@ export function Playtest({ onClose }: { onClose: () => void }) {
   const { game, settings, move } = table
   /** The highlighted cards: keys, the right-click menu and a drag act on all of them together. */
   const [selected, setSelected] = useState<string[]>([])
-  /** The box being drawn on the battlefield to highlight cards, in window pixels. */
-  const [box, setBox] = useState<{ x: number; y: number; w: number; h: number } | null>(null)
+  /** The box being drawn on the battlefield to highlight cards, in window pixels, and the cards it touches so far:
+   *  they light up as it catches them. */
+  const [box, setBox] = useState<(Rect & { caught: string[] }) | null>(null)
   const boxed = useRef(false)
   const [asking, setAsking] = useState<Asking | null>(null)
   const [pointed, setPointed] = useState<string | null>(null)
   /** The card the right-click menu is about; none when the table itself was clicked. */
   const [menuCard, setMenuCard] = useState<string | null>(null)
+  /** The right-click menu is open: the card it is about stays lit while the pointer is on the menu. */
+  const [menuOpen, setMenuOpen] = useState(false)
   /** The right-click was on the library pile: the menu is the library's own. */
   const [menuLibrary, setMenuLibrary] = useState(false)
   const [viewing, setViewing] = useState<Viewing | null>(null)
@@ -225,6 +230,8 @@ export function Playtest({ onClose }: { onClose: () => void }) {
 
   const mine = game.seats.find((s) => s.id === game.viewing) ?? game.seats[0]
   const chosen = selected.filter((id) => mine.zones.battlefield.some((c) => c.id === id))
+  /** The cards that show lit: while a box is being drawn, the ones it touches; otherwise the highlighted ones. */
+  const lit = box ? box.caught : chosen
   /** The cards an action on this one covers: the whole highlighted group when it is part of it. */
   const group = (id: string) => (chosen.length > 1 && chosen.includes(id) ? chosen : [id])
   const others = game.seats.filter((s) => s.id !== mine.id)
@@ -246,7 +253,8 @@ export function Playtest({ onClose }: { onClose: () => void }) {
   // How far the board reaches, in card widths.
   const reach = { x: Math.max(0, ...mine.zones.battlefield.map((c) => c.x ?? 0)), y: Math.max(0, ...mine.zones.battlefield.map((c) => c.y ?? 0)) }
   const all = Object.values(mine.zones).flat()
-  const preview = drag ? undefined : all.find((c) => c.id === pointed && !c.faceDown && c.image)
+  // No large card while a card is dragged or a box is drawn: it would cover the cards on the way.
+  const preview = drag || box ? undefined : all.find((c) => c.id === pointed && !c.faceDown && c.image)
   const about = menuCard ? find(game, menuCard) : null
   const these = about ? group(about.card.id) : []
   const counted = mine.zones.battlefield.some((c) => these.includes(c.id) && c.counters?.length)
@@ -322,16 +330,25 @@ export function Playtest({ onClose }: { onClose: () => void }) {
 
   /** A click highlights one card; with Shift, Cmd or Ctrl it adds the card to the group or takes it out. */
   const pick = (id: string, more: boolean) => setSelected(more ? (chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id]) : [id])
-  /** Dragging on the bare battlefield draws a box, and the cards it touches are highlighted. */
+  /** Dragging on the bare battlefield draws a box. The cards it touches light up as it reaches them, and stay
+   *  highlighted when it is let go. */
   const lasso = (e: PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 || e.target !== e.currentTarget) return
     const sheet = e.currentTarget
     const from = { x: e.clientX, y: e.clientY }
-    let now: { x: number; y: number; w: number; h: number } | null = null
+    let now: Rect | null = null
+    // Each card as it shows: a tapped card lies turned, wider than it is tall.
+    const caught = (r: Rect) =>
+      [...sheet.querySelectorAll<HTMLElement>("[data-card]")]
+        .filter((el) => {
+          const c = (el.firstElementChild ?? el).getBoundingClientRect()
+          return c.left < r.x + r.w && c.right > r.x && c.top < r.y + r.h && c.bottom > r.y
+        })
+        .map((el) => el.dataset.card!)
     const drawn = (ev: globalThis.PointerEvent) => {
       if (!now && Math.hypot(ev.clientX - from.x, ev.clientY - from.y) < 5) return
       now = { x: Math.min(from.x, ev.clientX), y: Math.min(from.y, ev.clientY), w: Math.abs(ev.clientX - from.x), h: Math.abs(ev.clientY - from.y) }
-      setBox(now)
+      setBox({ ...now, caught: caught(now) })
     }
     const done = () => {
       window.removeEventListener("pointermove", drawn)
@@ -343,11 +360,7 @@ export function Playtest({ onClose }: { onClose: () => void }) {
       // The click that ends the box must not clear what it just highlighted.
       boxed.current = true
       window.setTimeout(() => (boxed.current = false))
-      const hit = [...sheet.querySelectorAll<HTMLElement>("[data-card]")].filter((el) => {
-        const c = el.getBoundingClientRect()
-        return c.left < r.x + r.w && c.right > r.x && c.top < r.y + r.h && c.bottom > r.y
-      })
-      setSelected(hit.map((el) => el.dataset.card!))
+      setSelected(caught(r))
     }
     window.addEventListener("pointermove", drawn)
     window.addEventListener("pointerup", done)
@@ -365,7 +378,7 @@ export function Playtest({ onClose }: { onClose: () => void }) {
   const to = (id: string, zone: ZoneName, where?: Parameters<typeof move>[2]) => () => move(group(id), zone, where)
 
   return (
-    <ContextMenu>
+    <ContextMenu onOpenChange={setMenuOpen}>
       <ContextMenuTrigger asChild>
         <div
           data-dragging={drag ? "" : undefined}
@@ -396,7 +409,7 @@ export function Playtest({ onClose }: { onClose: () => void }) {
                   onPointerLeave={() => setPointed(null)}
                   onPointerDown={(e) => start(e, c, "battlefield")}
                 >
-                  <CardTile card={c} selected={chosen.includes(c.id)} lifted={carried.includes(c.id)} onClick={(e) => !just.current && (settings.click ? table.tap(group(c.id)) : pick(c.id, e.shiftKey || e.metaKey || e.ctrlKey))} onDoubleClick={() => !settings.click && table.tap(group(c.id))} />
+                  <CardTile card={c} selected={lit.includes(c.id)} pointed={!drag && (pointed === c.id || (menuOpen && menuCard === c.id))} lifted={carried.includes(c.id)} onClick={(e) => !just.current && (settings.click ? table.tap(group(c.id)) : pick(c.id, e.shiftKey || e.metaKey || e.ctrlKey))} onDoubleClick={() => !settings.click && table.tap(group(c.id))} />
                   {!c.faceDown && <Stats card={c} />}
                   <CounterBadges card={c} />
                 </div>
@@ -582,12 +595,15 @@ export function Playtest({ onClose }: { onClose: () => void }) {
           {!mine.opening && <Hand cards={mine.zones.hand} lifted={lifted} dragging={!!drag} onPoint={setPointed} onGrab={(e, c) => start(e, c, "hand")} onView={() => setViewing({ zone: "hand" })} />}
           {mine.opening && <OpeningHand key={mine.id} seat={mine} />}
 
-          {box && <div className="pointer-events-none fixed z-30 rounded-sm border border-dashed border-foreground/70 bg-foreground/5" style={{ left: box.x, top: box.y, width: box.w, height: box.h }} />}
+          {box && <div className="pointer-events-none fixed z-30 rounded-sm border border-foreground/40 bg-foreground/5" style={{ left: box.x, top: box.y, width: box.w, height: box.h }} />}
 
           {/* The card being dragged: a copy that follows the pointer. */}
           {drag && (
-            <div ref={setGhost} className="pointer-events-none fixed top-0 left-0 z-[60] aspect-5/7 w-(--card-w) overflow-hidden rounded-md border bg-elevated shadow-2xl will-change-[translate]">
-              {drag.card.image && !drag.card.faceDown && drag.from !== "library" ? <img src={cardImage(drag.card.image)} alt="" className="size-full object-cover" /> : <span className="absolute inset-1.5 rounded-sm border border-input" />}
+            <div ref={setGhost} className="pointer-events-none fixed top-0 left-0 z-[60] w-(--card-w) will-change-[translate]">
+              <div className="relative aspect-5/7 overflow-hidden rounded-md border bg-elevated shadow-2xl">
+                {drag.card.image && !drag.card.faceDown && drag.from !== "library" ? <img src={cardImage(drag.card.image)} alt="" className="size-full object-cover" /> : <span className="absolute inset-1.5 rounded-sm border border-input" />}
+              </div>
+              <CardGlass glow="picked" />
               {carried.length > 1 && <span className="absolute top-1 right-1 rounded-sm border bg-card px-1.5 py-0.5 text-xs font-medium tabular-nums">{carried.length} cards</span>}
             </div>
           )}

@@ -70,7 +70,21 @@ Color appears only as a status indicator, and only in muted, low-saturation tint
 Where a number is shown against its target in the audit, use `MeterBar` (`frontend/src/components/meter-bar.tsx`): a
 glass bar that fills with how close the number is. Full and green on target, short and red far below it, shades in
 between mixed from the three status colors. No marker line and no "on target" words. Too many shows a full bar in the
-warning shade. The soft sheen on these bars is the one allowed gradient in the app.
+warning shade. The soft sheen on these bars is the one allowed gradient in the app, apart from the playtest table's
+card light below.
+
+## The playtest table
+
+The table is a game surface, and the user asked for two exceptions there (2026-12-21). Both stay on the table.
+
+- **Next turn is blue** (`--turn` in `index.css`): the one accent color in the app.
+- **Cards light up** (`.card-glass` in `index.css`, `CardGlass` in `screens/playtest/card-tile.tsx`), after MTG Arena,
+  "premium and kinda glassy": a thin rim, brightest at the top left, a band of clear glass round it, a soft bloom and a
+  faint sheen, and one glint across the card as it lights up. Soft on the card under the pointer (on the battlefield and
+  in the hand), full on highlighted cards (clicked, or caught while the box is drawn) and on the copy being dragged. In
+  light mode it is a gap the color of the table, a dark rim and a soft shadow. With a drawn card's brief glow
+  (`.hand-arriving`), it is the only glow, shadow in dark mode and moving light in the app. Reduced motion keeps the
+  light and drops the fade and the glint.
 
 ## Click targets
 
@@ -127,13 +141,14 @@ up without opting in. Never turn it off. Number columns are right-aligned; units
 - Lucide only, `strokeWidth={1.5}` (also set once in `index.css` for every `.lucide` icon, so shadcn's own icons
   match), color inherited from text. No filled icons, no emoji as icons.
 - Motion is 150ms for hover and press, 200ms for sheets and dialogs, ease-out. No bounce, no glow, no shimmer
-  except the Skeleton loader.
+  except the Skeleton loader (and the playtest table's card light, above).
 
 ## Hard bans
 
 1. **No drop shadows in dark mode.** `index.css` zeroes Tailwind's shadow variables under `.dark`, so a stray
    `shadow-*` class does nothing. Light mode may use `shadow-xs` on popovers and nothing heavier.
 2. **No gradients, no glow, no neon.** No purple or blue "AI" gradients, no blurred color blobs, no glassmorphism.
+   The user's two exceptions (the meter bars' sheen, the playtest table's card light) stay where they are.
 3. **No raw controls.** No hand-rolled `<input>`, `<select>`, modal or dropdown when shadcn has one.
 4. **No styling and data wiring in the same step.** A screen is built static with realistic mock data first, reviewed,
    and only then connected to `/api`. Mock data lives in `frontend/src/mocks/`, never inline in a component.

@@ -134,7 +134,13 @@ primer. The repo is still called precon-builder. See README.md.
   right-click menu for the whole table (the card under it is found by `data-card`), keys (D S F U M Space/Enter,
   Cmd/Ctrl+Z, V, Esc; on the card under the pointer or the highlighted group T B H G E L Shift+L). Dragging on
   the bare mat draws a box that highlights cards (Shift/Cmd-click adds one); keys, the menu and a drag then act
-  on the whole group as one undo step (`move` and `tap` take a list, `shift` slides a group). `dialogs.tsx`: the number asked before a draw or a move, tokens, restart, log. The library (2026-12-21, after
+  on the whole group as one undo step (`move` and `tap` take a list, `shift` slides a group). Cards light up
+  (2026-12-21, the user's ask "premium and kinda glassy" after MTG Arena: `CardGlass` in `card-tile.tsx`,
+  `.card-glass` in `index.css`): soft on the card under the pointer and the pointed hand card, full on highlighted
+  cards and the dragged copy, with one glint as a card lights. The box lights cards live as it reaches them (a tapped
+  card is caught by its turned shape, `[data-card]`'s first child), the large preview hides while it is drawn, and a
+  right-clicked card stays lit while its menu is open. `dialogs.tsx`: the number asked before a draw or a move,
+  tokens, restart, log. The library (2026-12-21, after
   Moxfield's): a click draws, a right-click or its name opens `library-menu.tsx` (Draw card, Draw X, Move Top X to
   graveyard / exile / exile face down, View top / bottom / top X (P) / bottom X (Shift+P) / all (V), Shuffle, Select
   Random Card, Reveal top card, Reveal library, Play with top revealed, Move All To). Every view of a pile or the hand
@@ -162,7 +168,8 @@ primer. The repo is still called precon-builder. See README.md.
   hand). The Core Engine and primer tag cards only when an audit runs: that is the paid service. Never show primer
   tags on a builder screen.
 - The look (the user's corrections, 2026-12-18): monochrome Slash-style dark surfaces, Inter only, no accent color
-  (one exception, the user's word 2026-12-21: the playtest table's Next turn button is blue, `--turn` in `index.css`),
+  (two exceptions, the user's word 2026-12-21, both on the playtest table only: the Next turn button is blue, `--turn`
+  in `index.css`, and cards light up with a glassy rim and a soft glow after MTG Arena's, `.card-glass`; DESIGN.md),
   muted status tints only, no pills, every click target 40px+. Audit targets are glass meter bars.
 
 ## Gate

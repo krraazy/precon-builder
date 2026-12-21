@@ -39,7 +39,7 @@ export function OpeningHand({ seat }: { seat: Seat }) {
               onPointerEnter={() => setOver(c.id)}
             >
               <div className={cn("hand-card origin-bottom rounded-md", down && "opacity-40")} style={{ rotate: up ? `${-t * 9}deg` : "0deg", translate: up ? "0 -8%" : "0 0", scale: up ? "1.08" : "1" }}>
-                <CardTile card={c} size="fill" selected={down} onClick={() => owed > 0 && setBottom(down ? marked.filter((id) => id !== c.id) : [...marked, c.id].slice(-owed))} />
+                <CardTile card={c} size="fill" selected={down} pointed={up} onClick={() => owed > 0 && setBottom(down ? marked.filter((id) => id !== c.id) : [...marked, c.id].slice(-owed))} />
               </div>
               {down && <span className="pointer-events-none absolute inset-x-0 top-2 z-20 mx-auto w-fit rounded-sm border bg-card px-2 py-0.5 text-xs font-medium">Bottom</span>}
             </div>
