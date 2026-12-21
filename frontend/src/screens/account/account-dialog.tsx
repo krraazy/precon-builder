@@ -177,11 +177,11 @@ function Account({ email, onClose }: { email: string; onClose: () => void }) {
 }
 
 export function AccountDialog() {
-  const { me, open, show } = useAccount()
+  const { me, open, show, linkError } = useAccount()
   const close = () => show(false)
   return (
     <Dialog open={open} onOpenChange={show}>
-      <DialogContent className="sm:max-w-md">{me?.account ? <Account email={me.account.email} onClose={close} /> : <SignIn onClose={close} />}</DialogContent>
+      <DialogContent className="sm:max-w-md">{me?.account ? <Account email={me.account.email} onClose={close} /> : <SignIn key={linkError} onClose={close} />}</DialogContent>
     </Dialog>
   )
 }

@@ -76,7 +76,7 @@ function Shell() {
       <AppSidebar active={active} onSelect={open} />
       <SidebarInset>
         <AppHeader section={{ ...section, title, tabs }} tab={tab} onTab={setTab} />
-        <main className="flex flex-1 p-4 md:p-6">
+        <div className="flex flex-1 p-4 md:p-6">
           {place === "decks" ? (
             <MyDecks />
           ) : place === DECK && tab === "Decklist" ? (
@@ -94,7 +94,7 @@ function Shell() {
               {place === DECK ? deck.name : section.label} · {tab}
             </div>
           )}
-        </main>
+        </div>
         <Notices />
       </SidebarInset>
       <AccountDialog />
