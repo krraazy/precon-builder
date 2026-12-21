@@ -260,6 +260,19 @@ primer. The repo is still called precon-builder. See README.md.
   change, when back online and on the next visit. A game is saved from turn 2 on, under its own id (`Game.id`; a
   Restart is a new game). Only the log is kept (seats, decks, life, lines), no hands or piles. Game Logs > All games
   lists them and shows one; `src/mocks/games.ts` shows when the app can't be reached.
+- What the logs show (built 2026-12-21, phase 1 of the Claude Doc "How the audit gets smarter: plan"; the user's
+  rule: "I want no code to play the game and gold fish", so nothing simulates: the player plays, code counts).
+  The table writes a note on each log line that can be counted (`LogEvent.ev`, `LogNote` in `playtest/types.ts`:
+  turn, play, cast, mulligan, keep, draw; `relocate` and `act` in `store.ts`; a face-down card keeps its name out).
+  `accounts._events` keeps the known kinds only. `pcb/gamefacts.py` reads them: `read(game)` is one game per seat
+  (opening hand, land drops in the first four turns, the first card besides a land, the commander's turns, a row per
+  turn), `by_deck(games)` is how often each flag came up in a deck's last ten games ("3 of the last 4 games"; a game
+  that never reached the turn a flag watches isn't counted for it). Facts only: no grade, no target, no advice
+  (`tests/test_gamefacts.py` checks the words). A log saved before the notes reads `counted: False`, never a guess
+  from the words. Screens: "What the log shows" on a saved game (`game-logs/facts.tsx`, from `/api/games/open`) and
+  Game Logs > By deck (`by-deck.tsx`, `/api/games/decks`). The mock's facts are the app's own counting, pasted.
+  Not built from the plan's Game Review: pairing a log moment with a constitution rule, the separate block for play
+  mistakes, Pin to builder, Request swaps, By pod. No Claude call anywhere.
 - "Talk this game through with Claude" on a saved game opens a dialog that says it isn't built and takes an email
   for the waitlist; opening it is the click the plan counts (`/api/claude/button`).
 - `components/notices.tsx`: the Fan Content Policy notice and Scryfall's credit under every page.

@@ -33,6 +33,8 @@ LINK_LIFE = 15 * 60  # seconds a sign-in link works
 SESSION_LIFE = 180 * 86400
 LINKS_PER_EMAIL, LINKS_PER_PLACE, GUESTS_PER_PLACE = (3, 15 * 60), (10, 3600), (30, 3600)  # (how many, in seconds)
 MAX_GAMES, MAX_LINES, MAX_LINE, MAX_SEATS = 1000, 5000, 300, 8
+MAX_EVENTS = 40  # notes on one line (a group of cards moved at once)
+EVENT_KINDS = ("turn", "play", "cast", "mulligan", "keep", "draw")
 
 SCHEMA = """
 create table if not exists users (id text primary key, email text unique, created real, seen real);
@@ -194,6 +196,25 @@ class Accounts:
     def _number(value, low=0, high=10 ** 15):
         return value if isinstance(value, (int, float)) and not isinstance(value, bool) and low <= value <= high else None
 
+    def _events(self, events):
+        """What a line means, for counting (pcb/gamefacts.py): the table's own short notes, kept to the known kinds."""
+        out = []
+        for ev in events[:MAX_EVENTS] if isinstance(events, list) else []:
+            if not isinstance(ev, dict) or ev.get("k") not in EVENT_KINDS:
+                continue
+            kept = {"k": ev["k"]}
+            for key in ("card", "from"):
+                if self._words(ev.get(key), 200):
+                    kept[key] = self._words(ev[key], 200)
+            for key in ("land", "cmd", "opening"):
+                if ev.get(key) is True:
+                    kept[key] = True
+            for key in ("n", "mv", "bottom"):
+                if self._number(ev.get(key), 0, 1000) is not None:
+                    kept[key] = ev[key]
+            out.append(kept)
+        return out
+
     def clean_game(self, game):
         """What the table sent, kept to what a log is: who sat where with which deck, and every line in order."""
         if not isinstance(game, dict) or not isinstance(game.get("id"), str) or not GAME_RX.match(game["id"]):
@@ -211,8 +232,12 @@ class Accounts:
         out_lines = []
         for e in lines[-MAX_LINES:]:  # a longer game keeps its latest lines
             if isinstance(e, dict) and self._words(e.get("text"), MAX_LINE):
-                out_lines.append({"turn": int(self._number(e.get("turn"), 0, 10 ** 4) or 0),
-                                  "seat": self._words(e.get("seat"), 40), "text": self._words(e["text"], MAX_LINE)})
+                line = {"turn": int(self._number(e.get("turn"), 0, 10 ** 4) or 0),
+                        "seat": self._words(e.get("seat"), 40), "text": self._words(e["text"], MAX_LINE)}
+                events = self._events(e.get("ev"))
+                if events:
+                    line["ev"] = events
+                out_lines.append(line)
         rules = game.get("rules") if isinstance(game.get("rules"), dict) else {}
         return {"id": game["id"], "started": self._number(game.get("started")),
                 "turn": int(self._number(game.get("turn"), 0, 10 ** 4) or 0),
@@ -249,6 +274,12 @@ class Accounts:
         if not row:
             raise ValueError("That game was deleted.")
         return dict(self._summary(row), **{k: v for k, v in json.loads(row["body"]).items() if k in ("seats", "log", "rules")})
+
+    def all_games(self, owner):
+        """Every saved game in full, newest first (for the counts across a deck's games)."""
+        with self.db() as con:
+            rows = con.execute("select * from games where owner = ? order by started desc", (owner or "",)).fetchall()
+        return [dict(json.loads(r["body"]), id=r["id"], started=r["started"]) for r in rows]
 
     def delete_game(self, owner, game_id):
         with self.db() as con:

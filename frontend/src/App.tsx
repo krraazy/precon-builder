@@ -17,6 +17,7 @@ import { DeckBuilder } from "@/screens/deck-builder/deck-builder"
 import { DeckStats } from "@/screens/deck-builder/deck-stats"
 import { DeckProvider, useDeck } from "@/screens/deck-builder/deck-context"
 import { DecksDialog } from "@/screens/deck-builder/decks-dialog"
+import { ByDeck } from "@/screens/game-logs/by-deck"
 import { GameLogs } from "@/screens/game-logs/game-logs"
 import { startLogSync } from "@/screens/game-logs/sync"
 import { MyDecks } from "@/screens/my-decks/my-decks"
@@ -99,6 +100,8 @@ function Shell() {
             <AuditScreen tab={tab} />
           ) : active === "games" && tab === "All games" ? (
             <GameLogs />
+          ) : active === "games" && tab === "By deck" ? (
+            <ByDeck />
           ) : (
             // Screens arrive one at a time in Phase 3: everything else is still the empty frame.
             <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed text-sm text-muted-foreground">
