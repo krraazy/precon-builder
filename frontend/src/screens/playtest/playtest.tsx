@@ -37,6 +37,7 @@ import { sampleDeck } from "@/mocks/deck"
 import { toDeck } from "@/screens/deck-builder/view"
 
 import { CardTile } from "./card-tile"
+import { CounterBadges, CountersDialog } from "./counters"
 import { AmountDialog, LogSheet, PileDialog, RestartDialog, TokenDialog, type Viewing } from "./dialogs"
 import { useDrag } from "./drag"
 import { Hand } from "./hand"
@@ -48,7 +49,6 @@ import type { Seat, TableCard, ZoneName } from "./types"
 
 const label = "h-7 gap-1 px-1.5 text-xs font-medium"
 const item = "h-10 gap-3 px-3"
-const COUNTERS = ["+1/+1", "-1/-1", "Loyalty", "Charge"]
 const SEAT_COUNTERS: [SeatCounter, string][] = [
   ["poison", "Poison"],
   ["energy", "Energy"],
@@ -201,6 +201,8 @@ export function Playtest({ onClose }: { onClose: () => void }) {
   const [menuCard, setMenuCard] = useState<string | null>(null)
   const [viewing, setViewing] = useState<Viewing | null>(null)
   const [tokens, setTokens] = useState(false)
+  /** The cards whose counters are being edited, and whether the dialog opened to name a new one. */
+  const [countering, setCountering] = useState<{ ids: string[]; fresh: boolean } | null>(null)
   const [log, setLog] = useState(false)
   const [restart, setRestart] = useState(false)
   const [decks, setDecks] = useState<DeckSummary[]>([])
@@ -226,13 +228,14 @@ export function Playtest({ onClose }: { onClose: () => void }) {
   })
   const lifted = drag?.card.id ?? null
   const carried = drag ? group(drag.card.id) : []
-  const busy = !!viewing || tokens || log || restart || !!asking
+  const busy = !!viewing || tokens || log || restart || !!asking || !!countering
   // How far the board reaches, in card widths.
   const reach = { x: Math.max(0, ...mine.zones.battlefield.map((c) => c.x ?? 0)), y: Math.max(0, ...mine.zones.battlefield.map((c) => c.y ?? 0)) }
   const all = Object.values(mine.zones).flat()
   const preview = drag ? undefined : all.find((c) => c.id === pointed && !c.faceDown && c.image)
   const about = menuCard ? find(game, menuCard) : null
   const these = about ? group(about.card.id) : []
+  const counted = mine.zones.battlefield.some((c) => these.includes(c.id) && c.counters?.length)
 
   /** A key pressed while the pointer is on a card acts on that card; the others are the turn's own. */
   useEffect(() => {
@@ -248,10 +251,16 @@ export function Playtest({ onClose }: { onClose: () => void }) {
         e.preventDefault()
         return e.shiftKey ? t.redo() : t.undo()
       }
-      if (e.metaKey || e.ctrlKey || e.altKey) return
-      if (key === "escape") return setSelected([])
       // The card under the pointer, with its group when it is highlighted; otherwise the highlighted cards.
       const ids = pointed ? group(pointed) : chosen
+      // Every counter on the card at once: Ctrl with 1 (one more), 3 (one fewer) or 2 (twice as many).
+      const all = ({ "1": "up", "3": "down", "2": "double" } as const)[key]
+      if (e.ctrlKey && !e.metaKey && !e.altKey && all && ids.length) {
+        e.preventDefault()
+        return t.counters(ids, all)
+      }
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      if (key === "escape") return setSelected([])
       const card: Record<string, () => void> = ids.length
         ? {
             t: () => t.tap(ids),
@@ -260,6 +269,11 @@ export function Playtest({ onClose }: { onClose: () => void }) {
             g: () => t.move(ids, "graveyard"),
             e: () => t.move(ids, "exile"),
             l: () => t.move(ids, "library", { pos: e.shiftKey ? "bottom" : "top" }),
+            j: () => setCountering({ ids, fresh: e.shiftKey }),
+            "+": () => t.counter(ids, "+1/+1", 1),
+            "=": () => t.counter(ids, "+1/+1", 1),
+            "-": () => t.counter(ids, "-1/-1", 1),
+            _: () => t.counter(ids, "-1/-1", 1),
           }
         : {}
       const turn: Record<string, () => void> = {
@@ -276,7 +290,7 @@ export function Playtest({ onClose }: { onClose: () => void }) {
       if (!run) return
       e.preventDefault()
       // A tapped card stays under the pointer and highlighted; a moved one is gone from there.
-      if (card[key] && key !== "t") setPointed(null)
+      if (card[key] && "bhgel".includes(key)) setPointed(null)
       run()
     }
     // A card that was clicked keeps the focus: Space must not also press it.
@@ -365,6 +379,7 @@ export function Playtest({ onClose }: { onClose: () => void }) {
                 >
                   <CardTile card={c} selected={chosen.includes(c.id)} lifted={carried.includes(c.id)} onClick={(e) => !just.current && (settings.click ? table.tap(group(c.id)) : pick(c.id, e.shiftKey || e.metaKey || e.ctrlKey))} onDoubleClick={() => !settings.click && table.tap(group(c.id))} />
                   {!c.faceDown && <Stats card={c} />}
+                  <CounterBadges card={c} />
                 </div>
               ))}
             </div>
@@ -611,6 +626,7 @@ export function Playtest({ onClose }: { onClose: () => void }) {
               }}
             />
           )}
+          {countering && <CountersDialog cards={mine.zones.battlefield.filter((c) => countering.ids.includes(c.id))} fresh={countering.fresh} onClose={() => setCountering(null)} />}
           <TokenDialog open={tokens} onClose={() => setTokens(false)} />
           <RestartDialog open={restart} onClose={() => setRestart(false)} />
           <LogSheet open={log} onClose={() => setLog(false)} />
@@ -630,16 +646,50 @@ export function Playtest({ onClose }: { onClose: () => void }) {
             </ContextMenuItem>
             <ContextMenuSub>
               <ContextMenuSubTrigger className={item}>Counters</ContextMenuSubTrigger>
-              <ContextMenuSubContent className="w-56 p-1.5">
-                {COUNTERS.map((name) => (
-                  <Stepper key={name} name={name} n={about.card.counters?.find((c) => c.label === name)?.n ?? 0} onStep={(by) => table.counter(about.card.id, name, by)} />
-                ))}
+              <ContextMenuSubContent className="w-72 p-1.5">
+                <ContextMenuItem className={item} onSelect={() => setCountering({ ids: these, fresh: false })}>
+                  Custom counters...
+                  <ContextMenuShortcut>J</ContextMenuShortcut>
+                </ContextMenuItem>
+                <ContextMenuItem className={item} onSelect={() => setCountering({ ids: these, fresh: true })}>
+                  Add new counter
+                  <ContextMenuShortcut>Shift + J</ContextMenuShortcut>
+                </ContextMenuItem>
+                <ContextMenuItem className={item} onSelect={() => table.counter(these, "+1/+1", 1)}>
+                  Add +1/+1 counter
+                  <ContextMenuShortcut>+</ContextMenuShortcut>
+                </ContextMenuItem>
+                <ContextMenuItem className={item} onSelect={() => table.counter(these, "-1/-1", 1)}>
+                  Add -1/-1 counter
+                  <ContextMenuShortcut>-</ContextMenuShortcut>
+                </ContextMenuItem>
+                <ContextMenuSeparator />
+                <ContextMenuItem className={item} disabled={!counted} onSelect={() => table.counters(these, "up")}>
+                  Increment all counters
+                  <ContextMenuShortcut>Ctrl + 1</ContextMenuShortcut>
+                </ContextMenuItem>
+                <ContextMenuItem className={item} disabled={!counted} onSelect={() => table.counters(these, "down")}>
+                  Decrement all counters
+                  <ContextMenuShortcut>Ctrl + 3</ContextMenuShortcut>
+                </ContextMenuItem>
+                <ContextMenuItem className={item} disabled={!counted} onSelect={() => table.counters(these, "double")}>
+                  Double counters
+                  <ContextMenuShortcut>Ctrl + 2</ContextMenuShortcut>
+                </ContextMenuItem>
+                <ContextMenuSeparator />
+                <ContextMenuItem className={item} disabled={!counted} onSelect={() => table.counters(these, "reset")}>
+                  Reset counters
+                </ContextMenuItem>
               </ContextMenuSubContent>
             </ContextMenuSub>
             <ContextMenuSub>
-              <ContextMenuSubTrigger className={item}>Power, toughness and damage</ContextMenuSubTrigger>
+              <ContextMenuSubTrigger className={item}>Power/toughness</ContextMenuSubTrigger>
               <ContextMenuSubContent className="w-60 p-1.5">
                 <StatSteppers card={about.card} />
+                <ContextMenuSeparator />
+                <ContextMenuItem className={item} onSelect={() => table.resetStats(about.card.id)}>
+                  Reset power/toughness
+                </ContextMenuItem>
               </ContextMenuSubContent>
             </ContextMenuSub>
             <ContextMenuItem className={item} onSelect={() => table.copy(about.card.id)}>

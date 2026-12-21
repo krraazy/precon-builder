@@ -60,7 +60,11 @@ type Table = {
   tap: (ids: string | string[]) => void
   untapAll: () => void
   flip: (id: string) => void
-  counter: (id: string, label: string, by: number) => void
+  counter: (ids: string | string[], label: string, by: number) => void
+  /** Every counter on these cards at once: one more, one fewer, twice as many, or none. */
+  counters: (ids: string | string[], how: "up" | "down" | "double" | "reset") => void
+  /** Puts exactly this list of counters on these cards. */
+  setCounters: (ids: string | string[], list: { label: string; n: number }[]) => void
   proliferate: () => void
   /** Steps a creature's power, toughness or marked damage. */
   stat: (id: string, key: "power" | "toughness" | "damage", by: number) => void
@@ -313,14 +317,34 @@ export const useTable = create<Table>()(
             at.card.faceDown = !at.card.faceDown
             return at.card.faceDown ? "Turned a card face down" : `Turned ${at.card.name} face up`
           }),
-        counter: (id, label, by) =>
-          act((game) => {
-            const at = find(game, id)
-            if (!at || at.zone !== "battlefield") return false
-            const has = at.card.counters?.find((c) => c.label === label)
-            const n = (has?.n ?? 0) + by
-            at.card.counters = [...(at.card.counters ?? []).filter((c) => c.label !== label), ...(n > 0 ? [{ label, n }] : [])]
-            return `${name(at.card)}: ${n > 0 ? `${label} ×${n}` : `no ${label} counters`}`
+        counter: (ids, label, by) =>
+          act((_, seat) => {
+            const cards = seat.zones.battlefield.filter((c) => [ids].flat().includes(c.id))
+            if (!cards.length) return false
+            let n = 0
+            for (const c of cards) {
+              n = (c.counters?.find((k) => k.label === label)?.n ?? 0) + by
+              // A counter keeps its place among the card's others while it goes up and down.
+              c.counters = c.counters?.some((k) => k.label === label) ? c.counters.map((k) => (k.label === label ? { label, n } : k)).filter((k) => k.n > 0) : n > 0 ? [...(c.counters ?? []), { label, n }] : c.counters
+            }
+            if (cards.length > 1) return `${by > 0 ? "One more" : "One fewer"} ${label} counter on ${plural(cards.length, "card")}`
+            return `${name(cards[0])}: ${n > 0 ? `${label} ×${n}` : `no ${label} counters`}`
+          }),
+        counters: (ids, how) =>
+          act((_, seat) => {
+            const cards = seat.zones.battlefield.filter((c) => [ids].flat().includes(c.id) && c.counters?.length)
+            if (!cards.length) return false
+            for (const c of cards) c.counters = how === "reset" ? [] : c.counters!.map((k) => ({ label: k.label, n: how === "up" ? k.n + 1 : how === "down" ? k.n - 1 : k.n * 2 })).filter((k) => k.n > 0)
+            const on = cards.length === 1 ? name(cards[0]) : plural(cards.length, "card")
+            return { up: `One more of each counter on ${on}`, down: `One fewer of each counter on ${on}`, double: `Doubled the counters on ${on}`, reset: `Took every counter off ${on}` }[how]
+          }),
+        setCounters: (ids, list) =>
+          act((_, seat) => {
+            const cards = seat.zones.battlefield.filter((c) => [ids].flat().includes(c.id))
+            if (!cards.length) return false
+            for (const c of cards) c.counters = list.map((k) => ({ ...k }))
+            const on = cards.length === 1 ? name(cards[0]) : plural(cards.length, "card")
+            return list.length ? `${on}: ${list.map((k) => `${k.label} ×${k.n}`).join(", ")}` : `Took every counter off ${on}`
           }),
         stat: (id, key, by) =>
           act((game) => {
