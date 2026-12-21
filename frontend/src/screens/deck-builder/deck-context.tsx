@@ -1,11 +1,16 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 
-import { deckApi, type DeckPayload, type NewDeck } from "@/api/deck"
+import { proxied } from "@/api/client"
+import { deckApi, type DeckPayload, type DeckSummary, type NewDeck } from "@/api/deck"
 import { sampleDeck } from "@/mocks/deck"
+import { sampleDecks } from "@/mocks/decks"
 
 import { toDeck, type DeckView } from "./view"
 
 const KEY = "one-shot-hand-deck"
+
+/** What the New deck dialog is for: starting a deck, or importing a list as a new one. */
+export type Asking = "new" | "import" | null
 
 type DeckState = {
   /** What the page draws: the open deck, or the sample one until the player starts a deck. */
@@ -15,13 +20,19 @@ type DeckState = {
   busy: boolean
   error: string
   clearError: () => void
-  /** The "Your decks" dialog: start a deck or open one. */
-  asking: boolean
-  ask: (open: boolean) => void
+  /** The New deck / Import dialog. Either way the deck is a new one in My Decks: nothing there is replaced. */
+  asking: Asking
+  ask: (mode: Asking) => void
+  /** My Decks: every deck the player has, the most recently changed first. The sample ones until the app answers. */
+  decks: DeckSummary[]
+  /** False while the sample decks show (the app can't be reached): nothing on them can be changed. */
+  decksLive: boolean
+  decksError: string
+  loadDecks: () => Promise<void>
+  renameDeck: (id: string, name: string) => Promise<boolean>
+  removeDeck: (id: string) => Promise<boolean>
   create: (form: NewDeck) => Promise<boolean>
   open: (id: string) => Promise<boolean>
-  /** The open deck was deleted: back to the sample. */
-  close: () => void
   add: (name: string, qty?: number) => Promise<boolean>
   setQty: (name: string, qty: number) => Promise<boolean>
   setTags: (name: string, tags: string[]) => Promise<boolean>
@@ -32,6 +43,8 @@ type DeckState = {
 }
 
 const DeckContext = createContext<DeckState | null>(null)
+/** A live deck's art comes through the app's image cache, as the cards in the builder do. */
+const tiles = (decks: DeckSummary[]) => decks.map((d) => ({ ...d, art: d.art ? proxied(d.art) : null }))
 const sample = toDeck(sampleDeck, false)
 
 const remember = (id: string | null) => {
@@ -48,8 +61,21 @@ export function DeckProvider({ children }: { children: ReactNode }) {
   const [payload, setPayload] = useState<DeckPayload | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
-  const [asking, setAsking] = useState(false)
+  const [asking, setAsking] = useState<Asking>(null)
+  const [decks, setDecks] = useState<DeckSummary[] | null>(null)
+  const [decksError, setDecksError] = useState("")
   const id = useRef<string | null>(null)
+
+  const loadDecks = useCallback(async () => {
+    try {
+      setDecks(tiles((await deckApi.list()).decks))
+      setDecksError("")
+    } catch (e) {
+      // The app can't be reached (the hosted preview): the sample decks show instead.
+      setDecks(null)
+      setDecksError(e instanceof Error ? e.message : "")
+    }
+  }, [])
 
   const run = useCallback(async (call: () => Promise<DeckPayload>, quiet = false) => {
     setBusy(true)
@@ -81,6 +107,11 @@ export function DeckProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<DeckState>(() => {
     const change = (call: (id: string) => Promise<DeckPayload>) => (id.current ? run(() => call(id.current as string)) : Promise.resolve(false))
+    const forget = () => {
+      id.current = null
+      remember(null)
+      setPayload(null)
+    }
     return {
       deck: payload ? toDeck(payload, true) : sample,
       live: !!payload,
@@ -89,13 +120,38 @@ export function DeckProvider({ children }: { children: ReactNode }) {
       clearError: () => setError(""),
       asking,
       ask: setAsking,
+      decks: decks ?? sampleDecks,
+      decksLive: decks !== null,
+      decksError,
+      loadDecks,
+      renameDeck: async (deckId, name) => {
+        if (deckId === id.current) {
+          const ok = await run(() => deckApi.rename(deckId, name))
+          await loadDecks()
+          return ok
+        }
+        try {
+          await deckApi.rename(deckId, name)
+          await loadDecks()
+          return true
+        } catch (e) {
+          setDecksError(e instanceof Error ? e.message : "Something went wrong.")
+          return false
+        }
+      },
+      // Deleting the open deck closes it: the Decks screen goes back to the sample.
+      removeDeck: async (deckId) => {
+        try {
+          setDecks(tiles((await deckApi.remove(deckId)).decks))
+          if (deckId === id.current) forget()
+          return true
+        } catch (e) {
+          setDecksError(e instanceof Error ? e.message : "Something went wrong.")
+          return false
+        }
+      },
       create: (form) => run(() => deckApi.create(form)),
       open: (deckId) => run(() => deckApi.open(deckId)),
-      close: () => {
-        id.current = null
-        remember(null)
-        setPayload(null)
-      },
       add: (name, qty) => change((i) => deckApi.add(i, name, qty)),
       setQty: (name, qty) => change((i) => deckApi.qty(i, name, qty)),
       setTags: (name, tags) => change((i) => deckApi.tags(i, name, tags)),
@@ -104,7 +160,7 @@ export function DeckProvider({ children }: { children: ReactNode }) {
       importList: (text) => change((i) => deckApi.importList(i, text)),
       settle: (line, name) => change((i) => deckApi.line(i, line, name)),
     }
-  }, [payload, busy, error, asking, run])
+  }, [payload, busy, error, asking, decks, decksError, loadDecks, run])
 
   return <DeckContext.Provider value={value}>{children}</DeckContext.Provider>
 }

@@ -114,17 +114,24 @@ primer. The repo is still called precon-builder. See README.md.
   ids are kept in localStorage.
 - Audit screen: paste a list, See fixes (swap ideas in a Sheet), Keep it with a reason, Yes/No card answers, stress
   tests, Undo, Settings, Share (copies the report).
-- Decks screen = the builder by hand (2026-12-18, `src/screens/deck-builder/`, backend `pcb/decks.py`, routes
+- My Decks (2026-12-21, the user's report "when i upload a deck it just replaces the one existing", after their
+  EDHPlay screenshot; `src/screens/my-decks/`, `#decks`, the sidebar's first section): every deck the player has as a
+  tile (the commander's art crop from `decks.summary`, under a flat veil; name, commander, color letters, card count,
+  last change), search by commander and by deck name, New deck, and a menu per tile (Open, Rename, Delete with a
+  confirm). Every New deck and every Import (the header's Import now imports a deck; audits start from Audit a Deck)
+  is a new file, never a change to another deck. `src/mocks/decks.ts` shows when the app can't be reached. Not built
+  from the screenshot: folders, favorites, a format filter, brackets (the builder has none).
+- The open deck (`#deck`) = the builder by hand (2026-12-18, `src/screens/deck-builder/`, backend `pcb/decks.py`, routes
   `/api/decks` and `/api/deck/new|open|add|qty|tags|rename|commander|import|line|delete`, saved in
-  `data/user/decks/<id>.json`, tests `tests/test_decks.py`): Your decks (start empty, around a commander or from a
-  pasted list / Archidekt link; open; delete), add any card by name (`/api/cardsearch`), Add a list, copies + / -,
+  `data/user/decks/<id>.json`, tests `tests/test_decks.py`): New deck / Import a deck (start empty, around a
+  commander or from a pasted list / Archidekt link), add any card by name (`/api/cardsearch`), Add a list, copies + / -,
   remove, make a card the commander, the player's own tags (saved with the deck now), filter, Text / Compact /
   Images, group by card type / mana value / my tags, Export (copies the list), Audit this deck (opens the audit
   dialog with the list in it). The app counts cards, curve, types, color symbols and sources, price, and says what
   breaks the format's rules (100 cards, one copy, the commander's colors, legal, unread lines); these are said, never
   blocked. No targets, suggestions or scores on this screen. `src/mocks/deck.ts` is a real `decks.page` export.
   The old builder-driven screen code is in `ideas/precon-suite/frontend/`.
-- `#decks` / `#audit` on the address open a section.
+- `#decks` / `#audit` on the address open a section; `#deck` opens the open deck in the builder.
 - Playtest (`src/screens/playtest/`, playable since 2026-12-20): its own sidebar section (`#playtest`), a full-window
   table drawn like a playmat. A sandbox: **no rules engine, no AI opponents**; the player makes every move.
   `store.ts` (Zustand) holds the game and every action; each one copies the game, writes a log line and can be
