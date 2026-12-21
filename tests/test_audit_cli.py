@@ -96,6 +96,28 @@ class Report(unittest.TestCase):
             got = pool.find_combos({"card": helpers.card("Teysa Karlov"), "partner": None}, [])
         self.assertEqual(got[0]["requires"], ["Creature with Persist"])
 
+    def test_combo_lookup_reads_every_wording_of_a_game_ending_combo(self):
+        def got(*produces):
+            answer = {"results": {"included": [{"uses": [{"card": {"name": "A"}}, {"card": {"name": "B"}}],
+                                                "produces": [{"feature": {"name": p}} for p in produces]}]}}
+            with mock.patch.object(net, "post_json", return_value=answer):
+                return pool.find_combos({"card": helpers.card("Teysa Karlov"), "partner": None}, [])[0]["infinite"]
+        # Blitzwing, Cruel Tormentor + Scytheclaw, as Commander Spellbook words it: once read as no combo at all
+        self.assertTrue(got("Near-infinite lifeloss for target opponent", "Target opponent loses the game"))
+        for one in ("Infinite mana", "Near-infinite lifeloss", "Target opponent loses the game", "Each opponent loses the game",
+                    "Win the game", "You win the game", "Lose the game"):
+            self.assertTrue(got(one), one)
+        self.assertFalse(got("Lifegain", "Card draw"))
+        self.assertFalse(got())
+
+    def test_keyword_and_face_names_are_not_tribes(self):
+        cdb = helpers.cdb()
+        for name, tribes in (("Blitzwing, Cruel Tormentor", []),  # "More Than Meets the Eye" is no Eye tribe
+                             ("The Tenth Doctor", []),            # "Time travel" is no Time tribe
+                             ("Norman Osborn", []),               # its other face is named Green Goblin
+                             ("Krenko, Mob Boss", ["Goblin"]), ("Edgar Markov", ["Vampire"])):
+            self.assertEqual(pool.text_tribes(cdb, pool.tribe_text(helpers.card(name))), tribes, name)
+
     def test_combo_check_gets_the_commander_and_every_card(self):
         seen = {}
 

@@ -115,7 +115,7 @@ def analyze_commander(cdb, name, partner=None):
     core = edhrec.commander_page(slug, "core") if main else None
     text = " ".join([card["oracle_text"] or "", (pcard or {}).get("oracle_text") or ""])
     mechanics = [m for m, (pat, _) in MECHANICS.items() if re.search(pat, text, re.I)]
-    tribes = text_tribes(cdb, text.replace(card["name"], ""))
+    tribes = text_tribes(cdb, " ".join(tribe_text(c) for c in (card, pcard) if c))
     for t in tribes:
         mechanics.insert(0, "tribal:" + t)
     return {
@@ -124,6 +124,16 @@ def analyze_commander(cdb, name, partner=None):
         "themes": [t for t in (main or {}).get("themes", []) if t["decks"] >= 3][:10], "mechanics": mechanics,
         "commander_cmc": max(card["cmc"] or 0, (pcard or {}).get("cmc") or 0),
     }
+
+
+def tribe_text(card):
+    """A commander's rules text without the names that only look like a creature type: its own name (each face's) and
+    its keywords of several words ("More Than Meets the Eye" is no Eye tribe, "Time travel" no Time tribe)."""
+    text = card["oracle_text"] or ""
+    names = [card["name"]] + card["name"].split(" // ") + [k for k in card.get("keywords") or [] if " " in k]
+    for name in sorted(names, key=len, reverse=True):
+        text = re.sub(re.escape(name), "", text, flags=re.I)
+    return text
 
 
 def text_tribes(cdb, text):
@@ -335,6 +345,7 @@ def candidate_pool(cdb, model, info, theme=None, bracket=2, max_price=25.0, cold
                 e["synergy"] += max(syn, 0) / n_proxy
             elif kind == "bracket":
                 e["bracket_incl"] = max(e["bracket_incl"], incl) if thin else incl
+                e["bracket_decks"] = (v["num_decks"], v["potential"])  # as counted, before the shrinkage
             elif kind == "all":
                 e["all_incl"] = incl
                 e["synergy"] = max(e["synergy"], syn) if thin else syn
@@ -361,8 +372,10 @@ def candidate_pool(cdb, model, info, theme=None, bracket=2, max_price=25.0, cold
         e["low_data"] = low_data
         e["in_precons"] = 1 if cdb.precon_appearances.get(c["oracle_id"]) else 0
         why = []
-        if e["bracket_incl"]:
-            why.append("in %d%% of Bracket-%d decks" % (100 * e["bracket_incl"], bracket))
+        if e.get("bracket_decks"):  # the count, not the shrunk share: "in 9%" of 21 decks is two decks
+            why.append("in %d of %d Bracket-%d decks" % (e["bracket_decks"] + (bracket,)))
+        elif e["bracket_incl"]:  # from commanders like this one
+            why.append("in about %d%% of Bracket-%d decks of similar commanders" % (100 * e["bracket_incl"], bracket))
         if e["synergy"] > 0.1:
             why.append("EDHREC synergy +%.2f" % e["synergy"])
         if e["theme_incl"]:
@@ -403,6 +416,11 @@ COMBO_CHECK_SKIPPED = {"cards": [], "produces": ["(Commander Spellbook unreachab
                        "infinite": False}
 
 
+# What Commander Spellbook says a combo makes when it never stops or ends the game for someone: "Infinite mana",
+# "Near-infinite lifeloss for target opponent", "Target opponent loses the game", "Win the game". Any case, any tense.
+GAME_ENDING = re.compile(r"infinite|\bwins? the game|\bloses? the game", re.I)
+
+
 def banned_combo(c, bracket):
     """Does the bracket ban this combo? Brackets 1-2: every 2-card infinite. Bracket 3: only fast ones, WotC's "no
     two-card combos that win before turn six" read as Commander Spellbook's R (Ruthless) tag, or B (a banned card);
@@ -431,5 +449,5 @@ def find_combos(info, deck, retries=3):
         out.append({"cards": [u["card"]["name"] for u in v["uses"]], "produces": produces,
                     "requires": [(r.get("template") or {}).get("name", "another card") for r in v.get("requires") or []],
                     "size": len(v["uses"]), "bracket_tag": v.get("bracketTag"), "salt": v.get("salt"),
-                    "infinite": any("Infinite" in p or "Win the game" in p or "Lose the game" in p for p in produces)})
+                    "infinite": any(GAME_ENDING.search(p) for p in produces)})
     return out
