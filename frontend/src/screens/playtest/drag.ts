@@ -68,5 +68,5 @@ export function useDrag({ field, probe, snap, onDrop }: { /** The battlefield's 
     window.addEventListener("pointercancel", up)
   }
 
-  return { drag, start, setGhost, just }
+  return { drag, start, setGhost, just, ghost }
 }

@@ -235,7 +235,7 @@ export function Playtest({ onClose }: { onClose: () => void }) {
   /** The cards an action on this one covers: the whole highlighted group when it is part of it. */
   const group = (id: string) => (chosen.length > 1 && chosen.includes(id) ? chosen : [id])
   const others = game.seats.filter((s) => s.id !== mine.id)
-  const { drag, start, setGhost, just } = useDrag({
+  const { drag, start, setGhost, just, ghost } = useDrag({
     field,
     probe,
     snap: settings.snap,
@@ -412,9 +412,10 @@ export function Playtest({ onClose }: { onClose: () => void }) {
                   onPointerLeave={() => setPointed(null)}
                   onPointerDown={(e) => start(e, c, "battlefield")}
                 >
-                  <CardTile card={c} selected={lit.includes(c.id)} pointed={!drag && !box && (pointed === c.id || (menuOpen && menuCard === c.id))} lifted={carried.includes(c.id)} onClick={(e) => !just.current && (settings.click ? table.tap(group(c.id)) : pick(c.id, e.shiftKey || e.metaKey || e.ctrlKey))} onDoubleClick={() => !settings.click && table.tap(group(c.id))} />
-                  {!c.faceDown && <Stats card={c} />}
-                  <CounterBadges card={c} />
+                  <CardTile card={c} selected={lit.includes(c.id)} pointed={!drag && !box && (pointed === c.id || (menuOpen && menuCard === c.id))} lifted={carried.includes(c.id)} onClick={(e) => !just.current && (settings.click ? table.tap(group(c.id)) : pick(c.id, e.shiftKey || e.metaKey || e.ctrlKey))} onDoubleClick={() => !settings.click && table.tap(group(c.id))}>
+                    {!c.faceDown && <Stats card={c} />}
+                    <CounterBadges card={c} />
+                  </CardTile>
                 </div>
               ))}
             </div>
@@ -595,7 +596,7 @@ export function Playtest({ onClose }: { onClose: () => void }) {
           {/* The card under the pointer, large, just left of the piles. */}
           {preview && <img src={cardImage(preview.image!)} alt={preview.name} className="card-preview pointer-events-none absolute top-18 z-30 aspect-5/7 rounded-xl border object-cover" />}
 
-          {!mine.opening && <Hand cards={mine.zones.hand} lifted={lifted} dragging={!!drag} onPoint={setPointed} onGrab={(e, c) => start(e, c, "hand")} onView={() => setViewing({ zone: "hand" })} />}
+          {!mine.opening && <Hand cards={mine.zones.hand} lifted={lifted} dragging={!!drag} ghost={ghost} onPoint={setPointed} onGrab={(e, c) => start(e, c, "hand")} onView={() => setViewing({ zone: "hand" })} />}
           {mine.opening && <OpeningHand key={mine.id} seat={mine} />}
 
           {box && <div className="pointer-events-none fixed z-30 rounded-sm border border-foreground/40 bg-foreground/5" style={{ left: box.x, top: box.y, width: box.w, height: box.h }} />}

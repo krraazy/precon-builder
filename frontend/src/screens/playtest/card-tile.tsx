@@ -15,8 +15,10 @@ export function CardGlass({ glow }: { glow?: "pointed" | "picked" }) {
   return <span aria-hidden data-glow={glow} className="card-glass" />
 }
 
-/** One card on the table. A tapped card turns in place, and its light turns with it. Face-down cards show the back,
- *  and a card with no picture (a token the player made) shows its name. */
+/** One card on the table. A tapped card turns in place, and its light turns with it, and so does everything
+ *  attached to it (`children`: its counters and its power and toughness), so a tapped card reads as one piece (the
+ *  user's ask, 2026-12-21). Face-down cards show the back, and a card with no picture (a token the player made)
+ *  shows its name. */
 export function CardTile({
   card,
   size = "table",
@@ -25,6 +27,7 @@ export function CardTile({
   lifted,
   onClick,
   onDoubleClick,
+  children,
 }: {
   card: TableCard
   size?: Size
@@ -36,6 +39,8 @@ export function CardTile({
   lifted?: boolean
   onClick?: (e: React.MouseEvent) => void
   onDoubleClick?: () => void
+  /** Drawn on the card, in its own frame: they turn when it is tapped. */
+  children?: React.ReactNode
 }) {
   const shown = !card.faceDown && card.image
   return (
@@ -61,8 +66,9 @@ export function CardTile({
           )}
         </Button>
         <CardGlass glow={selected ? "picked" : pointed ? "pointed" : undefined} />
+        {card.token && shown && <span className="pointer-events-none absolute top-1 left-1 rounded-sm border bg-card px-1 text-xs text-muted-foreground">Copy</span>}
+        {children}
       </div>
-      {card.token && shown && <span className="pointer-events-none absolute top-1 left-1 rounded-sm border bg-card px-1 text-xs text-muted-foreground">Copy</span>}
     </div>
   )
 }

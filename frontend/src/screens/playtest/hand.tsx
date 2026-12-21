@@ -1,6 +1,6 @@
 import { cn } from "cn"
 import { ChevronDown } from "lucide-react"
-import { useState, type PointerEvent } from "react"
+import { useEffect, useRef, useState, type PointerEvent, type RefObject } from "react"
 
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -16,23 +16,52 @@ const none: string[] = []
  *  above the window's edge. Moving the pointer onto it brings the whole hand up and makes it bigger; the card under
  *  the pointer stands upright, rises, grows and lights up, and its neighbours step aside. The cards lie in a fan, as in MTG
  *  Arena (the user's pick, 2026-12-21): on an arc, evenly spaced, each casting a soft shadow on the one before. Only the cards take clicks: the battlefield around them
- *  stays live. A card is dragged out of the hand, or played with a double click. Every size follows --hand-w. */
-export function Hand({ cards, lifted, dragging, onPoint, onGrab, onView }: { cards: TableCard[]; /** The card being dragged. */ lifted: string | null; /** Some card is being dragged: the hand shows where to drop it. */ dragging: boolean; onPoint: (id: string | null) => void; onGrab: (e: PointerEvent<HTMLElement>, card: TableCard) => void; /** Opens the hand in the side panel. */ onView: () => void }) {
+ *  stays live. A card is dragged out of the hand, or played with a double click. Every size follows --hand-w.
+ *  While a card is dragged, the hand comes up and shows where to drop it only once the card is close to it, so picking
+ *  a card up on the battlefield leaves the hand tucked away (the user's ask, 2026-12-21). */
+export function Hand({ cards, lifted, dragging, ghost, onPoint, onGrab, onView }: { cards: TableCard[]; /** The card being dragged. */ lifted: string | null; /** Some card is being dragged. */ dragging: boolean; /** The dragged card's copy that follows the pointer. */ ghost: RefObject<HTMLDivElement | null>; onPoint: (id: string | null) => void; onGrab: (e: PointerEvent<HTMLElement>, card: TableCard) => void; /** Opens the hand in the side panel. */ onView: () => void }) {
   const { move, moveAll, sortHand, discardRandom, revealHand } = useTable()
   const arriving = useTable((t) => t.drew?.ids) ?? none
   const [open, setOpen] = useState(false)
   const [over, setOver] = useState<number | null>(null)
+  const [near, setNear] = useState(false)
+  const column = useRef<HTMLDivElement>(null)
+  const row = useRef<HTMLDivElement>(null)
+  // While a card is dragged, watch how close it is to the hand. Close means the dragged card reaches within a quarter
+  // of a card of the hand's cards, or, for a small or empty hand, of a band three cards wide at the bottom middle.
+  // Once the hand is up it reaches higher, so the card has to be taken clearly away before the hand tucks back.
+  useEffect(() => {
+    if (!dragging) return
+    const watch = () => {
+      const card = ghost.current?.getBoundingClientRect()
+      const hand = row.current?.getBoundingClientRect()
+      const all = column.current?.getBoundingClientRect()
+      if (!card || !hand || !all || !card.width) return
+      const u = card.width
+      const middle = all.left + all.width / 2
+      const left = Math.min(hand.left, middle - 1.5 * u) - u / 4
+      const right = Math.max(hand.right, middle + 1.5 * u) + u / 4
+      const top = Math.min(hand.top, window.innerHeight - 0.8 * u) - u / 4
+      setNear(card.bottom > top && card.right > left && card.left < right)
+    }
+    window.addEventListener("pointermove", watch)
+    return () => {
+      window.removeEventListener("pointermove", watch)
+      setNear(false)
+    }
+  }, [dragging, ghost])
+  const close = dragging && near
   // The more cards, the tighter the overlap, so the hand never grows past about half of the room left of the piles.
   const overlap = cards.length > 1 ? `min(var(--hand-w) * -0.2, ((100vw - var(--piles-w) - 6rem) * 0.55 - var(--hand-w)) / ${cards.length - 1} - var(--hand-w))` : "0px"
   const slide = "transition-[translate,scale] duration-200 ease-out"
   const half = (cards.length - 1) / 2 || 1
   // The whole fan opens wider with more cards, up to a point.
   const spread = Math.min(11, 1.6 * cards.length)
-  const up = open || dragging
+  const up = open || close
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-center pr-(--piles-w)">
       {/* At rest the whole hand sits half a card (0.7 of its width) below the edge. */}
-      <div className={cn("flex flex-col items-start gap-2", slide)} style={{ translate: up ? "0 0" : "0 calc(var(--hand-w) * 0.7)" }}>
+      <div ref={column} className={cn("flex flex-col items-start gap-2", slide)} style={{ translate: up ? "0 0" : "0 calc(var(--hand-w) * 0.7)" }}>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
@@ -90,8 +119,9 @@ export function Hand({ cards, lifted, dragging, onPoint, onGrab, onView }: { car
           </DropdownMenuContent>
         </DropdownMenu>
         <div
+          ref={row}
           data-drop="hand"
-          className={cn("pointer-events-auto flex origin-bottom rounded-t-lg", slide, open && !dragging && "scale-115", dragging && "min-h-[calc(var(--hand-w)*1.4)] min-w-[calc(var(--hand-w)*3)] outline outline-1 outline-input hover:outline-foreground")}
+          className={cn("pointer-events-auto flex origin-bottom rounded-t-lg", slide, open && !dragging && "scale-115", close && "min-h-[calc(var(--hand-w)*1.4)] min-w-[calc(var(--hand-w)*3)] outline outline-1 outline-input hover:outline-foreground")}
           onPointerEnter={() => setOpen(true)}
           onPointerLeave={() => {
             setOpen(false)
