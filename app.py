@@ -24,6 +24,26 @@ from pcb import accounts, cardfeed, decks, gamefacts, net, pool, printings
 from pcb.audit import fixes, imports, names, page as audit_page, report, session, store, tags
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
+
+
+def load_env(path=os.path.join(ROOT, ".env")):
+    """Settings from a `.env` file beside app.py (gitignored): ONESHOT_NAME=value lines, such as the mail service's
+    sign-in. What the environment already sets wins."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            lines = f.read().splitlines()
+    except OSError:
+        return
+    for line in lines:
+        name, eq, value = line.partition("=")
+        name, value = name.strip().removeprefix("export ").strip(), value.strip()
+        if eq and name.startswith("ONESHOT_") and not line.lstrip().startswith("#"):
+            if len(value) > 1 and value[0] == value[-1] and value[0] in "\"'":
+                value = value[1:-1]
+            os.environ.setdefault(name, value)
+
+
+load_env()
 WEB = os.path.join(ROOT, "frontend", "dist")  # made by `npm run build` in frontend/
 MIME = {".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "application/javascript",
         ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".woff2": "font/woff2",
@@ -665,9 +685,12 @@ class Handler(BaseHTTPRequestHandler):
                 REQ.secret, REQ.user = value, ACCOUNTS.user(value)
 
     def _foreign(self):
-        """True for a POST another site's page made this browser send: its cookie must not count."""
+        """True for a POST another site's page made this browser send: its cookie must not count. On a one-person
+        machine any page of this machine may ask (the screens run on Vite's own port while they are worked on)."""
         origin, host = self.headers.get("Origin"), self.headers.get("Host") or ""
-        return bool(origin) and origin not in (SITE, "http://" + host, "https://" + host)
+        if not origin or origin in (SITE, "http://" + host, "https://" + host):
+            return False
+        return PUBLIC or urlparse(origin).hostname not in ("localhost", "127.0.0.1", "::1")
 
     def do_GET(self):
         try:

@@ -254,7 +254,11 @@ primer. The repo is still called precon-builder. See README.md.
   `app._move_answers`); on the player's own machine also everything "local". Account dialog: Sign out, Delete account.
 - Card answers are per person now: `tags.overrides_path(owner)` (`data/user/card_tags/<owner>.json`; "local" keeps
   `card_tags.json`). `session.check(known=)` takes them.
-- A POST with an Origin that isn't the app's own gets 403; too many tries get 429 (`accounts.TooMany`).
+- A POST with an Origin that isn't the app's own gets 403 on a public server; on the player's own machine any page of
+  that machine may post (Vite sends the app's Host, so the screens on port 5173 looked like another site: fixed
+  2026-12-21, the user's "fix the email service"). Too many tries get 429 (`accounts.TooMany`).
+- `app.load_env`: `ONESHOT_*` lines of a gitignored `.env` beside app.py (the mail service's sign-in goes there;
+  `docs/online.md` "Sign-in emails"). **After any change to app.Handler, drive the screens through Vite too.**
 - Game logs ("the game log can never fail", the user): `frontend/src/screens/game-logs/sync.ts` writes each change to
   localStorage first (`one-shot-game-logs`), then `/api/games/save`; what couldn't be sent goes again on the next
   change, when back online and on the next visit. A game is saved from turn 2 on, under its own id (`Game.id`; a
