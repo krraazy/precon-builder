@@ -9,6 +9,7 @@ import os
 import re
 import unicodedata
 
+from .. import printings as printed
 from ..net import DATA
 
 NAMES_PATH = os.path.join(DATA, "card_names.json")
@@ -45,6 +46,7 @@ class Deck:
     commanders: list
     entries: list
     unresolved: list
+    printings: dict = dataclasses.field(default_factory=dict)  # oracle_id -> the printing the list names, first one
 
 
 class NoCommander(ValueError):
@@ -122,6 +124,11 @@ def _clean(text):
     return SET_SUFFIX.sub("", EXTRAS.sub("", text).strip()).strip()
 
 
+def printing(text):
+    """The printing a line names after the card ("Sol Ring (C21) 263 *F* [Ramp]" -> C21 263), or None."""
+    return printed.split(EXTRAS.sub("", text or "").strip())[1]
+
+
 def _listed_first(entries):
     """This app's exports (and others) put the commander first, unmarked. Believe it only when the first card, or the
     first two, can lead a deck and their colors cover every card in the list."""
@@ -176,10 +183,13 @@ def read(cdb, text, commanders=()):
         if not card:
             misread.append(name) if leads and not deck.commanders else \
                 deck.unresolved.append(Unresolved(line, qty, suggest(cdb, name)))
-        elif leads:
-            deck.commanders.append(card)
         else:
-            deck.entries.append(Entry(card, qty, name))
+            if name != rest and printing(rest):
+                deck.printings.setdefault(card["oracle_id"], printing(rest))
+            if leads:
+                deck.commanders.append(card)
+            else:
+                deck.entries.append(Entry(card, qty, name))
     for name in commanders:
         card = lookup(cdb, name)
         if not card:

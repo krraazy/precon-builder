@@ -25,7 +25,8 @@ IMG_MAX = 8 * 1024 * 1024  # bytes; Scryfall's largest card image (png) is about
 
 _next_slot = {}  # host -> the earliest time its next request may start
 _slot_lock = threading.Lock()
-_MIN_GAP = {"api.scryfall.com": 0.12, "json.edhrec.com": 0.5, "mtgjson.com": 0.1}
+_MIN_GAP = {"api.scryfall.com": 0.12, "json.edhrec.com": 0.5, "mtgjson.com": 0.1,
+            "api.scryfall.com/cards/collection": 0.5}  # Scryfall's own limit for that one
 
 
 def _throttle(host):

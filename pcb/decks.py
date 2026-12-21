@@ -8,7 +8,7 @@ audit's business (pcb/audit), which the player runs when they want it.
 import os
 import re
 
-from . import roles
+from . import printings, roles
 from .audit import imports, names, primer, store
 from .net import DATA
 
@@ -133,16 +133,20 @@ def set_commanders(cdb, state, wanted):
 
 def _loose(cdb, text):
     """A list with no commander in it: every line that names a card, the rest handed back."""
-    entries, unresolved = [], []
+    deck = names.Deck([], [], [])
     for line in (ln.strip().lstrip("-•").strip() for ln in text.splitlines()):
         m = names.QTY.match(line)
         qty, rest = (int(m.group(1)), m.group(2)) if m else (1, line)
-        card = names.lookup(cdb, rest) or names.lookup(cdb, names._clean(rest))
+        card = names.lookup(cdb, rest)
+        if not card and names.lookup(cdb, names._clean(rest)):
+            card = names.lookup(cdb, names._clean(rest))
+            if names.printing(rest):
+                deck.printings.setdefault(card["oracle_id"], names.printing(rest))
         if card:
-            entries.append(names.Entry(card, qty, rest))
+            deck.entries.append(names.Entry(card, qty, rest))
         elif m:
-            unresolved.append(names.Unresolved(line, qty, names.suggest(cdb, rest)))
-    return names.Deck([], entries, unresolved)
+            deck.unresolved.append(names.Unresolved(line, qty, names.suggest(cdb, rest)))
+    return deck
 
 
 def read(cdb, text, commanders=(), lead=True):
@@ -157,11 +161,27 @@ def read(cdb, text, commanders=(), lead=True):
         return title, _loose(cdb, text)
 
 
+def printing(state, name):
+    """The printing the player's list named for this card (its art is shown and exported), or None."""
+    p = (state.get("printings") or {}).get(name)
+    return printings.make(p.get("set"), p.get("number")) if isinstance(p, dict) else None
+
+
+def _keep_printings(state, deck):
+    """Each card keeps the printing its newest list named. Cards no longer in the deck lose theirs."""
+    named = {c["oracle_id"]: c["name"] for c in deck.commanders + [e.card for e in deck.entries]}
+    chosen = dict(state.get("printings") or {})
+    chosen.update((named[oid], p) for oid, p in deck.printings.items() if oid in named)
+    here = set(state["commanders"]) | {r["name"] for r in state["cards"]}
+    state["printings"] = {n: p for n, p in chosen.items() if n in here}
+
+
 def merge(cdb, state, deck):
     """Add a read list to the deck. Lines that weren't read are kept, so the player can fix them."""
     for e in deck.entries:
         if not _leads(state, e.card):
             add(cdb, state, e.card["name"], max(1, min(99, e.qty)))
+    _keep_printings(state, deck)
     known = {u["line"] for u in state.setdefault("unread", [])}
     state["unread"] += [{"line": u.line[:120], "suggestions": list(u.suggestions)[:3]} for u in deck.unresolved
                         if u.line[:120] not in known][:60 - len(known)]
@@ -191,6 +211,8 @@ def settle(cdb, state, line, name=None):
     if name:
         m = names.QTY.match(line)
         add(cdb, state, name, min(99, int(m.group(1))) if m else 1)
+        if names.printing(line):  # the line's printing goes with the card the player says it meant
+            state.setdefault("printings", {})[_card(cdb, name)["name"]] = names.printing(line)
     rows.remove(hit)
     return state
 
@@ -206,11 +228,11 @@ def _limit(card):
     return 1
 
 
-def _face(card):
+def _face(card, art=None):
     pt = "%s/%s" % (card["power"], card["toughness"]) if card.get("power") not in (None, "") else None
     return {"name": card["name"], "mana_cost": card.get("mana_cost") or "", "mv": int(card.get("cmc") or 0),
             "type_line": card.get("type_line") or "", "type": roles.primary_type(card),
-            "ci": card.get("color_identity") or "", "image": card.get("image"),
+            "ci": card.get("color_identity") or "", "image": (art or {}).get(card["name"]) or card.get("image"),
             "oracle_text": card.get("oracle_text") or "", "price": card.get("price_usd"), "pt": pt,
             "scryfall_uri": card.get("scryfall_uri"), "can_lead": bool(card.get("can_be_commander"))}
 
@@ -233,8 +255,19 @@ def _sources(card):
     return [c for c in COLORS if c in made]
 
 
-def page(cdb, state):
-    """Everything the deck screen shows. Counted here so the screen counts nothing."""
+def chosen(cdb, state, lead_only=False):
+    """[(card, printing)] for every card in the deck whose list named a printing: what printings.images looks up."""
+    out = []
+    for name in list(state["commanders"]) + ([] if lead_only else [r["name"] for r in state["cards"]]):
+        p, card = printing(state, name), names.lookup(cdb, name)
+        if p and card:
+            out.append((card, p))
+    return out
+
+
+def page(cdb, state, art=None):
+    """Everything the deck screen shows. Counted here so the screen counts nothing. `art`: {card name: image} for the
+    printings the player's lists named (printings.images); every other card shows its usual art."""
     leads = [names.lookup(cdb, n) for n in state["commanders"]]
     leads = [c for c in leads if c]
     identity = "".join(c for c in COLORS if any(c in (x.get("color_identity") or "") for x in leads))
@@ -283,7 +316,7 @@ def page(cdb, state):
         if not primer.legal(c):
             banned.append(c["name"])
             flags.append("banned")
-        cards.append(dict(_face(c), qty=qty, tags=row.get("tags") or [], flags=flags))
+        cards.append(dict(_face(c, art), qty=qty, tags=row.get("tags") or [], flags=flags))
     notes = []
     if not leads:
         notes.append({"key": "commander", "text": "No commander yet. Pick one and the deck's colors are checked."})
@@ -301,7 +334,7 @@ def page(cdb, state):
     tags = sorted({t for r in state["cards"] for t in r.get("tags") or []}, key=str.lower)
     return {
         "id": state["id"], "name": state["name"], "updated": state["updated"],
-        "commanders": [_face(c) for c in leads], "colors": identity, "cards": cards, "tags": tags,
+        "commanders": [_face(c, art) for c in leads], "colors": identity, "cards": cards, "tags": tags,
         "stats": {"cards": total, "price": round(price, 2), "priced": priced,
                   "avg_mv": round(mv_sum / mv_n, 2) if mv_n else None,
                   "curve": [{"mv": i, "count": n} for i, n in enumerate(curve)],
@@ -313,9 +346,12 @@ def page(cdb, state):
 
 
 def decklist(state):
-    """The deck as text every site reads, and the audit too."""
-    rows = ["%d %s" % (r["qty"], r["name"]) for r in state["cards"]]
-    lead = ["Commander"] + ["1 %s" % n for n in state["commanders"]] + ["", "Deck"] if state["commanders"] else []
+    """The deck as text every site reads, and the audit too. A card whose list named a printing is written with it
+    ("1 Sol Ring (C21) 263"), so Moxfield, Archidekt and the audit show the same art."""
+    def line(qty, name):
+        return "%d %s%s" % (qty, name, printings.written(printing(state, name)))
+    rows = [line(r["qty"], r["name"]) for r in state["cards"]]
+    lead = ["Commander"] + [line(1, n) for n in state["commanders"]] + ["", "Deck"] if state["commanders"] else []
     return "\n".join(lead + rows)
 
 
@@ -324,11 +360,12 @@ def art_crop(image):
     return image.replace("/normal/", "/art_crop/", 1) if image and "/normal/" in image else None
 
 
-def summary(cdb, state):
-    """One deck in My Decks: its tile shows the commander's art, the name, the commander, colors and card count."""
+def summary(cdb, state, art=None):
+    """One deck in My Decks: its tile shows the commander's art (the printing the player's list named, when it did),
+    the name, the commander, colors and card count."""
     lead = [names.lookup(cdb, n) for n in state["commanders"]]
     lead = [c for c in lead if c]
-    image = lead[0].get("image") if lead else None
+    image = _face(lead[0], art)["image"] if lead else None
     return {"id": state["id"], "name": state["name"], "updated": state["updated"],
             "created": state.get("created") or state["updated"],
             "commanders": [c["name"] for c in lead], "image": image, "art": art_crop(image),

@@ -318,6 +318,27 @@ class Imports(unittest.TestCase):
         self.assertEqual(imports.read("Quantity,Name,Categories\n1,Teysa Karlov,Commander\n1,Sol Ring,Ramp\n"),
                          (None, "Commander\n1 Teysa Karlov\n\nDeck\n1 Sol Ring"))
 
+    def test_archidekt_keeps_each_cards_printing(self):
+        deck = {"name": "Teysa", "cards": [
+            {"quantity": 1, "categories": ["Commander"],
+             "card": {"oracleCard": {"name": "Teysa Karlov"}, "edition": {"editioncode": "rna"}, "collectorNumber": "212"}},
+            {"quantity": 1, "categories": ["Ramp"],
+             "card": {"oracleCard": {"name": "Sol Ring"}, "edition": {"editioncode": "plst"}, "collectorNumber": "C21-263"}},
+            {"quantity": 2, "categories": [], "card": {"oracleCard": {"name": "Swamp"}, "edition": "odd", "collectorNumber": ""}}]}
+        with mock.patch.object(imports.net, "get_json", return_value=deck):
+            self.assertEqual(imports.read("archidekt.com/decks/1")[1],
+                             "Commander\n1 Teysa Karlov (RNA) 212\n\nDeck\n1 Sol Ring (PLST) C21-263\n2 Swamp")
+
+    def test_csv_keeps_each_cards_printing(self):
+        moxfield = ('"Count","Tradelist Count","Name","Edition","Condition","Language","Foil","Tags","Last Modified",'
+                    '"Collector Number","Alter","Proxy","Purchase Price"\n'
+                    '"1","0","Sol Ring","c21","Near Mint","English","foil","","2026-12-01","263","False","False",""\n'
+                    '"1","0","Mind Stone","","Near Mint","English","","","2026-12-01","","False","False",""\n')
+        self.assertEqual(imports.read(moxfield), (None, "1 Sol Ring (C21) 263\n1 Mind Stone"))
+        archidekt = ("Quantity,Name,Edition Name,Edition Code,Collector Number,Category\n"
+                     "1,Teysa Karlov,Ravnica Allegiance,rna,212,Commander\n1,Sol Ring,Commander 2021,c21,263,Ramp\n")
+        self.assertEqual(imports.read(archidekt)[1], "Commander\n1 Teysa Karlov (RNA) 212\n\nDeck\n1 Sol Ring (C21) 263")
+
     def test_plain_text_is_untouched(self):
         self.assertEqual(imports.read("1 Sol Ring\n1 Swamp"), (None, "1 Sol Ring\n1 Swamp"))
 

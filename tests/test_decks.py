@@ -5,7 +5,8 @@ import unittest
 from unittest import mock
 
 import app
-from pcb import decks
+from pcb import decks, net, printings
+from pcb.audit import store
 
 LIST = "Commander\n1 Teysa Karlov\n\nDeck\n1 Sol Ring\n1 Swords to Plowshares\n30 Swamp\n1 Not A Real Card Name\n"
 
@@ -189,6 +190,103 @@ class Numbers(Case):
         p = self.new(text=LIST)
         d = names.read(app.audit_cards(), p["decklist"])
         self.assertEqual(([c["name"] for c in d.commanders], sum(e.qty for e in d.entries)), (["Teysa Karlov"], 32))
+
+
+class Printings(Case):
+    """The printing a Moxfield or Archidekt list names (set and collector number) is the art the deck shows, saves and
+    exports. Scryfall is faked: it knows three printings."""
+    LIST = ("Commander\n1 Teysa Karlov (RNA) 212 *F*\n\nDeck\n1 Sol Ring (C21) 263 #Ramp\n"
+            "1 Swords to Plowshares (STA) 10 *E*\n1 Mind Stone\n1 Arcane Signet (ZZZ) 1\n1 Orzhov Signet (C21) 263\n")
+
+    def setUp(self):
+        super().setUp()
+        cdb = app.audit_cards()
+        self.known = {k: cdb.by_name[n]["oracle_id"] for k, n in
+                      (("rna/212", "teysa karlov"), ("c21/263", "sol ring"), ("sta/10", "swords to plowshares"))}
+        self.asked, self.down = [], False
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        for p in (mock.patch.object(net, "post_json", side_effect=self.scryfall),
+                  mock.patch.object(net, "_throttle", lambda host: None),
+                  mock.patch.object(printings, "PATH", os.path.join(tmp.name, "printings.json")),
+                  mock.patch.object(printings, "_missed", set())):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def scryfall(self, url, payload):
+        self.assertEqual(url, printings.COLLECTION)
+        keys = ["%s/%s" % (i["set"], i["collector_number"]) for i in payload["identifiers"]]
+        self.asked.append(keys)
+        if self.down:
+            return None
+        return {"object": "list", "not_found": [k for k in keys if k not in self.known],
+                "data": [{"set": k.split("/")[0], "collector_number": k.split("/")[1], "oracle_id": self.known[k],
+                          "image_uris": {"normal": self.art(k)}} for k in keys if k in self.known]}
+
+    @staticmethod
+    def art(key):
+        return "https://cards.scryfall.io/normal/front/x/%s.jpg" % key.replace("/", "-")
+
+    def usual(self, name):
+        return app.audit_cards().by_name[name.lower()]["image"]
+
+    def images(self, p):
+        return {c["name"]: c["image"] for c in p["commanders"] + p["cards"]}
+
+    def test_the_lists_art_is_shown_saved_and_exported(self):
+        p = self.new(text=self.LIST)
+        self.assertEqual(self.images(p), {
+            "Teysa Karlov": self.art("rna/212"), "Sol Ring": self.art("c21/263"),
+            "Swords to Plowshares": self.art("sta/10"), "Mind Stone": self.usual("Mind Stone"),
+            "Arcane Signet": self.usual("Arcane Signet"),  # Scryfall doesn't know that printing
+            "Orzhov Signet": self.usual("Orzhov Signet")})  # that printing is Sol Ring's
+        self.assertEqual(p["decklist"].split("\n"), [
+            "Commander", "1 Teysa Karlov (RNA) 212", "", "Deck", "1 Sol Ring (C21) 263", "1 Swords to Plowshares (STA) 10",
+            "1 Mind Stone", "1 Arcane Signet (ZZZ) 1", "1 Orzhov Signet (C21) 263"])
+        self.assertEqual(self.asked, [["c21/263", "rna/212", "sta/10", "zzz/1"]])  # one request for the whole deck
+        again = app.api_deck_open({"id": p["id"]})
+        self.assertEqual((self.images(again), len(self.asked)), (self.images(p), 1))  # looked up once
+        tile = app.api_decks()["decks"][0]
+        self.assertEqual((tile["image"], tile["art"]),
+                         (self.art("rna/212"), self.art("rna/212").replace("/normal/", "/art_crop/")))
+
+    def test_while_scryfall_is_down_the_usual_art_shows_and_it_is_asked_again(self):
+        self.down = True
+        p = self.new(text=self.LIST)
+        self.assertEqual(self.images(p)["Sol Ring"], self.usual("Sol Ring"))
+        self.assertIn("1 Sol Ring (C21) 263", p["decklist"])  # the printing is kept all the same
+        self.down = False
+        self.assertEqual(self.images(app.api_deck_open({"id": p["id"]}))["Sol Ring"], self.art("c21/263"))
+
+    def test_pasting_a_list_into_a_deck_brings_its_art(self):
+        deck_id = self.new(text="Commander\n1 Teysa Karlov\n\nDeck\n1 Sol Ring\n")["id"]
+        p = app.api_deck_import({"id": deck_id, "text": "1 Sol Ring (C21) 263\n1 Swords to Plowshares (STA) 10\n"})
+        self.assertEqual((self.images(p)["Sol Ring"], self.images(p)["Swords to Plowshares"]),
+                         (self.art("c21/263"), self.art("sta/10")))
+        self.assertEqual(self.images(p)["Teysa Karlov"], self.usual("Teysa Karlov"))
+        app.api_deck_qty({"id": deck_id, "name": "Swords to Plowshares", "qty": 0})
+        app.api_deck_import({"id": deck_id, "text": "1 Mind Stone\n"})
+        self.assertEqual(set(app.DECKS.load(deck_id)["printings"]), {"Sol Ring"})  # a card that left lost its printing
+
+    def test_an_unread_line_keeps_its_printing(self):
+        deck_id = self.new(commander="Teysa Karlov")["id"]
+        p = app.api_deck_import({"id": deck_id, "text": "1 Sol Rnig (C21) 263\n"})
+        p = app.api_deck_line({"id": deck_id, "line": p["unread"][0]["line"], "name": "Sol Ring"})
+        self.assertEqual(self.images(p)["Sol Ring"], self.art("c21/263"))
+
+    def test_the_audit_shows_the_same_art(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        exported = self.new(text=self.LIST)["decklist"]
+        with mock.patch.object(app, "AUDITS", store.Store(os.path.join(tmp.name, "audits"))), \
+                mock.patch.object(app.pool, "find_combos", return_value=[]):
+            p = app.api_audit_start({"text": exported, "bracket": 3, "role": "accelerator"})
+            listed = app.api_audits()["audits"]
+        self.assertEqual({n: p["cards"][n]["image"] for n in ("Teysa Karlov", "Sol Ring", "Mind Stone")},
+                         {"Teysa Karlov": self.art("rna/212"), "Sol Ring": self.art("c21/263"),
+                          "Mind Stone": self.usual("Mind Stone")})
+        self.assertIn("1 Sol Ring (C21) 263", p["decklist"])
+        self.assertEqual(listed[0]["image"], self.art("rna/212"))
 
 
 if __name__ == "__main__":

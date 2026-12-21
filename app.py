@@ -19,7 +19,7 @@ import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from pcb import cardfeed, decks, net, pool
+from pcb import cardfeed, decks, net, pool, printings
 from pcb.audit import fixes, imports, names, page as audit_page, report, session, store, tags
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -156,8 +156,11 @@ def _audit_page(state, audit=None):
     audit = audit or session.check(audit_cards(), state)
     known = tags.Overrides(tags.OVERRIDES_PATH)
     out = audit_page.payload(audit, state.get("tests"))
-    for c in audit.deck.commanders + [e.card for e in audit.deck.entries]:
+    cards = audit.deck.commanders + [e.card for e in audit.deck.entries]
+    art = printings.images([(c, session.printing(state, c)) for c in cards])  # the printings the pasted list named
+    for c in cards:
         out["cards"][c["name"]]["answers"] = known.get(c["oracle_id"])
+        out["cards"][c["name"]]["image"] = art.get(c["name"]) or out["cards"][c["name"]]["image"]
     prefetch_images([c["image"] for c in out["cards"].values()] +
                     [(c["image"] or "").replace("/normal/", "/art_crop/") for c in out["cards"].values()])
     return dict(out, id=state["id"], name=state["name"], can_undo=bool(state["history"]), updated=state["updated"],
@@ -205,9 +208,10 @@ def api_audits():
     for s in AUDITS.list():
         lead = [audit_cards().by_id.get(i) for i in s["commanders"]]
         if all(lead):
+            art = printings.images([(lead[0], session.printing(s, lead[0]))], fetch=False)
             out.append({"id": s["id"], "name": s["name"], "commander": " and ".join(c["name"] for c in lead),
-                        "image": lead[0].get("image"), "bracket": s["settings"]["bracket"], "updated": s["updated"],
-                        "changes": len(s["history"])})
+                        "image": art.get(lead[0]["name"]) or lead[0].get("image"), "bracket": s["settings"]["bracket"],
+                        "updated": s["updated"], "changes": len(s["history"])})
     return {"audits": out}
 
 
@@ -309,7 +313,7 @@ def api_audit_report(body):
 
 # ------------------------------------------------------------------------------------------ decks built by hand
 def _deck_page(state):
-    out = decks.page(audit_cards(), state)
+    out = decks.page(audit_cards(), state, printings.images(decks.chosen(audit_cards(), state)))
     prefetch_images([c["image"] for c in out["cards"] + out["commanders"]])
     return out
 
@@ -325,7 +329,9 @@ def _deck_change(body, fn):
 
 
 def api_decks():
-    return {"decks": [decks.summary(audit_cards(), s) for s in DECKS.list()]}
+    cdb = audit_cards()
+    return {"decks": [decks.summary(cdb, s, printings.images(decks.chosen(cdb, s, lead_only=True), fetch=False))
+                      for s in DECKS.list()]}
 
 
 def api_deck_new(body):

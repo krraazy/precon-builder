@@ -30,6 +30,17 @@ class Names(unittest.TestCase):
                      "1 Sol Ring #ramp", "1 sol ring", "- 1 Sol Ring", "1x Sol Ring (fic) 359 [Ramp] ^Have,#37d67a^"):
             self.assertEqual([(e.card["name"], e.qty) for e in read(HEAD + line).entries], [("Sol Ring", 1)], line)
 
+    def test_the_printing_each_line_names(self):
+        d = read("Commander\n1 Teysa Karlov (RNA) 212 *F*\n\nDeck\n1 Sol Ring (FIC) 359 *F* [Ramp]\n"
+                 "1x Arcane Signet (plst) ELD-331 ^Have,#37d67a^\n1 Barrow-Downs (LTC) 358 #Land\n1 Mind Stone\n"
+                 "1 Fellwar Stone (C21)\n1 Sol Ring (C21) 263\n")
+        got = {c["name"]: d.printings.get(c["oracle_id"]) for c in d.commanders + [e.card for e in d.entries]}
+        self.assertEqual(got, {"Teysa Karlov": {"set": "RNA", "number": "212"},
+                               "Sol Ring": {"set": "FIC", "number": "359"},  # the first one listed
+                               "Arcane Signet": {"set": "PLST", "number": "ELD-331"},
+                               "Bojuka Bog": {"set": "LTC", "number": "358"},  # a reskin's own printing
+                               "Mind Stone": None, "Fellwar Stone": None})  # a set alone names no printing
+
     def test_double_faced_spellings(self):
         full = "Witch Enchanter // Witch-Blessed Meadow"
         for s in (full, full.replace("//", "/"), "Witch Enchanter"):

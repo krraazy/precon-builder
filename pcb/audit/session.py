@@ -1,6 +1,7 @@
 """One saved audit and what the player does to it. State is plain JSON (pcb/audit/store.py); the audit itself is always
 worked out again from the cards."""
 from .. import audit as audits
+from .. import printings
 from . import fixes, names, page, primer, signoff, tags
 
 KEEP_UNDO = 50
@@ -57,7 +58,13 @@ def start(cdb, text, commander, chosen, name=None):
     if not got.entries and not got.unresolved:
         raise ValueError("I only found a commander. Paste the whole decklist.")
     return dict(_freeze(got), name=name or " and ".join(c["name"] for c in got.commanders), settings=chosen,
-                accepted={}, history=[], combos=None)
+                accepted={}, history=[], combos=None, printings=dict(got.printings))
+
+
+def printing(state, card):
+    """The printing the pasted list named for this card (its art is shown and in the list), or None."""
+    p = (state.get("printings") or {}).get(card["oracle_id"])
+    return printings.make(p.get("set"), p.get("number")) if isinstance(p, dict) else None
 
 
 def dials(state, d):
@@ -113,6 +120,8 @@ def settle_line(cdb, state, line, name):
         raise ValueError("I don't know a card called %s.%s" % (name, " Did you mean %s?" % " or ".join(close) if close else ""))
     _remember(state, {"cut": None, "add": card["name"] if card else None})
     d.unresolved.remove(next(u for u in d.unresolved if u.line == line))
+    if card and names.printing(line):  # the line's printing goes with the card the player says it meant
+        state["printings"] = dict(state.get("printings") or {}, **{card["oracle_id"]: names.printing(line)})
     for _ in range(unread["qty"] if card else 0):
         d = fixes.apply(d, None, card)
     state.update(_freeze(d))
@@ -131,5 +140,8 @@ def note_test(state, key, result, note):
 
 def decklist(cdb, state):
     d = deck(cdb, state)
-    return "\n".join(["Commander"] + ["1 " + c["name"] for c in d.commanders] + ["", "Deck"] +
-                     ["%d %s" % (e.qty, e.card["name"]) for e in d.entries])
+
+    def line(qty, card):
+        return "%d %s%s" % (qty, card["name"], printings.written(printing(state, card)))
+    return "\n".join(["Commander"] + [line(1, c) for c in d.commanders] + ["", "Deck"] +
+                     [line(e.qty, e.card) for e in d.entries])
