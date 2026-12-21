@@ -330,19 +330,22 @@ export function Playtest({ onClose }: { onClose: () => void }) {
 
   /** A click highlights one card; with Shift, Cmd or Ctrl it adds the card to the group or takes it out. */
   const pick = (id: string, more: boolean) => setSelected(more ? (chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id]) : [id])
-  /** Dragging on the bare battlefield draws a box. The cards it touches light up as it reaches them, and stay
-   *  highlighted when it is let go. */
+  /** Dragging on the bare battlefield draws a box. A card lights up as soon as the box covers half of it, and stays
+   *  highlighted when the box is let go. */
   const lasso = (e: PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 || e.target !== e.currentTarget) return
     const sheet = e.currentTarget
     const from = { x: e.clientX, y: e.clientY }
     let now: Rect | null = null
-    // Each card as it shows: a tapped card lies turned, wider than it is tall.
+    // A card is caught once the box covers half of it, not on first touch: the user's reference, EDHPlay ("the drag
+    // box covers most of the card"). Each card is measured as it shows: a tapped card lies turned.
     const caught = (r: Rect) =>
       [...sheet.querySelectorAll<HTMLElement>("[data-card]")]
         .filter((el) => {
           const c = (el.firstElementChild ?? el).getBoundingClientRect()
-          return c.left < r.x + r.w && c.right > r.x && c.top < r.y + r.h && c.bottom > r.y
+          const w = Math.min(c.right, r.x + r.w) - Math.max(c.left, r.x)
+          const h = Math.min(c.bottom, r.y + r.h) - Math.max(c.top, r.y)
+          return w > 0 && h > 0 && w * h >= (c.width * c.height) / 2
         })
         .map((el) => el.dataset.card!)
     const drawn = (ev: globalThis.PointerEvent) => {
@@ -409,7 +412,7 @@ export function Playtest({ onClose }: { onClose: () => void }) {
                   onPointerLeave={() => setPointed(null)}
                   onPointerDown={(e) => start(e, c, "battlefield")}
                 >
-                  <CardTile card={c} selected={lit.includes(c.id)} pointed={!drag && (pointed === c.id || (menuOpen && menuCard === c.id))} lifted={carried.includes(c.id)} onClick={(e) => !just.current && (settings.click ? table.tap(group(c.id)) : pick(c.id, e.shiftKey || e.metaKey || e.ctrlKey))} onDoubleClick={() => !settings.click && table.tap(group(c.id))} />
+                  <CardTile card={c} selected={lit.includes(c.id)} pointed={!drag && !box && (pointed === c.id || (menuOpen && menuCard === c.id))} lifted={carried.includes(c.id)} onClick={(e) => !just.current && (settings.click ? table.tap(group(c.id)) : pick(c.id, e.shiftKey || e.metaKey || e.ctrlKey))} onDoubleClick={() => !settings.click && table.tap(group(c.id))} />
                   {!c.faceDown && <Stats card={c} />}
                   <CounterBadges card={c} />
                 </div>
