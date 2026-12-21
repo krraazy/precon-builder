@@ -5,8 +5,8 @@ import { persist } from "zustand/middleware"
 
 import { game as sample } from "@/mocks/game"
 
-import { deal, shuffled, type TestCard } from "./deal"
-import { isLand, stats, type Game, type Seat, type TableCard, type ZoneName } from "./types"
+import { RULES, shuffled, sit, table, type ReadyDeck, type TestCard } from "./deal"
+import { isLand, stats, type Game, type Rules, type Seat, type TableCard, type ZoneName } from "./types"
 
 export type Settings = {
   /** Untap everything when a seat's turn begins. */
@@ -19,7 +19,7 @@ export type Settings = {
   snap: boolean
   /** The player's own card size: multiplies --card-w. */
   scale: number
-}
+} & Rules
 
 export type Where = { pos?: "top" | "bottom"; x?: number; y?: number; tapped?: boolean; faceDown?: boolean }
 export type SeatCounter = "poison" | "energy" | "experience" | "storm" | "casts"
@@ -37,7 +37,17 @@ type Table = {
   flash: { id: number; text: string } | null
   /** The cards just drawn, for their flight from the library to the hand. Each draw has its own key. */
   drew: { key: number; ids: string[] } | null
-  load: (game: Game) => void
+  /** The new game screen is open, with these decks already in their seats (none: Player 1 still to pick). */
+  setup: ReadyDeck[] | null
+  /** The player has said, since the page was loaded, to go on with the saved game (or started a new one). Until then
+   *  a saved game asks first. Never saved: a reload asks again. */
+  resumed: boolean
+  openSetup: (decks?: ReadyDeck[]) => void
+  /** Back to the game on the table, as it was. */
+  closeSetup: () => void
+  /** Deals a new game, one seat for each deck, with the rules in the settings. */
+  begin: (decks: ReadyDeck[]) => void
+  resume: () => void
   undo: () => void
   redo: () => void
   set: (settings: Partial<Settings>) => void
@@ -99,6 +109,10 @@ const fresh = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${made++
 
 /** A card as it is in any pile but the battlefield: no tap, counters, damage or place. */
 const plain = (c: TableCard): TableCard => ({ id: c.id, name: c.name, typeLine: c.typeLine, image: c.image, commander: c.commander, mv: c.mv, pt: c.pt })
+
+/** A game the player started, not the sample table that shows before there is one. Games dealt before games had a
+ *  start time are known by their first seat, which was always "You". */
+export const hasGame = (game: Game) => !!game.started || game.seats[0]?.player === "You"
 
 /** The seat and pile a card is in. */
 export function find(game: Game, id: string) {
@@ -179,10 +193,18 @@ export const useTable = create<Table>()(
         game: sample,
         past: [],
         future: [],
-        settings: { untap: true, draw: true, click: false, snap: false, scale: 1 },
+        settings: { untap: true, draw: true, click: false, snap: false, scale: 1, ...RULES },
         flash: null,
         drew: null,
-        load: (game) => set({ game, past: [], future: [] }),
+        setup: null,
+        resumed: false,
+        openSetup: (decks = []) => set({ setup: decks }),
+        closeSetup: () => set({ setup: null, resumed: true }),
+        begin: (decks) => {
+          const { life, mulligan } = get().settings
+          set({ game: table(decks, { life, mulligan }), past: [], future: [], setup: null, resumed: true })
+        },
+        resume: () => set({ resumed: true }),
         undo: () => {
           const { game, past, future } = get()
           if (past.length) set({ game: past[past.length - 1], past: past.slice(0, -1), future: [game, ...future] })
@@ -198,7 +220,7 @@ export const useTable = create<Table>()(
           act((game) => {
             if (game.seats.length >= 4) return false
             const id = fresh("s")
-            const seat = { ...deal(deck, list, id).seats[0], player: `Seat ${game.seats.length + 1}` }
+            const seat = sit(deck, list, id, `Player ${game.seats.length + 1}`, game.rules?.life ?? RULES.life)
             game.seats.push(seat)
             game.viewing = id
             return `${seat.commander} sits down`
@@ -270,13 +292,14 @@ export const useTable = create<Table>()(
                 .filter((c) => !c.token)
                 .map((c) => (plain(c)))
               const pile = shuffled(all.filter((c) => !c.commander))
-              Object.assign(seat, { opening: true, mulligans: 0, life: 40, poison: 0, energy: 0, experience: 0, storm: 0, casts: 0, commanderDamage: {}, mana: { W: 0, U: 0, B: 0, R: 0, G: 0, C: 0 } })
+              Object.assign(seat, { opening: true, mulligans: 0, life: game.rules?.life ?? RULES.life, poison: 0, energy: 0, experience: 0, storm: 0, casts: 0, commanderDamage: {}, mana: { W: 0, U: 0, B: 0, R: 0, G: 0, C: 0 } })
               seat.zones = { command: all.filter((c) => c.commander), hand: pile.slice(0, 7), library: pile.slice(7), battlefield: [], graveyard: [], exile: [] }
             }
             game.turn = 1
             game.active = game.seats[0].id
             game.viewing = game.seats[0].id
             game.log = []
+            game.started = Date.now()
             return "New game: shuffled and drew 7"
           }),
         move: (ids, zone, where = {}) =>

@@ -135,7 +135,9 @@ primer. The repo is still called precon-builder. See README.md.
 - Playtest (`src/screens/playtest/`, playable since 2026-12-20): its own sidebar section (`#playtest`), a full-window
   table drawn like a playmat. A sandbox: **no rules engine, no AI opponents**; the player makes every move.
   `store.ts` (Zustand) holds the game and every action; each one copies the game, writes a log line and can be
-  undone (`past` / `future`, 200 steps). The game and settings are kept in localStorage (`one-shot-playtest`).
+  undone (`past` / `future`, 200 steps). The game and settings are kept in localStorage (`one-shot-playtest`); after a
+  reload a kept game asks first (`ContinueGame` in `setup.tsx`: Continue, or New game with the same decks seated; the
+  user's ask, 2026-12-21).
   `drag.ts`: pointer dragging, the copy follows the pointer without redrawing, drop targets are `data-drop`
   elements, anywhere else is the battlefield (positions in card widths). `playtest.tsx`: top bar, piles, one
   right-click menu for the whole table (the card under it is found by `data-card`), keys (D S F U M Space/Enter,
@@ -169,9 +171,14 @@ primer. The repo is still called precon-builder. See README.md.
   upright, rises and grows (`.hand-slot` keeps its place so the pointer never falls off, `.hand-card` moves). While a card is dragged the hand
   comes up, with its drop outline, only once the dragged card is within a quarter card of it (the user's ask, 2026-12-21). A new
   game, a restart and a new seat start on the opening hand (`opening.tsx`, `seat.opening`): seven cards fanned large
-  with Mulligan and Keep; the first mulligan is free, each one after puts a clicked card on the bottom (`keep`). The
-  playmat is `overflow-clip`, never `hidden`: a focused hand card must not scroll the table. "Test Deck" on the Decks screen and the audit deals that deck (`deal.ts`); up to
-  four seats from saved decks, all played by the user. Sizes come from `--card-w` in `index.css` (rem-based so
+  with Mulligan and Keep; with the Commander mulligan the first one is free, with London none is, and each one owed
+  puts a clicked card on the bottom (`keep`). The playmat is `overflow-clip`, never `hidden`: a focused hand card must
+  not scroll the table. A new game starts on the setup (`GameSetup` in `setup.tsx`, after EDHPlay's Solo Game, the
+  user's ask 2026-12-21): Player 1 and up to three opponents, a deck for each (saved decks, the audited deck, the
+  sample, or the decks of the game on the table), starting life and mulligan kept in the settings and on the game
+  (`game.rules`), Start game deals them all (`deal.table`); the user plays every seat ("play against yourself"), and
+  the deck's name in the top bar switches seats or adds one. "Test Deck" on the Decks screen and the audit opens the
+  setup with that deck in Player 1; Restart offers Pick new decks. Sizes come from `--card-w` in `index.css` (rem-based so
   browser zoom scales it). Not built yet: pasted lists as seats, phases and mana pool, multi-select, double-faced
   cards, tokens with art, trigger reminders, saved games under Game Logs, phone layout. No test file: checked by
   driving it in Chromium.

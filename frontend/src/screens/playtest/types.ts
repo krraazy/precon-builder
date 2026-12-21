@@ -34,6 +34,8 @@ export type Mana = (typeof MANA)[number]
 export type Seat = {
   id: string
   player: string
+  /** The deck's own name, as it was picked (older saved games have none: show the commander). */
+  deck?: string
   commander: string
   life: number
   poison: number
@@ -60,7 +62,18 @@ export type Phase = (typeof PHASES)[number]
 
 export type LogEvent = { id: string; turn: number; seat: string; text: string }
 
+/** The rules picked when a game is set up. */
+export type Rules = {
+  life: number
+  /** Commander: the first mulligan is free, then one card to the bottom for each one after. London: one card to the
+   *  bottom for every mulligan. */
+  mulligan: "commander" | "london"
+}
+
 export type Game = {
+  /** When the game was dealt (ms). Every game the player starts has one; the sample table has none. */
+  started?: number
+  rules?: Rules
   turn: number
   /** The seat whose turn it is. */
   active: string

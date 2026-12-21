@@ -8,14 +8,16 @@ import { useTable } from "./store"
 import type { Seat } from "./types"
 
 /** The opening hand, before the first turn: the cards fanned large over the table, to keep or to shuffle back for a
- *  new seven. The first mulligan is free, as in Commander; each one after it puts one card on the bottom of the
- *  library, picked here by clicking it (the London mulligan). The table knows no other rule: this only counts. */
+ *  new seven. With the Commander mulligan (picked when the game is set up) the first mulligan is free and each one
+ *  after it puts one card on the bottom of the library; with the London mulligan every one does. The cards to put
+ *  on the bottom are picked here by clicking them. The table knows no other rule: this only counts. */
 export function OpeningHand({ seat }: { seat: Seat }) {
   const { mulligan, keep } = useTable()
+  const free = (useTable((t) => t.game.rules?.mulligan) ?? "commander") === "commander" ? 1 : 0
   const [bottom, setBottom] = useState<string[]>([])
   const [over, setOver] = useState<string | null>(null)
   const hand = seat.zones.hand
-  const owed = Math.min(hand.length, Math.max(0, (seat.mulligans ?? 0) - 1))
+  const owed = Math.min(hand.length, Math.max(0, (seat.mulligans ?? 0) - free))
   // Only cards still in this hand count: a mulligan deals new ones.
   const marked = bottom.filter((id) => hand.some((c) => c.id === id))
   const half = (hand.length - 1) / 2 || 1
@@ -60,7 +62,7 @@ export function OpeningHand({ seat }: { seat: Seat }) {
             ? marked.length < owed
               ? `Click ${owed - marked.length === 1 ? "a card" : `${owed - marked.length} cards`} to put on the bottom of your library.`
               : `${owed === 1 ? "That card goes" : `Those ${owed} cards go`} on the bottom of your library.`
-            : (seat.mulligans ?? 0) === 0
+            : (seat.mulligans ?? 0) === 0 && free
               ? "The first mulligan is free."
               : "Your next mulligan puts one card on the bottom of your library."}
         </p>
