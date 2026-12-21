@@ -1,53 +1,16 @@
-import { Check, Pin, Swords } from "lucide-react"
+import { Swords } from "lucide-react"
 import { useEffect, useState } from "react"
 
-import { gamesApi, type AuditLine, type DeckFacts } from "@/api/games"
+import { gamesApi, type DeckFacts } from "@/api/games"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { sampleDecks } from "@/mocks/games"
 
+import { Counter } from "./counter"
 import { useLogSync } from "./sync"
 
 const when = (seconds: number) => new Date(seconds * 1000).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`
-
-/** How often something came up, as a bar of the games it was watched in, and under it the lines of the player's own
- *  audit of this deck that speak to it: log evidence beside the constitution's number, with no grade on either. The
- *  pin sends the pair to the builder's side panel as a note, only when the player asks. */
-function Counter({ label, n, of, check, pin }: { label: string; n: number; of: number; check: AuditLine[]; pin: { state: "off" | "ready" | "done"; why: string; go: () => void } }) {
-  return (
-    <div className="rounded-lg border p-3">
-      <div className="flex items-baseline justify-between gap-3 text-sm">
-        <span>{label}</span>
-        <span className="shrink-0 text-muted-foreground tabular-nums">
-          {n} of {plural(of, "game")}
-        </span>
-      </div>
-      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-elevated" aria-hidden>
-        <div className="h-full rounded-full bg-foreground/60" style={{ width: `${of ? (100 * n) / of : 0}%` }} />
-      </div>
-      {check.length > 0 && (
-        <dl className="mt-3 space-y-1 text-sm">
-          {check.map((row) => (
-            <div key={row.key} className="flex items-baseline justify-between gap-3">
-              <dt className="text-muted-foreground">{row.label}</dt>
-              <dd className="text-right tabular-nums">
-                {row.value} <span className="text-muted-foreground">· the audit aims for {row.aim}</span>
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )}
-      <div className="mt-2 flex items-center justify-between gap-3">
-        <span className="text-xs text-muted-foreground">{pin.why}</span>
-        <Button variant="outline" className="h-10 shrink-0" disabled={pin.state !== "ready"} onClick={pin.go}>
-          {pin.state === "done" ? <Check /> : <Pin />}
-          {pin.state === "done" ? "Pinned" : "Pin to builder"}
-        </Button>
-      </div>
-    </div>
-  )
-}
 
 /** Game Logs > By deck: for each deck the player has played, how often each thing came up in its last ten games, as
  *  the app counted them (pcb/gamefacts.py). One unlucky game isn't a pattern, so the count across games is what

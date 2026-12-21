@@ -45,6 +45,15 @@ class Review(test_app_audit.Case):
         self.assertTrue(lands["aim"] and lands["said"])
         self.assertEqual({r["key"] for r in self.counter("slow_start")["check"]} - set(gamefacts.PAIRS["slow_start"]), set())
 
+    def test_one_game_carries_its_own_review(self):
+        self.start()
+        stuck = app.api_game_open({"id": "g1734800000000"})["game"]["facts"]["seats"][0]
+        self.assertEqual([(r["key"], r["n"], r["of"]) for r in stuck["review"]], [("missed_land", 2, 3), ("slow_start", 2, 3)])
+        self.assertEqual(stuck["review"][0]["check"][0]["key"], "lands")
+        self.assertEqual((stuck["audit"]["name"], stuck["saved"]), ("Teysa Karlov", None))
+        smooth = app.api_game_open({"id": "g1734800000001"})["game"]["facts"]["seats"][0]
+        self.assertEqual([r["key"] for r in smooth["review"]], ["mulligan"])
+
     def test_pin_to_builder_is_the_players_click_and_only_a_note(self):
         self.start()
         made = app.api_deck_new({"name": "teysa TOKENS", "commander": "Teysa Karlov"})

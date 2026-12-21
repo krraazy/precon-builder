@@ -66,6 +66,23 @@ class OneGame(unittest.TestCase):
         self.assertEqual(facts["First card besides a land"], "Turn 4: Zulaport Duelist")
         self.assertEqual(facts["Commander"], "Never left the command zone")
 
+    def test_moments_point_at_the_turns_and_play_checks_stay_apart(self):
+        seat = gamefacts.read(game(STUCK, turn=4))["seats"][0]
+        self.assertEqual(seat["moments"], [{"turn": 3, "key": "missed_land", "text": "No land played from hand"},
+                                           {"turn": 3, "key": "slow_start", "text": "No card besides lands yet"},
+                                           {"turn": 4, "key": "missed_land", "text": "No land played from hand"}])
+        self.assertEqual(seat["checks"], [])
+        odd = SMOOTH + [line(5, "Island", land()), line(5, "Swamp", land("Swamp")), line(5, "Mulligan", {"k": "mulligan"}),
+                        line(5, "Anowon", play("Anowon, the Ruin Thief", "command", cmd=True)),
+                        line(5, "Anowon", play("Anowon, the Ruin Thief", "command", cmd=True))]
+        seat = gamefacts.read(game(odd))["seats"][0]
+        self.assertEqual([c["text"] for c in seat["checks"]],
+                         ["2 lands played from hand: Island, Swamp", "A new seven was drawn after the opening hand was kept",
+                          "The commander came from the command zone 2 times"])
+        # A play check never becomes a count against the deck.
+        self.assertEqual(seat["flags"], {"mulligan": True, "missed_land": False, "slow_start": False})
+        self.assertEqual(seat["moments"], [{"turn": 1, "key": "mulligan", "text": "Took 1 mulligan"}])
+
     def test_a_short_game_shows_neither_way(self):
         seat = gamefacts.read(game(SMOOTH[:6], turn=2))["seats"][0]
         self.assertEqual(seat["flags"], {"mulligan": True})  # it never reached turn 3 or 4

@@ -589,8 +589,16 @@ def api_game_save(body):
 
 
 def api_game_open(body):
+    """One saved game with what the app counted from it, and for each seat the review: what this game showed, how
+    often the same came up in that deck's last games, and the lines of the player's own audit beside it."""
     game = ACCOUNTS.game(me(), body.get("id"))
-    return {"game": dict(game, facts=gamefacts.read(game))}
+    facts = gamefacts.read(game)
+    decks_ = {d["deck"]: d for d in _reviewed()} if facts["counted"] else {}
+    for seat in facts["seats"]:
+        deck = decks_.get(seat["deck"])
+        seat["review"] = [dict(c, shown=True) for c in deck["counters"] if seat["flags"].get(c["key"])] if deck else []
+        seat["audit"], seat["saved"] = (deck["audit"], deck["saved"]) if deck else (None, None)
+    return {"game": dict(game, facts=facts)}
 
 
 def _same(a, b):

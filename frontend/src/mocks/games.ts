@@ -97,6 +97,11 @@ export const sampleGames: SavedGame[] = [
             { label: "First card besides a land", value: "Turn 1: Sol Ring" },
             { label: "Commander", value: "From the command zone on turn 3" },
           ],
+          moments: [
+            { turn: 1, key: "mulligan", text: "Took 1 mulligan" },
+            { turn: 4, key: "missed_land", text: "No land played from hand" },
+          ],
+          checks: [],
           turns: [
             { turn: 1, lands: ["Island"], plays: ["Sol Ring"] },
             { turn: 2, lands: ["Swamp"], plays: ["Zulaport Duelist"] },
