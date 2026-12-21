@@ -286,9 +286,24 @@ primer. The repo is still called precon-builder. See README.md.
   note (`decks.pin`, `deck["pins"]`, at most 12; the words are made by the app from the counts, never taken from the
   request). The builder shows them in "Pinned from your games" (`pins-panel.tsx`) above its numbers, each with a
   button to take it off (`/api/deck/unpin`). A pin changes no card, isn't an undo step, and is the only way an
-  audit's number reaches a builder screen: the player's own click. Not built from the design: the split view with
-  the log on the left, the separate block for play mistakes, highlighting the column a pin is about, Request swaps,
-  By pod.
+  audit's number reaches a builder screen: the player's own click. A saved game is a split view (`game-logs.tsx`,
+  `facts.tsx` `Review`): the log on the left with each turn's `moments` marked in it (`gamefacts._seat`: the turns a
+  flag shows), and on the right what that game showed as the same counter blocks (`counter.tsx`; `seat.review` from
+  `app.api_game_open`: only the flags this game raised, with the deck's count across games, its audit lines and the
+  pin), then the plain facts. **Play checks** fold under it (`seat.checks`: more than one land from hand in a turn, a
+  new seven after the hand was kept, the commander from the command zone twice in a turn): how the game was played,
+  never counted against the deck, and each may be right because the table knows no rules. Code can't see a missed
+  trigger and says so. **Request swaps** (2026-12-21, the user's answer: "Card swaps should come
+  from the knowledge the system has ... it brings up edhrec, scryfall, user and system data for the best cards for
+  those colors in the deck"; `/api/games/swaps`, `swaps-sheet.tsx`): a button on a counter that has audit lines; on
+  the player's click the app gives, for each paired line that is off in their audit (a line in its range gets
+  none), the same ideas as the audit's See fixes (`fixes.Bench.for_finding` through `app._bench`), `SWAPS_A_LINE`
+  each. Every idea now says where it comes from (`Bench.sources`, `idea["why"]`, shown in the audit's sheet too through
+  `components/swap-idea.tsx`): played in the commander's decks on EDHREC (`fixes.Pool.loved`) or its EDHREC rank,
+  what the audit counts it as for that number and how it knows (its text, Scryfall's community tags, the player's
+  own answer), and Scryfall's tags. Facts, no grade; no Claude call. Nothing changes from Game Logs: "Open this audit
+  to make a swap" opens the audit, where the player makes it. Not built from the design: highlighting the column a
+  pin is about, By pod.
 - "Talk this game through with Claude" on a saved game opens a dialog that says it isn't built and takes an email
   for the waitlist; opening it is the click the plan counts (`/api/claude/button`).
 - `components/notices.tsx`: the Fan Content Policy notice and Scryfall's credit under every page.

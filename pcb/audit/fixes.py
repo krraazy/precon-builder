@@ -67,6 +67,15 @@ def affordable(card):
     return card["price_usd"] is not None and card["price_usd"] <= MAX_PRICE
 
 
+class Pool(list):
+    """Cards in order of preference. `loved`: the names that come from the commander's own EDHREC pages."""
+    loved = frozenset()
+
+
+SURE = {"rule": "read from its text", "tagger": "from Scryfall's community tags", "confirmed": "your own answer",
+        "uncertain": "the audit isn't sure: answer it on the audit's Cards tab"}
+
+
 def database_pool(cdb, deck, n=1500):
     """The most played cards in the deck's colors, from the card database alone."""
     got = [c for c in cdb.by_id.values() if playable(c, deck) and "Basic" not in (c["type_line"] or "")
@@ -86,7 +95,9 @@ def commander_pool(cdb, model, deck, bracket):
         print("  audit: no commander page for %s (%s)" % (lead, e))
         first = []
     seen = {c["name"] for c in first}
-    return first + [c for c in database_pool(cdb, deck) if c["name"] not in seen]
+    out = Pool(first + [c for c in database_pool(cdb, deck) if c["name"] not in seen])
+    out.loved = frozenset(seen)
+    return out
 
 
 def flavor_notes(cdb, deck):
@@ -109,6 +120,7 @@ class Bench:
         self.find_combos = find_combos  # pool.find_combos, or None to trust `combos`
         self.base, self.tries, self.order = gaps(audit.metrics), 0, {}
         self.cards = {}  # every card tried
+        self.loved, self.whys = getattr(pool, "loved", frozenset()), {}  # whys: {number: {name: why it counts}}
         self.rank = {c["name"]: i for i, c in reversed(list(enumerate(pool)))}
         self.have = {c["name"] for c in audit.deck.commanders} | {e.card["name"] for e in audit.deck.entries}
 
@@ -204,7 +216,31 @@ class Bench:
         deck = names.Deck(self.audit.deck.commanders, [names.Entry(c, 1, c["name"]) for c in cards], [])
         tagged = {c["name"]: self._tags(c) for c in cards + deck.commanders}
         targets = primer.targets(self.audit.dials, *measure.stats(deck, tagged))
-        return {k: {n for n, _ in got[2]} for k, got in measure._compute(deck, tagged, targets, self.audit.dials).items()}
+        got = measure._compute(deck, tagged, targets, self.audit.dials)
+        for k, row in got.items():
+            self.whys.setdefault(k, {}).update(dict(row[2]))
+        return {k: {n for n, _ in row[2]} for k, row in got.items()}
+
+    def sources(self, name, key=None):
+        """Where an idea comes from, in plain lines: how much the card is played (EDHREC), what the audit counts it as
+        for this number and how it knows (its text, Scryfall's community tags or the player's own answer), and
+        Scryfall's tags for it. Facts about the card: nothing is graded."""
+        card = self.cards.get(name) or self.cdb.by_name.get(name.lower())
+        if not card:
+            return []
+        lead = " and ".join(c["name"] for c in self.audit.deck.commanders)
+        out = ["EDHREC: played in %s decks." % lead if name in self.loved else
+               "EDHREC: number %d of all cards by how many Commander decks play it." % card["edhrec_rank"]
+               if card.get("edhrec_rank") else "EDHREC has no play count for it."]
+        why = self.whys.get(key, {}).get(name)
+        if why:
+            sure = next((t.confidence for t in self._tags(card).values() if t.why == why), None)
+            label = next((m.label for m in self.audit.metrics if m.key == key), key)
+            out.append("Counts for %s: %s (%s)." % (label, why, SURE.get(sure, "read from its text")))
+        said = sorted(self.cdb.tags.get(card["oracle_id"], ()))
+        if said:
+            out.append("Scryfall's tags: %s." % ", ".join(said[:5]))
+        return out
 
     def _alike(self, card, other):
         """How much of `card`'s work `other` does."""
@@ -254,7 +290,8 @@ class Bench:
 
     def for_finding(self, key, n=6):
         """Ideas for one number, best first. More than n are tried so the combo check can drop some."""
-        return self._checked(self._for_finding(key, n + 4), key)[:n]
+        return [dict(i, why=self.sources(i["add"], key) if i["add"] else [])
+                for i in self._checked(self._for_finding(key, n + 4), key)[:n]]
 
     def _for_finding(self, key, n):
         metric = self.audit.metric(key)

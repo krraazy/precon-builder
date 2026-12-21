@@ -1,51 +1,21 @@
 import { useEffect, useState } from "react"
 
-import { ArrowRight } from "lucide-react"
-
 import { auditApi, type Idea } from "@/api/audit"
-import { proxied } from "@/api/client"
+import { SwapIdea } from "@/components/swap-idea"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
-import { cn } from "@/lib/utils"
 
 import { useAudit } from "./audit-context"
 
 function IdeaCard({ idea }: { idea: Idea }) {
   const { swap, fix, busy } = useAudit()
-  const moved = idea.effects.filter((effect) => effect.change !== "same")
-  const title = idea.cut && idea.add ? `Cut ${idea.cut}, add ${idea.add}` : idea.add ? `Add ${idea.add}` : `Cut ${idea.cut}`
   return (
-    <li className="rounded-xl border bg-card p-4">
-      <div className="flex gap-4">
-        {idea.add_card?.image && <img src={proxied(idea.add_card.image)} alt="" loading="lazy" className="h-32 w-auto shrink-0 rounded-md border" />}
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium">{title}</p>
-          {idea.add_card && (
-            <p className="text-xs text-muted-foreground">
-              {idea.add_card.type_line}
-              {idea.price != null && ` · $${idea.price.toFixed(2)}`}
-            </p>
-          )}
-          <ul className="mt-3 flex flex-col gap-1 text-sm">
-            {moved.map((effect) => (
-              <li key={effect.key} className="flex items-center gap-2">
-                <span className="min-w-0 flex-1 truncate text-muted-foreground">{effect.label}</span>
-                <span className="text-muted-foreground">{effect.before}</span>
-                <ArrowRight className="size-3.5 text-muted-foreground" />
-                <span className={cn("w-10 text-right font-semibold", effect.change === "better" ? "text-pass" : "text-fail")}>{effect.after}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-      <p className="mt-3 text-xs text-muted-foreground">
-        {[idea.clean ? "Nothing else gets worse." : "Something else gets worse: see the red number.", idea.curve, idea.flavor, idea.combos_checked ? "" : "Combos weren't checked for this one."].filter(Boolean).join(" ")}
-      </p>
+    <SwapIdea idea={idea}>
       <Button className="mt-3 w-full" disabled={busy} onClick={() => void swap(idea.cut, idea.add).then((ok) => ok && fix(null))}>
         Make this swap
       </Button>
-    </li>
+    </SwapIdea>
   )
 }
 

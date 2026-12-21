@@ -45,6 +45,15 @@ class Review(test_app_audit.Case):
         self.assertTrue(lands["aim"] and lands["said"])
         self.assertEqual({r["key"] for r in self.counter("slow_start")["check"]} - set(gamefacts.PAIRS["slow_start"]), set())
 
+    def test_one_game_carries_its_own_review(self):
+        self.start()
+        stuck = app.api_game_open({"id": "g1734800000000"})["game"]["facts"]["seats"][0]
+        self.assertEqual([(r["key"], r["n"], r["of"]) for r in stuck["review"]], [("missed_land", 2, 3), ("slow_start", 2, 3)])
+        self.assertEqual(stuck["review"][0]["check"][0]["key"], "lands")
+        self.assertEqual((stuck["audit"]["name"], stuck["saved"]), ("Teysa Karlov", None))
+        smooth = app.api_game_open({"id": "g1734800000001"})["game"]["facts"]["seats"][0]
+        self.assertEqual([r["key"] for r in smooth["review"]], ["mulligan"])
+
     def test_pin_to_builder_is_the_players_click_and_only_a_note(self):
         self.start()
         made = app.api_deck_new({"name": "teysa TOKENS", "commander": "Teysa Karlov"})
@@ -59,6 +68,34 @@ class Review(test_app_audit.Case):
         self.assertEqual(app.api_deck_unpin({"id": made["id"], "pin": pin["id"]})["pins"], [])
         with self.assertRaisesRegex(ValueError, "That count is gone"):
             app.api_games_pin({"deck": "Teysa tokens", "key": "nope"})
+
+    def test_request_swaps_come_from_the_players_audit_and_say_their_sources(self):
+        with self.assertRaisesRegex(ValueError, "Audit Teysa tokens first"):
+            app.api_games_swaps({"deck": "Teysa tokens", "key": "missed_land"})
+        started = self.start()
+        before = app.api_audit_open({"id": started["id"]})["decklist"]
+        got = app.api_games_swaps({"deck": "Teysa tokens", "key": "missed_land"})
+        self.assertEqual((got["counter"], got["audit"]["id"]), ("Missed a land drop in the first four turns", started["id"]))
+        (lands,) = got["lines"]
+        self.assertTrue(lands["off"] and lands["ideas"])  # 60 lands against 38 to 41: off, so there are ideas
+        for idea in lands["ideas"]:
+            self.assertTrue(any(e["key"] == "lands" and e["change"] == "better" for e in idea["effects"]))
+            if idea["add"]:
+                self.assertEqual(idea["add_card"]["name"], idea["add"])
+                self.assertRegex(idea["why"][0], r"^EDHREC")
+        self.assertEqual(app.api_audit_open({"id": started["id"]})["decklist"], before)  # asking changes nothing
+        slow = app.api_games_swaps({"deck": "Teysa tokens", "key": "slow_start"})
+        self.assertTrue(all(bool(line["ideas"]) <= line["off"] for line in slow["lines"]))  # a line in range gets none
+        with self.assertRaisesRegex(ValueError, "That count is gone"):
+            app.api_games_swaps({"deck": "Teysa tokens", "key": "nope"})
+
+    def test_an_idea_says_where_it_comes_from(self):
+        started = self.start()
+        ideas = app.api_audit_ideas({"id": started["id"], "key": "protection"})["ideas"]
+        why = " ".join(line for i in ideas for line in i["why"])
+        self.assertRegex(why, r"EDHREC")
+        self.assertRegex(why, r"Counts for .+ \((read from its text|from Scryfall's community tags|your own answer)")
+        self.assertNotRegex(why, r"(?i)\b(grade|score|best|should|tier)\b")
 
 
 if __name__ == "__main__":

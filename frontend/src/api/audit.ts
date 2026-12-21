@@ -60,6 +60,8 @@ export type Idea = {
   flavor: string
   price: number | null
   combos_checked: boolean
+  /** Where the idea comes from: how much the card is played, what the audit counts it as and how it knows. */
+  why?: string[]
   add_card: { name: string; mana_cost: string; type_line: string; image: string; oracle_text: string } | null
 }
 export type StartForm = { text: string; commander: string; bracket: number; role: string; profile: string }

@@ -10,7 +10,7 @@ import { sampleGames } from "@/mocks/games"
 import { useAccount } from "@/screens/account/account-context"
 
 import { ClaudeDialog } from "./claude-dialog"
-import { Facts } from "./facts"
+import { Review } from "./facts"
 import { useLogSync } from "./sync"
 
 const when = (seconds: number) => new Date(seconds * 1000).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })
@@ -24,6 +24,8 @@ function Log({ game }: { game: SavedGame }) {
     return seat?.deck || seat?.commander || "A deck"
   }
   const turns = [...new Set(game.log.map((e) => e.turn))]
+  // The turns where something the counts watch showed up, marked in the log itself.
+  const moments = (game.facts?.seats ?? []).flatMap((seat) => seat.moments.map((m) => ({ ...m, seat: seat.id })))
   return (
     <div className="space-y-5">
       {turns.map((t) => (
@@ -39,6 +41,14 @@ function Log({ game }: { game: SavedGame }) {
                 </li>
               ))}
           </ol>
+          {moments
+            .filter((m) => m.turn === t)
+            .map((m, i) => (
+              <p key={i} className="mt-1.5 rounded-md border bg-elevated px-2.5 py-1.5 text-sm">
+                {many && <span className="text-muted-foreground">{who(m.seat)}: </span>}
+                {m.text}
+              </p>
+            ))}
         </section>
       ))}
     </div>
@@ -164,9 +174,12 @@ export function GameLogs() {
                   <Trash2 />
                 </Button>
               </header>
-              <Facts game={game} />
-              <div className="p-4">
-                <Log game={game} />
+              <div className="grid items-start gap-6 p-4 xl:grid-cols-2">
+                <div>
+                  <h3 className="mb-3 text-sm font-medium">The game, turn by turn</h3>
+                  <Log game={game} />
+                </div>
+                <Review key={game.id} game={game} live={live} onError={setError} />
               </div>
             </section>
           )}

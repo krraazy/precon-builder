@@ -39,7 +39,7 @@ def _seat(game, seat, first):
     """One seat's game: its turns, what it played on each, and the flags the counters add up."""
     rounds = {1} if first else set()
     lands, plays, commander = {}, {}, []
-    mulligans, kept, bottom = 0, None, 0
+    mulligans, kept, bottom, later = 0, None, 0, []
     for line in game.get("log") or []:
         if line.get("seat") != seat["id"]:
             continue
@@ -50,6 +50,8 @@ def _seat(game, seat, first):
                 rounds.add(turn)
             elif kind == "mulligan" and ev.get("opening"):
                 mulligans += 1
+            elif kind == "mulligan":
+                later.append(turn)
             elif kind == "keep":
                 kept, bottom = ev.get("n"), ev.get("bottom") or 0
             elif kind == "play" and ev.get("land"):
@@ -93,8 +95,21 @@ def _seat(game, seat, first):
                  "value": "Turn %d: %s" % (first_play, plays[first_play][0]) if first_play is not None else "None played"})
     if seat.get("commander"):
         said.append({"label": "Commander", "value": "From the command zone on %s" % _turns(commander) if commander else "Never left the command zone"})
+    # Where in the log each flag shows, for the review beside it.
+    moments = [{"turn": 1, "key": "mulligan", "text": "Took %s" % _plural(mulligans, "mulligan")}] if mulligans else []
+    moments += [{"turn": t, "key": "missed_land", "text": "No land played from hand"} for t in missed]
+    if flags.get("slow_start"):
+        moments.append({"turn": EARLY_PLAY, "key": "slow_start", "text": "No card besides lands yet"})
+    # How the game was played, kept apart from what it says about the deck (the user's design: "so pilot errors don't
+    # pollute deck-design feedback"). The table knows no rules, so each of these may be right: a card can allow it.
+    # A missed trigger can't be seen by counting at all.
+    checks = [{"turn": t, "text": "%s played from hand: %s" % (_plural(len(v), "land"), ", ".join(v))} for t, v in sorted(lands.items()) if len(v) > 1]
+    checks += [{"turn": t, "text": "A new seven was drawn after the opening hand was kept"} for t in later]
+    checks += [{"turn": t, "text": "The commander came from the command zone %d times" % commander.count(t)}
+               for t in sorted(set(commander)) if commander.count(t) > 1]
     return {"id": seat["id"], "deck": seat.get("deck") or seat.get("commander") or "A deck", "mulligans": mulligans,
-            "commander": commander, "flags": flags, "facts": said,
+            "commander": commander, "flags": flags, "facts": said, "moments": sorted(moments, key=lambda m: m["turn"]),
+            "checks": sorted(checks, key=lambda c: c["turn"]),
             "turns": [{"turn": t, "lands": lands.get(t, []), "plays": plays.get(t, [])} for t in had]}
 
 
