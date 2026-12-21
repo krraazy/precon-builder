@@ -1,4 +1,4 @@
-import type { Game, Rules, Seat, TableCard } from "./types"
+import { newGameId, type Game, type Rules, type Seat, type TableCard } from "./types"
 
 /** One line of a deck handed to the table: the builder and the audit both send these. */
 export type TestCard = {
@@ -86,5 +86,5 @@ export function sit(deck: string, list: TestCard[], id: string, player: string, 
 /** A new game for up to four decks, all played by the player: Player 1 sits first and starts. */
 export function table(decks: ReadyDeck[], rules: Rules): Game {
   const seats = decks.map((d, i) => sit(d.name, d.cards, `s${i + 1}`, `Player ${i + 1}`, rules.life))
-  return { started: Date.now(), rules, turn: 1, active: seats[0].id, viewing: seats[0].id, phase: "Main 1", seats, log: [] }
+  return { id: newGameId(), started: Date.now(), rules, turn: 1, active: seats[0].id, viewing: seats[0].id, phase: "Main 1", seats, log: [] }
 }

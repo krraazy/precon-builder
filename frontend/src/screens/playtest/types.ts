@@ -73,6 +73,9 @@ export type Rules = {
 }
 
 export type Game = {
+  /** The game's own name for its saved log (Game Logs). Games dealt before logs were saved have none: their start
+   *  time stands in (`logId`). */
+  id?: string
   /** When the game was dealt (ms). Every game the player starts has one; the sample table has none. */
   started?: number
   rules?: Rules
@@ -99,3 +102,8 @@ export function stats(c: TableCard) {
   const damage = c.damage ?? 0
   return { power, toughness, damage, left: toughness - damage, changed: c.power !== undefined || c.toughness !== undefined }
 }
+
+/** A new game's id: when it started plus a few random letters. */
+export const newGameId = () => `g${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
+/** The id a game's log is saved under, or none for the sample table (it was never started). */
+export const logId = (game: Game) => game.id ?? (game.started ? `g${game.started}` : null)

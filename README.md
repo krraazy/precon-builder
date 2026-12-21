@@ -24,6 +24,12 @@ Audit from the command line: `python3 precon.py --audit decklist.txt --bracket 3
 | `frontend/` | The React app (rules in `DESIGN.md`, setup in `docs/frontend/setup.md`). |
 | `ideas/precon-suite/` | The AI deck-building suite and the automated playtest simulator, parked for later. Its README says what is there and how to bring it back. |
 
+## Accounts and going online
+
+Nobody needs an account: building, auditing and playtesting are free. On your own machine everything is saved as
+before. Served to other people (`python3 app.py --host 0.0.0.0`), each visitor's decks, audits and game logs are
+their own, and signing in by email link keeps them on any device. `docs/online.md` lists what a server needs.
+
 ## Tests
 
 ```

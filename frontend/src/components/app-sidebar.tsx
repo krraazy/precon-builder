@@ -1,8 +1,9 @@
-import { Crosshair, Moon, Plus, Settings, Sun } from "lucide-react"
+import { CircleUser, Crosshair, Moon, Plus, Settings, Sun } from "lucide-react"
 
 import { SECTIONS } from "@/components/nav"
 import { useTheme } from "@/components/theme-provider"
 import { Button } from "@/components/ui/button"
+import { useAccount } from "@/screens/account/account-context"
 import { useAudit } from "@/screens/audit/audit-context"
 import {
   Sidebar,
@@ -20,6 +21,8 @@ import {
 export function AppSidebar({ active, onSelect }: { active: string; onSelect: (id: string) => void }) {
   const { theme, toggle } = useTheme()
   const { ask } = useAudit()
+  const { me, show } = useAccount()
+  const account = me?.account ? me.account.email : "Sign in"
 
   return (
     <Sidebar collapsible="icon">
@@ -57,6 +60,15 @@ export function AppSidebar({ active, onSelect }: { active: string; onSelect: (id
 
       <SidebarFooter className="border-t p-3">
         <SidebarMenu className="gap-1">
+          {/* Nobody needs an account; without the app (the hosted preview) there is nothing to sign in to. */}
+          {me && (
+            <SidebarMenuItem>
+              <SidebarMenuButton tooltip={account} className="text-muted-foreground" onClick={() => show(true)}>
+                <CircleUser />
+                <span>{account}</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          )}
           <SidebarMenuItem>
             <SidebarMenuButton tooltip="Settings" className="text-muted-foreground">
               <Settings />

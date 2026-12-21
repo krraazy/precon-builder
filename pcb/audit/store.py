@@ -1,5 +1,6 @@
-"""Saved audits: data/user/audits/<id>.json, one file per deck, rewritten on every change. `owner` is always "local"
-until the app has accounts."""
+"""Saved audits: data/user/audits/<id>.json, one file per deck, rewritten on every change. `owner` is who saved it:
+an account or guest id (pcb/accounts.py), or "local" on a machine that runs the app for one person. app.py checks the
+owner on every load."""
 import json
 import os
 import re
@@ -33,12 +34,13 @@ class Store:
             raise ValueError("That saved %s isn't valid." % self.noun)
         return os.path.join(self.root, audit_id + ".json")
 
-    def new(self, state):
-        state = dict(state, id=new_id(), owner="local", created=time.time())
+    def new(self, state, owner="local"):
+        state = dict(state, id=new_id(), owner=owner, created=time.time())
         return self.save(state)
 
-    def save(self, state):
-        state["updated"] = time.time()
+    def save(self, state, touch=True):
+        if touch:
+            state["updated"] = time.time()
         path = self._path(state["id"])
         os.makedirs(self.root, exist_ok=True)
         tmp = "%s.%d.tmp" % (path, threading.get_ident())
@@ -59,12 +61,15 @@ class Store:
             raise ValueError("That %s's file is damaged and can't be opened." % self.noun)
         return state
 
-    def list(self):
+    def list(self, owner=None):
+        """Every saved deck, newest first; with an owner, only theirs."""
         out = []
         for fn in os.listdir(self.root) if os.path.isdir(self.root) else []:
             if fn.endswith(".json"):
                 try:
-                    out.append(self.load(fn[:-5]))
+                    state = self.load(fn[:-5])
+                    if owner is None or state.get("owner", "local") == owner:
+                        out.append(state)
                 except ValueError:
                     print("  skipping unreadable %s %s" % (self.noun, fn))
         return sorted(out, key=lambda s: -s["updated"])
@@ -80,3 +85,14 @@ class Store:
                 pass
             with self._guard:
                 self._locks.pop(audit_id, None)
+
+    def reown(self, old, new):
+        """Everything `old` saved now belongs to `new` (a guest signed in). The dates stay as they were."""
+        for state in self.list(old):
+            with self.lock(state["id"]):
+                try:
+                    state = self.load(state["id"])
+                except ValueError:
+                    continue  # deleted a moment ago
+                if state.get("owner", "local") == old:
+                    self.save(dict(state, owner=new), touch=False)
