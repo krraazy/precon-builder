@@ -79,6 +79,36 @@ class Update(Case):
         s = self.feed.status()
         self.assertEqual((s["new"], s["changed"], s["error"], s["cards_from"]), (["Brand New Card"], 1, None, self.stamp))
 
+    def test_each_card_keeps_its_artist(self):
+        self.bulk[3]["artist"] = "Rebecca Guay"
+        self.bulk[4] = scry(4, layout="transform", card_faces=[{"name": "Front", "artist": "Front Artist"},
+                                                               {"name": "Back", "artist": "Back Artist"}])
+        self.feed.update()
+        self.assertEqual((self.card("Card 3")["artist"], self.card("Card 4")["artist"]), ("Rebecca Guay", "Front Artist"))
+
+    def test_a_copy_from_before_artists_is_written_again_at_once(self):
+        self.feed.update()
+        con = sqlite3.connect(self.feed.path)
+        con.execute("ALTER TABLE cards DROP COLUMN artist")
+        con.commit()
+        con.close()
+        self.assertTrue(self.feed.due(time.time() + 60))
+        self.bulk[3]["artist"] = "Rebecca Guay"
+        self.assertEqual(self.feed.update()["state"], "updated")
+        self.assertEqual(self.card("Card 3")["artist"], "Rebecca Guay")
+        self.assertFalse(self.feed.due(time.time() + 60))
+
+    def test_shipped_cards_from_before_artists_still_read(self):
+        con = sqlite3.connect(self.base)
+        con.execute("ALTER TABLE cards DROP COLUMN artist")
+        con.commit()
+        con.close()
+        before = self.read(self.base)
+        self.assertIsNone(self.feed.open().by_name["sol ring"].get("artist"))
+        self.feed.update()
+        self.assertEqual(self.read(self.base), before)  # still never touched
+        self.assertIn("artist", self.card("Sol Ring"))
+
     def test_the_tuned_database_is_never_touched(self):
         self.feed.update()
         self.assertEqual(self.read(self.base), self.before)

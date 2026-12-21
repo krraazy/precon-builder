@@ -134,7 +134,8 @@ def _cards(audit):
         own = {fold(p) for p in c["name"].split(" // ")} | {fold(c["name"])}
         out[c["name"]] = {
             "name": c["name"], "qty": qty + (out.get(c["name"]) or {"qty": 0})["qty"], "mv": card_mv(c),
-            "cost": c.get("mana_cost") or "", "image": c.get("image"), "text": c.get("oracle_text") or "",
+            "cost": c.get("mana_cost") or "", "image": c.get("image"), "artist": c.get("artist"),
+            "text": c.get("oracle_text") or "",
             "type": roles.primary_type(c) if "Land" not in c["type_line"].split("//")[0] else "Land",
             "type_line": c["type_line"], "price": c.get("price_usd"),
             "pt": "%s/%s" % (c["power"], c["toughness"]) if c.get("power") not in (None, "") else None,

@@ -97,7 +97,7 @@ export function AuditProvider({ children }: { children: ReactNode }) {
       live: !!payload,
       settings: payload?.settings ?? null,
       list: payload
-        ? Object.values(payload.cards).map((c) => ({ name: c.name, qty: c.qty, typeLine: c.type_line, image: c.image ? proxied(c.image) : null, commander: payload.commanders.includes(c.name), mv: c.mv, pt: c.pt }))
+        ? Object.values(payload.cards).map((c) => ({ name: c.name, qty: c.qty, typeLine: c.type_line, image: c.image ? proxied(c.image) : null, artist: c.artist ?? null, commander: payload.commanders.includes(c.name), mv: c.mv, pt: c.pt }))
         : null,
       busy,
       error,

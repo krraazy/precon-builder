@@ -12,7 +12,8 @@ export const sampleDecks: DeckSummary[] = [
    "T'Challa, the Black Panther"
   ],
   "image": "https://cards.scryfall.io/normal/front/d/7/d72c4452-b4f2-45a8-9127-42368a23ac6a.jpg?1791202017",
-  "art": "https://cards.scryfall.io/art_crop/front/d/7/d72c4452-b4f2-45a8-9127-42368a23ac6a.jpg?1791202017",
+  "art": "https://cards.scryfall.io/art/front/d/7/d72c4452-b4f2-45a8-9127-42368a23ac6a.webp?1791202017",
+  "artist": "Nino Is",
   "colors": "WG",
   "cards": 100
  },
@@ -25,7 +26,8 @@ export const sampleDecks: DeckSummary[] = [
    "Rootha, Mastering the Moment"
   ],
   "image": "https://cards.scryfall.io/normal/front/a/5/a5b3dbb2-c090-4118-9e47-56c16202572c.jpg?1783903866",
-  "art": "https://cards.scryfall.io/art_crop/front/a/5/a5b3dbb2-c090-4118-9e47-56c16202572c.jpg?1783903866",
+  "art": "https://cards.scryfall.io/art/front/a/5/a5b3dbb2-c090-4118-9e47-56c16202572c.webp?1783903866",
+  "artist": "Lie Setiawan",
   "colors": "UR",
   "cards": 100
  },
@@ -38,7 +40,8 @@ export const sampleDecks: DeckSummary[] = [
    "Lathliss, Dragon Queen"
   ],
   "image": "https://cards.scryfall.io/normal/front/0/c/0cb48015-627b-49cd-8dc3-d446e82b8172.jpg?1783907068",
-  "art": "https://cards.scryfall.io/art_crop/front/0/c/0cb48015-627b-49cd-8dc3-d446e82b8172.jpg?1783907068",
+  "art": "https://cards.scryfall.io/art/front/0/c/0cb48015-627b-49cd-8dc3-d446e82b8172.webp?1783907068",
+  "artist": "Alex Konstad",
   "colors": "R",
   "cards": 100
  },
@@ -51,7 +54,8 @@ export const sampleDecks: DeckSummary[] = [
    "Doctor Doom, King of Latveria"
   ],
   "image": "https://cards.scryfall.io/normal/front/9/1/91a7f124-79af-45c2-a43d-7004bbda3045.jpg?1791579831",
-  "art": "https://cards.scryfall.io/art_crop/front/9/1/91a7f124-79af-45c2-a43d-7004bbda3045.jpg?1791579831",
+  "art": "https://cards.scryfall.io/art/front/9/1/91a7f124-79af-45c2-a43d-7004bbda3045.webp?1791579831",
+  "artist": "Jorge Molina",
   "colors": "UBR",
   "cards": 100
  },
@@ -64,7 +68,8 @@ export const sampleDecks: DeckSummary[] = [
    "Killian, Decisive Mentor"
   ],
   "image": "https://cards.scryfall.io/normal/front/7/6/76b6c35a-bb92-4ad3-8f85-88b9bafc6266.jpg?1783903867",
-  "art": "https://cards.scryfall.io/art_crop/front/7/6/76b6c35a-bb92-4ad3-8f85-88b9bafc6266.jpg?1783903867",
+  "art": "https://cards.scryfall.io/art/front/7/6/76b6c35a-bb92-4ad3-8f85-88b9bafc6266.webp?1783903867",
+  "artist": "Billy Christian",
   "colors": "WB",
   "cards": 100
  },

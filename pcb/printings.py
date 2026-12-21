@@ -3,8 +3,9 @@
 Moxfield, Archidekt and MTGA write the printing after the name: "1 Sol Ring (C21) 263", a set code and a collector
 number. The card list has one image per card (Scryfall's default printing), so a deck that names its printings shows
 those instead. Each printing is looked up once with Scryfall's /cards/collection (75 a request, never a search) and kept
-in data/cache/printings.json for good: a printing's image doesn't change. A printing Scryfall doesn't know, or one that
-belongs to another card, keeps the card's usual art; so does every card while Scryfall can't be reached.
+in data/cache/printings.json for good, with its artist (for the credit beside an art crop; a printing kept before the
+artist was is asked once more). A printing Scryfall doesn't know, or one that belongs to another card, keeps the card's
+usual art; so does every card while Scryfall can't be reached.
 """
 import json
 import os
@@ -57,7 +58,11 @@ def _oracle(c):
 
 def _image(c):
     uris = c.get("image_uris") or (c.get("card_faces") or [{}])[0].get("image_uris") or {}
-    return uris.get("normal")
+    return net.card_image(uris)
+
+
+def _artist(c):
+    return (c.get("card_faces") or [c])[0].get("artist") or c.get("artist")  # the front face's, as its image
 
 
 def _load():
@@ -70,7 +75,7 @@ def _load():
 
 
 def _fetch(keys):
-    """Ask Scryfall for these printings: {key: {oracle_id, image}} for the ones it knows."""
+    """Ask Scryfall for these printings: {key: {oracle_id, image, artist}} for the ones it knows."""
     found = {}
     for i in range(0, len(keys), BATCH):
         net._throttle(THROTTLE)
@@ -81,18 +86,23 @@ def _fetch(keys):
         for c in got["data"]:
             k = "%s/%s" % (str(c.get("set") or "").lower(), str(c.get("collector_number") or "").lower())
             if _oracle(c) and _image(c):
-                found[k] = {"oracle_id": _oracle(c), "image": _image(c)}
+                found[k] = {"oracle_id": _oracle(c), "image": _image(c), "artist": _artist(c)}
     return found
 
 
 def images(chosen, fetch=True):
     """[(card, printing)] -> {card name: the image of that printing}. A card whose printing isn't known (or is another
     card's) is left out, and shows its usual art. With fetch=False only printings looked up before are used."""
+    return {name: hit["image"] for name, hit in picked(chosen, fetch).items()}
+
+
+def picked(chosen, fetch=True):
+    """As images(), with the artist: {card name: {image, artist}} (artist None when it isn't known yet)."""
     chosen = [(c, p) for c, p in chosen if c and p]
     if not chosen:
         return {}
     cache = _load()
-    todo = sorted({key(p) for _, p in chosen} - set(cache) - _missed)
+    todo = sorted({key(p) for _, p in chosen} - {k for k, v in cache.items() if "artist" in v} - _missed)
     if fetch and todo:
         try:
             found = _fetch(todo)
@@ -108,5 +118,5 @@ def images(chosen, fetch=True):
     for card, p in chosen:
         hit = cache.get(key(p))
         if hit and hit.get("oracle_id") == card.get("oracle_id") and hit.get("image"):
-            out[card["name"]] = hit["image"]
+            out[card["name"]] = {"image": hit["image"], "artist": hit.get("artist")}
     return out

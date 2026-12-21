@@ -157,12 +157,13 @@ def _audit_page(state, audit=None):
     known = tags.Overrides(tags.OVERRIDES_PATH)
     out = audit_page.payload(audit, state.get("tests"))
     cards = audit.deck.commanders + [e.card for e in audit.deck.entries]
-    art = printings.images([(c, session.printing(state, c)) for c in cards])  # the printings the pasted list named
+    art = printings.picked([(c, session.printing(state, c)) for c in cards])  # the printings the pasted list named
     for c in cards:
         out["cards"][c["name"]]["answers"] = known.get(c["oracle_id"])
-        out["cards"][c["name"]]["image"] = art.get(c["name"]) or out["cards"][c["name"]]["image"]
+        if c["name"] in art:
+            out["cards"][c["name"]].update(art[c["name"]])
     prefetch_images([c["image"] for c in out["cards"].values()] +
-                    [(c["image"] or "").replace("/normal/", "/art_crop/") for c in out["cards"].values()])
+                    [net.art_image(c["image"]) for c in out["cards"].values()])
     return dict(out, id=state["id"], name=state["name"], can_undo=bool(state["history"]), updated=state["updated"],
                 card_data=card_data(), changes=[h["change"] for h in state["history"]], decklist=session.decklist(audit_cards(), state))
 
@@ -313,7 +314,7 @@ def api_audit_report(body):
 
 # ------------------------------------------------------------------------------------------ decks built by hand
 def _deck_page(state):
-    out = decks.page(audit_cards(), state, printings.images(decks.chosen(audit_cards(), state)))
+    out = decks.page(audit_cards(), state, printings.picked(decks.chosen(audit_cards(), state)))
     prefetch_images([c["image"] for c in out["cards"] + out["commanders"]])
     return out
 
@@ -330,7 +331,7 @@ def _deck_change(body, fn):
 
 def api_decks():
     cdb = audit_cards()
-    return {"decks": [decks.summary(cdb, s, printings.images(decks.chosen(cdb, s, lead_only=True), fetch=False))
+    return {"decks": [decks.summary(cdb, s, printings.picked(decks.chosen(cdb, s, lead_only=True), fetch=False))
                       for s in DECKS.list()]}
 
 
@@ -446,7 +447,7 @@ class Handler(BaseHTTPRequestHandler):
                 data = cached_image(parse_qs(url.query).get("u", [""])[0])
             except Exception as e:
                 return self._send(404, {"error": str(e)})
-            return self._send(200, data, "image/jpeg", cache="public, max-age=604800, immutable")
+            return self._send(200, data, net.image_type(data), cache="public, max-age=604800, immutable")
         path = "index.html" if url.path in ("/", "") else url.path.lstrip("/")
         full = os.path.normpath(os.path.join(WEB, path))
         if path == "index.html" and not os.path.isfile(full):  # the frontend hasn't been built on this machine

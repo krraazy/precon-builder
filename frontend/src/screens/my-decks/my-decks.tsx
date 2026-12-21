@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
+import { artCredit } from "@/lib/card-image"
 import { cn } from "@/lib/utils"
 import { TextDialog } from "@/screens/deck-builder/deck-builder"
 import { useDeck } from "@/screens/deck-builder/deck-context"
@@ -49,19 +50,23 @@ function DeckTile({ deck, off, onOpen, onRename, onDelete }: { deck: DeckSummary
           <p className="mt-0.5 truncate text-sm text-foreground/75">{lead && lead !== deck.name ? lead : lead ? "Commander" : "No commander yet"}</p>
         </div>
         <div className="flex items-end justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2">
-            {deck.colors && (
-              <span className="flex gap-1" aria-label={`Colors ${deck.colors}`}>
-                {[...deck.colors].map((c) => (
-                  <span key={c} className="flex size-5 items-center justify-center rounded-sm border border-foreground/20 bg-background/70 text-xs font-medium">
-                    {c}
-                  </span>
-                ))}
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <div className="flex min-w-0 items-center gap-2">
+              {deck.colors && (
+                <span className="flex gap-1" aria-label={`Colors ${deck.colors}`}>
+                  {[...deck.colors].map((c) => (
+                    <span key={c} className="flex size-5 items-center justify-center rounded-sm border border-foreground/20 bg-background/70 text-xs font-medium">
+                      {c}
+                    </span>
+                  ))}
+                </span>
+              )}
+              <span className="truncate text-xs text-foreground/75">
+                {deck.cards} {deck.cards === 1 ? "card" : "cards"} · {day(deck.updated)}
               </span>
-            )}
-            <span className="truncate text-xs text-foreground/75">
-              {deck.cards} {deck.cards === 1 ? "card" : "cards"} · {day(deck.updated)}
-            </span>
+            </div>
+            {/* Scryfall's rule for an art crop: the artist and the copyright beside it. */}
+            {deck.art && <span className="truncate text-xs text-foreground/60">{artCredit(deck.artist)}</span>}
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

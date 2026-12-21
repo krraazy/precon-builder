@@ -27,6 +27,7 @@ def fetch(kind):
 
 def load_bulk(con):
     rows = cardfeed.read_cards(fetch("oracle_cards"))
+    db.add_artist(con)
     con.execute("DELETE FROM cards")
     con.executemany(cardfeed.INSERT, rows)
     con.commit()

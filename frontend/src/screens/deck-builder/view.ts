@@ -12,6 +12,7 @@ export type DeckCard = {
   pt: string | null
   price: number | null
   image: string | null
+  artist: string | null
   link: string | null
   canLead: boolean
   qty: number
@@ -48,6 +49,7 @@ export function toDeck(p: DeckPayload, live: boolean): DeckView {
     pt: c.pt,
     price: c.price,
     image: c.image ? (live ? proxied(c.image) : c.image) : null,
+    artist: c.artist ?? null,
     link: c.scryfall_uri,
     canLead: c.can_lead,
   })

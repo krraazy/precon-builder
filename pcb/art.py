@@ -103,7 +103,7 @@ def _illustration(c):
 
 def _image(c):
     uris = c.get("image_uris") or _face(c).get("image_uris") or {}
-    return uris.get("normal")
+    return net.card_image(uris)
 
 
 def row_from_scryfall(c, families):

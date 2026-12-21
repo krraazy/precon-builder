@@ -85,6 +85,15 @@ primer. The repo is still called precon-builder. See README.md.
 - Live cards carry `card["live"]`: their own legality and Game Changer flag count (`primer.legal`, `hard_limits`), and
   the page says when they disagree with the primer's lists. The primer is still only patched on the user's word.
 - `data/card_names.json` (reskin names) isn't refreshed daily: a new reskin shows as unread, never miscounted.
+- Scryfall's image change (its blog, 2026-10-14): after 2027-01-01 the JPEG small / large / border_crop / art_crop are
+  gone (WebP thumb / display / crop / art replace them), `normal` stays as the only JPEG under the key `jpeg`, PNG can't
+  be hotlinked, and scripted image downloads need the app's own User-Agent. The app reads `normal` or `jpeg`
+  (`net.card_image`); the art alone is the `art` WebP beside the card image (`net.art_image`, `artImage` in
+  `frontend/src/lib/card-image.ts`); `/img` answers each image's own type (`net.image_type`). Every card carries its
+  `artist` (a column only the daily copy and `scripts/fetch_cards.py` write: `data/precon.db` has none and is never
+  altered; a chosen printing keeps its own in `printings.json`), and every art crop shows `artCredit()`: Scryfall's
+  rule is the artist and the copyright beside an art crop. How other apps gather and serve images, and what One Shot
+  should do as it goes online: the Claude Doc "How card apps handle card images and data" in the project.
 
 ## Before going online (built 2026-12-17, from a pasted code review; tests/test_online.py)
 - `app.Handler`: a POST body over `MAX_BODY` (2 MB) gets 413, a bad `Content-Length` (negative, not a number,
@@ -116,7 +125,7 @@ primer. The repo is still called precon-builder. See README.md.
   tests, Undo, Settings, Share (copies the report).
 - My Decks (2026-12-21, the user's report "when i upload a deck it just replaces the one existing", after their
   EDHPlay screenshot; `src/screens/my-decks/`, `#decks`, the sidebar's first section): every deck the player has as a
-  tile (the commander's art crop from `decks.summary`, under a flat veil; name, commander, color letters, card count,
+  tile (the commander's art from `decks.summary` with its artist credit, under a flat veil; name, commander, color letters, card count,
   last change), search by commander and by deck name, New deck, and a menu per tile (Open, Rename, Delete with a
   confirm). Every New deck and every Import (the header's Import now imports a deck; audits start from Audit a Deck)
   is a new file, never a change to another deck. `src/mocks/decks.ts` shows when the app can't be reached. Not built

@@ -8,12 +8,12 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import { cardImage } from "@/lib/card-image"
+import { artCredit, artImage, cardImage } from "@/lib/card-image"
 import { sampleDeck } from "@/mocks/deck"
 import { useAudit } from "@/screens/audit/audit-context"
 import { toDeck } from "@/screens/deck-builder/view"
 
-import { coverOf, deckOf, type ReadyDeck } from "./deal"
+import { deckOf, readyDeck, type ReadyDeck } from "./deal"
 import { hasGame, useTable } from "./store"
 import type { Rules } from "./types"
 
@@ -30,14 +30,7 @@ type Slot = { deck: ReadyDeck | null; loading?: boolean; failed?: boolean }
 
 const sample = (): ReadyDeck => {
   const deck = toDeck(sampleDeck, false)
-  return { key: "sample", name: deck.name, image: coverOf(deck.cards), cards: deck.cards }
-}
-
-/** The art of a card picture, for a seat's cover: Scryfall's art crop of the same card. */
-function artOf(url: string) {
-  const crop = (u: string) => u.replace("cards.scryfall.io/normal/", "cards.scryfall.io/art_crop/")
-  if (url.startsWith("/img?u=")) return proxied(crop(decodeURIComponent(url.slice(7))))
-  return crop(url)
+  return readyDeck("sample", deck.name, deck.cards)
 }
 
 /** The new game screen, after EDHPlay's solo game (the user's reference, 2026-12-21): Player 1 and up to three
@@ -64,7 +57,7 @@ export function GameSetup({ onClose }: { onClose: () => void }) {
     }
   }, [])
 
-  const audited: ReadyDeck | null = list ? { key: "audit", name: audit.deck, image: coverOf(list), cards: list } : null
+  const audited: ReadyDeck | null = list ? readyDeck("audit", audit.deck, list) : null
   const [shown] = useState(sample)
   const known = [...came, ...(audited ? [audited] : []), shown]
   const playing = hasGame(game)
@@ -79,10 +72,11 @@ export function GameSetup({ onClose }: { onClose: () => void }) {
     const saved = decks.find((d) => `deck:${d.id}` === key)
     if (!saved) return
     const cover = saved.image ? proxied(saved.image) : null
-    put(seat, { deck: { key, name: saved.name, image: cover, cards: [] }, loading: true })
+    put(seat, { deck: { key, name: saved.name, image: cover, artist: saved.artist, cards: [] }, loading: true })
     try {
       const view = toDeck(await deckApi.open(saved.id), true)
-      put(seat, { deck: { key, name: view.name, image: coverOf(view.cards) ?? cover, cards: view.cards } }, key)
+      const loaded = readyDeck(key, view.name, view.cards)
+      put(seat, { deck: loaded.image ? loaded : { ...loaded, image: cover, artist: saved.artist } }, key)
     } catch {
       put(seat, { deck: null, failed: true }, key)
     }
@@ -182,7 +176,7 @@ export function GameSetup({ onClose }: { onClose: () => void }) {
               const chosen = i === at
               return (
                 <div key={i} className={cn("relative aspect-16/10 overflow-hidden rounded-xl border bg-card transition-colors", chosen ? "border-foreground" : "hover:border-foreground/40")}>
-                  {deck?.image && <img src={cardImage(artOf(deck.image))} alt="" draggable={false} className="absolute inset-0 size-full object-cover opacity-80" />}
+                  {deck?.image && <img src={cardImage(artImage(deck.image))} alt="" draggable={false} className="absolute inset-0 size-full object-cover opacity-80" />}
                   <button type="button" aria-label={`Player ${i + 1}: pick a deck`} aria-pressed={chosen} onClick={() => setPicking(i)} className="absolute inset-0 flex flex-col justify-end text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
                     <span className="flex flex-col gap-0.5 border-t bg-background/85 px-4 py-3 backdrop-blur-sm">
                       <span className="flex items-center gap-2 text-base font-semibold">
@@ -192,6 +186,7 @@ export function GameSetup({ onClose }: { onClose: () => void }) {
                       <span className={cn("truncate text-sm", deck && !slot.loading ? "text-foreground/80" : "text-muted-foreground")}>
                         {slot.loading ? `Loading ${deck?.name ?? "the deck"}…` : slot.failed ? "That deck couldn't be loaded. Pick another." : deck ? deck.name : "Pick a deck"}
                       </span>
+                      {deck?.image && <span className="truncate text-xs text-muted-foreground">{artCredit(deck.artist)}</span>}
                     </span>
                   </button>
                   {i > 0 && (
