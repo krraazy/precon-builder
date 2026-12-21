@@ -71,6 +71,24 @@ class New(Case):
             with self.assertRaisesRegex(ValueError, "isn't valid"):
                 app.api_deck_open({"id": bad})
 
+    def test_each_import_is_its_own_deck_in_my_decks(self):
+        """The user's report (2026-12-21): importing a deck replaced the one there. Every import is a new deck."""
+        first = self.new(text=LIST)
+        second = self.new(text="Commander\n1 Anowon, the Ruin Thief\n\nDeck\n1 Sol Ring\n", name="Rogues")
+        self.assertNotEqual(first["id"], second["id"])
+        listed = app.api_decks()["decks"]
+        self.assertEqual([d["name"] for d in listed], ["Rogues", "Teysa Karlov"])  # the newest first
+        self.assertEqual(app.api_deck_open({"id": first["id"]})["decklist"], first["decklist"])  # untouched
+        tile = listed[1]
+        self.assertTrue(tile["image"].startswith("https://cards.scryfall.io/normal/"))
+        self.assertEqual(tile["art"], tile["image"].replace("/normal/", "/art_crop/"))
+        self.assertGreaterEqual(tile["updated"], tile["created"])
+        app.api_deck_rename({"id": first["id"], "name": "Teysa's Aristocrats"})
+        self.assertEqual({d["name"] for d in app.api_decks()["decks"]}, {"Rogues", "Teysa's Aristocrats"})
+        self.assertEqual([d["name"] for d in app.api_deck_delete({"id": second["id"]})["decks"]], ["Teysa's Aristocrats"])
+        self.assertEqual(decks.art_crop(None), None)
+        self.assertEqual(decks.art_crop("https://cards.scryfall.io/large/front/a.jpg"), None)
+
 
 class Change(Case):
     def setUp(self):
