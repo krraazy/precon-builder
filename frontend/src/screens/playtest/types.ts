@@ -37,6 +37,8 @@ export type Seat = {
   casts: number
   /** Commander damage taken, by the seat that dealt it. */
   commanderDamage: Record<string, number>
+  /** The top card of the library lies face up. */
+  topRevealed?: boolean
   zones: Record<ZoneName, TableCard[]>
 }
 

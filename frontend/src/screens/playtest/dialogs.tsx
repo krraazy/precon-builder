@@ -1,4 +1,4 @@
-import { Minus, Plus } from "lucide-react"
+import { ChevronDown, Minus, Plus } from "lucide-react"
 import { useState } from "react"
 
 import { Button } from "@/components/ui/button"
@@ -14,30 +14,31 @@ import type { Seat, TableCard, ZoneName } from "./types"
 const item = "h-10 px-3"
 
 /** Which pile is open, and for the library whether it is a search or a look at the top cards. */
-export type Viewing = { zone: "library" | "graveyard" | "exile"; top?: number }
+export type Viewing = { zone: "library" | "graveyard" | "exile"; top?: number; /** Count from the bottom of the library. */ bottom?: boolean }
 
 const TITLE = { library: "Library", graveyard: "Graveyard", exile: "Exile" }
 
 /** A pile laid out to look through. Clicking a card says where it goes. A library search lists the cards by name, so
  *  it gives nothing away about their order; a look at the top shows them in order, the top card first. */
 export function PileDialog({ seat, viewing, onClose }: { seat: Seat; viewing: Viewing | null; onClose: () => void }) {
-  const { move, shuffle } = useTable()
+  const { move, shuffle, arrange } = useTable()
   const [q, setQ] = useState("")
   const [top, setTop] = useState(viewing?.top ?? 3)
   if (!viewing) return null
   const { zone } = viewing
   const looking = zone === "library" && viewing.top !== undefined
-  const pile = [...seat.zones[zone]].reverse()
+  const pile = viewing.bottom ? [...seat.zones[zone]] : [...seat.zones[zone]].reverse()
   const cards = looking ? pile.slice(0, top) : zone === "library" ? pile.sort((a, b) => a.name.localeCompare(b.name)) : pile
   const found = cards.filter((c) => c.name.toLowerCase().includes(q.trim().toLowerCase()))
+  const ids = cards.map((c) => c.id)
   const send = (c: TableCard, to: ZoneName, pos?: "top" | "bottom") => move(c.id, to, { pos })
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="flex max-h-[85svh] flex-col sm:max-w-4xl">
         <DialogHeader>
-          <DialogTitle>{looking ? "Top of the library" : TITLE[zone]}</DialogTitle>
+          <DialogTitle>{looking ? `${viewing.bottom ? "Bottom" : "Top"} of the library` : TITLE[zone]}</DialogTitle>
           <DialogDescription>
-            {looking ? "The top card is first. Click a card to move it." : `${seat.zones[zone].length} cards. Click a card to move it.`}
+            {looking ? `The ${viewing.bottom ? "bottom" : "top"} card is first. Click a card to move it.` : `${seat.zones[zone].length} cards. Click a card to move it.`}
           </DialogDescription>
         </DialogHeader>
         {looking ? (
@@ -103,8 +104,62 @@ export function PileDialog({ seat, viewing, onClose }: { seat: Seat; viewing: Vi
               Shuffle and close
             </Button>
           )}
+          {looking && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" disabled={!cards.length}>
+                  All of these
+                  <ChevronDown strokeWidth={1.5} className="text-muted-foreground" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-64 p-1.5">
+                <DropdownMenuItem className={item} onSelect={() => arrange(ids, "top")}>
+                  Back on top in a random order
+                </DropdownMenuItem>
+                <DropdownMenuItem className={item} onSelect={() => arrange(ids, "bottom")}>
+                  On the bottom in a random order
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                {(["battlefield", "hand", "graveyard", "exile"] as const).map((to) => (
+                  <DropdownMenuItem key={to} className={item} onSelect={() => move(ids, to)}>
+                    {{ battlefield: "To the battlefield", hand: "To hand", graveyard: "To the graveyard", exile: "To exile" }[to]}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
           <Button onClick={onClose}>Done</Button>
         </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+/** Asks for a number of cards, for drawing, milling or looking at several. */
+export function AmountDialog({ title, ask, most, onPick, onClose }: { title: string; ask: string; most: number; onPick: (n: number) => void; onClose: () => void }) {
+  const [n, setN] = useState("3")
+  const amount = Math.min(most, Math.max(0, Math.floor(Number(n)) || 0))
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="sm:max-w-sm">
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{ask}</DialogDescription>
+        </DialogHeader>
+        <form
+          className="flex gap-2"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (!amount) return
+            onClose()
+            onPick(amount)
+          }}
+        >
+          <Input autoFocus inputMode="numeric" value={n} onChange={(e) => setN(e.target.value.replace(/\D/g, ""))} onFocus={(e) => e.target.select()} aria-label="How many" className="h-10 tabular-nums" />
+          <Button type="submit" disabled={!amount}>
+            {amount > 1 ? `${amount} cards` : "1 card"}
+          </Button>
+        </form>
       </DialogContent>
     </Dialog>
   )
