@@ -2,16 +2,21 @@ import { useEffect, useRef, useState } from "react"
 
 import { AppHeader } from "@/components/app-header"
 import { AppSidebar } from "@/components/app-sidebar"
+import { Notices } from "@/components/notices"
 import { DECK_TABS, SECTIONS } from "@/components/nav"
 import { ThemeProvider } from "@/components/theme-provider"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { AccountProvider } from "@/screens/account/account-context"
+import { AccountDialog } from "@/screens/account/account-dialog"
 import { AuditProvider, useAudit } from "@/screens/audit/audit-context"
 import { AuditDialog } from "@/screens/audit/audit-dialog"
 import { AuditOverview } from "@/screens/audit/audit-overview"
 import { DeckBuilder } from "@/screens/deck-builder/deck-builder"
 import { DeckProvider, useDeck } from "@/screens/deck-builder/deck-context"
 import { DecksDialog } from "@/screens/deck-builder/decks-dialog"
+import { GameLogs } from "@/screens/game-logs/game-logs"
+import { startLogSync } from "@/screens/game-logs/sync"
 import { MyDecks } from "@/screens/my-decks/my-decks"
 import { Playtest } from "@/screens/playtest/playtest"
 
@@ -52,6 +57,9 @@ function Shell() {
     window.location.hash = id
   }
 
+  // The playtest table's game logs are saved by themselves, whatever screen is open.
+  useEffect(() => startLogSync(), [])
+
   // A link such as #audit opens that section, and Back moves between sections.
   useEffect(() => {
     const onHash = () => {
@@ -78,6 +86,8 @@ function Shell() {
             <Playtest onClose={() => open(before.current)} />
           ) : active === "audit" && tab === "Overview" ? (
             <AuditOverview />
+          ) : active === "games" && tab === "All games" ? (
+            <GameLogs />
           ) : (
             // Screens arrive one at a time in Phase 3: everything else is still the empty frame.
             <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed text-sm text-muted-foreground">
@@ -85,7 +95,9 @@ function Shell() {
             </div>
           )}
         </main>
+        <Notices />
       </SidebarInset>
+      <AccountDialog />
       <AuditDialog />
       <DecksDialog />
     </SidebarProvider>
@@ -96,11 +108,13 @@ export default function App() {
   return (
     <ThemeProvider>
       <TooltipProvider>
-        <AuditProvider>
-          <DeckProvider>
-            <Shell />
-          </DeckProvider>
-        </AuditProvider>
+        <AccountProvider>
+          <AuditProvider>
+            <DeckProvider>
+              <Shell />
+            </DeckProvider>
+          </AuditProvider>
+        </AccountProvider>
       </TooltipProvider>
     </ThemeProvider>
   )

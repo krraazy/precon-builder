@@ -30,7 +30,9 @@ primer. The repo is still called precon-builder. See README.md.
   the only audit UI; it has the overview, not yet the old Curve / Cards / Checks tabs.
 
 ## User preferences
-- Tags in the builder are the player's own. Only an audit tags cards with the Core Engine (the paid service).
+- Tags in the builder are the player's own. Only an audit tags cards with the Core Engine.
+- The audit by code is free (the user, 2026-12-21: "Audit is free against the codebase constitution"; "free core audits
+  using constitution but more in depth audits when you use AI"). What will cost money is Claude's help, which isn't built.
 - No AI scoring, judging or grading of decks (the user's rule, 2026-10-15). The user judges deck quality.
 - Never ask the user to paste a key into chat.
 
@@ -105,7 +107,7 @@ primer. The repo is still called precon-builder. See README.md.
 - `app._audit_pool`: the 20 most recent pools under `AUDIT_POOLS_LOCK` (the lock is never held while a pool is built).
   `Store.delete` takes the deck's lock and then forgets it.
 - `pyproject.toml`: no dependencies.
-- Not done, waiting on the user: per-user card answers (`tags.OVERRIDES_PATH` is one file for everyone), a
+- Not done, waiting on the user: a
   `create_app()` factory instead of loading at import, splitting the big files, moving `precon.db` out of git, CI.
 
 ## Frontend (started 2026-12-18, rules in DESIGN.md)
@@ -114,7 +116,7 @@ primer. The repo is still called precon-builder. See README.md.
   up: `docs/frontend/setup.md`.
 - The user's phases: 1 rules and setup, 2 the shell, 3 one screen at a time (static with mock data, then wired),
   4 polish. **Stop for approval after each; never style and wire data in the same step.** Still empty frames: the
-  other tabs of both sections, Card Search & Recs, Game Logs.
+  other tabs of both sections, Card Search & Recs, Game Logs' By deck and By pod.
 - Pattern: `src/api/` (`client.ts`, `audit.ts`, `deck.ts`) names the payloads and calls; each screen has a `view.ts`
   (payload -> the shapes the screen draws; nothing is counted in the frontend) and a context (`audit-context.tsx`,
   `deck-context.tsx`) holding one audit / one deck: every change is sent to the app, which saves it and answers with
@@ -196,15 +198,46 @@ primer. The repo is still called precon-builder. See README.md.
   the deck's name in the top bar switches seats or adds one. "Test Deck" on the Decks screen and the audit opens the
   setup with that deck in Player 1; Restart offers Pick new decks. Sizes come from `--card-w` in `index.css` (rem-based so
   browser zoom scales it). Not built yet: pasted lists as seats, phases and mana pool, multi-select, double-faced
-  cards, tokens with art, trigger reminders, saved games under Game Logs, phone layout. No test file: checked by
+  cards, tokens with art, trigger reminders, phone layout. No test file: checked by
   driving it in Chromium.
 - The user's product rule (2026-12-18): in the builder, tags are the player's own (any names, added and removed by
-  hand). The Core Engine and primer tag cards only when an audit runs: that is the paid service. Never show primer
+  hand). The Core Engine and primer tag cards only when an audit runs. Never show primer
   tags on a builder screen.
 - The look (the user's corrections, 2026-12-18): monochrome Slash-style dark surfaces, Inter only, no accent color
   (two exceptions, the user's word 2026-12-21, both on the playtest table only: the Next turn button is blue, `--turn`
   in `index.css`, and cards light up with a glassy rim and a soft glow after MTG Arena's, `.card-glass`; DESIGN.md),
   muted status tints only, no pills, every click target 40px+. Audit targets are glass meter bars.
+
+## Accounts, saved game logs, the Claude waitlist (built 2026-12-21: phases 0 and 1 of the money plan)
+- The plan is the Claude Doc "One Shot monetization plan" in the project. Built from it: free for everyone, accounts,
+  logs saved per account, a waitlist button. **Not built, and not to be built before its gate is met:** any Claude
+  call, billing, Patreon, Stripe, affiliate links, ads. How to put it online: `docs/online.md` (not hosted yet).
+- **Nobody needs an account** (Wizards' Fan Content Policy: no sign-up as the door). `pcb/accounts.py`
+  (`data/user/accounts.db`, SQLite, stdlib): users (a guest has no email), sessions and sign-in links (SHA-256 only),
+  game logs, the waitlist, counted clicks. `python3 -m pcb.accounts` prints the numbers the plan's gates watch.
+- `app.PUBLIC` (`--public`, `ONESHOT_PUBLIC`, or any `--host` but this machine): everything saved belongs to an
+  account or a guest (`app.me()`); a visitor gets a guest id in the `one_shot` cookie (HttpOnly, SameSite=Lax, Secure)
+  on the first save. Not public (the player's own machine): the owner is "local", as before, with no cookie.
+  `app._mine` checks the owner on every load of a deck or audit (somebody else's reads as deleted); `_list` and
+  `_new` (300 each on a public server) do the rest. Never call `AUDITS.load` / `DECKS.load` / `.list()` from a route.
+- Sign in = an email link (`/#signin=<token>`, a fragment so mail scanners can't use it up; once, 15 minutes; 3 per
+  address per 15 minutes). Mail: `ONESHOT_SMTP_HOST|PORT|USER|PASSWORD`, `ONESHOT_MAIL_FROM`; the link's address is
+  `ONESHOT_URL`, never the request's Host. Without mail on the player's own machine the link comes straight back.
+  Signing in moves the guest's decks, audits, logs and card answers into the account (`Store.reown`,
+  `app._move_answers`); on the player's own machine also everything "local". Account dialog: Sign out, Delete account.
+- Card answers are per person now: `tags.overrides_path(owner)` (`data/user/card_tags/<owner>.json`; "local" keeps
+  `card_tags.json`). `session.check(known=)` takes them.
+- A POST with an Origin that isn't the app's own gets 403; too many tries get 429 (`accounts.TooMany`).
+- Game logs ("the game log can never fail", the user): `frontend/src/screens/game-logs/sync.ts` writes each change to
+  localStorage first (`one-shot-game-logs`), then `/api/games/save`; what couldn't be sent goes again on the next
+  change, when back online and on the next visit. A game is saved from turn 2 on, under its own id (`Game.id`; a
+  Restart is a new game). Only the log is kept (seats, decks, life, lines), no hands or piles. Game Logs > All games
+  lists them and shows one; `src/mocks/games.ts` shows when the app can't be reached.
+- "Talk this game through with Claude" on a saved game opens a dialog that says it isn't built and takes an email
+  for the waitlist; opening it is the click the plan counts (`/api/claude/button`).
+- `components/notices.tsx`: the Fan Content Policy notice and Scryfall's credit under every page.
+- Not done: hosting itself, backups, a privacy page, the "download everything" button, decks and audits in the
+  database (they are files read on every list: fine for hundreds of players, not for thousands).
 
 ## Gate
 - `python3 -m unittest discover -s tests -t .` (stdlib only; EDHREC pages are frozen in

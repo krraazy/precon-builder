@@ -14,12 +14,13 @@ import concurrent.futures
 import json
 import os
 import re
+import smtplib
 import threading
 import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from pcb import cardfeed, decks, net, pool, printings
+from pcb import accounts, cardfeed, decks, net, pool, printings
 from pcb.audit import fixes, imports, names, page as audit_page, report, session, store, tags
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -49,7 +50,58 @@ MAX_BODY = 2 * 1024 * 1024  # bytes of one POST body; a pasted decklist is a few
 CARD_NAMES = sorted({c["name"] for c in CDB.by_id.values() if c.get("legal_commander")})
 print("Ready: %d cards, %d possible commanders." % (len(CDB.by_id), len(COMMANDERS)))
 
-print("Ready: %d cards, %d possible commanders." % (len(CDB.by_id), len(COMMANDERS)))
+# ------------------------------------------------------------------------------------------ who is asking
+ACCOUNTS = accounts.Accounts()  # data/user/accounts.db: accounts, guests, game logs, the waitlist
+MAIL = accounts.Mail()  # sends the sign-in link (set up with ONESHOT_SMTP_* in the environment)
+PUBLIC = False  # True once main() serves other people: then everything saved belongs to an account or a guest
+SITE = os.environ.get("ONESHOT_URL", "").rstrip("/")  # the app's own address, for the link in the sign-in email
+COOKIE = "one_shot"
+MAX_SAVED = 300  # decks, and audits, one person can keep on a public server
+REQ = threading.local()  # the request this thread is answering: user, secret, place, origin, cookie (to set)
+
+
+def me(make=False):
+    """Whose things this request reads and writes: the signed-in account, the guest, or "local" on a one-person
+    machine. A visitor to a public server who has saved nothing yet is nobody (None) until `make` gives them a guest
+    id, kept in a cookie."""
+    user = getattr(REQ, "user", None)
+    if user:
+        return user["id"]
+    if not PUBLIC:
+        return accounts.LOCAL
+    if make and getattr(REQ, "place", None):
+        uid, REQ.cookie = ACCOUNTS.guest(REQ.place)
+        REQ.user = {"id": uid, "email": None}
+        return uid
+    if make:
+        raise ValueError("That can't be saved from here.")
+    return None
+
+
+def _mine(store_, item_id):
+    """Loads a saved deck or audit for its owner. Somebody else's reads as gone: ids aren't secrets."""
+    state = store_.load(item_id)
+    if state.get("owner", accounts.LOCAL) != me():
+        raise ValueError("That %s was deleted." % store_.noun)
+    return state
+
+
+def _list(store_):
+    owner = me()
+    return store_.list(owner) if owner else []
+
+
+def _new(store_, state):
+    owner = me(make=True)
+    if PUBLIC and len(store_.list(owner)) >= MAX_SAVED:
+        raise ValueError("You have %d saved %ss, which is the most One Shot keeps. Delete one you no longer need."
+                         % (MAX_SAVED, store_.noun))
+    return store_.new(state, owner)
+
+
+def _known(owner=None):
+    """The card answers of one person (their own file; the old shared file on a one-person machine)."""
+    return tags.Overrides(tags.overrides_path(owner or me() or accounts.LOCAL))
 
 
 # ------------------------------------------------------------------------------------------ image cache
@@ -153,8 +205,8 @@ def api_audit_cards(q):
 
 
 def _audit_page(state, audit=None):
-    audit = audit or session.check(audit_cards(), state)
-    known = tags.Overrides(tags.OVERRIDES_PATH)
+    known = _known(state.get("owner"))
+    audit = audit or session.check(audit_cards(), state, known=known)
     out = audit_page.payload(audit, state.get("tests"))
     cards = audit.deck.commanders + [e.card for e in audit.deck.entries]
     art = printings.picked([(c, session.printing(state, c)) for c in cards])  # the printings the pasted list named
@@ -177,13 +229,13 @@ def _audit_combos(state):
 def _audit_change(body, fn, combos=False):
     """Load, change, check, save: one at a time per deck. Nothing is saved when fn or the audit refuses."""
     audit_id = body.get("id")
-    state = AUDITS.load(audit_id)
+    state = _mine(AUDITS, audit_id)
     with AUDITS.lock(audit_id):
-        state = AUDITS.load(audit_id)
+        state = _mine(AUDITS, audit_id)
         fn(state)
         if combos:
             _audit_combos(state)
-        audit = session.check(audit_cards(), state)
+        audit = session.check(audit_cards(), state, known=_known(state.get("owner")))
         AUDITS.save(state)
     return _audit_page(state, audit)
 
@@ -193,12 +245,12 @@ def api_audit_start(body):
     name, text = imports.read(body.get("text"))
     state = session.start(audit_cards(), text, (body.get("commander") or "").strip() or None, chosen, name)
     _audit_combos(state)
-    audit = session.check(audit_cards(), state)
-    return _audit_page(AUDITS.new(state), audit)
+    audit = session.check(audit_cards(), state, known=_known(me(make=True)))
+    return _audit_page(_new(AUDITS, state), audit)
 
 
 def api_audit_open(body):
-    state = AUDITS.load(body.get("id"))
+    state = _mine(AUDITS, body.get("id"))
     if state["combos"] is None:  # Spellbook didn't answer last time
         return _audit_change(body, lambda s: None, combos=True)
     return _audit_page(state)
@@ -206,7 +258,7 @@ def api_audit_open(body):
 
 def api_audits():
     out = []
-    for s in AUDITS.list():
+    for s in _list(AUDITS):
         lead = [audit_cards().by_id.get(i) for i in s["commanders"]]
         if all(lead):
             art = printings.images([(lead[0], session.printing(s, lead[0]))], fetch=False)
@@ -217,6 +269,7 @@ def api_audits():
 
 
 def api_audit_delete(body):
+    _mine(AUDITS, body.get("id"))
     AUDITS.delete(body.get("id"))
     return api_audits()
 
@@ -243,19 +296,19 @@ def api_audit_keep(body):
     def fn(state):
         state["accepted"].pop(key, None)
         if body.get("keep", True):
-            kept = session.check(audit_cards(), state, {key: reason}).kept[key]
+            kept = session.check(audit_cards(), state, {key: reason}, known=_known(state.get("owner"))).kept[key]
             state["accepted"][key] = {"value": kept.value, "reason": kept.reason}
     return _audit_change(body, fn)
 
 
 def api_audit_tag(body):
-    """The player's answer about one card: yes, no, or take the answer back. Kept for every deck."""
+    """The player's answer about one card: yes, no, or take the answer back. Kept for every deck of theirs."""
     card = names.lookup(audit_cards(), body.get("card") or "")
     if not card:
         raise ValueError("I don't know that card.")
-    AUDITS.load(body.get("id"))  # an answer from a page whose audit is gone isn't saved
+    owner = _mine(AUDITS, body.get("id")).get("owner")  # an answer from a page whose audit is gone isn't saved
     with AUDITS.lock("card answers"):
-        tags.Overrides(tags.OVERRIDES_PATH).set(card, body.get("key"), body.get("value"))
+        _known(owner).set(card, body.get("key"), body.get("value"))
     return _audit_change(body, lambda s: None)
 
 
@@ -282,12 +335,13 @@ def api_audit_test(body):
 
 def api_audit_ideas(body):
     """Swap ideas for a finding (key) or a card, or what one typed card (add) would do."""
-    state = AUDITS.load(body.get("id"))
-    audit = session.check(audit_cards(), state)
+    state = _mine(AUDITS, body.get("id"))
+    known = _known(state.get("owner"))
+    audit = session.check(audit_cards(), state, known=known)
     d = audit.deck
     where = (tuple(state["commanders"]), state["settings"]["bracket"])
     cards, flavor = _audit_pool(where, d)
-    bench = fixes.Bench(audit_cards(), audit, cards, state["combos"], tags.Overrides(tags.OVERRIDES_PATH), flavor,
+    bench = fixes.Bench(audit_cards(), audit, cards, state["combos"], known, flavor,
                         find_combos=lambda info, deck: pool.find_combos(info, deck, retries=1))
     if body.get("add"):
         card = names.lookup(audit_cards(), body["add"])
@@ -309,7 +363,8 @@ def api_audit_ideas(body):
 
 
 def api_audit_report(body):
-    return {"text": report.render(session.check(audit_cards(), AUDITS.load(body.get("id"))))}
+    state = _mine(AUDITS, body.get("id"))
+    return {"text": report.render(session.check(audit_cards(), state, known=_known(state.get("owner"))))}
 
 
 # ------------------------------------------------------------------------------------------ decks built by hand
@@ -322,9 +377,9 @@ def _deck_page(state):
 def _deck_change(body, fn):
     """Load, change, save: one at a time per deck. Nothing is saved when fn refuses."""
     deck_id = body.get("id")
-    DECKS.load(deck_id)  # a bad or deleted id is refused before a lock is made for it
+    _mine(DECKS, deck_id)  # a bad, deleted or somebody else's id is refused before a lock is made for it
     with DECKS.lock(deck_id):
-        state = DECKS.load(deck_id)
+        state = _mine(DECKS, deck_id)
         fn(state)
         return _deck_page(DECKS.save(state))
 
@@ -332,16 +387,16 @@ def _deck_change(body, fn):
 def api_decks():
     cdb = audit_cards()
     return {"decks": [decks.summary(cdb, s, printings.picked(decks.chosen(cdb, s, lead_only=True), fetch=False))
-                      for s in DECKS.list()]}
+                      for s in _list(DECKS)]}
 
 
 def api_deck_new(body):
     lead = [n for n in (body.get("commander"), body.get("partner")) if n]
-    return _deck_page(DECKS.new(decks.new(audit_cards(), body.get("name"), lead, body.get("text"))))
+    return _deck_page(_new(DECKS, decks.new(audit_cards(), body.get("name"), lead, body.get("text"))))
 
 
 def api_deck_open(body):
-    return _deck_page(DECKS.load(body.get("id")))
+    return _deck_page(_mine(DECKS, body.get("id")))
 
 
 def api_deck_add(body):
@@ -377,8 +432,138 @@ def api_deck_line(body):
 
 
 def api_deck_delete(body):
+    _mine(DECKS, body.get("id"))
     DECKS.delete(body.get("id"))
     return api_decks()
+
+
+# ------------------------------------------------------------------------------------------ accounts
+def api_me():
+    """Who the page is talking to. `mail` is whether a sign-in link can be had here at all."""
+    user = getattr(REQ, "user", None)
+    return {"account": {"email": user["email"]} if user and user["email"] else None,
+            "guest": bool(user and not user["email"]), "public": PUBLIC,
+            "mail": MAIL.ready and bool(_site()) or not PUBLIC, "waiting": ACCOUNTS.waiting(user["id"]) if user else None}
+
+
+def _site():
+    """The address the sign-in link points at. A public server must be told its own (ONESHOT_URL): what the request
+    claims can't be trusted there."""
+    if SITE or PUBLIC:
+        return SITE
+    return getattr(REQ, "origin", None) or "http://localhost:8000"
+
+
+def api_auth_link(body):
+    """Emails a sign-in link. On a one-person machine with no mail set up, the link is handed straight back."""
+    email, site = accounts.clean_email(body.get("email")), _site()
+    if PUBLIC and not (MAIL.ready and site):
+        raise ValueError("Signing in isn't set up on this server yet. Everything still works without an account.")
+    url = "%s/#signin=%s" % (site, ACCOUNTS.link(email, getattr(REQ, "place", None)))
+    if not MAIL.ready:
+        print("  Sign-in link for %s: %s" % (email, url))
+        return {"sent": False, "link": url}
+    try:
+        MAIL.send(email, url)
+    except (smtplib.SMTPException, OSError) as e:
+        print("  The sign-in email failed: %s: %s" % (type(e).__name__, e))
+        raise ValueError("The sign-in email couldn't be sent. Try again in a minute.")
+    return {"sent": True}
+
+
+def _move_answers(old, new):
+    """The card answers given before signing in join the account's. Where both answered, the account's stands."""
+    src = tags.overrides_path(old)
+    if not os.path.exists(src):
+        return
+    with AUDITS.lock("card answers"):
+        theirs, mine = tags.Overrides(src), tags.Overrides(tags.overrides_path(new))
+        for oracle_id, entry in theirs.data.items():
+            kept = mine.data.setdefault(oracle_id, {"name": entry.get("name"), "tags": {}})
+            kept["tags"] = dict(entry.get("tags") or {}, **kept["tags"])
+        os.makedirs(os.path.dirname(mine.path), exist_ok=True)
+        net.write_atomic(mine.path, json.dumps(mine.data, indent=1, ensure_ascii=False).encode())
+        if old != accounts.LOCAL:
+            os.remove(src)
+
+
+def api_auth_verify(body):
+    """The sign-in link was opened. What this browser saved as a guest moves into the account; on a one-person
+    machine, so does everything saved there before anyone signed in."""
+    was = getattr(REQ, "user", None)
+    user, REQ.cookie, moved = ACCOUNTS.redeem(body.get("token"), was["id"] if was else None)
+    for old in [moved] + ([] if PUBLIC else [accounts.LOCAL]):
+        if old:
+            AUDITS.reown(old, user)
+            DECKS.reown(old, user)
+            _move_answers(old, user)
+    if not PUBLIC:
+        ACCOUNTS.adopt(user)
+    REQ.user = ACCOUNTS.user(REQ.cookie)
+    return api_me()
+
+
+def api_auth_signout(body):
+    ACCOUNTS.sign_out(getattr(REQ, "secret", None))
+    REQ.user, REQ.cookie = None, ""
+    return api_me()
+
+
+def api_auth_delete(body):
+    """Deletes the account and everything saved under it. The player types their email to mean it."""
+    user = getattr(REQ, "user", None)
+    if not user or not user["email"]:
+        raise ValueError("Sign in first: there is no account to delete.")
+    if (body.get("confirm") or "").strip().lower() != user["email"]:
+        raise ValueError("Type your email address exactly to delete the account.")
+    for store_ in (AUDITS, DECKS):
+        for state in store_.list(user["id"]):
+            store_.delete(state["id"])
+    try:
+        os.remove(tags.overrides_path(user["id"]))
+    except FileNotFoundError:
+        pass
+    ACCOUNTS.delete(user["id"])
+    REQ.user, REQ.cookie = None, ""
+    return api_me()
+
+
+# ------------------------------------------------------------------------------------------ game logs
+def api_games():
+    return {"games": ACCOUNTS.games(me())}
+
+
+def api_game_save(body):
+    """The playtest table sends a game's log again and again as it grows: the newest copy is the one kept."""
+    return {"game": ACCOUNTS.save_game(me(make=True), body.get("game"))}
+
+
+def api_game_open(body):
+    return {"game": ACCOUNTS.game(me(), body.get("id"))}
+
+
+def api_game_delete(body):
+    ACCOUNTS.delete_game(me(), body.get("id"))
+    return api_games()
+
+
+# ------------------------------------------------------------------------------------------ the Claude waitlist
+def api_claude_button(body):
+    """"Talk this game through with Claude" isn't built: the button only counts who wanted it, and offers the list."""
+    ACCOUNTS.note(me(make=True), "claude_button")
+    return {"waiting": ACCOUNTS.waiting(me())}
+
+
+def api_waitlist_join(body):
+    user = getattr(REQ, "user", None)
+    email = body.get("email") or (user or {}).get("email")
+    return {"waiting": ACCOUNTS.join(me(make=True), email, body.get("game"))}
+
+
+def api_waitlist_leave(body):
+    if me():
+        ACCOUNTS.leave(me())
+    return {"waiting": None}
 
 
 ROUTES_POST = {"/api/deck/new": api_deck_new, "/api/deck/open": api_deck_open, "/api/deck/add": api_deck_add,
@@ -389,7 +574,12 @@ ROUTES_POST = {"/api/deck/new": api_deck_new, "/api/deck/open": api_deck_open, "
                "/api/audit/undo": api_audit_undo, "/api/audit/line": api_audit_line, "/api/audit/keep": api_audit_keep,
                "/api/audit/settings": api_audit_settings, "/api/audit/tag": api_audit_tag, "/api/audit/test": api_audit_test,
                "/api/audit/ideas": api_audit_ideas, "/api/audit/report": api_audit_report,
-               "/api/audit/delete": api_audit_delete}
+               "/api/audit/delete": api_audit_delete,
+               "/api/auth/link": api_auth_link, "/api/auth/verify": api_auth_verify,
+               "/api/auth/signout": api_auth_signout, "/api/auth/delete": api_auth_delete,
+               "/api/games/save": api_game_save, "/api/games/open": api_game_open, "/api/games/delete": api_game_delete,
+               "/api/claude/button": api_claude_button, "/api/waitlist/join": api_waitlist_join,
+               "/api/waitlist/leave": api_waitlist_leave}
 
 
 
@@ -414,11 +604,37 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", cache)
+        secret = getattr(REQ, "cookie", None)
+        if secret is not None:  # a guest was made, somebody signed in, or ("") signed out
+            REQ.cookie = None
+            self.send_header("Set-Cookie", "%s=%s; Path=/; HttpOnly; SameSite=Lax; Max-Age=%d%s"
+                             % (COOKIE, secret, accounts.SESSION_LIFE if secret else 0, "; Secure" if PUBLIC else ""))
         self.end_headers()
         self.wfile.write(data)
 
+    def _who(self, path):
+        """Notes who is asking before an API call is answered: the cookie's account or guest, and where from."""
+        REQ.user = REQ.secret = REQ.cookie = REQ.place = REQ.origin = None
+        if not path.startswith("/api/"):
+            return
+        place = self.client_address[0]
+        if os.environ.get("ONESHOT_BEHIND_PROXY"):  # the host's own proxy adds the visitor's address last
+            place = (self.headers.get("X-Forwarded-For") or place).split(",")[-1].strip() or place
+        host = self.headers.get("Host") or ""
+        REQ.place, REQ.origin = place, self.headers.get("Origin") or ("http://" + host if host else None)
+        for part in (self.headers.get("Cookie") or "").split(";"):
+            name, _, value = part.strip().partition("=")
+            if name == COOKIE and value:
+                REQ.secret, REQ.user = value, ACCOUNTS.user(value)
+
+    def _foreign(self):
+        """True for a POST another site's page made this browser send: its cookie must not count."""
+        origin, host = self.headers.get("Origin"), self.headers.get("Host") or ""
+        return bool(origin) and origin not in (SITE, "http://" + host, "https://" + host)
+
     def do_GET(self):
         try:
+            self._who(urlparse(self.path).path)
             self._get()
         except ValueError as e:
             self._send(400, {"error": str(e)})
@@ -430,6 +646,10 @@ class Handler(BaseHTTPRequestHandler):
         url = urlparse(self.path)
         if url.path == "/api/status":
             return self._send(200, api_status())
+        if url.path == "/api/me":
+            return self._send(200, api_me())
+        if url.path == "/api/games":
+            return self._send(200, api_games())
         if url.path == "/api/audit/cards":
             return self._send(200, api_audit_cards(parse_qs(url.query).get("q", [""])[0]))
         if url.path == "/api/decks":
@@ -485,14 +705,21 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         fn = ROUTES_POST.get(urlparse(self.path).path)
+        REQ.cookie = None
         if not fn:
             self.close_connection = True  # the body is left unread
             return self._send(404, {"error": "not found"})
+        if self._foreign():
+            self.close_connection = True
+            return self._send(403, {"error": "That request came from another site."})
         body = self._body()
         if body is None:
             return
         try:
+            self._who(urlparse(self.path).path)
             self._send(200, fn(body))
+        except accounts.TooMany as e:
+            self._send(429, {"error": str(e)})
         except ValueError as e:
             self._send(400, {"error": str(e)})
         except Exception as e:  # keep the server alive, show the error in the UI
@@ -504,7 +731,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=int(os.environ.get("PORT", 8000)))
     ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--public", action="store_true", default=bool(os.environ.get("ONESHOT_PUBLIC")),
+                    help="serve other people: what each visitor saves is theirs alone (on by itself with another --host)")
     a = ap.parse_args()
+    global PUBLIC
+    PUBLIC = a.public or a.host not in ("127.0.0.1", "localhost", "::1")
     try:
         srv = ThreadingHTTPServer((a.host, a.port), Handler)
     except OSError as e:

@@ -73,10 +73,11 @@ def dials(state, d):
                         s["bracket"], s["profile"], s["role"], s["module"], s["ladder"], dict(s["overlap"]))
 
 
-def check(cdb, state, accepted=None):
+def check(cdb, state, accepted=None, known=None):
+    """`known`: the card answers of whoever owns the deck (tags.Overrides); the one-person file when none is given."""
     d = deck(cdb, state)
     kept = {k: signoff.Accepted(a["value"], a.get("reason") or "") for k, a in state["accepted"].items()}
-    return audits.check(cdb, d, dials(state, d), tags.Overrides(tags.OVERRIDES_PATH), dict(kept, **(accepted or {})),
+    return audits.check(cdb, d, dials(state, d), known or tags.Overrides(tags.OVERRIDES_PATH), dict(kept, **(accepted or {})),
                         state["combos"])
 
 

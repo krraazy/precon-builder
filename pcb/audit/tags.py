@@ -692,6 +692,15 @@ def tag(cdb, card, module=None, overrides=None, profile=None):
     return out
 
 
+def overrides_path(owner=None):
+    """Where one person's card answers are kept: their own file, or the one-person file for "local"."""
+    if owner in (None, "local"):
+        return OVERRIDES_PATH
+    if not re.match(r"^u[0-9a-f]{16}$", owner):
+        raise ValueError("That account isn't valid.")
+    return os.path.join(DATA, "user", "card_tags", owner + ".json")
+
+
 class Overrides:
     """What the player confirmed about a card, kept for every deck: {oracle id: {"name", "tags": {key: bool}}}."""
 

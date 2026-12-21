@@ -6,7 +6,7 @@ import { persist } from "zustand/middleware"
 import { game as sample } from "@/mocks/game"
 
 import { RULES, shuffled, sit, table, type ReadyDeck, type TestCard } from "./deal"
-import { isLand, stats, type Game, type Rules, type Seat, type TableCard, type ZoneName } from "./types"
+import { isLand, newGameId, stats, type Game, type Rules, type Seat, type TableCard, type ZoneName } from "./types"
 
 export type Settings = {
   /** Untap everything when a seat's turn begins. */
@@ -300,6 +300,8 @@ export const useTable = create<Table>()(
             game.viewing = game.seats[0].id
             game.log = []
             game.started = Date.now()
+            // A restart is another game: its log is saved beside the last one, not over it.
+            game.id = newGameId()
             return "New game: shuffled and drew 7"
           }),
         move: (ids, zone, where = {}) =>
