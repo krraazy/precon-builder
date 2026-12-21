@@ -1,6 +1,4 @@
 import { cn } from "cn"
-import { Heart, Sword } from "lucide-react"
-
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 
@@ -21,8 +19,8 @@ export function StatSteppers({ card }: { card: TableCard }) {
   )
 }
 
-/** A creature's numbers on its card: power and what is left of its toughness, over a bar that empties as damage is
- *  marked. Clicking it opens the steppers, so a fight is a few clicks with no menu to dig through. */
+/** A creature's numbers at the bottom right of its card: power, then toughness (what is left of it once damage is
+ *  marked, over a bar that empties). Clicking it opens the steppers, so a fight is a few clicks with no menu to dig through. */
 export function Stats({ card }: { card: TableCard }) {
   const resetStats = useTable((t) => t.resetStats)
   const s = stats(card)
@@ -39,20 +37,16 @@ export function Stats({ card }: { card: TableCard }) {
           // The badge is pressed, never dragged: the card under it stays put.
           onPointerDown={(e) => e.stopPropagation()}
           onDoubleClick={(e) => e.stopPropagation()}
-          className="absolute inset-x-0.5 bottom-0.5 z-10 h-7 justify-between gap-1 overflow-hidden rounded-sm border-input !bg-card px-1.5 py-0 text-xs font-semibold tabular-nums hover:!bg-elevated"
+          className="absolute right-0.5 bottom-0.5 z-10 h-7 min-w-12 justify-center gap-2.5 overflow-hidden rounded-md border-input !bg-card px-2 py-0 text-sm font-semibold tabular-nums hover:!bg-elevated"
         >
-          <span className="flex items-center gap-0.5">
-            <Sword strokeWidth={1.5} className="size-3 text-muted-foreground" />
-            {s.power}
-          </span>
-          <span className={cn("flex items-center gap-0.5", dead ? "text-fail" : hurt && "text-warn")}>
-            <Heart strokeWidth={1.5} className="size-3" />
-            {hurt ? `${s.left}/${s.toughness}` : s.toughness}
-          </span>
-          {/* What is left of its toughness, as a bar that empties with damage. */}
-          <span className="absolute inset-x-0 bottom-0 h-1 bg-border">
-            <span className={cn("block h-full transition-[width] duration-200", dead ? "bg-fail" : hurt ? "bg-warn" : "bg-pass")} style={{ width: `${share * 100}%` }} />
-          </span>
+          <span>{s.power}</span>
+          <span className={cn(dead ? "text-fail" : hurt && "text-warn")}>{hurt ? s.left : s.toughness}</span>
+          {/* Damage marked this turn: what is left of its toughness, as a bar that empties. */}
+          {hurt && (
+            <span className="absolute inset-x-0 bottom-0 h-0.5 bg-border">
+              <span className={cn("block h-full transition-[width] duration-200", dead ? "bg-fail" : "bg-warn")} style={{ width: `${share * 100}%` }} />
+            </span>
+          )}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60 p-1.5" onPointerDown={(e) => e.stopPropagation()}>
