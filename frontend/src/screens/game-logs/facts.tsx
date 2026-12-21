@@ -29,7 +29,7 @@ function Seat({ seat, many, live, onError }: { seat: SeatFacts; many: boolean; l
                 onError("")
               })
               .catch((e: unknown) => onError(e instanceof Error ? e.message : "Something went wrong."))
-          return <Counter key={c.key} label={c.label} n={c.n} of={c.of} check={c.check} pin={{ state, why, go }} />
+          return <Counter key={c.key} label={c.label} n={c.n} of={c.of} check={c.check} pin={{ state, why, go }} swaps={live && seat.audit && c.check.length > 0 ? { deck: seat.deck, counter: c.key } : null} />
         })
       )}
       {review.length > 0 && (

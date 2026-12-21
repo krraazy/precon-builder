@@ -69,6 +69,34 @@ class Review(test_app_audit.Case):
         with self.assertRaisesRegex(ValueError, "That count is gone"):
             app.api_games_pin({"deck": "Teysa tokens", "key": "nope"})
 
+    def test_request_swaps_come_from_the_players_audit_and_say_their_sources(self):
+        with self.assertRaisesRegex(ValueError, "Audit Teysa tokens first"):
+            app.api_games_swaps({"deck": "Teysa tokens", "key": "missed_land"})
+        started = self.start()
+        before = app.api_audit_open({"id": started["id"]})["decklist"]
+        got = app.api_games_swaps({"deck": "Teysa tokens", "key": "missed_land"})
+        self.assertEqual((got["counter"], got["audit"]["id"]), ("Missed a land drop in the first four turns", started["id"]))
+        (lands,) = got["lines"]
+        self.assertTrue(lands["off"] and lands["ideas"])  # 60 lands against 38 to 41: off, so there are ideas
+        for idea in lands["ideas"]:
+            self.assertTrue(any(e["key"] == "lands" and e["change"] == "better" for e in idea["effects"]))
+            if idea["add"]:
+                self.assertEqual(idea["add_card"]["name"], idea["add"])
+                self.assertRegex(idea["why"][0], r"^EDHREC")
+        self.assertEqual(app.api_audit_open({"id": started["id"]})["decklist"], before)  # asking changes nothing
+        slow = app.api_games_swaps({"deck": "Teysa tokens", "key": "slow_start"})
+        self.assertTrue(all(bool(line["ideas"]) <= line["off"] for line in slow["lines"]))  # a line in range gets none
+        with self.assertRaisesRegex(ValueError, "That count is gone"):
+            app.api_games_swaps({"deck": "Teysa tokens", "key": "nope"})
+
+    def test_an_idea_says_where_it_comes_from(self):
+        started = self.start()
+        ideas = app.api_audit_ideas({"id": started["id"], "key": "protection"})["ideas"]
+        why = " ".join(line for i in ideas for line in i["why"])
+        self.assertRegex(why, r"EDHREC")
+        self.assertRegex(why, r"Counts for .+ \((read from its text|from Scryfall's community tags|your own answer)")
+        self.assertNotRegex(why, r"(?i)\b(grade|score|best|should|tier)\b")
+
 
 if __name__ == "__main__":
     unittest.main()

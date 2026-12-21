@@ -76,6 +76,7 @@ MAIL = accounts.Mail()  # sends the sign-in link (set up with ONESHOT_SMTP_* in 
 PUBLIC = False  # True once main() serves other people: then everything saved belongs to an account or a guest
 SITE = os.environ.get("ONESHOT_URL", "").rstrip("/")  # the app's own address, for the link in the sign-in email
 COOKIE = "one_shot"
+SWAPS_A_LINE = 4  # swap ideas shown for one audit line on Game Logs
 MAX_REVIEWED = 8  # audits worked out again for one Game Logs > By deck page
 MAX_SAVED = 300  # decks, and audits, one person can keep on a public server
 REQ = threading.local()  # the request this thread is answering: user, secret, place, origin, cookie (to set)
@@ -354,16 +355,28 @@ def api_audit_test(body):
     return _audit_change(body, lambda s: session.note_test(s, body.get("key"), body.get("result"), body.get("note")))
 
 
-def api_audit_ideas(body):
-    """Swap ideas for a finding (key) or a card, or what one typed card (add) would do."""
-    state = _mine(AUDITS, body.get("id"))
+def _bench(state):
+    """One audit worked out again, and the bench that tries swaps on it: ideas come from the commander's EDHREC pages
+    and the most played cards in its colors, counted by the audit's own reading of each card (its text, Scryfall's
+    community tags, the player's answers). No AI picks or ranks a card."""
     known = _known(state.get("owner"))
     audit = session.check(audit_cards(), state, known=known)
-    d = audit.deck
     where = (tuple(state["commanders"]), state["settings"]["bracket"])
-    cards, flavor = _audit_pool(where, d)
-    bench = fixes.Bench(audit_cards(), audit, cards, state["combos"], known, flavor,
-                        find_combos=lambda info, deck: pool.find_combos(info, deck, retries=1))
+    cards, flavor = _audit_pool(where, audit.deck)
+    return audit, fixes.Bench(audit_cards(), audit, cards, state["combos"], known, flavor,
+                              find_combos=lambda info, deck: pool.find_combos(info, deck, retries=1))
+
+
+def _shown(ideas):
+    for i in ideas:
+        i["add_card"] = card_summary(audit_cards().by_name[i["add"].lower()]) if i["add"] else None
+    prefetch_images([i["add_card"]["image"] for i in ideas if i["add_card"]])
+    return ideas
+
+
+def api_audit_ideas(body):
+    """Swap ideas for a finding (key) or a card, or what one typed card (add) would do."""
+    audit, bench = _bench(_mine(AUDITS, body.get("id")))
     if body.get("add"):
         card = names.lookup(audit_cards(), body["add"])
         if not card:
@@ -377,10 +390,7 @@ def api_audit_ideas(body):
         if body.get("key") not in {m.key for m in audit.metrics}:
             raise ValueError("That number isn't part of this audit.")
         ideas = bench.for_finding(body["key"])
-    for i in ideas:
-        i["add_card"] = card_summary(audit_cards().by_name[i["add"].lower()]) if i["add"] else None
-    prefetch_images([i["add_card"]["image"] for i in ideas if i["add_card"]])
-    return {"ideas": ideas}
+    return {"ideas": _shown(ideas)}
 
 
 def api_audit_report(body):
@@ -649,6 +659,23 @@ def api_games_pin(body):
     return {"pinned": deck["saved"]}
 
 
+def api_games_swaps(body):
+    """Request swaps: for one counter of a deck's games, swap ideas for the lines of the player's own audit that are
+    off (a line in its range gets none). The same ideas the audit's See fixes gives, each proved by auditing the deck
+    it would make, each saying where it comes from. Nothing is changed: a swap is made in the audit, by the player."""
+    deck = next((d for d in _reviewed() if d["deck"] == body.get("deck")), None)
+    counter = next((c for c in deck["counters"] if c["key"] == body.get("key")), None) if deck else None
+    if not counter:
+        raise ValueError("That count is gone: the games behind it were deleted.")
+    if not deck["audit"]:
+        raise ValueError("Audit %s first: swap ideas come from your own audit's numbers." % deck["deck"])
+    audit, bench = _bench(_mine(AUDITS, deck["audit"]["id"]))
+    off = fixes.gaps(audit.metrics)
+    lines = [dict(row, off=row["key"] in off, ideas=_shown(bench.for_finding(row["key"], SWAPS_A_LINE)) if row["key"] in off else [])
+             for row in counter["check"]]
+    return {"deck": deck["deck"], "counter": counter["label"], "audit": deck["audit"], "lines": lines}
+
+
 def api_deck_unpin(body):
     return _deck_change(body, lambda s: decks.unpin(s, body.get("pin")), undoable=False)
 
@@ -691,7 +718,7 @@ ROUTES_POST = {"/api/deck/new": api_deck_new, "/api/deck/open": api_deck_open, "
                "/api/auth/link": api_auth_link, "/api/auth/verify": api_auth_verify,
                "/api/auth/signout": api_auth_signout, "/api/auth/delete": api_auth_delete,
                "/api/games/save": api_game_save, "/api/games/open": api_game_open, "/api/games/delete": api_game_delete,
-               "/api/games/pin": api_games_pin, "/api/deck/unpin": api_deck_unpin,
+               "/api/games/pin": api_games_pin, "/api/games/swaps": api_games_swaps, "/api/deck/unpin": api_deck_unpin,
                "/api/claude/button": api_claude_button, "/api/waitlist/join": api_waitlist_join,
                "/api/waitlist/leave": api_waitlist_leave}
 

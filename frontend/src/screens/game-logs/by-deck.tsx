@@ -79,7 +79,7 @@ export function ByDeck() {
                           setError("")
                         })
                         .catch((e: unknown) => setError(e instanceof Error ? e.message : "Something went wrong."))
-                    return <Counter key={c.key} label={c.label} n={c.n} of={c.of} check={c.check} pin={{ state, why, go }} />
+                    return <Counter key={c.key} label={c.label} n={c.n} of={c.of} check={c.check} pin={{ state, why, go }} swaps={live && deck.audit && c.check.length > 0 ? { deck: deck.deck, counter: c.key } : null} />
                   })}
                   <p className="text-xs text-muted-foreground">
                     {deck.audit ? `The audit's numbers are from your audit of ${deck.audit.name} at Bracket ${deck.audit.bracket}.` : "Audit this deck and the audit's numbers show beside each count."}

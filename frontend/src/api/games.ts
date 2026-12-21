@@ -1,5 +1,6 @@
 // Saved game logs (app.py's /api/games routes, kept by pcb/accounts.py): what happened at the playtest table, line
 // by line, for whoever played it. The app keeps the log only: no cards in hand, no piles.
+import type { Idea } from "./audit"
 import type { LogNote } from "@/screens/playtest/types"
 
 import { api } from "./client"
@@ -29,6 +30,8 @@ export type SeatFacts = {
 /** `counted` is false for a game saved before the table wrote notes that can be counted. */
 export type GameFacts = { counted: boolean; seats: SeatFacts[] }
 /** One line of an audit in short: what the deck has, what the audit aims for, and how the audit put it. */
+/** Request swaps: ideas for each audit line beside one counter. A line in its range (`off` false) has none. */
+export type Swaps = { deck: string; counter: string; audit: { id: string; name: string; bracket: number }; lines: (AuditLine & { off: boolean; ideas: Idea[] })[] }
 export type AuditLine = { key: string; label: string; value: string; aim: string; said: string }
 /** One deck across its last ten counted games: how often each thing came up. */
 export type DeckFacts = {
@@ -52,6 +55,7 @@ export const gamesApi = {
   list: () => api<{ games: GameSummary[] }>("/api/games"),
   decks: () => api<{ decks: DeckFacts[] }>("/api/games/decks"),
   /** Pin to builder: one counter becomes a note on that deck in My Decks. */
+  swaps: (deck: string, key: string) => api<Swaps>("/api/games/swaps", { deck, key }),
   pin: (deck: string, key: string) => api<{ pinned: { id: string; name: string } }>("/api/games/pin", { deck, key }),
   open: (id: string) => api<{ game: SavedGame }>("/api/games/open", { id }),
   remove: (id: string) => api<{ games: GameSummary[] }>("/api/games/delete", { id }),
