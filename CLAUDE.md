@@ -134,14 +134,26 @@ primer. The repo is still called precon-builder. See README.md.
   right-click menu for the whole table (the card under it is found by `data-card`), keys (D S F U M Space/Enter,
   Cmd/Ctrl+Z, V, Esc; on the card under the pointer or the highlighted group T B H G E L Shift+L). Dragging on
   the bare mat draws a box that highlights cards (Shift/Cmd-click adds one); keys, the menu and a drag then act
-  on the whole group as one undo step (`move` and `tap` take a list, `shift` slides a group). `dialogs.tsx`: pile viewer / library search /
-  top cards, tokens, restart, log. `stats.tsx`: a creature on the battlefield carries a badge at its bottom right with its power and
+  on the whole group as one undo step (`move` and `tap` take a list, `shift` slides a group). `dialogs.tsx`: the number asked before a draw or a move, tokens, restart, log. The library (2026-12-21, after
+  Moxfield's): a click draws, a right-click or its name opens `library-menu.tsx` (Draw card, Draw X, Move Top X to
+  graveyard / exile / exile face down, View top / bottom / top X (P) / bottom X (Shift+P) / all (V), Shuffle, Select
+  Random Card, Reveal top card, Reveal library, Play with top revealed, Move All To). Every view of a pile or the hand
+  opens `viewer.tsx`: a panel on the right that leaves the table in use, with the pointed card large, filters by
+  type, mana value (`mv` on the card) and name, the names in the pile's own order with a move menu each, Close and
+  Close and Shuffle. `stats.tsx`: a creature on the battlefield carries a badge at its bottom right with its power and
   toughness (printed `pt` from the deck or audit payload, or the player's own), moved by +1/+1 and -1/-1 counters;
   clicking it steps power, toughness and damage, and damage wears off at Next turn. `counters.tsx` (2026-12-21,
   after Moxfield's): each kind of counter is a mark beside the card's top right corner (click one more, right-click
   one fewer, name on hover); the card menu's Counters rows and keys (J the Custom Counters dialog, Shift+J a new
   name, + and - for +1/+1 and -1/-1, Ctrl+1 / 3 / 2 one more / one fewer / twice as many of each, Reset); the
-  dialog edits a list and only Apply Changes puts it on (`setCounters`); all of it works on a highlighted group. "Test Deck" on the Decks screen and the audit deals that deck (`deal.ts`); up to
+  dialog edits a list and only Apply Changes puts it on (`setCounters`); all of it works on a highlighted group. A draw is shown (`flight.tsx`, the user's pick
+  2026-12-21): a copy lifts off the library, turns face up in flight and lands in the hand, whose cards ease apart; the
+  new card glows once (`.hand-arriving` in `index.css`; nothing moves under prefers-reduced-motion). The hand is a fan after MTG Arena's (`hand.tsx`, the
+  user's pick 2026-12-21): cards on an arc, evenly spaced, each shadowing the one before; the pointed card stands
+  upright, rises and grows (`.hand-slot` keeps its place so the pointer never falls off, `.hand-card` moves). A new
+  game, a restart and a new seat start on the opening hand (`opening.tsx`, `seat.opening`): seven cards fanned large
+  with Mulligan and Keep; the first mulligan is free, each one after puts a clicked card on the bottom (`keep`). The
+  playmat is `overflow-clip`, never `hidden`: a focused hand card must not scroll the table. "Test Deck" on the Decks screen and the audit deals that deck (`deal.ts`); up to
   four seats from saved decks, all played by the user. Sizes come from `--card-w` in `index.css` (rem-based so
   browser zoom scales it). Not built yet: pasted lists as seats, phases and mana pool, multi-select, double-faced
   cards, tokens with art, trigger reminders, saved games under Game Logs, phone layout. No test file: checked by
@@ -149,7 +161,8 @@ primer. The repo is still called precon-builder. See README.md.
 - The user's product rule (2026-12-18): in the builder, tags are the player's own (any names, added and removed by
   hand). The Core Engine and primer tag cards only when an audit runs: that is the paid service. Never show primer
   tags on a builder screen.
-- The look (the user's corrections, 2026-12-18): monochrome Slash-style dark surfaces, Inter only, no accent color,
+- The look (the user's corrections, 2026-12-18): monochrome Slash-style dark surfaces, Inter only, no accent color
+  (one exception, the user's word 2026-12-21: the playtest table's Next turn button is blue, `--turn` in `index.css`),
   muted status tints only, no pills, every click target 40px+. Audit targets are glass meter bars.
 
 ## Gate

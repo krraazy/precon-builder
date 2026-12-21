@@ -13,6 +13,8 @@ export type TableCard = {
   token?: boolean
   commander?: boolean
   counters?: { label: string; n: number }[]
+  /** Mana value, for the pile panel's filter. */
+  mv?: number
   /** Printed power and toughness, as "2/4". Kept in every pile. */
   pt?: string
   /** The player's own power and toughness on the battlefield, in place of the printed ones. */
@@ -44,6 +46,10 @@ export type Seat = {
   casts: number
   /** Commander damage taken, by the seat that dealt it. */
   commanderDamage: Record<string, number>
+  /** The opening hand is still to be kept: the table shows it large with Mulligan and Keep. */
+  opening?: boolean
+  /** Mulligans taken on the opening hand. The first is free; each one after puts a card on the bottom. */
+  mulligans?: number
   /** The top card of the library lies face up. */
   topRevealed?: boolean
   zones: Record<ZoneName, TableCard[]>
