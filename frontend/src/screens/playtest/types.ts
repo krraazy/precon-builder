@@ -62,7 +62,18 @@ export type Seat = {
 export const PHASES = ["Untap", "Upkeep", "Draw", "Main 1", "Combat", "Main 2", "End"] as const
 export type Phase = (typeof PHASES)[number]
 
-export type LogEvent = { id: string; turn: number; seat: string; text: string }
+/** What a log line means, for counting (pcb/gamefacts.py reads these from the saved log; nobody reads the words).
+ *  The table knows no rules: a "play" is a card put on the battlefield, a "cast" an instant or sorcery that left the
+ *  hand for the graveyard or exile. */
+export type LogNote =
+  | { k: "turn" }
+  | { k: "play"; card?: string; land?: boolean; from: ZoneName; mv?: number; cmd?: boolean }
+  | { k: "cast"; card: string; mv?: number }
+  | { k: "mulligan"; opening?: boolean }
+  | { k: "keep"; n: number; bottom: number }
+  | { k: "draw"; n: number }
+
+export type LogEvent = { id: string; turn: number; seat: string; text: string; ev?: LogNote[] }
 
 /** The rules picked when a game is set up. */
 export type Rules = {

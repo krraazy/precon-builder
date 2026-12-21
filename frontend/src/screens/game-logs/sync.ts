@@ -43,7 +43,7 @@ export function toSave(game: Game): GameToSave | null {
     turn: game.turn,
     rules: game.rules,
     seats: game.seats.map((s) => ({ id: s.id, player: s.player, deck: s.deck ?? "", commander: s.commander, life: s.life })),
-    log: game.log.map((e) => ({ turn: e.turn, seat: e.seat, text: e.text })),
+    log: game.log.map((e) => ({ turn: e.turn, seat: e.seat, text: e.text, ...(e.ev ? { ev: e.ev } : {}) })),
   }
 }
 

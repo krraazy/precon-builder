@@ -20,7 +20,7 @@ import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from pcb import accounts, cardfeed, decks, net, pool, printings
+from pcb import accounts, cardfeed, decks, gamefacts, net, pool, printings
 from pcb.audit import fixes, imports, names, page as audit_page, report, session, store, tags
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -568,7 +568,13 @@ def api_game_save(body):
 
 
 def api_game_open(body):
-    return {"game": ACCOUNTS.game(me(), body.get("id"))}
+    game = ACCOUNTS.game(me(), body.get("id"))
+    return {"game": dict(game, facts=gamefacts.read(game))}
+
+
+def api_games_decks():
+    """Game Logs > By deck: what the player's logs show for each deck, counted (pcb/gamefacts.py). Nothing is graded."""
+    return {"decks": gamefacts.by_deck(ACCOUNTS.all_games(me()))}
 
 
 def api_game_delete(body):
@@ -681,6 +687,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, api_me())
         if url.path == "/api/games":
             return self._send(200, api_games())
+        if url.path == "/api/games/decks":
+            return self._send(200, api_games_decks())
         if url.path == "/api/audit/cards":
             return self._send(200, api_audit_cards(parse_qs(url.query).get("q", [""])[0]))
         if url.path == "/api/decks":

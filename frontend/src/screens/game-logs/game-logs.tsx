@@ -10,6 +10,7 @@ import { sampleGames } from "@/mocks/games"
 import { useAccount } from "@/screens/account/account-context"
 
 import { ClaudeDialog } from "./claude-dialog"
+import { Facts } from "./facts"
 import { useLogSync } from "./sync"
 
 const when = (seconds: number) => new Date(seconds * 1000).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })
@@ -163,6 +164,7 @@ export function GameLogs() {
                   <Trash2 />
                 </Button>
               </header>
+              <Facts game={game} />
               <div className="p-4">
                 <Log game={game} />
               </div>

@@ -1,17 +1,42 @@
 // Saved game logs (app.py's /api/games routes, kept by pcb/accounts.py): what happened at the playtest table, line
 // by line, for whoever played it. The app keeps the log only: no cards in hand, no piles.
+import type { LogNote } from "@/screens/playtest/types"
+
 import { api } from "./client"
 
 export type LogSeat = { id: string; player: string; deck: string; commander: string; life: number | null }
-export type LogLine = { turn: number; seat: string; text: string }
+export type LogLine = { turn: number; seat: string; text: string; ev?: LogNote[] }
+/** What the app counted from one seat's game (pcb/gamefacts.py). Facts in plain words; nothing is graded. */
+export type SeatFacts = {
+  id: string
+  deck: string
+  mulligans: number
+  /** The turns the commander came from the command zone. */
+  commander: number[]
+  /** What the counters across games add up; a key is missing when the game never got far enough to show it. */
+  flags: Record<string, boolean>
+  facts: { label: string; value: string }[]
+  turns: { turn: number; lands: string[]; plays: string[] }[]
+}
+/** `counted` is false for a game saved before the table wrote notes that can be counted. */
+export type GameFacts = { counted: boolean; seats: SeatFacts[] }
+/** One deck across its last ten counted games: how often each thing came up. */
+export type DeckFacts = {
+  deck: string
+  games: number
+  counters: { key: string; label: string; n: number; of: number }[]
+  commander: { turns: number[]; of: number } | null
+  last: { id: string; started: number; flags: string[] }[]
+}
 /** One game in the list. `started` and `saved` are seconds. */
 export type GameSummary = { id: string; started: number; saved: number; turns: number; lines: number; title: string }
-export type SavedGame = GameSummary & { seats: LogSeat[]; log: LogLine[]; rules: { life: number | null; mulligan: string } }
+export type SavedGame = GameSummary & { seats: LogSeat[]; log: LogLine[]; rules: { life: number | null; mulligan: string }; facts?: GameFacts }
 /** What the table sends: the game's log as it is now. `started` is milliseconds, as the table counts. */
 export type GameToSave = { id: string; started?: number; turn: number; rules?: { life: number; mulligan: string }; seats: LogSeat[]; log: LogLine[] }
 
 export const gamesApi = {
   list: () => api<{ games: GameSummary[] }>("/api/games"),
+  decks: () => api<{ decks: DeckFacts[] }>("/api/games/decks"),
   open: (id: string) => api<{ game: SavedGame }>("/api/games/open", { id }),
   remove: (id: string) => api<{ games: GameSummary[] }>("/api/games/delete", { id }),
 }

@@ -6,7 +6,7 @@ import { persist } from "zustand/middleware"
 import { game as sample } from "@/mocks/game"
 
 import { RULES, shuffled, sit, table, type ReadyDeck, type TestCard } from "./deal"
-import { isLand, newGameId, stats, type Game, type Rules, type Seat, type TableCard, type ZoneName } from "./types"
+import { isLand, newGameId, stats, type Game, type LogNote, type Rules, type Seat, type TableCard, type ZoneName } from "./types"
 
 export type Settings = {
   /** Untap everything when a seat's turn begins. */
@@ -135,7 +135,7 @@ function spot(seat: Seat, card: TableCard, snap: boolean) {
 
 /** Moves one card to a pile and answers with the line for the log (nothing when only its place changed, false when
  *  there was nothing to do). */
-function relocate(game: Game, id: string, zone: ZoneName, where: Where, snap: boolean): string | false | undefined {
+function relocate(game: Game, id: string, zone: ZoneName, where: Where, snap: boolean, notes: LogNote[] = []): string | false | undefined {
   const at = find(game, id)
   if (!at) return false
   const { seat, card } = at
@@ -155,9 +155,12 @@ function relocate(game: Game, id: string, zone: ZoneName, where: Where, snap: bo
     seat.zones.battlefield.push({ ...card, ...place, tapped: where.tapped, faceDown: where.faceDown })
     // Each cast from the command zone costs two more the next time.
     if (at.zone === "command") seat.casts += 1
+    // A face-down card keeps its name out of the log's notes too.
+    if (!card.token) notes.push(where.faceDown ? { k: "play", from: at.zone } : { k: "play", card: card.name, land: isLand(card) || undefined, from: at.zone, mv: card.mv, cmd: card.commander || undefined })
     return `${where.faceDown ? "A face-down card" : card.name} to the battlefield${where.tapped ? " tapped" : ""} from ${ZONE[at.zone]}`
   }
   const bare = plain(card)
+  if (at.zone === "hand" && (zone === "graveyard" || zone === "exile") && /\b(Instant|Sorcery)\b/.test(card.typeLine.split("//")[0])) notes.push({ k: "cast", card: card.name, mv: card.mv })
   // The top of a pile is the end of its list.
   if (where.pos === "bottom") seat.zones[zone].unshift(bare)
   else seat.zones[zone].push(bare)
@@ -177,13 +180,14 @@ export const useTable = create<Table>()(
   persist(
     (set, get) => {
       /** One step the player can undo: `step` changes a copy of the game and answers with the line for the log. */
-      const act = (step: (game: Game, seat: Seat) => string | false | void) => {
+      const act = (step: (game: Game, seat: Seat) => string | false | void | { text: string; ev: LogNote[] }) => {
         const { game, past } = get()
         const next = structuredClone(game)
         const seat = next.seats.find((s) => s.id === next.viewing) ?? next.seats[0]
         const said = step(next, seat)
         if (said === false) return
-        if (said) next.log.push({ id: fresh("e"), turn: next.turn, seat: seat.id, text: said })
+        if (typeof said === "string") next.log.push({ id: fresh("e"), turn: next.turn, seat: seat.id, text: said })
+        else if (said) next.log.push({ id: fresh("e"), turn: next.turn, seat: seat.id, text: said.text, ...(said.ev.length ? { ev: said.ev } : {}) })
         set({ game: next, past: [...past.slice(-HISTORY + 1), game], future: [] })
       }
       /** A word over the table for a moment, for what the player can't see happen. */
@@ -239,7 +243,7 @@ export const useTable = create<Table>()(
             const drew = drawCards(seat, n)
             fly(seat, drew)
             say(drew ? `Drew ${plural(drew, "card")}. ${seat.zones.hand.length} in hand.` : "The library is empty.")
-            return drew ? `Drew ${plural(drew, "card")}` : false
+            return drew ? { text: `Drew ${plural(drew, "card")}`, ev: [{ k: "draw", n: drew }] } : false
           }),
         nextTurn: () =>
           act((game) => {
@@ -258,7 +262,7 @@ export const useTable = create<Table>()(
             if (untap) for (const c of next.zones.battlefield) c.tapped = false
             const drew = draw ? drawCards(next, 1) : 0
             fly(next, drew)
-            game.log.push({ id: fresh("e"), turn: game.turn, seat: next.id, text: `Turn ${game.turn} begins${untap ? ", untapped" : ""}${drew ? ", drew a card" : ""}` })
+            game.log.push({ id: fresh("e"), turn: game.turn, seat: next.id, text: `Turn ${game.turn} begins${untap ? ", untapped" : ""}${drew ? ", drew a card" : ""}`, ev: [{ k: "turn" }] })
           }),
         shuffle: () =>
           act((_, seat) => {
@@ -272,9 +276,10 @@ export const useTable = create<Table>()(
             seat.zones.library = shuffled([...seat.zones.library, ...seat.zones.hand])
             seat.zones.hand = []
             drawCards(seat, 7)
-            if (seat.opening) seat.mulligans = (seat.mulligans ?? 0) + 1
+            const opening = !!seat.opening
+            if (opening) seat.mulligans = (seat.mulligans ?? 0) + 1
             else say("Mulligan: a new seven.")
-            return `Mulligan: shuffled ${plural(size, "card")} back and drew 7`
+            return { text: `Mulligan: shuffled ${plural(size, "card")} back and drew 7`, ev: [{ k: "mulligan", opening: opening || undefined }] }
           }),
         keep: (bottom) =>
           act((_, seat) => {
@@ -283,7 +288,7 @@ export const useTable = create<Table>()(
             seat.zones.hand = seat.zones.hand.filter((c) => !bottom.includes(c.id))
             seat.zones.library.unshift(...down)
             seat.opening = false
-            return `Kept ${plural(seat.zones.hand.length, "card")}${down.length ? `, ${plural(down.length, "card")} on the bottom of the library` : ""}`
+            return { text: `Kept ${plural(seat.zones.hand.length, "card")}${down.length ? `, ${plural(down.length, "card")} on the bottom of the library` : ""}`, ev: [{ k: "keep", n: seat.zones.hand.length, bottom: down.length }] }
           }),
         restart: () =>
           act((game) => {
@@ -306,10 +311,12 @@ export const useTable = create<Table>()(
           }),
         move: (ids, zone, where = {}) =>
           act((game) => {
-            const said = [ids].flat().map((id) => relocate(game, id, zone, where, get().settings.snap))
+            const ev: LogNote[] = []
+            const said = [ids].flat().map((id) => relocate(game, id, zone, where, get().settings.snap, ev))
             const moved = said.filter((t) => t !== false)
             if (!moved.length) return false
-            return moved.length === 1 ? moved[0] : `${plural(moved.length, "card")} to ${ZONE[zone]}`
+            const text = moved.length === 1 ? moved[0] : `${plural(moved.length, "card")} to ${ZONE[zone]}`
+            return text ? { text, ev } : undefined
           }),
         shift: (ids, dx, dy) =>
           act((_, seat) => {
