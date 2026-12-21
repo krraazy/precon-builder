@@ -1,4 +1,4 @@
-import { Crown, ExternalLink, Minus, Plus, Tag, Trash2 } from "lucide-react"
+import { ArrowDownToLine, ArrowUpFromLine, Crown, ExternalLink, Image, Minus, Plus, Tag, Trash2 } from "lucide-react"
 import { useState } from "react"
 
 import { Badge } from "@/components/ui/badge"
@@ -97,6 +97,8 @@ export function CardPanel({
   onQty,
   onToggleTag,
   onLead,
+  onMove,
+  onArt,
 }: {
   card: DeckCard
   allTags: string[]
@@ -105,6 +107,10 @@ export function CardPanel({
   onToggleTag: (tag: string) => void
   /** Make this card the commander, or stop it being one. */
   onLead: (lead: boolean) => void
+  /** Into the deck (true), or out to the Considering pile. */
+  onMove: (intoDeck: boolean) => void
+  /** Open the art picker. */
+  onArt: () => void
 }) {
   return (
     <Card className="gap-0 py-0">
@@ -121,6 +127,7 @@ export function CardPanel({
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           {card.commander && <Badge variant="secondary">Commander</Badge>}
+          {card.considering && <Badge variant="secondary">Considering</Badge>}
           {card.type !== "Land" && <Badge variant="outline">MV {card.mv}</Badge>}
           {card.pt && <Badge variant="outline">{card.pt}</Badge>}
           <Badge variant="outline">{price(card.price)}</Badge>
@@ -163,9 +170,19 @@ export function CardPanel({
           )
         )}
         {!card.commander && (
+          <Button variant="outline" className="w-full" disabled={disabled} onClick={() => onMove(card.considering)}>
+            {card.considering ? <ArrowUpFromLine /> : <ArrowDownToLine />}
+            {card.considering ? "Put it in the deck" : "Move to Considering"}
+          </Button>
+        )}
+        <Button variant="outline" className="w-full" disabled={disabled || !card.image} onClick={onArt}>
+          <Image />
+          {card.printing ? `Change the art (${card.printing})` : "Change the art"}
+        </Button>
+        {!card.commander && (
           <Button variant="outline" className="w-full" disabled={disabled} onClick={() => onQty(0)}>
             <Trash2 />
-            Remove from the deck
+            {card.considering ? "Remove it" : "Remove from the deck"}
           </Button>
         )}
         {card.link && (

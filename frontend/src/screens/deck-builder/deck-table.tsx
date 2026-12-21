@@ -18,10 +18,13 @@ import { FLAGS, type DeckCard } from "./view"
 
 export type GroupBy = "type" | "mv" | "tag"
 
+/** The pile beside the deck: always the last group, whatever the deck is grouped by. */
+const CONSIDERING = "Considering"
 const TYPE_ORDER = ["Creature", "Planeswalker", "Battle", "Instant", "Sorcery", "Artifact", "Enchantment", "Land", "Other"]
 
 const groupKey = (card: DeckCard, by: GroupBy) => {
   if (card.commander) return "Commander"
+  if (card.considering) return CONSIDERING
   if (by === "type") return card.type
   if (by === "tag") return card.tags[0] ?? "No tag"
   return card.type === "Land" ? "Lands" : `Mana value ${Math.min(card.mv, 7)}${card.mv >= 7 ? "+" : ""}`
@@ -29,6 +32,7 @@ const groupKey = (card: DeckCard, by: GroupBy) => {
 
 const groupRank = (key: string, by: GroupBy) => {
   if (key === "Commander") return -1
+  if (key === CONSIDERING) return 200
   const i = (by === "type" ? TYPE_ORDER : []).indexOf(key)
   return i < 0 ? (key === "Lands" || key === "No tag" ? 99 : 50) : i
 }
@@ -40,7 +44,7 @@ const columns: ColumnDef<DeckCard>[] = [
     cell: ({ row }) => (
       <span className="flex min-w-0 items-center gap-2">
         <span className="w-5 shrink-0 text-right text-muted-foreground">{row.original.qty}</span>
-        <span className="truncate font-medium">{row.original.name}</span>
+        <span className={cn("truncate font-medium", row.original.considering && "text-muted-foreground")}>{row.original.name}</span>
         {row.original.flags.length > 0 && (
           <span className="size-2 shrink-0 rounded-full bg-warn" role="img" aria-label={row.original.flags.map((f) => FLAGS[f] ?? f).join(". ")} title={row.original.flags.map((f) => FLAGS[f] ?? f).join(". ")} />
         )}
@@ -152,6 +156,7 @@ export function DeckTable({
                   <span className="ml-2 text-sm text-muted-foreground">
                     {row.subRows.reduce((n, r) => n + (r.original.qty), 0)}
                   </span>
+                  {row.groupingValue === CONSIDERING && <span className="ml-3 text-xs text-muted-foreground">Beside the deck: not counted, not audited</span>}
                 </TableCell>
               </TableRow>
             ) : (
@@ -218,6 +223,7 @@ export function DeckGrid({
           <h3 className="mb-3 text-sm font-medium">
             {key}
             <span className="ml-2 font-normal text-muted-foreground">{list.reduce((n, c) => n + (c.qty), 0)}</span>
+            {key === CONSIDERING && <span className="ml-3 text-xs font-normal text-muted-foreground">Beside the deck: not counted, not audited</span>}
           </h3>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(132px,1fr))] gap-3">
             {list.map((card) => (

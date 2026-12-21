@@ -2,7 +2,7 @@
 values and the primer's mana value target. Nothing is counted here; measure.py did that."""
 import dataclasses
 
-from .. import roles
+from .. import odds, roles
 from . import fixes, measure, primer, signoff
 from .names import fold
 from .report import ASK, NO_MV_TARGET, SAID, SAID_CURVE
@@ -154,7 +154,10 @@ def _curve(audit, metrics):
     notes = [_row(m, metrics) for m in audit.metrics if m.group == "curve"]
     own, gap = min(6, audit.dials.commander_mv), primer.load()["skeleton"]["crowded"]["over"]
     full = {i: metrics["commander_mv_cap"].status == "HIGH" if i == own else len(piles[i]) - ideal[i] >= gap for i in piles}
+    lands = metrics.get("lands")
     return {"commander_mv": audit.dials.commander_mv, "notes": notes,
+            # Plain counting from the land count, for the Curve tab: never a target, never part of the verdict.
+            "odds": odds.lands(lands.value, sum(e.qty for e in audit.deck.entries)) if lands and lands.value is not None else None,
             "piles": [{"mv": i, "crowded": full[i], "label": "6+" if i == 6 else str(i), "have": len(piles[i]), "ideal": ideal[i],
                        "cards": sorted(piles[i])} for i in piles]}
 

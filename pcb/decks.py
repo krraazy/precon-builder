@@ -8,7 +8,7 @@ audit's business (pcb/audit), which the player runs when they want it.
 import os
 import re
 
-from . import net, printings, roles
+from . import net, odds, printings, roles
 from .audit import imports, names, primer, store
 from .net import DATA
 
@@ -16,6 +16,10 @@ ROOT = os.path.join(DATA, "user", "decks")
 REQUIRED = ("id", "name", "commanders", "cards", "updated")
 MAX_CARDS = 400  # different cards in one deck: room for a maybe pile, not for a collection
 MAX_TAGS, MAX_TAG_LEN, MAX_NAME_LEN = 12, 30, 80
+MAX_STEPS = 20  # changes that can be undone, kept with the deck
+KEPT = ("name", "commanders", "cards", "maybe", "unread", "printings")  # what a change can touch, and Undo puts back
+BOARDS = ("deck", "maybe")  # the deck itself, and the Considering pile beside it (never counted, never audited)
+CURVE_KINDS = ("Creature", "Instant", "Sorcery", "Artifact", "Enchantment")  # the rest of a curve bar is "Other"
 COLORS = "WUBRG"
 TYPES = ("Creature", "Planeswalker", "Battle", "Instant", "Sorcery", "Artifact", "Enchantment", "Land", "Other")
 ANY_NUMBER = re.compile(r"a deck can have (any number of|up to (\w+)) cards named", re.I)
@@ -59,41 +63,62 @@ def _card(cdb, name):
     return card
 
 
-def _row(state, name):
-    for row in state["cards"]:
+def _board(state, board="deck"):
+    if board not in BOARDS:
+        raise ValueError("A card is in the deck or in the Considering pile.")
+    return state["cards"] if board == "deck" else state.setdefault("maybe", [])
+
+
+def _row(state, name, board="deck"):
+    for row in _board(state, board):
         if row["name"].lower() == (name or "").lower():
             return row
     return None
+
+
+def _where(state, name):
+    """The pile a card is in: (board, row), or (None, None)."""
+    for board in BOARDS:
+        row = _row(state, name, board)
+        if row:
+            return board, row
+    return None, None
 
 
 def _leads(state, card):
     return card["name"] in state["commanders"]
 
 
-def add(cdb, state, name, qty=1, tags=None):
-    """Put a card in, or more copies of one that is there. The commander isn't added to its own deck."""
+def add(cdb, state, name, qty=1, tags=None, board="deck"):
+    """Put a card in the deck (or the Considering pile), or more copies of one that is there. The commander isn't
+    added to its own deck, and a card is in one pile at a time."""
     card, qty = _card(cdb, name), _qty(qty) or 1
+    rows = _board(state, board)
     if _leads(state, card):
         raise ValueError("%s is already the commander." % card["name"])
-    row = _row(state, card["name"])
+    if board == "maybe" and _row(state, card["name"]):
+        raise ValueError("%s is already in the deck." % card["name"])
+    if board == "deck" and _row(state, card["name"], "maybe"):
+        return move(state, card["name"], "deck")  # the card they were considering goes in
+    row = _row(state, card["name"], board)
     if row:
         row["qty"] = min(99, row["qty"] + qty)
     else:
-        if len(state["cards"]) >= MAX_CARDS:
+        if len(state["cards"]) + len(state.get("maybe") or []) >= MAX_CARDS:
             raise ValueError("That's more different cards than one deck can hold here (%d)." % MAX_CARDS)
         row = {"name": card["name"], "qty": qty, "tags": []}
-        state["cards"].append(row)
+        rows.append(row)
     if tags is not None:
         row["tags"] = clean_tags(tags)
     return state
 
 
 def set_qty(state, name, qty):
-    row = _row(state, name)
+    board, row = _where(state, name)
     if not row:
         raise ValueError("%s isn't in the deck." % name)
     if _qty(qty) == 0:
-        state["cards"].remove(row)
+        _board(state, board).remove(row)
     else:
         row["qty"] = qty
     return state
@@ -103,12 +128,75 @@ def remove(state, name):
     return set_qty(state, name, 0)
 
 
+def move(state, name, to):
+    """A card goes from the deck to the Considering pile or back, with its copies and its tags."""
+    board, row = _where(state, name)
+    if not row:
+        raise ValueError("%s isn't in the deck." % name)
+    rows = _board(state, to)
+    if board != to:
+        _board(state, board).remove(row)
+        rows.append(row)
+    return state
+
+
 def set_tags(state, name, tags):
-    row = _row(state, name)
+    row = _where(state, name)[1]
     if not row:
         raise ValueError("%s isn't in the deck." % name)
     row["tags"] = clean_tags(tags)
     return state
+
+
+def set_printing(cdb, state, name, chosen=None):
+    """The art the player picked for a card of this deck (a printing: set and collector number), or None for the
+    usual art again."""
+    card = _card(cdb, name)
+    if not _leads(state, card) and not _where(state, card["name"])[1]:
+        raise ValueError("%s isn't in the deck." % card["name"])
+    picks = state.setdefault("printings", {})
+    if chosen is None:
+        picks.pop(card["name"], None)
+        return state
+    p = printings.make(chosen.get("set"), chosen.get("number")) if isinstance(chosen, dict) else None
+    if not p:
+        raise ValueError("That isn't a printing: it takes a set code and a collector number.")
+    picks[card["name"]] = p
+    return state
+
+
+# ------------------------------------------------------------------------------------------ undo
+def snapshot(state):
+    """What a change may touch, copied: taken before the change, kept when it changed something."""
+    return {k: [dict(r) if isinstance(r, dict) else r for r in state[k]] if isinstance(state.get(k), list)
+            else dict(state[k]) if isinstance(state.get(k), dict) else state.get(k) for k in KEPT}
+
+
+def remember(state, before):
+    """Call after a change, with the snapshot from before it: the change can now be undone, and there is nothing
+    left to redo."""
+    if before != snapshot(state):
+        state["past"] = ((state.get("past") or []) + [before])[-MAX_STEPS:]
+        state["future"] = []
+    return state
+
+
+def _step(state, back):
+    took, gave = ("past", "future") if back else ("future", "past")
+    if not state.get(took):
+        raise ValueError("There is nothing to %s." % ("undo" if back else "redo"))
+    now = snapshot(state)
+    state.update(state[took].pop())
+    state[gave] = ((state.get(gave) or []) + [now])[-MAX_STEPS:]
+    return state
+
+
+def undo(state):
+    return _step(state, True)
+
+
+def redo(state):
+    return _step(state, False)
 
 
 def rename(state, name):
@@ -128,6 +216,7 @@ def set_commanders(cdb, state, wanted):
         raise ValueError("%s and %s can't lead a deck together." % (cards[0]["name"], cards[1]["name"]))
     state["commanders"] = [c["name"] for c in cards]
     state["cards"] = [r for r in state["cards"] if r["name"] not in state["commanders"]]
+    state["maybe"] = [r for r in state.get("maybe") or [] if r["name"] not in state["commanders"]]
     return state
 
 
@@ -169,18 +258,20 @@ def printing(state, name):
 
 def _keep_printings(state, deck):
     """Each card keeps the printing its newest list named. Cards no longer in the deck lose theirs."""
-    named = {c["oracle_id"]: c["name"] for c in deck.commanders + [e.card for e in deck.entries]}
+    named = {c["oracle_id"]: c["name"] for c in deck.commanders + [e.card for e in deck.entries + deck.beside]}
     chosen = dict(state.get("printings") or {})
     chosen.update((named[oid], p) for oid, p in deck.printings.items() if oid in named)
-    here = set(state["commanders"]) | {r["name"] for r in state["cards"]}
+    here = set(state["commanders"]) | {r["name"] for r in state["cards"] + (state.get("maybe") or [])}
     state["printings"] = {n: p for n, p in chosen.items() if n in here}
 
 
 def merge(cdb, state, deck):
     """Add a read list to the deck. Lines that weren't read are kept, so the player can fix them."""
-    for e in deck.entries:
-        if not _leads(state, e.card):
-            add(cdb, state, e.card["name"], max(1, min(99, e.qty)))
+    for board, entries in (("deck", deck.entries), ("maybe", deck.beside)):
+        for e in entries:
+            # A card is in one pile: what the deck already runs isn't also set beside it, and the other way round.
+            if not _leads(state, e.card) and _where(state, e.card["name"])[0] in (None, board):
+                add(cdb, state, e.card["name"], max(1, min(99, e.qty)), board=board)
     _keep_printings(state, deck)
     known = {u["line"] for u in state.setdefault("unread", [])}
     state["unread"] += [{"line": u.line[:120], "suggestions": list(u.suggestions)[:3]} for u in deck.unresolved
@@ -189,7 +280,7 @@ def merge(cdb, state, deck):
 
 
 def new(cdb, name=None, commanders=(), text=None):
-    state = {"name": "", "commanders": [], "cards": [], "unread": []}
+    state = {"name": "", "commanders": [], "cards": [], "maybe": [], "unread": []}
     title = None
     if text and text.strip():
         title, deck = read(cdb, text, [c for c in commanders if c])
@@ -240,6 +331,11 @@ def _face(card, art=None):
             "scryfall_uri": card.get("scryfall_uri"), "can_lead": bool(card.get("can_be_commander"))}
 
 
+def _kind(card):
+    kind = roles.primary_type(card)
+    return kind if kind in CURVE_KINDS else "Other"
+
+
 def _missing(name):
     return {"name": name, "mana_cost": "", "mv": 0, "type_line": "", "type": "Other", "ci": "", "image": None, "artist": None,
             "oracle_text": "", "price": None, "pt": None, "scryfall_uri": None, "can_lead": False}
@@ -261,7 +357,7 @@ def _sources(card):
 def chosen(cdb, state, lead_only=False):
     """[(card, printing)] for every card in the deck whose list named a printing: what printings.images looks up."""
     out = []
-    for name in list(state["commanders"]) + ([] if lead_only else [r["name"] for r in state["cards"]]):
+    for name in list(state["commanders"]) + ([] if lead_only else [r["name"] for r in state["cards"] + (state.get("maybe") or [])]):
         p, card = printing(state, name), names.lookup(cdb, name)
         if p and card:
             out.append((card, p))
@@ -276,6 +372,8 @@ def page(cdb, state, art=None):
     identity = "".join(c for c in COLORS if any(c in (x.get("color_identity") or "") for x in leads))
     cards, total, price, priced = [], sum(1 for _ in leads), 0.0, True
     curve, types = [0] * 8, {t: 0 for t in TYPES}
+    kinds = [{k: 0 for k in CURVE_KINDS + ("Other",)} for _ in range(8)]
+    values = []  # every nonland card's mana value, one per copy
     pips, sources = {c: 0 for c in COLORS}, {c: 0 for c in COLORS}
     mv_sum = mv_n = 0
     off, many, banned, unknown = [], [], [], []
@@ -283,6 +381,8 @@ def page(cdb, state, art=None):
         price += c.get("price_usd") or 0
         types[roles.primary_type(c)] += 1
         curve[min(7, int(c.get("cmc") or 0))] += 1
+        kinds[min(7, int(c.get("cmc") or 0))][_kind(c)] += 1
+        values.append(c.get("cmc") or 0)
         mv_sum, mv_n = mv_sum + (c.get("cmc") or 0), mv_n + 1
         for col in COLORS:
             pips[col] += (c.get("mana_cost") or "").count(col)
@@ -303,6 +403,8 @@ def page(cdb, state, art=None):
             sources[col] += qty
         if kind != "Land":
             curve[min(7, int(c.get("cmc") or 0))] += qty
+            kinds[min(7, int(c.get("cmc") or 0))][_kind(c)] += qty
+            values += [c.get("cmc") or 0] * qty
             mv_sum, mv_n = mv_sum + (c.get("cmc") or 0) * qty, mv_n + qty
         for col in COLORS:
             pips[col] += (c.get("mana_cost") or "").count(col) * qty
@@ -334,13 +436,27 @@ def page(cdb, state, art=None):
         notes.append({"key": "banned", "text": "Not legal in Commander: %s." % _listed(banned)})
     if unknown:
         notes.append({"key": "unknown", "text": "Not in the card list any more: %s." % _listed(unknown)})
-    tags = sorted({t for r in state["cards"] for t in r.get("tags") or []}, key=str.lower)
+    beside = []
+    for row in state.get("maybe") or []:
+        c = names.lookup(cdb, row["name"])
+        beside.append(dict(_face(c, art) if c else _missing(row["name"]), qty=row["qty"], tags=row.get("tags") or [],
+                           flags=[] if c else ["unknown"]))
+    tags = sorted({t for r in state["cards"] + (state.get("maybe") or []) for t in r.get("tags") or []}, key=str.lower)
+    values.sort()
+    library = total - len(leads)
     return {
         "id": state["id"], "name": state["name"], "updated": state["updated"],
-        "commanders": [_face(c, art) for c in leads], "colors": identity, "cards": cards, "tags": tags,
+        "commanders": [_face(c, art) for c in leads], "colors": identity, "cards": cards, "considering": beside,
+        "printings": {n: p for n, p in (state.get("printings") or {}).items() if printing(state, n)},
+        "tags": tags, "can_undo": bool(state.get("past")), "can_redo": bool(state.get("future")),
         "stats": {"cards": total, "price": round(price, 2), "priced": priced,
                   "avg_mv": round(mv_sum / mv_n, 2) if mv_n else None,
                   "curve": [{"mv": i, "count": n} for i, n in enumerate(curve)],
+                  "curve_kinds": [dict(kinds[i], mv=i) for i in range(8)],
+                  "lands": types["Land"], "nonlands": len(values),
+                  "median_mv": values[len(values) // 2] if values else None,
+                  "total_mv": int(sum(values)),
+                  "odds": odds.lands(types["Land"], library),
                   "types": [{"type": t, "count": types[t]} for t in TYPES if types[t]],
                   "colors": [{"color": c, "pips": pips[c], "sources": sources[c]} for c in COLORS
                              if pips[c] or (sources[c] and c in (identity or COLORS))]},

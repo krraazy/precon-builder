@@ -2,6 +2,7 @@ import type { ColumnDef } from "@tanstack/react-table"
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts"
 
 import { DataTable } from "@/components/data-table"
+import { LandOddsPanel } from "@/components/land-odds"
 import { MeterBar, meterScore } from "@/components/meter-bar"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -15,7 +16,7 @@ import type { DetailMetric } from "@/mocks/audit-detail"
 import { useAudit } from "./audit-context"
 import { FindingRow } from "./category-section"
 
-function Section({ id, title, about, children }: { id: string; title: string; about: string; children: React.ReactNode }) {
+export function Section({ id, title, about, children }: { id: string; title: string; about: string; children: React.ReactNode }) {
   return (
     <Card id={id} className="scroll-mt-36 gap-0 py-0">
       <CardContent className="p-5">
@@ -163,6 +164,47 @@ export function CurveCard({ findings }: { findings: Finding[] }) {
       </CardContent>
       <Separator />
       <DataTable columns={metricColumns} data={curve.notes} />
+    </Section>
+  )
+}
+
+/** Every nonland card, in the pile for its mana value. */
+export function PilesCard() {
+  const { curve } = useAudit().detail
+  if (!curve.piles.some((pile) => pile.cards.length)) return null
+  return (
+    <Section id="audit-piles" title="Card by card" about="Every nonland card at its mana value. The usual count for a deck like this is beside each one.">
+      <div className="grid gap-px border-t bg-border sm:grid-cols-2 xl:grid-cols-3">
+        {curve.piles.map((pile) => (
+          <div key={pile.mv} className="bg-card p-5">
+            <p className="flex items-baseline gap-2 text-sm font-medium">
+              {pile.mv} mana
+              <span className={cn("font-semibold", pile.crowded && "text-warn")}>{pile.have}</span>
+              <span className="text-xs font-normal text-muted-foreground">usually {pile.ideal}</span>
+            </p>
+            <ul className="mt-2 flex flex-col gap-1 text-sm text-muted-foreground">
+              {pile.cards.map((name, i) => (
+                <li key={`${name}-${i}`} className="truncate">
+                  {name}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </Section>
+  )
+}
+
+/** What the land count means in draws. Counting only: it never changes the verdict. */
+export function OddsCard() {
+  const { odds } = useAudit().detail.curve
+  if (!odds) return null
+  return (
+    <Section id="audit-odds" title="Land odds" about="What your land count means in real draws. These are plain odds, not targets, and they never change the verdict.">
+      <CardContent className="px-5 pb-5">
+        <LandOddsPanel odds={odds} />
+      </CardContent>
     </Section>
   )
 }

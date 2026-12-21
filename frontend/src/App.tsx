@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 
 import { AppHeader } from "@/components/app-header"
 import { AppSidebar } from "@/components/app-sidebar"
 import { Notices } from "@/components/notices"
+import { TabContext } from "@/components/tab-context"
 import { DECK_TABS, SECTIONS } from "@/components/nav"
 import { ThemeProvider } from "@/components/theme-provider"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
@@ -11,8 +12,9 @@ import { AccountProvider } from "@/screens/account/account-context"
 import { AccountDialog } from "@/screens/account/account-dialog"
 import { AuditProvider, useAudit } from "@/screens/audit/audit-context"
 import { AuditDialog } from "@/screens/audit/audit-dialog"
-import { AuditOverview } from "@/screens/audit/audit-overview"
+import { AuditScreen } from "@/screens/audit/audit-overview"
 import { DeckBuilder } from "@/screens/deck-builder/deck-builder"
+import { DeckStats } from "@/screens/deck-builder/deck-stats"
 import { DeckProvider, useDeck } from "@/screens/deck-builder/deck-context"
 import { DecksDialog } from "@/screens/deck-builder/decks-dialog"
 import { GameLogs } from "@/screens/game-logs/game-logs"
@@ -57,6 +59,12 @@ function Shell() {
     window.location.hash = id
   }
 
+  // A link inside a screen opens another tab of it, from the top.
+  const goTab = useCallback((next: string) => {
+    setTab(next)
+    window.scrollTo({ top: 0 })
+  }, [])
+
   // The playtest table's game logs are saved by themselves, whatever screen is open.
   useEffect(() => startLogSync(), [])
 
@@ -76,6 +84,7 @@ function Shell() {
       <AppSidebar active={active} onSelect={open} />
       <SidebarInset>
         <AppHeader section={{ ...section, title, tabs }} tab={tab} onTab={setTab} />
+        <TabContext.Provider value={goTab}>
         <div className="flex flex-1 p-4 md:p-6">
           {place === "decks" ? (
             <MyDecks />
@@ -84,8 +93,10 @@ function Shell() {
           ) : active === "playtest" ? (
             // The table takes the whole window; Close goes back to where the player came from.
             <Playtest onClose={() => open(before.current)} />
-          ) : active === "audit" && tab === "Overview" ? (
-            <AuditOverview />
+          ) : place === DECK && tab === "Curve & Stats" ? (
+            <DeckStats />
+          ) : active === "audit" ? (
+            <AuditScreen tab={tab} />
           ) : active === "games" && tab === "All games" ? (
             <GameLogs />
           ) : (
@@ -95,6 +106,7 @@ function Shell() {
             </div>
           )}
         </div>
+        </TabContext.Provider>
         <Notices />
       </SidebarInset>
       <AccountDialog />

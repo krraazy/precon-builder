@@ -1,6 +1,7 @@
-import { Check, ClipboardPaste, Layers, ListFilter, Pencil, ScanSearch, Swords, Upload } from "lucide-react"
-import { useState } from "react"
+import { Check, ClipboardPaste, Layers, ListFilter, Pencil, Redo2, ScanSearch, Swords, Undo2, Upload } from "lucide-react"
+import { useEffect, useState } from "react"
 
+import type { Board } from "@/api/deck"
 import { deckApi } from "@/api/deck"
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -13,6 +14,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { useAudit } from "@/screens/audit/audit-context"
 import { usePlaytest } from "@/screens/playtest/use-playtest"
 
+import { ArtDialog } from "./art-dialog"
 import { CardPanel } from "./card-panel"
 import { CardSearch } from "./card-search"
 import { useDeck } from "./deck-context"
@@ -66,7 +68,7 @@ export function TextDialog({ mode, start, onClose, onSave }: { mode: "paste" | "
 /** The open deck, or the sample one until the player starts a deck. The player picks every card and writes every tag;
  *  each change goes to the app, which saves it and answers with the whole deck again. */
 export function DeckBuilder() {
-  const { deck, live, busy, error, clearError, ask, add, setQty, setTags, rename, setCommanders, importList, settle } = useDeck()
+  const { deck, live, busy, error, clearError, ask, add, move, undo, redo, setQty, setTags, rename, setCommanders, importList, settle } = useDeck()
   const { ask: askAudit } = useAudit()
   const { test } = usePlaytest()
   const [view, setView] = useState<View>("text")
@@ -74,11 +76,28 @@ export function DeckBuilder() {
   const [filter, setFilter] = useState("")
   const [picked, setPicked] = useState("")
   const [copied, setCopied] = useState(false)
-  const [dialog, setDialog] = useState<"paste" | "rename" | null>(null)
+  const [dialog, setDialog] = useState<"paste" | "rename" | "art" | null>(null)
+  // Where a searched card goes: into the deck, or beside it in the Considering pile.
+  const [board, setBoard] = useState<Board>("deck")
 
-  const cards = deck.cards
+  // Every card on the page: the deck, then the pile beside it. Only the deck is counted, exported and audited.
+  const cards = [...deck.cards, ...deck.considering]
   const card = cards.find((c) => c.name === picked) ?? cards[0]
   const list = { cards, groupBy, filter, selected: card?.name ?? "", onSelect: setPicked }
+
+  // Cmd/Ctrl+Z takes back the last change to the deck, with Shift it comes back. Typing in a field keeps its own undo.
+  const { can_undo: canUndo, can_redo: canRedo } = deck
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "z" || !live || dialog) return
+      const at = e.target as HTMLElement | null
+      if (at && (at.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(at.tagName))) return
+      e.preventDefault()
+      if (e.shiftKey ? canRedo : canUndo) void (e.shiftKey ? redo() : undo())
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [live, dialog, canUndo, canRedo, undo, redo])
   const leads = deck.commanders.map((c) => c.name)
 
   const toggleTag = (tag: string) => {
@@ -127,17 +146,27 @@ export function DeckBuilder() {
           className="w-full sm:w-72"
           find={deckApi.cards}
           disabled={!live}
-          placeholder="Add a card by name"
+          placeholder={board === "deck" ? "Add a card by name" : "Add a card to Considering"}
           onPick={(found) => {
             setPicked(found.name)
-            void add(found.name)
+            void add(found.name, 1, board)
           }}
         />
+        <ToggleGroup type="single" variant="outline" spacing={0} value={board} onValueChange={(v) => v && setBoard(v as Board)} aria-label="Where a new card goes" disabled={!live}>
+          <ToggleGroupItem value="deck">Deck</ToggleGroupItem>
+          <ToggleGroupItem value="maybe">Considering</ToggleGroupItem>
+        </ToggleGroup>
         <Button variant="outline" disabled={!live} onClick={() => setDialog("paste")}>
           <ClipboardPaste />
           Add a list
         </Button>
         <div className="ml-auto flex flex-wrap items-center gap-2">
+          <Button variant="outline" size="icon" className="size-10" aria-label="Undo" title="Undo" disabled={!live || busy || !deck.can_undo} onClick={() => void undo()}>
+            <Undo2 />
+          </Button>
+          <Button variant="outline" size="icon" className="size-10" aria-label="Redo" title="Redo" disabled={!live || busy || !deck.can_redo} onClick={() => void redo()}>
+            <Redo2 />
+          </Button>
           <Button variant="outline" onClick={() => (window.location.hash = "decks")}>
             <Layers />
             My Decks
@@ -149,14 +178,6 @@ export function DeckBuilder() {
           <Button variant="outline" disabled={!live} onClick={() => void exportList()}>
             {copied ? <Check /> : <Upload />}
             {copied ? "List copied" : "Export"}
-          </Button>
-          <Button variant="outline" disabled={!deck.cards.length} onClick={() => test(deck.name, deck.cards)}>
-            <Swords />
-            Test Deck
-          </Button>
-          <Button disabled={!live || !deck.commanders.length} onClick={() => askAudit(true, deck.decklist)}>
-            <ScanSearch />
-            Audit this deck
           </Button>
         </div>
       </div>
@@ -218,12 +239,22 @@ export function DeckBuilder() {
             <SelectItem value="tag">My tags</SelectItem>
           </SelectContent>
         </Select>
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <Button variant="outline" disabled={!deck.cards.length} onClick={() => test(deck.name, deck.cards)}>
+            <Swords />
+            Test Deck
+          </Button>
+          <Button disabled={!live || !deck.commanders.length} onClick={() => askAudit(true, deck.decklist)}>
+            <ScanSearch />
+            Audit this deck
+          </Button>
+        </div>
       </div>
 
       <div className="grid items-start gap-4 xl:grid-cols-[300px_minmax(0,1fr)_300px]">
         <div className="order-2 xl:sticky xl:top-34 xl:order-1 xl:max-h-[calc(100vh-10rem)] xl:overflow-y-auto xl:rounded-xl">
           {card ? (
-            <CardPanel card={card} allTags={deck.tags} disabled={!live || busy} onQty={(qty) => void setQty(card.name, qty)} onToggleTag={toggleTag} onLead={lead} />
+            <CardPanel card={card} allTags={deck.tags} disabled={!live || busy} onQty={(qty) => void setQty(card.name, qty)} onToggleTag={toggleTag} onLead={lead} onMove={(intoDeck) => void move(card.name, intoDeck ? "deck" : "maybe")} onArt={() => setDialog("art")} />
           ) : (
             <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">Pick a card in the deck to see it here.</div>
           )}
@@ -234,7 +265,8 @@ export function DeckBuilder() {
         </div>
       </div>
 
-      {dialog && (
+      {dialog === "art" && card && <ArtDialog card={card} onClose={() => setDialog(null)} />}
+      {dialog && dialog !== "art" && (
         <TextDialog mode={dialog} start={dialog === "rename" ? deck.name : ""} onClose={() => setDialog(null)} onSave={(text) => (dialog === "paste" ? importList(text) : rename(text))} />
       )}
     </div>

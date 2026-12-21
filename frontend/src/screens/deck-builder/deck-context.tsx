@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 
 import { proxied } from "@/api/client"
-import { deckApi, type DeckPayload, type DeckSummary, type NewDeck } from "@/api/deck"
+import { deckApi, type Board, type DeckPayload, type DeckSummary, type NewDeck, type Printing } from "@/api/deck"
 import { sampleDeck } from "@/mocks/deck"
 import { sampleDecks } from "@/mocks/decks"
 
@@ -33,7 +33,15 @@ type DeckState = {
   removeDeck: (id: string) => Promise<boolean>
   create: (form: NewDeck) => Promise<boolean>
   open: (id: string) => Promise<boolean>
-  add: (name: string, qty?: number) => Promise<boolean>
+  /** The open deck's id, for a lookup that changes nothing (the art picker). */
+  id: string | null
+  add: (name: string, qty?: number, board?: Board) => Promise<boolean>
+  /** Into the deck, or out to the Considering pile. */
+  move: (name: string, to: Board) => Promise<boolean>
+  undo: () => Promise<boolean>
+  redo: () => Promise<boolean>
+  /** The art for one card; nothing puts the usual art back. */
+  setPrinting: (name: string, printing?: Printing) => Promise<boolean>
   setQty: (name: string, qty: number) => Promise<boolean>
   setTags: (name: string, tags: string[]) => Promise<boolean>
   rename: (name: string) => Promise<boolean>
@@ -152,7 +160,12 @@ export function DeckProvider({ children }: { children: ReactNode }) {
       },
       create: (form) => run(() => deckApi.create(form)),
       open: (deckId) => run(() => deckApi.open(deckId)),
-      add: (name, qty) => change((i) => deckApi.add(i, name, qty)),
+      id: payload?.id ?? null,
+      add: (name, qty, board) => change((i) => deckApi.add(i, name, qty, board)),
+      move: (name, to) => change((i) => deckApi.move(i, name, to)),
+      undo: () => change((i) => deckApi.undo(i)),
+      redo: () => change((i) => deckApi.undo(i, true)),
+      setPrinting: (name, printing) => change((i) => deckApi.printing(i, name, printing)),
       setQty: (name, qty) => change((i) => deckApi.qty(i, name, qty)),
       setTags: (name, tags) => change((i) => deckApi.tags(i, name, tags)),
       rename: (name) => change((i) => deckApi.rename(i, name)),
