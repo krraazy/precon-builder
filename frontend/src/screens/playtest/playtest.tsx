@@ -46,7 +46,8 @@ import { ASK, type Asking } from "./asking"
 import { LibraryMenu } from "./library-menu"
 import { Stats, StatSteppers } from "./stats"
 import { Stepper } from "./stepper"
-import { find, useTable, type SeatCounter } from "./store"
+import { ContinueGame, GameSetup } from "./setup"
+import { find, hasGame, useTable, type SeatCounter } from "./store"
 import { ActionsMenu, QuickActions } from "./toolbar"
 import type { Seat, TableCard, ZoneName } from "./types"
 import { PilePanel, type Viewing } from "./viewer"
@@ -194,12 +195,26 @@ function Flash() {
   )
 }
 
+/** The Playtest section: the new game screen while a game is being set up (or before there is one), otherwise the
+ *  table, which asks first after a reload whether to go on with the saved game. */
+export function Playtest({ onClose }: { onClose: () => void }) {
+  const setup = useTable((t) => t.setup)
+  const game = useTable((t) => t.game)
+  if (setup || !hasGame(game)) return <GameSetup onClose={onClose} />
+  return (
+    <>
+      <Table onClose={onClose} />
+      <ContinueGame />
+    </>
+  )
+}
+
 /** The playtest table. The battlefield is the whole window, like a playmat, and everything else floats on it: a
  *  glass top bar, the four piles down the right edge, and the hand along the bottom. Cards are dragged anywhere,
  *  tapped with a double click, and sent to a pile from the right-click menu or with a key while the pointer is on
  *  them. Nothing here knows the rules: the player makes every move, each one is logged and can be undone. With more
  *  than one deck at the table, the deck's name switches seats. */
-export function Playtest({ onClose }: { onClose: () => void }) {
+function Table({ onClose }: { onClose: () => void }) {
   // ?actions on the address pins the menu open, for screenshots.
   const pinned = window.location.search.includes("actions") || undefined
   const table = useTable()
@@ -429,10 +444,11 @@ export function Playtest({ onClose }: { onClose: () => void }) {
                   <ChevronDown strokeWidth={1.5} className="text-muted-foreground" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-72 p-1.5">
+              <DropdownMenuContent align="start" className="w-96 p-1.5">
                 {game.seats.map((seat) => (
                   <DropdownMenuItem key={seat.id} className={cn(item, "justify-between")} onSelect={() => table.view(seat.id)}>
-                    <span className={cn("truncate", seat.id === mine.id && "font-medium")}>
+                    {game.seats.length > 1 && <span className="w-16 flex-none text-muted-foreground">{seat.player}</span>}
+                    <span className={cn("min-w-0 flex-1 truncate", seat.id === mine.id && "font-medium")}>
                       {seat.commander}
                       {seat.id === game.active && game.seats.length > 1 && <span className="font-normal text-muted-foreground"> · their turn</span>}
                     </span>

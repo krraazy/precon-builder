@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 
+import { deckOf } from "./deal"
 import { useTable } from "./store"
 
 /** Asks for a number of cards, for drawing, moving or viewing several. */
@@ -100,19 +101,29 @@ export function TokenDialog({ open, onClose }: { open: boolean; onClose: () => v
   )
 }
 
-/** Start the game over: asked first, since it clears the table. */
+/** Start the game over: asked first, since it clears the table. Restart deals the same decks again; Pick new decks
+ *  opens the new game screen with them in their seats, to change or add to. */
 export function RestartDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const restart = useTable((s) => s.restart)
+  const { restart, openSetup, game } = useTable()
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Start a new game?</DialogTitle>
-          <DialogDescription>Every deck is shuffled and draws seven. Undo brings this game back.</DialogDescription>
+          <DialogDescription>Restart shuffles every deck and draws seven, and Undo brings this game back. Pick new decks to set up a different table.</DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
             Keep playing
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => {
+              onClose()
+              openSetup(game.seats.map(deckOf))
+            }}
+          >
+            Pick new decks
           </Button>
           <Button
             onClick={() => {
