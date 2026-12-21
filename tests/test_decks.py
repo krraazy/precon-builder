@@ -1,4 +1,5 @@
 """Decks built by hand: the store, every change and the page, through the web API. Offline; temp user data."""
+import json
 import os
 import tempfile
 import unittest
@@ -82,13 +83,33 @@ class New(Case):
         self.assertEqual(app.api_deck_open({"id": first["id"]})["decklist"], first["decklist"])  # untouched
         tile = listed[1]
         self.assertTrue(tile["image"].startswith("https://cards.scryfall.io/normal/"))
-        self.assertEqual(tile["art"], tile["image"].replace("/normal/", "/art_crop/"))
+        self.assertEqual(tile["art"], net.art_image(tile["image"]))
+        self.assertTrue(tile["art"].startswith("https://cards.scryfall.io/art/"))
+        self.assertEqual(tile["artist"], app.audit_cards().by_name["teysa karlov"].get("artist"))
         self.assertGreaterEqual(tile["updated"], tile["created"])
         app.api_deck_rename({"id": first["id"], "name": "Teysa's Aristocrats"})
         self.assertEqual({d["name"] for d in app.api_decks()["decks"]}, {"Rogues", "Teysa's Aristocrats"})
         self.assertEqual([d["name"] for d in app.api_deck_delete({"id": second["id"]})["decks"]], ["Teysa's Aristocrats"])
-        self.assertEqual(decks.art_crop(None), None)
-        self.assertEqual(decks.art_crop("https://cards.scryfall.io/large/front/a.jpg"), None)
+
+
+class Art(unittest.TestCase):
+    """Scryfall's image change (2026-10-14): from 2027-01-01 the art_crop JPEG is gone and the `art` WebP replaces it;
+    the `normal` JPEG stays, renamed `jpeg` in the API."""
+    def test_the_art_is_the_webp_beside_the_card_image(self):
+        self.assertEqual(
+            net.art_image("https://cards.scryfall.io/normal/front/8/e/8ee443cc-e17a-493b-9c93-1f9e141a30e4.jpg?1789644446"),
+            "https://cards.scryfall.io/art/front/8/e/8ee443cc-e17a-493b-9c93-1f9e141a30e4.webp?1789644446")
+        self.assertEqual(net.art_image("https://cards.scryfall.io/normal/back/f/6/f6cd.jpg"),
+                         "https://cards.scryfall.io/art/back/f/6/f6cd.webp")
+        for no in (None, "", "https://cards.scryfall.io/large/front/a.jpg", "https://example.com/normal/front/a.jpg",
+                   "https://cards.scryfall.io/normal/front/a.png", "/img?u=x"):
+            with self.subTest(image=no):
+                self.assertIsNone(net.art_image(no))
+
+    def test_the_card_image_is_read_under_either_name(self):
+        self.assertEqual(net.card_image({"normal": "a", "jpeg": "b"}), "a")
+        self.assertEqual(net.card_image({"jpeg": "b", "grid": "c"}), "b")
+        self.assertIsNone(net.card_image({}))
 
 
 class Change(Case):
@@ -221,7 +242,7 @@ class Printings(Case):
             return None
         return {"object": "list", "not_found": [k for k in keys if k not in self.known],
                 "data": [{"set": k.split("/")[0], "collector_number": k.split("/")[1], "oracle_id": self.known[k],
-                          "image_uris": {"normal": self.art(k)}} for k in keys if k in self.known]}
+                          "image_uris": {"normal": self.art(k)}, "artist": "Artist of " + k} for k in keys if k in self.known]}
 
     @staticmethod
     def art(key):
@@ -247,8 +268,10 @@ class Printings(Case):
         again = app.api_deck_open({"id": p["id"]})
         self.assertEqual((self.images(again), len(self.asked)), (self.images(p), 1))  # looked up once
         tile = app.api_decks()["decks"][0]
-        self.assertEqual((tile["image"], tile["art"]),
-                         (self.art("rna/212"), self.art("rna/212").replace("/normal/", "/art_crop/")))
+        self.assertEqual((tile["image"], tile["art"], tile["artist"]),
+                         (self.art("rna/212"), "https://cards.scryfall.io/art/front/x/rna-212.webp", "Artist of rna/212"))
+        self.assertEqual(self.card(again, "Sol Ring")["artist"], "Artist of c21/263")  # the printing's, not the usual
+        self.assertEqual(self.card(again, "Mind Stone")["artist"], app.audit_cards().by_name["mind stone"].get("artist"))
 
     def test_while_scryfall_is_down_the_usual_art_shows_and_it_is_asked_again(self):
         self.down = True
@@ -285,8 +308,17 @@ class Printings(Case):
         self.assertEqual({n: p["cards"][n]["image"] for n in ("Teysa Karlov", "Sol Ring", "Mind Stone")},
                          {"Teysa Karlov": self.art("rna/212"), "Sol Ring": self.art("c21/263"),
                           "Mind Stone": self.usual("Mind Stone")})
+        self.assertEqual({n: p["cards"][n]["artist"] for n in ("Sol Ring", "Mind Stone")},
+                         {"Sol Ring": "Artist of c21/263", "Mind Stone": app.audit_cards().by_name["mind stone"].get("artist")})
         self.assertIn("1 Sol Ring (C21) 263", p["decklist"])
         self.assertEqual(listed[0]["image"], self.art("rna/212"))
+
+    def test_a_printing_kept_before_artists_were_is_asked_once_more(self):
+        net.write_atomic(printings.PATH, json.dumps({"c21/263": {"oracle_id": self.known["c21/263"], "image": self.art("c21/263")}}))
+        text = "Commander\n1 Teysa Karlov\n\nDeck\n1 Sol Ring (C21) 263\n"
+        self.assertEqual(self.card(self.new(text=text), "Sol Ring")["artist"], "Artist of c21/263")
+        self.assertEqual(self.card(self.new(text=text), "Sol Ring")["artist"], "Artist of c21/263")
+        self.assertEqual(self.asked, [["c21/263"]])
 
 
 if __name__ == "__main__":

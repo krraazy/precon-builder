@@ -8,7 +8,7 @@ audit's business (pcb/audit), which the player runs when they want it.
 import os
 import re
 
-from . import printings, roles
+from . import net, printings, roles
 from .audit import imports, names, primer, store
 from .net import DATA
 
@@ -229,16 +229,19 @@ def _limit(card):
 
 
 def _face(card, art=None):
+    """One card as the builder shows it. art: printings.picked(), the printings the player's lists named."""
     pt = "%s/%s" % (card["power"], card["toughness"]) if card.get("power") not in (None, "") else None
+    pick = (art or {}).get(card["name"]) or {}
     return {"name": card["name"], "mana_cost": card.get("mana_cost") or "", "mv": int(card.get("cmc") or 0),
             "type_line": card.get("type_line") or "", "type": roles.primary_type(card),
-            "ci": card.get("color_identity") or "", "image": (art or {}).get(card["name"]) or card.get("image"),
+            "ci": card.get("color_identity") or "", "image": pick.get("image") or card.get("image"),
+            "artist": pick.get("artist") if pick.get("image") else card.get("artist"),
             "oracle_text": card.get("oracle_text") or "", "price": card.get("price_usd"), "pt": pt,
             "scryfall_uri": card.get("scryfall_uri"), "can_lead": bool(card.get("can_be_commander"))}
 
 
 def _missing(name):
-    return {"name": name, "mana_cost": "", "mv": 0, "type_line": "", "type": "Other", "ci": "", "image": None,
+    return {"name": name, "mana_cost": "", "mv": 0, "type_line": "", "type": "Other", "ci": "", "image": None, "artist": None,
             "oracle_text": "", "price": None, "pt": None, "scryfall_uri": None, "can_lead": False}
 
 
@@ -355,19 +358,15 @@ def decklist(state):
     return "\n".join(lead + rows)
 
 
-def art_crop(image):
-    """Scryfall serves the art alone beside every card image: the same file under art_crop/ instead of normal/."""
-    return image.replace("/normal/", "/art_crop/", 1) if image and "/normal/" in image else None
-
-
 def summary(cdb, state, art=None):
     """One deck in My Decks: its tile shows the commander's art (the printing the player's list named, when it did),
     the name, the commander, colors and card count."""
     lead = [names.lookup(cdb, n) for n in state["commanders"]]
     lead = [c for c in lead if c]
-    image = _face(lead[0], art)["image"] if lead else None
+    face = _face(lead[0], art) if lead else {}
+    image = face.get("image")
     return {"id": state["id"], "name": state["name"], "updated": state["updated"],
             "created": state.get("created") or state["updated"],
-            "commanders": [c["name"] for c in lead], "image": image, "art": art_crop(image),
+            "commanders": [c["name"] for c in lead], "image": image, "art": net.art_image(image), "artist": face.get("artist"),
             "colors": "".join(c for c in COLORS if any(c in (x.get("color_identity") or "") for x in lead)),
             "cards": len(lead) + sum(r["qty"] for r in state["cards"])}

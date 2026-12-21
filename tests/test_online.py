@@ -159,6 +159,11 @@ class Images(unittest.TestCase):
             net.cached_image(url)
         self.assertEqual(os.listdir(self.dir), [])
 
+    def test_the_type_served_is_the_images_own(self):
+        self.assertEqual(net.image_type(b"RIFF\x10\x00\x00\x00WEBPVP8 "), "image/webp")
+        self.assertEqual(net.image_type(b"\x89PNG\r\n\x1a\nrest"), "image/png")
+        self.assertEqual(net.image_type(b"\xff\xd8\xff\xe0"), "image/jpeg")
+
     def test_redirects_are_not_followed(self):
         req = net.urllib.request.Request("https://cards.scryfall.io/a.jpg")
         self.assertIsNone(net._NoRedirect().redirect_request(req, None, 302, "Found", {}, "http://169.254.169.254/"))

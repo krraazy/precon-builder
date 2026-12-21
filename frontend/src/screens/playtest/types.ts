@@ -8,6 +8,8 @@ export type TableCard = {
   name: string
   typeLine: string
   image: string | null
+  /** Who painted the art on that image (for a deck's cover credit when the deck is dealt again). */
+  artist?: string
   tapped?: boolean
   faceDown?: boolean
   token?: boolean

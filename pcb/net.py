@@ -23,6 +23,10 @@ HEADERS = {"User-Agent": "PreconBuilder/0.1 (personal project)", "Accept": "appl
 
 IMG_MAX = 8 * 1024 * 1024  # bytes; Scryfall's largest card image (png) is about 2 MB
 
+# Scryfall's image change (its blog, 2026-10-14, "New WebP images + JPEG Deprecations"): from 2027-01-01 the JPEG
+# small, large, border_crop and art_crop are gone, each replaced by a WebP (thumb, display, crop, art). The `normal`
+# JPEG stays, as the only JPEG, under the new key `jpeg` (the same file, under normal/).
+
 _next_slot = {}  # host -> the earliest time its next request may start
 _slot_lock = threading.Lock()
 _MIN_GAP = {"api.scryfall.com": 0.12, "json.edhrec.com": 0.5, "mtgjson.com": 0.1,
@@ -168,3 +172,27 @@ def cached_image(url):
         raise ValueError("that isn't an image")
     write_atomic(path, data)
     return data
+
+
+def card_image(uris):
+    """A card's picture from its Scryfall image_uris: the `normal` JPEG, which Scryfall is renaming `jpeg`."""
+    return uris.get("normal") or uris.get("jpeg")
+
+
+def art_image(image):
+    """The art alone, for a card picture: Scryfall's `art` WebP of the same printing and face, which replaces the
+    art_crop JPEG. It sits beside the picture: art/ for normal/, .webp for .jpg, the same version (?n, the time of
+    the image's last update), so a new scan is a new address."""
+    path, mark, version = (image or "").partition("?")
+    if "/normal/" not in path or not path.endswith(".jpg") or urllib.parse.urlparse(path).netloc != IMG_HOST:
+        return None
+    return path.replace("/normal/", "/art/", 1)[:-len(".jpg")] + ".webp" + mark + version
+
+
+def image_type(data):
+    """The content type of an image's bytes: Scryfall sends WebP for most sizes now, a JPEG for `normal`."""
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "image/webp"
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        return "image/png"
+    return "image/jpeg"

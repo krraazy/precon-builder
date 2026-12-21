@@ -20,7 +20,7 @@ export type RawMetric = {
 }
 export type RawFinding = { kind: string; group: "fix" | "look" | "kept"; key: string; text: string; risk: string; can_keep: boolean; can_fix: boolean; reason: string }
 export type RawJob = { key: string; label: string; why: string; sure: boolean; ask?: string }
-export type RawCard = { name: string; qty: number; mv: number; cost: string; image: string; text: string; type: string; type_line: string; price: number | null; pt?: string | null; jobs: RawJob[] }
+export type RawCard = { name: string; qty: number; mv: number; cost: string; image: string; artist?: string | null; text: string; type: string; type_line: string; price: number | null; pt?: string | null; jobs: RawJob[] }
 export type AuditSettings = { bracket: number; role: string | null; module: string | null; profile: string; ladder: string; overlap: Record<string, unknown> }
 export type AuditPayload = {
   id: string

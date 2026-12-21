@@ -18,7 +18,7 @@ import time
 from . import db, net, pool
 
 BULK = "https://api.scryfall.com/bulk-data"
-INSERT = "INSERT OR REPLACE INTO cards VALUES (%s)" % ",".join("?" * 24)
+INSERT = "INSERT OR REPLACE INTO cards VALUES (%s)" % ",".join("?" * 25)
 DAY = 86400
 RETRY = 3600  # after a failure
 KEEP_TAG = 0.8  # the same for one community tag: they get renamed
@@ -90,7 +90,7 @@ def can_be_commander(card):
 
 def image_of(card):
     uris = card.get("image_uris") or (card.get("card_faces") or [{}])[0].get("image_uris") or {}
-    return uris.get("normal")
+    return net.card_image(uris)
 
 
 def row(c):
@@ -110,6 +110,7 @@ def row(c):
         c.get("edhrec_rank"), float(price) if price else None,
         c.get("rarity"), c.get("released_at"), c.get("set"), image_of(c), c.get("scryfall_uri"),
         1 if c.get("reserved") else 0,
+        face.get("artist") or c.get("artist"),  # the front face's: its image is the one shown
     )
 
 
@@ -191,7 +192,11 @@ class Feed:
         now, s = now or time.time(), self.status()
         if s["failed"] > s["checked"]:
             return now - s["failed"] >= RETRY
-        return now - s["checked"] >= DAY or not s["cards_from"]
+        return now - s["checked"] >= DAY or not s["cards_from"] or self._before_artist()
+
+    def _before_artist(self):
+        """A copy written before cards had their artist: written again at once, for the art credits."""
+        return os.path.exists(self.path) and "artist" not in self._columns(self.path)
 
     def open(self):
         """The freshest cards there are: this copy, or the ones the app came with."""
@@ -247,7 +252,7 @@ class Feed:
             raise RuntimeError("no card file listed")
         stamp, address = have["oracle_cards"]
         if stamp == s["cards_from"] and have.get("oracle_tags", (s["tags_from"],))[0] == s["tags_from"] \
-                and os.path.exists(self.path):
+                and os.path.exists(self.path) and not self._before_artist():
             self._say(checked=now, error=None)
             return "current"
         rows = [r for r in self._fetch(address, read_cards) if r[0]]
@@ -272,6 +277,7 @@ class Feed:
             shutil.copyfile(self.base, tmp)
             con = db.connect(tmp)
             try:
+                db.add_artist(con)
                 old = {}
                 for source in (self.path, self.base):
                     if not old and os.path.exists(source):
@@ -307,6 +313,17 @@ class Feed:
         except sqlite3.Error:
             return {}
         return out
+
+    @staticmethod
+    def _columns(path):
+        try:
+            con = sqlite3.connect(path)
+            try:
+                return {r[1] for r in con.execute("PRAGMA table_info(cards)")}
+            finally:
+                con.close()
+        except sqlite3.Error:
+            return set()
 
     @staticmethod
     def _rows(path):

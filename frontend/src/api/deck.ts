@@ -10,6 +10,8 @@ export type RawCard = {
   type: string
   ci: string
   image: string | null
+  /** Who painted the art on that image (Scryfall), for the credit beside an art crop. */
+  artist?: string | null
   oracle_text: string
   price: number | null
   pt: string | null
@@ -38,8 +40,8 @@ export type DeckPayload = {
   unread: { line: string; suggestions: string[] }[]
   decklist: string
 }
-/** One deck in My Decks (decks.summary). `art` is the commander's art alone, for the deck's tile. */
-export type DeckSummary = { id: string; name: string; updated: number; created: number; commanders: string[]; image: string | null; art: string | null; colors: string; cards: number }
+/** One deck in My Decks (decks.summary). `art` is the commander's art alone, for the deck's tile; `artist` painted it. */
+export type DeckSummary = { id: string; name: string; updated: number; created: number; commanders: string[]; image: string | null; art: string | null; artist?: string | null; colors: string; cards: number }
 export type NewDeck = { name?: string; commander?: string; text?: string }
 /** What a card search answers with (app.card_summary). */
 export type FoundCard = { name: string; mana_cost: string; type_line: string; cmc: number; price: number | null }

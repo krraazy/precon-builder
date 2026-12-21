@@ -28,7 +28,8 @@ CREATE TABLE IF NOT EXISTS cards (
     set_code TEXT,
     image TEXT,
     scryfall_uri TEXT,
-    reserved INTEGER
+    reserved INTEGER,
+    artist TEXT                    -- of the front face's image, for the art credit beside an art crop
 );
 CREATE INDEX IF NOT EXISTS cards_name ON cards(name);
 CREATE INDEX IF NOT EXISTS cards_front ON cards(front_name);
@@ -70,6 +71,13 @@ def connect(path=DB_PATH):
     if "reserved" not in cols:  # migrate DBs built before the Reserved List flag existed
         con.execute("ALTER TABLE cards ADD COLUMN reserved INTEGER")
     return con
+
+
+def add_artist(con):
+    """The artist column, in a database about to be written (pcb/cardfeed.py's copy, scripts/fetch_cards.py). The shipped
+    precon.db was built before it and is only read, so connect() leaves it alone: its cards have no artist."""
+    if "artist" not in {r[1] for r in con.execute("PRAGMA table_info(cards)")}:
+        con.execute("ALTER TABLE cards ADD COLUMN artist TEXT")
 
 
 def row_to_card(row):
