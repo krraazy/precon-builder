@@ -14,8 +14,8 @@ export type Section = {
 export const DECK_TABS = ["Overview", "Decklist", "Curve & Stats", "Cuts & Swaps", "Combos"]
 
 export const SECTIONS: Section[] = [
-  // An open deck. The deck list page comes later; for now Decks opens the sample deck.
-  { id: "decks", label: "Decks", icon: Layers, title: "Anowon, the Ruin Thief", tabs: DECK_TABS, start: "Decklist" },
+  // Every deck the player has (#decks). Opening one (#deck) shows it in the builder, with the deck tabs.
+  { id: "decks", label: "My Decks", icon: Layers, title: "My Decks", tabs: [] },
   { id: "audit", label: "Deck Audit", icon: ClipboardCheck, title: "Anowon, the Ruin Thief", tabs: ["Overview", "Curve", "Cards", "Checks"] },
   // The playtest table takes the whole window: it has no tabs of its own.
   { id: "playtest", label: "Playtest", icon: Swords, title: "Playtest", tabs: ["Table"] },

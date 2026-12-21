@@ -38,7 +38,8 @@ export type DeckPayload = {
   unread: { line: string; suggestions: string[] }[]
   decklist: string
 }
-export type DeckSummary = { id: string; name: string; updated: number; commanders: string[]; image: string | null; colors: string; cards: number }
+/** One deck in My Decks (decks.summary). `art` is the commander's art alone, for the deck's tile. */
+export type DeckSummary = { id: string; name: string; updated: number; created: number; commanders: string[]; image: string | null; art: string | null; colors: string; cards: number }
 export type NewDeck = { name?: string; commander?: string; text?: string }
 /** What a card search answers with (app.card_summary). */
 export type FoundCard = { name: string; mana_cost: string; type_line: string; cmc: number; price: number | null }

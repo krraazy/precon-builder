@@ -8,7 +8,8 @@ import { SidebarTrigger } from "@/components/ui/sidebar"
 import { useAudit } from "@/screens/audit/audit-context"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
-/** Title, search and Import on the first row; one layer of rectangular view tabs on the second. */
+/** Title, search and Import on the first row; one layer of rectangular view tabs on the second, when the page has
+ *  tabs (My Decks has none: its decks have them once one is open). */
 export function AppHeader({ section, tab, onTab }: { section: Section; tab: string; onTab: (tab: string) => void }) {
   const { ask } = useAudit()
   return (
@@ -32,19 +33,21 @@ export function AppHeader({ section, tab, onTab }: { section: Section; tab: stri
           </Button>
         </div>
       </div>
-      <Tabs value={tab} onValueChange={onTab} className="px-4 pb-2 md:px-6">
-        <TabsList className="h-10 w-full justify-start gap-1 overflow-x-auto rounded-none bg-transparent p-0 group-data-horizontal/tabs:h-10">
-          {section.tabs.map((tab) => (
-            <TabsTrigger
-              key={tab}
-              value={tab}
-              className="h-10 flex-none rounded-md border-transparent px-3.5 text-muted-foreground hover:bg-elevated/60 data-active:border-transparent data-active:bg-elevated data-active:text-foreground dark:data-active:border-transparent dark:data-active:bg-elevated"
-            >
-              {tab}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
+      {section.tabs.length > 0 && (
+        <Tabs value={tab} onValueChange={onTab} className="px-4 pb-2 md:px-6">
+          <TabsList className="h-10 w-full justify-start gap-1 overflow-x-auto rounded-none bg-transparent p-0 group-data-horizontal/tabs:h-10">
+            {section.tabs.map((tab) => (
+              <TabsTrigger
+                key={tab}
+                value={tab}
+                className="h-10 flex-none rounded-md border-transparent px-3.5 text-muted-foreground hover:bg-elevated/60 data-active:border-transparent data-active:bg-elevated data-active:text-foreground dark:data-active:border-transparent dark:data-active:bg-elevated"
+              >
+                {tab}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+      )}
     </header>
   )
 }
