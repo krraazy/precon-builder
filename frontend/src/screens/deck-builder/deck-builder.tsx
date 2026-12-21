@@ -1,4 +1,4 @@
-import { Check, ClipboardPaste, FolderOpen, ListFilter, Pencil, ScanSearch, Swords, Upload } from "lucide-react"
+import { Check, ClipboardPaste, Layers, ListFilter, Pencil, ScanSearch, Swords, Upload } from "lucide-react"
 import { useState } from "react"
 
 import { deckApi } from "@/api/deck"
@@ -21,8 +21,8 @@ import { NumbersPanel } from "./numbers-panel"
 
 type View = "text" | "compact" | "grid"
 
-/** Paste more cards into the open deck, or give the deck a new name. */
-function TextDialog({ mode, start, onClose, onSave }: { mode: "paste" | "rename"; start: string; onClose: () => void; onSave: (text: string) => Promise<boolean> }) {
+/** Paste more cards into the open deck, or give a deck a new name (here and in My Decks). */
+export function TextDialog({ mode, start, onClose, onSave }: { mode: "paste" | "rename"; start: string; onClose: () => void; onSave: (text: string) => Promise<boolean> }) {
   const [text, setText] = useState(start)
   const [busy, setBusy] = useState(false)
   const paste = mode === "paste"
@@ -31,7 +31,7 @@ function TextDialog({ mode, start, onClose, onSave }: { mode: "paste" | "rename"
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{paste ? "Add a list of cards" : "Rename the deck"}</DialogTitle>
-          <DialogDescription>{paste ? "One card per line, with a count in front if you want more than one. They are added to what is already here." : "The name shows in your list of decks."}</DialogDescription>
+          <DialogDescription>{paste ? "One card per line, with a count in front if you want more than one. They are added to what is already here." : "The name shows in My Decks."}</DialogDescription>
         </DialogHeader>
         <form
           className="flex flex-col gap-4"
@@ -107,7 +107,7 @@ export function DeckBuilder() {
           <AlertTitle>This is a sample deck</AlertTitle>
           <AlertDescription>Start your own to add cards, tag them your way and keep it. You can paste a list to begin with.</AlertDescription>
           <AlertAction>
-            <Button onClick={() => ask(true)}>Start a deck</Button>
+            <Button onClick={() => ask("new")}>Start a deck</Button>
           </AlertAction>
         </Alert>
       )}
@@ -138,9 +138,9 @@ export function DeckBuilder() {
           Add a list
         </Button>
         <div className="ml-auto flex flex-wrap items-center gap-2">
-          <Button variant="outline" onClick={() => ask(true)}>
-            <FolderOpen />
-            Your decks
+          <Button variant="outline" onClick={() => (window.location.hash = "decks")}>
+            <Layers />
+            My Decks
           </Button>
           <Button variant="outline" disabled={!live} onClick={() => setDialog("rename")}>
             <Pencil />

@@ -114,10 +114,17 @@ primer. The repo is still called precon-builder. See README.md.
   ids are kept in localStorage.
 - Audit screen: paste a list, See fixes (swap ideas in a Sheet), Keep it with a reason, Yes/No card answers, stress
   tests, Undo, Settings, Share (copies the report).
-- Decks screen = the builder by hand (2026-12-18, `src/screens/deck-builder/`, backend `pcb/decks.py`, routes
+- My Decks (2026-12-21, the user's report "when i upload a deck it just replaces the one existing", after their
+  EDHPlay screenshot; `src/screens/my-decks/`, `#decks`, the sidebar's first section): every deck the player has as a
+  tile (the commander's art crop from `decks.summary`, under a flat veil; name, commander, color letters, card count,
+  last change), search by commander and by deck name, New deck, and a menu per tile (Open, Rename, Delete with a
+  confirm). Every New deck and every Import (the header's Import now imports a deck; audits start from Audit a Deck)
+  is a new file, never a change to another deck. `src/mocks/decks.ts` shows when the app can't be reached. Not built
+  from the screenshot: folders, favorites, a format filter, brackets (the builder has none).
+- The open deck (`#deck`) = the builder by hand (2026-12-18, `src/screens/deck-builder/`, backend `pcb/decks.py`, routes
   `/api/decks` and `/api/deck/new|open|add|qty|tags|rename|commander|import|line|delete`, saved in
-  `data/user/decks/<id>.json`, tests `tests/test_decks.py`): Your decks (start empty, around a commander or from a
-  pasted list / Archidekt link; open; delete), add any card by name (`/api/cardsearch`), Add a list, copies + / -,
+  `data/user/decks/<id>.json`, tests `tests/test_decks.py`): New deck / Import a deck (start empty, around a
+  commander or from a pasted list / Archidekt link), add any card by name (`/api/cardsearch`), Add a list, copies + / -,
   remove, make a card the commander, the player's own tags (saved with the deck now), filter, Text / Compact /
   Images, group by card type / mana value / my tags, Export (copies the list), Audit this deck (opens the audit
   dialog with the list in it). The app counts cards, curve, types, color symbols and sources, price, and says what
@@ -131,7 +138,7 @@ primer. The repo is still called precon-builder. See README.md.
   Export and the audit's list write it back. `pcb/printings.py` looks each printing up once with Scryfall's
   `/cards/collection` (75 a request, 2 a second) and keeps it in `data/cache/printings.json`; a printing Scryfall
   doesn't know, or another card's, keeps the usual art. Cards added by hand show the usual art (no art picker yet).
-- `#decks` / `#audit` on the address open a section.
+- `#decks` / `#audit` on the address open a section; `#deck` opens the open deck in the builder.
 - Playtest (`src/screens/playtest/`, playable since 2026-12-20): its own sidebar section (`#playtest`), a full-window
   table drawn like a playmat. A sandbox: **no rules engine, no AI opponents**; the player makes every move.
   `store.ts` (Zustand) holds the game and every action; each one copies the game, writes a log line and can be
@@ -155,7 +162,9 @@ primer. The repo is still called precon-builder. See README.md.
   opens `viewer.tsx`: a panel on the right that leaves the table in use, with the pointed card large, filters by
   type, mana value (`mv` on the card) and name, the names in the pile's own order with a move menu each, Close and
   Close and Shuffle. `stats.tsx`: a creature on the battlefield carries a badge at its bottom right with its power and
-  toughness (printed `pt` from the deck or audit payload, or the player's own), moved by +1/+1 and -1/-1 counters;
+  toughness (printed `pt` from the deck or audit payload, or the player's own), moved by +1/+1 and -1/-1 counters
+  (drawn inside the card's turning frame, `CardTile` children, so a tapped card's numbers, counters and Copy label turn
+  with it: the user's ask, 2026-12-21);
   clicking it steps power, toughness and damage, and damage wears off at Next turn. `counters.tsx` (2026-12-21,
   after Moxfield's): each kind of counter is a mark beside the card's top right corner (click one more, right-click
   one fewer, name on hover); the card menu's Counters rows and keys (J the Custom Counters dialog, Shift+J a new
@@ -164,7 +173,8 @@ primer. The repo is still called precon-builder. See README.md.
   2026-12-21): a copy lifts off the library, turns face up in flight and lands in the hand, whose cards ease apart; the
   new card glows once (`.hand-arriving` in `index.css`; nothing moves under prefers-reduced-motion). The hand is a fan after MTG Arena's (`hand.tsx`, the
   user's pick 2026-12-21): cards on an arc, evenly spaced, each shadowing the one before; the pointed card stands
-  upright, rises and grows (`.hand-slot` keeps its place so the pointer never falls off, `.hand-card` moves). A new
+  upright, rises and grows (`.hand-slot` keeps its place so the pointer never falls off, `.hand-card` moves). While a card is dragged the hand
+  comes up, with its drop outline, only once the dragged card is within a quarter card of it (the user's ask, 2026-12-21). A new
   game, a restart and a new seat start on the opening hand (`opening.tsx`, `seat.opening`): seven cards fanned large
   with Mulligan and Keep; the first mulligan is free, each one after puts a clicked card on the bottom (`keep`). The
   playmat is `overflow-clip`, never `hidden`: a focused hand card must not scroll the table. "Test Deck" on the Decks screen and the audit deals that deck (`deal.ts`); up to

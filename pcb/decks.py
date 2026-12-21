@@ -355,11 +355,19 @@ def decklist(state):
     return "\n".join(lead + rows)
 
 
+def art_crop(image):
+    """Scryfall serves the art alone beside every card image: the same file under art_crop/ instead of normal/."""
+    return image.replace("/normal/", "/art_crop/", 1) if image and "/normal/" in image else None
+
+
 def summary(cdb, state, art=None):
-    """One line of the deck list."""
+    """One deck in My Decks: its tile shows the commander's art (the printing the player's list named, when it did),
+    the name, the commander, colors and card count."""
     lead = [names.lookup(cdb, n) for n in state["commanders"]]
     lead = [c for c in lead if c]
+    image = _face(lead[0], art)["image"] if lead else None
     return {"id": state["id"], "name": state["name"], "updated": state["updated"],
-            "commanders": [c["name"] for c in lead], "image": _face(lead[0], art)["image"] if lead else None,
+            "created": state.get("created") or state["updated"],
+            "commanders": [c["name"] for c in lead], "image": image, "art": art_crop(image),
             "colors": "".join(c for c in COLORS if any(c in (x.get("color_identity") or "") for x in lead)),
             "cards": len(lead) + sum(r["qty"] for r in state["cards"])}

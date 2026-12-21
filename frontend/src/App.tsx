@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react"
 
 import { AppHeader } from "@/components/app-header"
 import { AppSidebar } from "@/components/app-sidebar"
-import { SECTIONS } from "@/components/nav"
+import { DECK_TABS, SECTIONS } from "@/components/nav"
 import { ThemeProvider } from "@/components/theme-provider"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { TooltipProvider } from "@/components/ui/tooltip"
@@ -12,34 +12,42 @@ import { AuditOverview } from "@/screens/audit/audit-overview"
 import { DeckBuilder } from "@/screens/deck-builder/deck-builder"
 import { DeckProvider, useDeck } from "@/screens/deck-builder/deck-context"
 import { DecksDialog } from "@/screens/deck-builder/decks-dialog"
+import { MyDecks } from "@/screens/my-decks/my-decks"
 import { Playtest } from "@/screens/playtest/playtest"
 
-const firstTab = (id: string) => {
-  const section = SECTIONS.find((s) => s.id === id) ?? SECTIONS[0]
-  return section.start ?? section.tabs[0]
+/** The open deck lives at #deck, inside My Decks: it has the deck tabs, My Decks itself has none. */
+const DECK = "deck"
+
+const firstTab = (place: string) => {
+  if (place === DECK) return "Decklist"
+  const section = SECTIONS.find((s) => s.id === place) ?? SECTIONS[0]
+  return section.start ?? section.tabs[0] ?? ""
 }
 
+/** A section's id, or "deck" for the open deck. Anything else is My Decks. */
 const fromHash = () => {
   const id = window.location.hash.slice(1)
-  return SECTIONS.some((s) => s.id === id) ? id : "decks"
+  return id === DECK || SECTIONS.some((s) => s.id === id) ? id : "decks"
 }
 
 function Shell() {
   const { audit } = useAudit()
   const { deck } = useDeck()
-  const [active, setActive] = useState(fromHash)
+  const [place, setPlace] = useState(fromHash)
   const [tab, setTab] = useState(() => firstTab(fromHash()))
-  // Where Close on the playtest table goes back to: the last section that was open before it.
+  // Where Close on the playtest table goes back to: the last place that was open before it.
   const before = useRef("decks")
   useEffect(() => {
-    if (active !== "playtest") before.current = active
-  }, [active])
+    if (place !== "playtest") before.current = place
+  }, [place])
+  const active = place === DECK ? "decks" : place
   const section = SECTIONS.find((s) => s.id === active) ?? SECTIONS[0]
   // The header names the open deck or audit.
-  const title = active === "audit" ? audit.deck : active === "decks" ? deck.name : section.title
+  const title = place === DECK ? deck.name : active === "audit" ? audit.deck : section.title
+  const tabs = place === DECK ? DECK_TABS : section.tabs
 
   const open = (id: string) => {
-    setActive(id)
+    setPlace(id)
     setTab(firstTab(id))
     window.location.hash = id
   }
@@ -48,7 +56,7 @@ function Shell() {
   useEffect(() => {
     const onHash = () => {
       const id = fromHash()
-      setActive(id)
+      setPlace(id)
       setTab(firstTab(id))
     }
     window.addEventListener("hashchange", onHash)
@@ -59,9 +67,11 @@ function Shell() {
     <SidebarProvider>
       <AppSidebar active={active} onSelect={open} />
       <SidebarInset>
-        <AppHeader section={{ ...section, title }} tab={tab} onTab={setTab} />
+        <AppHeader section={{ ...section, title, tabs }} tab={tab} onTab={setTab} />
         <main className="flex flex-1 p-4 md:p-6">
-          {active === "decks" && tab === "Decklist" ? (
+          {place === "decks" ? (
+            <MyDecks />
+          ) : place === DECK && tab === "Decklist" ? (
             <DeckBuilder />
           ) : active === "playtest" ? (
             // The table takes the whole window; Close goes back to where the player came from.
@@ -71,7 +81,7 @@ function Shell() {
           ) : (
             // Screens arrive one at a time in Phase 3: everything else is still the empty frame.
             <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed text-sm text-muted-foreground">
-              {section.label} · {tab}
+              {place === DECK ? deck.name : section.label} · {tab}
             </div>
           )}
         </main>

@@ -115,8 +115,11 @@ Every interactive thing gets a generous, deliberate target.
 ## The shell
 
 - **Sidebar** (shadcn Sidebar, collapses to icons): brand, then one full-width primary button (Audit a Deck), then
-  the four sections (Decks, Deck Audit, Card Search & Recs, Game Logs), and Settings plus the dark/light toggle at
-  the bottom. Keep the nav to these four: a new feature becomes a view tab inside a section first.
+  the sections (My Decks, Deck Audit, Playtest, Card Search & Recs, Game Logs), and Settings plus the dark/light
+  toggle at the bottom. Keep the nav to these: a new feature becomes a view tab inside a section first.
+- **My Decks** is a grid of deck tiles (the commander's art under a flat veil, the name, the commander, color letters,
+  card count) with no view tabs; a tile with art keeps the dark tokens in light mode. An open deck (`#deck`) has the
+  deck tabs.
 - **Header**: the page or deck title on the left, one search bar (`Search cards or decks...`, `⌘K`) and a secondary
   Import button on the right, and under the title a single layer of rectangular view tabs. Never a second tab row.
 - Sections and their tabs are listed in `frontend/src/components/nav.ts`.
