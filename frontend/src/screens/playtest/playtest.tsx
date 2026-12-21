@@ -40,6 +40,8 @@ import { CardTile } from "./card-tile"
 import { AmountDialog, LogSheet, PileDialog, RestartDialog, TokenDialog, type Viewing } from "./dialogs"
 import { useDrag } from "./drag"
 import { Hand } from "./hand"
+import { Stats, StatSteppers } from "./stats"
+import { Stepper } from "./stepper"
 import { find, useTable, type SeatCounter } from "./store"
 import { ActionsMenu, QuickActions } from "./toolbar"
 import type { Seat, TableCard, ZoneName } from "./types"
@@ -116,22 +118,6 @@ function Pile({
         onDoubleClick={onDoubleClick}
       >
         {shown ? <img src={cardImage(top.image!)} alt="" draggable={false} className="size-full object-cover" /> : top ? <span className="absolute inset-1.5 rounded-md border border-input" /> : null}
-      </Button>
-    </div>
-  )
-}
-
-/** A number with a step down and a step up, in a menu. */
-function Stepper({ name, n, onStep }: { name: string; n: number; onStep: (by: number) => void }) {
-  return (
-    <div className="flex h-10 items-center gap-1 pl-3">
-      <span className="flex-1 truncate text-sm">{name}</span>
-      <Button variant="ghost" size="icon" aria-label={`${name} down`} disabled={n <= 0} onClick={() => onStep(-1)}>
-        <Minus strokeWidth={1.5} />
-      </Button>
-      <span className="w-6 text-center text-sm font-medium tabular-nums">{n}</span>
-      <Button variant="ghost" size="icon" aria-label={`${name} up`} onClick={() => onStep(1)}>
-        <Plus strokeWidth={1.5} />
       </Button>
     </div>
   )
@@ -378,6 +364,7 @@ export function Playtest({ onClose }: { onClose: () => void }) {
                   onPointerDown={(e) => start(e, c, "battlefield")}
                 >
                   <CardTile card={c} selected={chosen.includes(c.id)} lifted={carried.includes(c.id)} onClick={(e) => !just.current && (settings.click ? table.tap(group(c.id)) : pick(c.id, e.shiftKey || e.metaKey || e.ctrlKey))} onDoubleClick={() => !settings.click && table.tap(group(c.id))} />
+                  {!c.faceDown && <Stats card={c} />}
                 </div>
               ))}
             </div>
@@ -647,6 +634,12 @@ export function Playtest({ onClose }: { onClose: () => void }) {
                 {COUNTERS.map((name) => (
                   <Stepper key={name} name={name} n={about.card.counters?.find((c) => c.label === name)?.n ?? 0} onStep={(by) => table.counter(about.card.id, name, by)} />
                 ))}
+              </ContextMenuSubContent>
+            </ContextMenuSub>
+            <ContextMenuSub>
+              <ContextMenuSubTrigger className={item}>Power, toughness and damage</ContextMenuSubTrigger>
+              <ContextMenuSubContent className="w-60 p-1.5">
+                <StatSteppers card={about.card} />
               </ContextMenuSubContent>
             </ContextMenuSub>
             <ContextMenuItem className={item} onSelect={() => table.copy(about.card.id)}>

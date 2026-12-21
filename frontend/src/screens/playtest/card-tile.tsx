@@ -39,7 +39,7 @@ export function CardTile({ card, size = "table", selected, lifted, onClick, onDo
         )}
       </Button>
       {!!card.counters?.length && (
-        <span className="pointer-events-none absolute right-1 bottom-1 flex flex-col items-end gap-0.5">
+        <span className="pointer-events-none absolute top-1 right-1 flex flex-col items-end gap-0.5">
           {card.counters.map((c) => (
             <span key={c.label} className="rounded-sm border bg-card px-1.5 py-0.5 text-xs font-medium whitespace-nowrap tabular-nums">
               {c.label} ×{c.n}

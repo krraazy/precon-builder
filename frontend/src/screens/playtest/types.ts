@@ -13,6 +13,13 @@ export type TableCard = {
   token?: boolean
   commander?: boolean
   counters?: { label: string; n: number }[]
+  /** Printed power and toughness, as "2/4". Kept in every pile. */
+  pt?: string
+  /** The player's own power and toughness on the battlefield, in place of the printed ones. */
+  power?: number
+  toughness?: number
+  /** Damage marked on it this turn. */
+  damage?: number
   /** Where the card lies on its owner's battlefield, in card widths from the top left corner under the top bar, so
    *  the layout keeps its shape when the cards scale with the window. The player puts it anywhere. */
   x?: number
@@ -59,3 +66,15 @@ export type Game = {
 }
 
 export const isLand = (c: TableCard) => /\bLand\b/.test(c.typeLine.split("//")[0])
+
+/** A creature's numbers as the table shows them: the printed (or set) power and toughness, moved by its +1/+1 and
+ *  -1/-1 counters, and what is left of the toughness after damage. None for a card with no numbers at all. */
+export function stats(c: TableCard) {
+  const [p, t] = (c.pt ?? "").split("/").map((n) => parseInt(n, 10) || 0)
+  if (c.pt === undefined && c.power === undefined && c.toughness === undefined) return null
+  const bump = (c.counters?.find((k) => k.label === "+1/+1")?.n ?? 0) - (c.counters?.find((k) => k.label === "-1/-1")?.n ?? 0)
+  const power = (c.power ?? p) + bump
+  const toughness = (c.toughness ?? t) + bump
+  const damage = c.damage ?? 0
+  return { power, toughness, damage, left: toughness - damage, changed: c.power !== undefined || c.toughness !== undefined }
+}

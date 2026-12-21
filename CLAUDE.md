@@ -135,7 +135,9 @@ primer. The repo is still called precon-builder. See README.md.
   Cmd/Ctrl+Z, V, Esc; on the card under the pointer or the highlighted group T B H G E L Shift+L). Dragging on
   the bare mat draws a box that highlights cards (Shift/Cmd-click adds one); keys, the menu and a drag then act
   on the whole group as one undo step (`move` and `tap` take a list, `shift` slides a group). `dialogs.tsx`: pile viewer / library search /
-  top cards, tokens, restart, log. "Test Deck" on the Decks screen and the audit deals that deck (`deal.ts`); up to
+  top cards, tokens, restart, log. `stats.tsx`: a creature on the battlefield carries a bar with its power and
+  toughness (printed `pt` from the deck or audit payload, or the player's own), moved by +1/+1 and -1/-1 counters;
+  clicking it steps power, toughness and damage, the bar empties with damage, and damage wears off at Next turn. "Test Deck" on the Decks screen and the audit deals that deck (`deal.ts`); up to
   four seats from saved decks, all played by the user. Sizes come from `--card-w` in `index.css` (rem-based so
   browser zoom scales it). Not built yet: pasted lists as seats, phases and mana pool, multi-select, double-faced
   cards, tokens with art, trigger reminders, saved games under Game Logs, phone layout. No test file: checked by

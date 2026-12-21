@@ -6,7 +6,7 @@ import { persist } from "zustand/middleware"
 import { game as sample } from "@/mocks/game"
 
 import { deal, shuffled, type TestCard } from "./deal"
-import { isLand, type Game, type Seat, type TableCard, type ZoneName } from "./types"
+import { isLand, stats, type Game, type Seat, type TableCard, type ZoneName } from "./types"
 
 export type Settings = {
   /** Untap everything when a seat's turn begins. */
@@ -62,6 +62,10 @@ type Table = {
   flip: (id: string) => void
   counter: (id: string, label: string, by: number) => void
   proliferate: () => void
+  /** Steps a creature's power, toughness or marked damage. */
+  stat: (id: string, key: "power" | "toughness" | "damage", by: number) => void
+  /** Back to the printed power and toughness, with no damage. */
+  resetStats: (id: string) => void
   copy: (id: string) => void
   token: (name: string, stats: string) => void
   life: (by: number) => void
@@ -78,6 +82,9 @@ const name = (c: TableCard) => (c.faceDown ? "a face-down card" : c.name)
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`
 let made = 0
 const fresh = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${made++}`
+
+/** A card as it is in any pile but the battlefield: no tap, counters, damage or place. */
+const plain = (c: TableCard): TableCard => ({ id: c.id, name: c.name, typeLine: c.typeLine, image: c.image, commander: c.commander, pt: c.pt })
 
 /** The seat and pile a card is in. */
 export function find(game: Game, id: string) {
@@ -122,10 +129,10 @@ function relocate(game: Game, id: string, zone: ZoneName, where: Where, snap: bo
     if (at.zone === "command") seat.casts += 1
     return `${where.faceDown ? "A face-down card" : card.name} to the battlefield${where.tapped ? " tapped" : ""} from ${ZONE[at.zone]}`
   }
-  const plain: TableCard = { id: card.id, name: card.name, typeLine: card.typeLine, image: card.image, commander: card.commander }
+  const bare = plain(card)
   // The top of a pile is the end of its list.
-  if (where.pos === "bottom") seat.zones[zone].unshift(plain)
-  else seat.zones[zone].push(plain)
+  if (where.pos === "bottom") seat.zones[zone].unshift(bare)
+  else seat.zones[zone].push(bare)
   if (zone === "library") return `${at.zone === "battlefield" || at.zone === "graveyard" || at.zone === "exile" ? said : "A card"} to the ${where.pos === "bottom" ? "bottom" : "top"} of the library from ${ZONE[at.zone]}`
   // What goes from the library to the hand stays unseen in the log, like a draw.
   if (zone === "hand" && at.zone === "library") return "A card to hand from the library"
@@ -207,6 +214,8 @@ export const useTable = create<Table>()(
             game.phase = "Untap"
             for (const s of game.seats) s.mana = { W: 0, U: 0, B: 0, R: 0, G: 0, C: 0 }
             next.storm = 0
+            // Damage wears off when the turn ends.
+            for (const s of game.seats) for (const c of s.zones.battlefield) c.damage = undefined
             if (untap) for (const c of next.zones.battlefield) c.tapped = false
             const drew = draw ? drawCards(next, 1) : 0
             game.log.push({ id: fresh("e"), turn: game.turn, seat: next.id, text: `Turn ${game.turn} begins${untap ? ", untapped" : ""}${drew ? ", drew a card" : ""}` })
@@ -231,7 +240,7 @@ export const useTable = create<Table>()(
             for (const seat of game.seats) {
               const all = ZONES.flatMap((z) => seat.zones[z])
                 .filter((c) => !c.token)
-                .map((c) => ({ id: c.id, name: c.name, typeLine: c.typeLine, image: c.image, commander: c.commander }))
+                .map((c) => (plain(c)))
               const pile = shuffled(all.filter((c) => !c.commander))
               Object.assign(seat, { life: 40, poison: 0, energy: 0, experience: 0, storm: 0, casts: 0, commanderDamage: {}, mana: { W: 0, U: 0, B: 0, R: 0, G: 0, C: 0 } })
               seat.zones = { command: all.filter((c) => c.commander), hand: pile.slice(0, 7), library: pile.slice(7), battlefield: [], graveyard: [], exile: [] }
@@ -273,7 +282,7 @@ export const useTable = create<Table>()(
             const cards = seat.zones[from].filter((c) => !c.token)
             if (!cards.length) return false
             seat.zones[from] = []
-            seat.zones[to].push(...cards.map((c) => ({ id: c.id, name: c.name, typeLine: c.typeLine, image: c.image, commander: c.commander })))
+            seat.zones[to].push(...cards.map((c) => (plain(c))))
             if (to === "library") seat.zones.library = shuffled(seat.zones.library)
             return `${plural(cards.length, "card")} from ${ZONE[from]} ${to === "library" ? "shuffled into" : "to"} ${ZONE[to]}`
           }),
@@ -313,6 +322,28 @@ export const useTable = create<Table>()(
             at.card.counters = [...(at.card.counters ?? []).filter((c) => c.label !== label), ...(n > 0 ? [{ label, n }] : [])]
             return `${name(at.card)}: ${n > 0 ? `${label} ×${n}` : `no ${label} counters`}`
           }),
+        stat: (id, key, by) =>
+          act((game) => {
+            const at = find(game, id)
+            if (!at || at.zone !== "battlefield") return false
+            const c = at.card
+            const [p, t] = (c.pt ?? "").split("/").map((n) => parseInt(n, 10) || 0)
+            if (key === "damage") c.damage = Math.max(0, (c.damage ?? 0) + by)
+            else if (key === "power") c.power = (c.power ?? p) + by
+            else c.toughness = (c.toughness ?? t) + by
+            const now = stats(c)!
+            // Clicks in a row on the same card are one line in the log.
+            const last = game.log.at(-1)
+            if (last?.text.startsWith(`${name(c)} is `)) game.log.pop()
+            return `${name(c)} is ${now.power}/${now.toughness}${now.damage ? ` with ${now.damage} damage` : ""}`
+          }),
+        resetStats: (id) =>
+          act((game) => {
+            const at = find(game, id)
+            if (!at) return false
+            Object.assign(at.card, { power: undefined, toughness: undefined, damage: undefined })
+            return `${name(at.card)}: printed power and toughness again`
+          }),
         proliferate: () =>
           act((_, seat) => {
             const with_ = seat.zones.battlefield.filter((c) => c.counters?.length)
@@ -329,9 +360,9 @@ export const useTable = create<Table>()(
             at.seat.zones.battlefield.push({ ...at.card, id: fresh("t"), token: true, commander: undefined, tapped: false, x: x + 0.2, y: y + 0.2 })
             return `Made a token copy of ${at.card.name}`
           }),
-        token: (called, stats) =>
+        token: (called, size) =>
           act((_, seat) => {
-            const card: TableCard = { id: fresh("t"), name: stats ? `${called} ${stats}` : called, typeLine: "Token", image: null, token: true }
+            const card: TableCard = { id: fresh("t"), name: called, typeLine: /^\d+\/\d+$/.test(size) ? "Token Creature" : "Token", image: null, token: true, pt: /^\d+\/\d+$/.test(size) ? size : undefined }
             seat.zones.battlefield.push({ ...card, ...spot(seat, card, get().settings.snap) })
             return `Made a ${card.name} token`
           }),

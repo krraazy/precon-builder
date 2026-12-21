@@ -137,6 +137,7 @@ def _cards(audit):
             "cost": c.get("mana_cost") or "", "image": c.get("image"), "text": c.get("oracle_text") or "",
             "type": roles.primary_type(c) if "Land" not in c["type_line"].split("//")[0] else "Land",
             "type_line": c["type_line"], "price": c.get("price_usd"),
+            "pt": "%s/%s" % (c["power"], c["toughness"]) if c.get("power") not in (None, "") else None,
             "written": written if fold(written) not in own and "/" not in written else "",
             "jobs": [{"key": k, "label": labels[k], "why": t.why, "sure": t.confidence != "uncertain"}
                      for k, t in audit.tagged[c["name"]].items() if k in labels]}
