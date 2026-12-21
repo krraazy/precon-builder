@@ -124,6 +124,13 @@ primer. The repo is still called precon-builder. See README.md.
   breaks the format's rules (100 cards, one copy, the commander's colors, legal, unread lines); these are said, never
   blocked. No targets, suggestions or scores on this screen. `src/mocks/deck.ts` is a real `decks.page` export.
   The old builder-driven screen code is in `ideas/precon-suite/frontend/`.
+- The art the player picked (2026-12-21, the user's ask): a list's printing (`1 Sol Ring (C21) 263` from Moxfield or
+  Archidekt text, the set code and collector number columns of their CSVs, an Archidekt link's edition and
+  collector number) is kept per card (`deck["printings"]` by name, an audit's `printings` by oracle id; the first one
+  listed wins, so basics with several arts show one) and is the art the deck, the audit and the playtest table show.
+  Export and the audit's list write it back. `pcb/printings.py` looks each printing up once with Scryfall's
+  `/cards/collection` (75 a request, 2 a second) and keeps it in `data/cache/printings.json`; a printing Scryfall
+  doesn't know, or another card's, keeps the usual art. Cards added by hand show the usual art (no art picker yet).
 - `#decks` / `#audit` on the address open a section.
 - Playtest (`src/screens/playtest/`, playable since 2026-12-20): its own sidebar section (`#playtest`), a full-window
   table drawn like a playmat. A sandbox: **no rules engine, no AI opponents**; the player makes every move.

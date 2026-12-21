@@ -3,15 +3,17 @@ import csv
 import io
 import re
 
-from .. import net
+from .. import net, printings
 
 ARCHIDEKT = "https://archidekt.com/api/decks/%s/"  # public decks; undocumented, so every field is read with care
 MAX_CHARS = 60000
 
 
 def _lists(lead, rest):
-    rows = ["%d %s" % r for r in rest]
-    return "\n".join((["Commander"] + ["%d %s" % r for r in lead] + ["", "Deck"] if lead else []) + rows)
+    """[(count, name, printing or None)] -> decklist text, each printing written after its name."""
+    def rows(cards):
+        return ["%d %s%s" % (n, name, printings.written(p)) for n, name, p in cards]
+    return "\n".join((["Commander"] + rows(lead) + ["", "Deck"] if lead else []) + rows(rest))
 
 
 def _archidekt(deck_id):
@@ -24,19 +26,26 @@ def _archidekt(deck_id):
     cats = {c.get("name"): c for c in d.get("categories") or []}
     lead, rest = [], []
     for c in d["cards"]:
-        name = (((c.get("card") or {}).get("oracleCard")) or {}).get("name")
+        card = c.get("card") if isinstance(c.get("card"), dict) else {}
+        oracle, edition = card.get("oracleCard"), card.get("edition")
+        name = oracle.get("name") if isinstance(oracle, dict) else None
         mine = c.get("categories") or []
         if not name or c.get("deletedAt") or mine and not cats.get(mine[0], {}).get("includedInDeck", True):
             continue
-        (lead if mine[:1] == ["Commander"] else rest).append((int(c.get("quantity") or 1), name))
+        chosen = printings.make(edition.get("editioncode") if isinstance(edition, dict) else None,
+                                card.get("collectorNumber"))
+        (lead if mine[:1] == ["Commander"] else rest).append((int(c.get("quantity") or 1), name, chosen))
     return d.get("name"), _lists(lead, rest)
 
 
 def _csv(text):
-    """Moxfield's and Archidekt's CSV exports: a count and a name column, maybe categories."""
+    """Moxfield's and Archidekt's CSV exports: a count and a name column, maybe categories, maybe the printing (a set
+    code and a collector number)."""
     rows = list(csv.DictReader(io.StringIO(text)))
     cols = {(k or "").strip().lower(): k for k in (rows[0] if rows else {})}
     name, count = cols.get("name") or cols.get("card name"), cols.get("count") or cols.get("quantity") or cols.get("qty")
+    set_col = next((cols[k] for k in ("edition code", "set code", "edition", "set") if k in cols), None)
+    number_col = next((cols[k] for k in ("collector number", "collector_number", "number") if k in cols), None)
     if not name or not count:
         return None
     lead, rest = [], []
@@ -46,7 +55,8 @@ def _csv(text):
             if job.lower() in ("maybeboard", "sideboard"):
                 continue
             n = re.sub(r"\D", "", r.get(count) or "") or "1"
-            (lead if job.lower().startswith("commander") else rest).append((int(n), r[name].strip()))
+            chosen = printings.make(r.get(set_col), r.get(number_col)) if set_col and number_col else None
+            (lead if job.lower().startswith("commander") else rest).append((int(n), r[name].strip(), chosen))
     return _lists(lead, rest)
 
 
