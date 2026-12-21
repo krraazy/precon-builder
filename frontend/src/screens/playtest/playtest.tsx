@@ -39,6 +39,7 @@ import { CardTile } from "./card-tile"
 import { CounterBadges, CountersDialog } from "./counters"
 import { AmountDialog, LogSheet, RestartDialog, TokenDialog } from "./dialogs"
 import { useDrag } from "./drag"
+import { DrawFlight } from "./flight"
 import { Hand } from "./hand"
 import { ASK, type Asking } from "./asking"
 import { LibraryMenu } from "./library-menu"
@@ -528,6 +529,7 @@ export function Playtest({ onClose }: { onClose: () => void }) {
           </header>
 
           <Flash />
+          <DrawFlight />
 
           {/* The piles float on the right edge and never move: Command, Library, Graveyard, Exile. In a short window
               they stand two by two (.piles in index.css). */}

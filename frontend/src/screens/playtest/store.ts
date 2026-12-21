@@ -35,6 +35,8 @@ type Table = {
   settings: Settings
   /** The last dice roll or coin flip, shown for a moment over the table. */
   flash: { id: number; text: string } | null
+  /** The cards just drawn, for their flight from the library to the hand. Each draw has its own key. */
+  drew: { key: number; ids: string[] } | null
   load: (game: Game) => void
   undo: () => void
   redo: () => void
@@ -170,12 +172,14 @@ export const useTable = create<Table>()(
       }
       /** A word over the table for a moment, for what the player can't see happen. */
       const say = (text: string) => set({ flash: { id: Date.now() + made++, text } })
+      const fly = (seat: Seat, n: number) => n > 0 && set({ drew: { key: Date.now() + made++, ids: seat.zones.hand.slice(-n).map((c) => c.id) } })
       return {
         game: sample,
         past: [],
         future: [],
         settings: { untap: true, draw: true, click: false, snap: false, scale: 1 },
         flash: null,
+        drew: null,
         load: (game) => set({ game, past: [], future: [] }),
         undo: () => {
           const { game, past, future } = get()
@@ -209,6 +213,7 @@ export const useTable = create<Table>()(
         draw: (n = 1) =>
           act((_, seat) => {
             const drew = drawCards(seat, n)
+            fly(seat, drew)
             say(drew ? `Drew ${plural(drew, "card")}. ${seat.zones.hand.length} in hand.` : "The library is empty.")
             return drew ? `Drew ${plural(drew, "card")}` : false
           }),
@@ -228,6 +233,7 @@ export const useTable = create<Table>()(
             for (const s of game.seats) for (const c of s.zones.battlefield) c.damage = undefined
             if (untap) for (const c of next.zones.battlefield) c.tapped = false
             const drew = draw ? drawCards(next, 1) : 0
+            fly(next, drew)
             game.log.push({ id: fresh("e"), turn: game.turn, seat: next.id, text: `Turn ${game.turn} begins${untap ? ", untapped" : ""}${drew ? ", drew a card" : ""}` })
           }),
         shuffle: () =>

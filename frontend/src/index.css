@@ -252,3 +252,46 @@
   right: calc(var(--piles-w) + 2.25rem);
   width: min(15rem, calc((100svh - 6rem) * 5 / 7), calc(100vw - var(--piles-w) - 3.5rem));
 }
+
+/* A card just drawn (playtest hand): its neighbours ease apart to make room, it stays unseen while its copy flies in
+   from the library (flight.tsx: 420ms, 80ms apart), then shows with a soft glow that fades. */
+.hand-arriving {
+  animation: hand-arrive 260ms ease-out backwards;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+.hand-arriving > [data-card] {
+  border-radius: 0.375rem;
+  animation: hand-land 1320ms ease-out backwards;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+@keyframes hand-arrive {
+  from {
+    width: 0;
+    margin-left: 0;
+  }
+}
+@keyframes hand-land {
+  0%,
+  31% {
+    opacity: 0;
+    box-shadow: none;
+  }
+  32% {
+    opacity: 1;
+    box-shadow:
+      0 0 0 2px color-mix(in srgb, var(--foreground) 70%, transparent),
+      0 0 1.5rem color-mix(in srgb, var(--foreground) 45%, transparent);
+  }
+  100% {
+    opacity: 1;
+    box-shadow:
+      0 0 0 0 transparent,
+      0 0 0 transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hand-arriving,
+  .hand-arriving > [data-card] {
+    animation: none;
+  }
+}

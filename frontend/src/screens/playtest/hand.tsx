@@ -10,6 +10,7 @@ import { useTable } from "./store"
 import type { TableCard } from "./types"
 
 const item = "h-10 gap-3 px-3"
+const none: string[] = []
 
 /** The hand floats over the bottom of the battlefield. At rest it is tucked away: about half of each card shows
  *  above the window's edge. Moving the pointer onto it brings the whole hand up and makes it bigger; the card under
@@ -17,6 +18,7 @@ const item = "h-10 gap-3 px-3"
  *  stays live. A card is dragged out of the hand, or played with a double click. Every size follows --hand-w. */
 export function Hand({ cards, lifted, dragging, onPoint, onGrab, onView }: { cards: TableCard[]; /** The card being dragged. */ lifted: string | null; /** Some card is being dragged: the hand shows where to drop it. */ dragging: boolean; onPoint: (id: string | null) => void; onGrab: (e: PointerEvent<HTMLElement>, card: TableCard) => void; /** Opens the hand in the side panel. */ onView: () => void }) {
   const { move, moveAll, sortHand, discardRandom, revealHand } = useTable()
+  const arriving = useTable((t) => t.drew?.ids) ?? none
   const [open, setOpen] = useState(false)
   const [over, setOver] = useState<number | null>(null)
   // The more cards, the tighter the overlap, so the hand never grows past about half of the room left of the piles.
@@ -99,8 +101,9 @@ export function Hand({ cards, lifted, dragging, onPoint, onGrab, onView }: { car
             return (
               <div
                 key={c.id}
-                className={cn("origin-bottom", slide, big ? "z-50 scale-125" : "z-0")}
-                style={{ marginLeft: i ? `calc(${overlap})` : 0, translate: `calc(var(--hand-w) * ${shift}) ${big ? "-4%" : "0"}` }}
+                // A card just drawn makes its room and stays unseen until its flight lands (.hand-arriving).
+                className={cn("w-(--hand-w) origin-bottom", slide, big ? "z-50 scale-125" : "z-0", arriving.includes(c.id) && "hand-arriving")}
+                style={{ marginLeft: i ? `calc(${overlap})` : 0, translate: `calc(var(--hand-w) * ${shift}) ${big ? "-4%" : "0"}`, "--i": Math.min(arriving.indexOf(c.id), 7) } as React.CSSProperties}
                 onPointerEnter={() => {
                   setOver(i)
                   onPoint(c.id)
