@@ -148,7 +148,12 @@ primer. The repo is still called precon-builder. See README.md.
   name, + and - for +1/+1 and -1/-1, Ctrl+1 / 3 / 2 one more / one fewer / twice as many of each, Reset); the
   dialog edits a list and only Apply Changes puts it on (`setCounters`); all of it works on a highlighted group. A draw is shown (`flight.tsx`, the user's pick
   2026-12-21): a copy lifts off the library, turns face up in flight and lands in the hand, whose cards ease apart; the
-  new card glows once (`.hand-arriving` in `index.css`; nothing moves under prefers-reduced-motion). "Test Deck" on the Decks screen and the audit deals that deck (`deal.ts`); up to
+  new card glows once (`.hand-arriving` in `index.css`; nothing moves under prefers-reduced-motion). The hand is a fan after MTG Arena's (`hand.tsx`, the
+  user's pick 2026-12-21): cards on an arc, evenly spaced, each shadowing the one before; the pointed card stands
+  upright, rises and grows (`.hand-slot` keeps its place so the pointer never falls off, `.hand-card` moves). A new
+  game, a restart and a new seat start on the opening hand (`opening.tsx`, `seat.opening`): seven cards fanned large
+  with Mulligan and Keep; the first mulligan is free, each one after puts a clicked card on the bottom (`keep`). The
+  playmat is `overflow-clip`, never `hidden`: a focused hand card must not scroll the table. "Test Deck" on the Decks screen and the audit deals that deck (`deal.ts`); up to
   four seats from saved decks, all played by the user. Sizes come from `--card-w` in `index.css` (rem-based so
   browser zoom scales it). Not built yet: pasted lists as seats, phases and mana pool, multi-select, double-faced
   cards, tokens with art, trigger reminders, saved games under Game Logs, phone layout. No test file: checked by

@@ -48,6 +48,8 @@ type Table = {
   nextTurn: () => void
   shuffle: () => void
   mulligan: () => void
+  /** Keeps the opening hand, with these cards put on the bottom of the library first. */
+  keep: (bottom: string[]) => void
   restart: () => void
   /** One card or several at once; several are one step to undo. */
   move: (ids: string | string[], zone: ZoneName, where?: Where) => void
@@ -248,8 +250,18 @@ export const useTable = create<Table>()(
             seat.zones.library = shuffled([...seat.zones.library, ...seat.zones.hand])
             seat.zones.hand = []
             drawCards(seat, 7)
-            say("Mulligan: a new seven.")
+            if (seat.opening) seat.mulligans = (seat.mulligans ?? 0) + 1
+            else say("Mulligan: a new seven.")
             return `Mulligan: shuffled ${plural(size, "card")} back and drew 7`
+          }),
+        keep: (bottom) =>
+          act((_, seat) => {
+            if (!seat.opening) return false
+            const down = seat.zones.hand.filter((c) => bottom.includes(c.id))
+            seat.zones.hand = seat.zones.hand.filter((c) => !bottom.includes(c.id))
+            seat.zones.library.unshift(...down)
+            seat.opening = false
+            return `Kept ${plural(seat.zones.hand.length, "card")}${down.length ? `, ${plural(down.length, "card")} on the bottom of the library` : ""}`
           }),
         restart: () =>
           act((game) => {
@@ -258,7 +270,7 @@ export const useTable = create<Table>()(
                 .filter((c) => !c.token)
                 .map((c) => (plain(c)))
               const pile = shuffled(all.filter((c) => !c.commander))
-              Object.assign(seat, { life: 40, poison: 0, energy: 0, experience: 0, storm: 0, casts: 0, commanderDamage: {}, mana: { W: 0, U: 0, B: 0, R: 0, G: 0, C: 0 } })
+              Object.assign(seat, { opening: true, mulligans: 0, life: 40, poison: 0, energy: 0, experience: 0, storm: 0, casts: 0, commanderDamage: {}, mana: { W: 0, U: 0, B: 0, R: 0, G: 0, C: 0 } })
               seat.zones = { command: all.filter((c) => c.commander), hand: pile.slice(0, 7), library: pile.slice(7), battlefield: [], graveyard: [], exile: [] }
             }
             game.turn = 1

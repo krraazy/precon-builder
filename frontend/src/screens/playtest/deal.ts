@@ -33,6 +33,8 @@ export function deal(deck: string, list: TestCard[], id = "s1"): Game {
     mana: { W: 0, U: 0, B: 0, R: 0, G: 0, C: 0 },
     casts: 0,
     commanderDamage: {},
+    opening: true,
+    mulligans: 0,
     zones: { command, hand: pile.slice(0, 7), library: pile.slice(7), battlefield: [], graveyard: [], exile: [] },
   }
   return { turn: 1, active: id, viewing: id, phase: "Main 1", seats: [seat], log: [] }

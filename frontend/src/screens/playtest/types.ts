@@ -46,6 +46,10 @@ export type Seat = {
   casts: number
   /** Commander damage taken, by the seat that dealt it. */
   commanderDamage: Record<string, number>
+  /** The opening hand is still to be kept: the table shows it large with Mulligan and Keep. */
+  opening?: boolean
+  /** Mulligans taken on the opening hand. The first is free; each one after puts a card on the bottom. */
+  mulligans?: number
   /** The top card of the library lies face up. */
   topRevealed?: boolean
   zones: Record<ZoneName, TableCard[]>

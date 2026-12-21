@@ -41,6 +41,7 @@ import { AmountDialog, LogSheet, RestartDialog, TokenDialog } from "./dialogs"
 import { useDrag } from "./drag"
 import { DrawFlight } from "./flight"
 import { Hand } from "./hand"
+import { OpeningHand } from "./opening"
 import { ASK, type Asking } from "./asking"
 import { LibraryMenu } from "./library-menu"
 import { Stats, StatSteppers } from "./stats"
@@ -241,7 +242,7 @@ export function Playtest({ onClose }: { onClose: () => void }) {
   })
   const lifted = drag?.card.id ?? null
   const carried = drag ? group(drag.card.id) : []
-  const busy = tokens || log || restart || !!asking || !!countering
+  const busy = !!mine.opening || tokens || log || restart || !!asking || !!countering
   // How far the board reaches, in card widths.
   const reach = { x: Math.max(0, ...mine.zones.battlefield.map((c) => c.x ?? 0)), y: Math.max(0, ...mine.zones.battlefield.map((c) => c.y ?? 0)) }
   const all = Object.values(mine.zones).flat()
@@ -368,7 +369,7 @@ export function Playtest({ onClose }: { onClose: () => void }) {
       <ContextMenuTrigger asChild>
         <div
           data-dragging={drag ? "" : undefined}
-          className="group/mat playmat table-grid fixed inset-0 z-50 overflow-hidden bg-background select-none"
+          className="group/mat playmat table-grid fixed inset-0 z-50 overflow-clip bg-background select-none"
           style={{ "--card-scale": settings.scale } as React.CSSProperties}
           onContextMenuCapture={(e) => {
             const el = e.target as HTMLElement
@@ -578,7 +579,8 @@ export function Playtest({ onClose }: { onClose: () => void }) {
           {/* The card under the pointer, large, just left of the piles. */}
           {preview && <img src={cardImage(preview.image!)} alt={preview.name} className="card-preview pointer-events-none absolute top-18 z-30 aspect-5/7 rounded-xl border object-cover" />}
 
-          <Hand cards={mine.zones.hand} lifted={lifted} dragging={!!drag} onPoint={setPointed} onGrab={(e, c) => start(e, c, "hand")} onView={() => setViewing({ zone: "hand" })} />
+          {!mine.opening && <Hand cards={mine.zones.hand} lifted={lifted} dragging={!!drag} onPoint={setPointed} onGrab={(e, c) => start(e, c, "hand")} onView={() => setViewing({ zone: "hand" })} />}
+          {mine.opening && <OpeningHand key={mine.id} seat={mine} />}
 
           {box && <div className="pointer-events-none fixed z-30 rounded-sm border border-dashed border-foreground/70 bg-foreground/5" style={{ left: box.x, top: box.y, width: box.w, height: box.h }} />}
 
