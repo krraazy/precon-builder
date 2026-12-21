@@ -256,10 +256,10 @@
 /* The light on a playtest card (the user's ask, 2026-12-21: "premium and kinda glassy looking like magic arena"):
    all on the border ("we are just focusing on the border", the same day): a thin rim, brightest where the light falls
    at the top left, a band of clear glass round it and a soft bloom on the table. Nothing lies over or crosses the
-   card's face. Soft on the card under the pointer, full on a highlighted card (clicked, or caught by the box being
-   drawn) and on the card being dragged. With the draw's glow below, the only glow in the app (DESIGN.md). Light
-   theme: a gap the colour of the table, then a dark rim and a soft shadow, so it still shows against a card's black
-   border. */
+   card's face. The same full light on the card under the pointer ("it needs to highlight when the mouse hovers not
+   click"), on a highlighted card (clicked, or caught by the box being drawn) and on the card being dragged. With the
+   draw's glow below, the only glow in the app (DESIGN.md). Light theme: a gap the colour of the table, then a dark
+   rim and a soft shadow, so it still shows against a card's black border. */
 .card-glass {
   --glass-gap: 1.5px;
   --glass-rim: 1.25px;
@@ -310,10 +310,7 @@
       linear-gradient(#000 0 0);
   }
 }
-.card-glass[data-glow="pointed"] {
-  opacity: 0.7;
-}
-.card-glass[data-glow="picked"] {
+.card-glass[data-glow] {
   opacity: 1;
 }
 @media (prefers-reduced-motion: reduce) {
