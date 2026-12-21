@@ -9,9 +9,11 @@ import unittest
 from http.server import ThreadingHTTPServer
 from unittest import mock
 
-import app
 from pcb import accounts, decks
 from pcb.audit import store, tags
+from tests import helpers
+
+app = helpers.app()
 
 GAME = {"id": "g1734800000000", "started": 1734800000000, "turn": 4, "rules": {"life": 40, "mulligan": "commander"},
         "seats": [{"id": "s1", "player": "Player 1", "deck": "Teysa tokens", "commander": "Teysa Karlov", "life": 31, "zones": {"hand": ["secret"]}},

@@ -43,7 +43,6 @@ def load_env(path=os.path.join(ROOT, ".env")):
             os.environ.setdefault(name, value)
 
 
-load_env()
 WEB = os.path.join(ROOT, "frontend", "dist")  # made by `npm run build` in frontend/
 MIME = {".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "application/javascript",
         ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".woff2": "font/woff2",
@@ -54,31 +53,60 @@ NO_FRONTEND = ("<!doctype html><meta charset=utf-8><title>One Shot</title><body 
                "<code>npm run dev</code> in <code>frontend/</code> and open the address it prints, or run "
                "<code>npm run build</code> there and reload this page.</p>")
 
-print("Loading card database...")
-MODEL = pool.load_model()
-CDB = pool.CardDB()
-COMMANDERS = sorted((c for c in CDB.by_id.values() if c["can_be_commander"] and c["legal_commander"]),
-                    key=lambda c: c["edhrec_rank"] or 999999)
-FEED = cardfeed.Feed()  # data/live: the daily copy of the cards
-AUDIT_CDB = None  # that copy, loaded by main(); None = the shipped cards
-AUDITS = store.Store()  # data/user/audits: decks being audited
-DECKS = decks.Store()  # data/user/decks: decks built by hand
+# Importing this file loads nothing and reads no settings: create_app() fills these in, once per process.
+MODEL = None  # the precon model the swap ideas' card pool uses
+CDB = None  # the shipped cards (data/precon.db)
+COMMANDERS = []  # every legal commander, most played first
+CARD_NAMES = []  # every legal card's name, sorted
+FEED = None  # data/live: the daily copy of the cards
+AUDIT_CDB = None  # that copy, loaded by load_fresh_cards(); None = the shipped cards
+AUDITS = None  # data/user/audits: decks being audited
+DECKS = None  # data/user/decks: decks built by hand
 AUDIT_POOLS = collections.OrderedDict()  # (commanders, bracket) -> (cards to suggest, flavor notes), newest last
 AUDIT_POOLS_LOCK = threading.Lock()
 MAX_AUDIT_POOLS = 20
 MAX_BODY = 2 * 1024 * 1024  # bytes of one POST body; a pasted decklist is a few KB
-CARD_NAMES = sorted({c["name"] for c in CDB.by_id.values() if c.get("legal_commander")})
-print("Ready: %d cards, %d possible commanders." % (len(CDB.by_id), len(COMMANDERS)))
 
 # ------------------------------------------------------------------------------------------ who is asking
-ACCOUNTS = accounts.Accounts()  # data/user/accounts.db: accounts, guests, game logs, the waitlist
-MAIL = accounts.Mail()  # sends the sign-in link (set up with ONESHOT_SMTP_* in the environment)
-PUBLIC = False  # True once main() serves other people: then everything saved belongs to an account or a guest
-SITE = os.environ.get("ONESHOT_URL", "").rstrip("/")  # the app's own address, for the link in the sign-in email
+ACCOUNTS = None  # data/user/accounts.db: accounts, guests, game logs, the waitlist
+MAIL = None  # sends the sign-in link (set up with ONESHOT_SMTP_* in the environment)
+PUBLIC = False  # True when serving other people: then everything saved belongs to an account or a guest
+SITE = ""  # the app's own address (ONESHOT_URL), for the link in the sign-in email
 COOKIE = "one_shot"
 MAX_REVIEWED = 8  # audits worked out again for one Game Logs > By deck page
 MAX_SAVED = 300  # decks, and audits, one person can keep on a public server
 REQ = threading.local()  # the request this thread is answering: user, secret, place, origin, cookie (to set)
+_MADE = threading.Lock()
+
+
+def create_app(public=False, cards=None, model=None, env=os.path.join(ROOT, ".env"), quiet=False):
+    """Sets the app up and returns the request handler class to serve it with. Nothing is loaded before this is
+    called: it reads the settings (`.env`, then the environment), loads the cards and opens the stores. One app per
+    process: the state lives in this module, so each worker process calls this once, and a second call in the same
+    process sets everything up again (the tests do, passing the `cards` and `model` they already loaded).
+    main() also starts the daily card update; a host that serves the handler another way calls
+    `load_fresh_cards()` and `FEED.watch(load_fresh_cards)` itself."""
+    global MODEL, CDB, COMMANDERS, CARD_NAMES, FEED, AUDIT_CDB, AUDITS, DECKS, ACCOUNTS, MAIL, PUBLIC, SITE
+    with _MADE:
+        if env:
+            load_env(env)
+        if not quiet:
+            print("Loading card database...")
+        MODEL = model or pool.load_model()
+        CDB = cards or pool.CardDB()
+        COMMANDERS = sorted((c for c in CDB.by_id.values() if c["can_be_commander"] and c["legal_commander"]),
+                            key=lambda c: c["edhrec_rank"] or 999999)
+        CARD_NAMES = sorted({c["name"] for c in CDB.by_id.values() if c.get("legal_commander")})
+        FEED, AUDIT_CDB = cardfeed.Feed(), None
+        AUDITS, DECKS = store.Store(), decks.Store()
+        with AUDIT_POOLS_LOCK:
+            AUDIT_POOLS.clear()
+        ACCOUNTS, MAIL = accounts.Accounts(), accounts.Mail()
+        PUBLIC = bool(public)
+        SITE = os.environ.get("ONESHOT_URL", "").rstrip("/")
+        if not quiet:
+            print("Ready: %d cards, %d possible commanders." % (len(CDB.by_id), len(COMMANDERS)))
+    return Handler
 
 
 def me(make=False):
@@ -845,9 +873,7 @@ def main():
     ap.add_argument("--public", action="store_true", default=bool(os.environ.get("ONESHOT_PUBLIC")),
                     help="serve other people: what each visitor saves is theirs alone (on by itself with another --host)")
     a = ap.parse_args()
-    global PUBLIC
-    PUBLIC = a.public or a.host not in ("127.0.0.1", "localhost", "::1")
-    try:
+    try:  # the port first: a second copy shouldn't load the cards just to find it taken
         srv = ThreadingHTTPServer((a.host, a.port), Handler)
     except OSError as e:
         if e.errno in (48, 98):  # EADDRINUSE on macOS / Linux
@@ -855,6 +881,7 @@ def main():
                              "http://localhost:%d\nStop that copy (Ctrl-C in its terminal) or run another one "
                              "with: python3 app.py --port %d" % (a.port, a.port, a.port + 1))
         raise
+    create_app(public=a.public or a.host not in ("127.0.0.1", "localhost", "::1"))
     load_fresh_cards()
     FEED.watch(load_fresh_cards)
     print("One Shot running at http://%s:%d" % ("localhost" if a.host == "127.0.0.1" else a.host, a.port))

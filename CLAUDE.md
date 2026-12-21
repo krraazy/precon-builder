@@ -107,8 +107,17 @@ primer. The repo is still called precon-builder. See README.md.
 - `app._audit_pool`: the 20 most recent pools under `AUDIT_POOLS_LOCK` (the lock is never held while a pool is built).
   `Store.delete` takes the deck's lock and then forgets it.
 - `pyproject.toml`: no dependencies.
-- Not done, waiting on the user: a
-  `create_app()` factory instead of loading at import, splitting the big files, moving `precon.db` out of git, CI.
+- `app.create_app(public=, cards=, model=, env=)` (2026-12-21): importing `app` loads nothing, reads no settings and
+  prints nothing; `create_app()` reads `.env`, loads the cards, opens the stores and returns `Handler`. The state
+  still lives in the module, so it is one app per process (each worker calls it once). `main()` binds the port first,
+  then calls it and starts the daily card update. Tests get it from `helpers.app()`: one setup for the whole run, the
+  cards shared with `helpers.cdb()`, no `.env` read.
+- CI (2026-12-21, `.github/workflows/ci.yml`): the Python tests and the frontend build + lint, on pull requests and
+  main.
+- Decided against, 2026-12-21: moving `data/precon.db` out of git. It never changes (the daily cards are
+  `data/live`, gitignored), and without rewriting history a clone carries it forever, so removing it would save
+  nothing and add a download that a fresh clone, the tests and CI could fail on. Splitting the big files: the files the
+  review named went to `ideas/precon-suite/` with the AI suite; `app.py` is about 850 lines.
 
 ## Frontend (started 2026-12-18, rules in DESIGN.md)
 - `frontend/`: Vite + React + TypeScript, Tailwind 4, shadcn/ui (Radix base, Nova preset). The Python app serves

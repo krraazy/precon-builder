@@ -5,9 +5,11 @@ import tempfile
 import unittest
 from unittest import mock
 
-import app
 from pcb import decks, net, printings
 from pcb.audit import store
+from tests import helpers
+
+app = helpers.app()
 
 LIST = "Commander\n1 Teysa Karlov\n\nDeck\n1 Sol Ring\n1 Swords to Plowshares\n30 Swamp\n1 Not A Real Card Name\n"
 
